@@ -20,7 +20,7 @@ def pilots(start, rng, trials):
 
     cur = start["pilots"]
     loss = merit(cur)
-    for i in range(trials):
+    for i in trials:
         if i % 300 == 299:
             cur = sorted(rng.sample(tones,8))
             loss = merit(cur)
@@ -48,7 +48,7 @@ def arrays(start, rng, trials):
             covered |= bits>>i
         return span + 1 - covered.bit_count()
     cur, gaps = seed, missing(seed)
-    for i in range(trials):
+    for i in trials:
         if i % 1000 == 999:
             cur, gaps = seed, missing(seed)
         k = rng.choice(cur[1:-1])
@@ -67,7 +67,7 @@ def sequences(start, rng, trials):
     def energy(x):
         return sum((n-2*(((x>>(451-n))^x)&((1<<n)-1)).bit_count())**2 for n in range(1,451))
     cur, loss = bits, energy(bits)
-    for i in range(trials):
+    for i in trials:
         if i%1000==999:
             cur = bits
             for j in rng.sample(range(225),6):
@@ -88,7 +88,7 @@ def codes(start, rng, trials):
         return {erase_bit(erase_bit(w,b),a) for a,b in combinations(range(16),2)}
     cur = set(start["words"])
     owners = {y:w for w in cur for y in outputs(w)}
-    for _ in range(trials):
+    for _ in trials:
         x = rng.randrange(65536)
         if x in cur:
             continue
@@ -115,10 +115,17 @@ SEARCH = {PILOT: ("pilots",pilots), "array27-v1": ("marks",arrays),
           "labs451-v1": ("sequence",sequences), "del16-v1": ("words",codes)}
 
 
-def solve(task, start, known, seed, trials):
+def steps(trials, progress):
+    for i in range(trials):
+        yield i
+        if progress:
+            progress(i+1)
+
+
+def solve(task, start, known, seed, trials, progress=None):
     field, method = SEARCH[task]
     best = candidate = None
-    for rank, value in method(start,Random(seed),trials):
+    for rank, value in method(start,Random(seed),steps(trials,progress)):
         if best is not None and rank>=best:
             continue
         obj = {"task":task,field:value}

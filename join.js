@@ -1,22 +1,22 @@
 "use strict";
 const joinLink=$("joinLink");
-function joinPrompt(){
-  const link=joinLink.href;
-  return t("请读取 "+link+" 并完成一轮本地求解和验证。授权使用已登录的 GitHub CLI 向 wjc1207/snr-quest 公开提交至多一份达标且不重复的答案，等待验算并返回成绩和链接。未达标就只报告进展。",
-    "Read "+link+" and run one local search and verification. I authorize up to one eligible, distinct public answer via my signed-in GitHub CLI to wjc1207/snr-quest. Wait for verification and return the score and link. If none qualifies, report progress only.");
+function joinPrompt(link){
+  return t("请读取 "+link+" 并执行一轮 --track --submit 本地搜索和验证。授权用已登录的 GitHub CLI 在 wjc1207/snr-quest 的 Issue #3 公开一条认领评论，更新心跳、进度及结束状态，另公开提交至多一份达标且不重复的答案。等待验算并返回成绩和链接。未达标时不提交答案。",
+    "Read "+link+" and run one local search with --track --submit. I authorize one public claim comment on wjc1207/snr-quest issue #3 via my signed-in GitHub CLI, updates for heartbeats, progress and release, and at most one qualifying distinct public answer in that repo. Wait for verification and return the score and links. If none qualifies, post no answer.");
 }
-$("joinCopy").onclick=async()=>{
-  const message=joinPrompt();
+async function copyClaim(link,label=""){
+  const message=joinPrompt(link);
   try{
     await navigator.clipboard.writeText(message);
     $("joinManual").hidden=true;
-    note("joinFeedback",t("已复制。将这句话发给你的 Agent。","Copied. Send this line to your agent."));
+    note("joinFeedback",label+t("已复制。发给 Agent 后即可开始。","Copied. Send this to your agent."));
   }catch{
     const box=$("joinManual");
     box.value=message;box.hidden=false;box.focus();box.select();
     note("joinFeedback",t("任务已选中，请手动复制。","Prompt selected. Copy it manually."));
   }
-};
+}
+$("joinCopy").onclick=()=>copyClaim(joinLink.href);
 function addReceipt(person,entry){
   if(!entry.issue||!repoURL)return;
   const link=node("a","receipt",t("自动验算 #","Auto-verified #")+entry.issue);

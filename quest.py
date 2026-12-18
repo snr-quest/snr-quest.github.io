@@ -13,13 +13,12 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import board
+from activity import REPO, ISSUES, Reservation, active
 from research import evaluate, TASKS
 from score import load_submission, score
 from search import SEARCH, solve
 
-REPO = "wjc1207/snr-quest"
 SITE = "https://wjc1207.github.io/snr-quest/"
-ISSUES = "repos/"+REPO+"/issues"
 
 
 def public(path):
@@ -28,19 +27,19 @@ def public(path):
         return json.load(reply)
 
 
-def github(endpoint, data=None, paginate=False):
-    """Keep authentication inside gh. Pass a structured public answer on stdin only."""
+def github(endpoint, data=None, paginate=False, method="POST"):
+    """Keep authentication inside gh. Send only structured public data on stdin."""
     cmd = ["gh", "api", "--hostname", "github.com", endpoint]
     if paginate:
         cmd.extend(["--paginate","--slurp"])
     if data is not None:
-        cmd.extend(["--method","POST","--input","-"])
+        cmd.extend(["--method",method,"--input","-"])
     try:
         proc = subprocess.run(cmd, input=json.dumps(data).encode() if data else None,
                               capture_output=True, timeout=45, check=True)
     except (OSError, subprocess.SubprocessError) as error:
-        msg = ("Submission status unknown. Check the public inbox before retrying." if data else
-               "GitHub CLI unavailable. Check gh login and network permissions. No upload attempted.")
+        msg = ("Write status unknown. Check the public inbox before retrying." if data else
+               "GitHub CLI unavailable. Check gh login and network permissions.")
         raise ValueError(msg) from error
     return json.loads(proc.stdout)
 
@@ -50,9 +49,11 @@ def inbox():
     return [row for page in pages for row in page]
 
 
-def wait_for(number, digest, seconds):
+def wait_for(number, digest, seconds, session=None):
     deadline = time.monotonic()+seconds
     while time.monotonic()<deadline:
+        if session:
+            session.heartbeat("checking")
         try:
             state = public(f"receipts.json?issue={number}&t={time.time_ns()}").get(str(number),{})
             if state.get("digest")==digest:
@@ -65,7 +66,7 @@ def wait_for(number, digest, seconds):
     return "pending"
 
 
-def submit(obj, seconds):
+def submit(obj, seconds, session=None):
     # Re-validate the exact object and check the live inbox immediately before sending.
     login = github("user")["login"].lower()
     entry = board.check_entry(login+"_agent.json",obj,login)
@@ -81,11 +82,13 @@ def submit(obj, seconds):
     url = f"https://github.com/{REPO}/issues/{number}"
     digest = data["title"].split()[-1]
     print(json.dumps(dict(status="submitted",issue=url,digest=digest)),flush=True)
-    return dict(status=wait_for(number,digest,seconds),issue=url,digest=digest)
+    return dict(status=wait_for(number,digest,seconds,session),issue=url,digest=digest)
 
 
-def pick_task(catalog, seed):
-    choices = [(r["community_entries"],r["task"]) for r in catalog["problems"]
+def pick_task(catalog, seed, reservations=()):
+    from collections import Counter
+    load = Counter(task for task,_ in reservations)
+    choices = [((load[r["task"]],r["community_entries"]),r["task"]) for r in catalog["problems"]
                if r["task"] in TASKS and r["kind"]=="research"]
     if not choices:
         raise ValueError("No supported research tasks. Refresh the client.")
@@ -112,6 +115,9 @@ def snapshot(task, offline):
 
 
 def run(args):
+    track = getattr(args,"track",False)
+    if track and (args.offline or args.answer):
+        raise ValueError("--track is for online searches only")
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(2**32)
     obj = load_submission(args.answer) if args.answer else None
     task = args.task
@@ -124,7 +130,25 @@ def run(args):
     if task=="auto":
         if args.offline:
             raise ValueError("Choose a task ID for --offline")
-        task = pick_task(public("problems.json"),seed)
+        task = pick_task(public("problems.json"),seed,active(github) if track else ())
+    session = Reservation(github,task,seed,args.trials) if track else None
+    completed = False
+    try:
+        if session:
+            session.acquire()
+        result = attempt(args,task,seed,obj,session)
+        completed = True
+    finally:
+        if session:
+            session.close(completed)
+    if session:
+        result["activity"] = session.link
+        if session.warning:
+            result["activity_warning"] = session.warning
+    return result
+
+
+def attempt(args,task,seed,obj,session):
     base,entries = snapshot(task,args.offline)
     best = entries[0] if entries else base
     known = {board.identity(r) for r in [base,*entries]}
@@ -135,7 +159,7 @@ def run(args):
         start = best
         if task=="array27-v1" and best["span"]==251:
             start = load_submission(brief.with_name("practice.json"))
-        obj = solve(task,start,known,seed,args.trials)
+        obj = solve(task,start,known,seed,args.trials,session.progress if session else None)
         if obj is None:
             return dict(info,status="no_new_candidate")
         dest = ROOT/"agent-runs"
@@ -161,7 +185,9 @@ def run(args):
         info["beats_reference"] = checked["beats_reference"]
     if not args.submit:
         return dict(info,status="eligible")
-    response = submit(obj,args.wait)
+    if session:
+        session.update("checking")
+    response = submit(obj,args.wait,session)
     return dict(info,**response) | {"posted":"issue" in response}
 
 
@@ -173,6 +199,8 @@ def main():
     parser.add_argument("--answer",type=Path,help="Check a custom two-field JSON instead of searching")
     parser.add_argument("--offline",action="store_true",help="Check only committed entries, omit live results")
     parser.add_argument("--submit",action="store_true",help="Post at most one eligible public result with gh")
+    parser.add_argument("--track",action="store_true",
+                        help="Publicly claim a task/seed and update one GitHub comment with search progress")
     parser.add_argument("--wait",type=int,default=180,help="Seconds to wait for Pages after submission (0 to 600)")
     args = parser.parse_args()
     if not 1<=args.trials<=500000 or not 0<=args.wait<=600 or (args.submit and args.offline):

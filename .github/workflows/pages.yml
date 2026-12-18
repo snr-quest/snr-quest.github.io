@@ -28,17 +28,23 @@ jobs:
       - run: python3 -I test_board.py
       - run: python3 -I test_research.py
       - run: python3 -I test_agent.py
+      - run: python3 -I test_desk.py
       - run: |
           for file in *.js; do node --check "$file"; done
           node test_lab.cjs
           node test_research.cjs
+          node test_desk.cjs
       - name: Collect public submissions as data
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100&sort=created&direction=asc" > "$RUNNER_TEMP/inbox.json"
+          if ! gh api "repos/$GITHUB_REPOSITORY/issues/comments?sort=updated&direction=desc&per_page=100" > "$RUNNER_TEMP/activity.json"; then
+            echo "::warning::Activity snapshot unavailable. Publishing verified scores only."
+            echo '[]' > "$RUNNER_TEMP/activity.json"
+          fi
       - name: Verify submissions and render all boards
-        run: python3 -I board.py build --issues "$RUNNER_TEMP/inbox.json"
+        run: python3 -I board.py build --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

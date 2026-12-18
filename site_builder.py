@@ -9,6 +9,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import art
 from catalog import CATALOG
 from research import TASKS
+from desk import summarize
 
 ROOT = Path(__file__).resolve().parent
 PILOT = "pilot64-v1"
@@ -35,13 +36,17 @@ def fill(source, **values):
     return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], source)
 
 
-def render(site, body, data, task=None):
+def render(site, body, data, task=None, desk=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     write(site/"join.txt", fill(read("join.txt"), SELECT=task or "auto", REVISION=revision))
     data["join"] = f"https://wjc1207.github.io/snr-quest/{task+'/' if task else ''}join.txt"
     body = body.replace("@JOIN_URL@", data["join"])
-    if task:
+    if desk:
+        title, desc = "Agent desk", "Activity, research progress and verified contributor scores."
+        nav = '<a href="#contributors" data-en="Leaderboard">积分榜</a>'
+        theme, code = "desk", read("desk.js")
+    elif task:
         meta = CATALOG[task]
         title, desc = meta["title"][1], meta["short"][1]
         theme = meta["theme"] + " detail"
@@ -53,11 +58,12 @@ def render(site, body, data, task=None):
         nav = '<a href="#guideHome" data-en="How it works">如何参与</a>'
         theme, code = "catalog", read("home.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
-                BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css"),
-                THEME=theme, ROOT="../" if task else "", NAV=nav,
+                BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css"),
+                THEME=theme, ROOT="../" if task or desk else "", NAV=nav,
+                CONNECT="connect-src 'self' https://api.github.com; " if desk else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-        BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
-                METRICS=read(metrics) if task else "", APP=code)
+                BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
+                METRICS=read(metrics) if task else read("sessions.js") if desk else "", APP=code)
     write(site/"index.html", page)
 
 
@@ -108,7 +114,7 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def build_site(boards, site):
+def build_site(boards, site, comments=()):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -147,7 +153,11 @@ def build_site(boards, site):
             body = research_page(meta, task, base, target, sign)
         index.append(row)
         render(folder, body, data, task)
-    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json"}))
+    report = summarize(boards,comments)
+    write(site/"desk.json",encode(report))
+    (site/"desk").mkdir(exist_ok=True)
+    render(site/"desk",read("desk.html"),report,desk=True)
+    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json", "desk":"desk.json"}))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon,
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

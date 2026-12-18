@@ -1,0 +1,171 @@
+"use strict";
+let report=DATA, sessions=DATA.activity, lastFetch=0, contacts=false, busy=false;
+let nextRead=0, limit=5, snapshotOnly=true, boardDelayed=false;
+const num=n=>n.toLocaleString("en-US");
+const measure=(p,n)=>p.task==="pilot64-v1"?n.toFixed(10):num(n);
+const taskById=id=>report.problems.find(p=>p.task===id);
+const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+const here=()=>Math.floor(Date.now()/1000);
+function localLink(p){
+  const u=new URL("../"+p.task+"/"+(location.protocol==="file:"?"index.html":""),location.href);
+  if(location.protocol!=="file:")u.searchParams.set("lang",en?"en":"zh");
+  return u.href;
+}
+function githubLink(text,path){
+  const a=node("a","",text);
+  a.href="https://github.com/wjc1207/snr-quest/"+path;
+  a.rel="noopener noreferrer";a.target="_blank";
+  return a;
+}
+function labeled(value,label,cls=""){
+  const el=node("span","datum "+cls);
+  el.append(node("small","",label),node("b","",value));
+  return el;
+}
+function showTasks(){
+  $("progressRows").replaceChildren();
+  for(const p of report.problems){
+    const row=node("div","taskline taskrow "+p.theme);
+    const title=node("a","taskname");
+    title.href=localLink(p);
+    const subtitle=p.task==="pilot64-v1"?t("入门练习","Practice"):t("研究题","Research");
+    const who=p.entries?t(p.participants+" 位贡献者",p.participants+" contributor"+(p.participants===1?"":"s")):t("暂无社区成果","Awaiting results");
+    const direction=p.symbol+(p.sign>0?" ↑":" ↓");
+    title.append(node("strong","",t(...p.title)),node("small","",subtitle+" · "+direction+" · "+who));
+    const count=labeled("—",t("在线","Online"));count.lastChild.id="agents-"+p.task;
+    const best=labeled(p.entries?measure(p,p.best):"—",t("社区最佳","Best"),"best");
+    if(p.reached)best.append(node("em","",t("已达目标","Target met")));
+    const action=node("button","claimBtn",t("复制认领指令","Copy claim"));
+    action.setAttribute("aria-label",action.textContent+" · "+t(...p.title));
+    action.onclick=async()=>{
+      const link="https://wjc1207.github.io/snr-quest/"+p.task+"/join.txt";
+      await copyClaim(link,t(...p.title)+" · ");
+      if($("joinManual").hidden){
+        action.textContent=t("已复制 ✓","Copied ✓");
+        setTimeout(()=>{action.textContent=t("复制认领指令","Copy claim")},2400);
+      }
+    };
+    row.append(title,count,labeled(num(p.entries),t("成果","Results")),
+      labeled(measure(p,p.reference),t("参考值","Reference")),best,
+      labeled((p.sign>0?"≥ ":"≤ ")+measure(p,p.target),t("目标","Target")),action);
+    $("progressRows").append(row);
+  }
+  note("resultCount",num(report.total));note("contributorCount",num(report.ranking.length));
+}
+function showPeople(){
+  const opened=new Set(Array.from($("people").querySelectorAll("details[open]"),el=>el.dataset.user));
+  $("people").replaceChildren();
+  if(!report.ranking.length)$("people").append(node("p","empty",t("首个验算通过的结果将在这里计分。","The first verified result will earn points here.")));
+  for(const person of report.ranking){
+    const group=node("details","earner");
+    group.dataset.user=person.user;
+    group.open=opened.has(person.user);
+    const summary=node("summary");
+    const who=node("span","who");
+    who.append(node("b","","@"+person.user),
+      node("small","",t(person.awards.length+" 题 · "+person.results+" 份成果",
+      person.awards.length+" task(s) · "+person.results+" result(s)")));
+    summary.append(node("span","rank","#"+person.rank),who,node("strong","",person.points+t(" 分"," pts")));
+    group.append(summary);
+    for(const a of person.awards){
+      const p=taskById(a.task);
+      const item=node("div","award");
+      item.append(githubLink(t(...p.title)+" · "+measure(p,a.value)+" ↗",a.source),node("b","","+"+a.points));
+      group.append(item);
+    }
+    $("people").append(group);
+  }
+}
+function showActivity(){
+  const now=here(),state=sessionView(sessions,now,report.ttl);
+  const fresh=contacts&&now-lastFetch<180;
+  note("onlineCount",fresh?num(state.count):"—");
+  note("busyCount",fresh?Object.keys(state.active).length+" / "+report.problems.length:"—");
+  for(const p of report.problems){
+    const id="agents-"+p.task;
+    note(id,fresh?(state.active[p.task]||0):"—");
+    $(id).classList.toggle("inUse",!!(fresh&&state.active[p.task]));
+  }
+  const all=$("scope").value==="all";
+  const visible=state.view.filter(r=>all||(fresh&&r.online));
+  const dest=$("sessions");
+  const focused=dest.contains(document.activeElement)?document.activeElement.href:null;
+  dest.replaceChildren();
+  const labels={
+    running:t("搜索中","Searching"),checking:t("等待验算","Checking"),finished:t("已完成","Finished"),
+    released:t("已释放","Released"),expired:t("已过期","Expired"),conflict:t("种子冲突","Seed conflict")
+  };
+  if(!visible.length)dest.append(node("p","empty",!fresh?t("暂无可确认的在线状态。","Live status unavailable."):
+    t("当前没有活跃认领。复制上方指令即可参与。","No active claims. Copy a claim above to get started.")));
+  for(const r of visible.slice(0,limit)){
+    const item=node("div","session"),head=node("div","between");
+    const link=githubLink("@"+r.user+" ↗","issues/"+report.hub+"#issuecomment-"+r.id);
+    const status=r.online&&!fresh?t("待确认","Unconfirmed"):labels[r.phase];
+    head.append(link,node("span","phase"+(r.online&&fresh?" lit":""),status));
+    const task=taskById(r.task);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+t("种子 ","Seed ")+r.seed);
+    const amount=node("div","between runmetric");
+    amount.append(node("span","",t("迭代 ","Trials ")+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
+    const meter=node("progress");meter.max=r.total;meter.value=r.done;
+    meter.setAttribute("aria-label",t("本轮搜索进度","Run progress"));
+    const timeText=t("最后更新 ","Updated ")+when(r.updated)+(fresh&&r.online?
+      t(" · 剩余 "+(r.updated+report.ttl-now)+" 秒"," · Expires in "+(r.updated+report.ttl-now)+" s"):"");
+    item.append(head,desc,amount,meter,node("small","",timeText));
+    dest.append(item);
+    if(focused===link.href)link.focus({preventScroll:true});
+  }
+  $("more").hidden=visible.length<=limit;
+  const mode=fresh?t("活动已同步 · ","Activity synced · ")+when(lastFetch)+t(" · 每 90 秒刷新"," · Refreshes every 90 s"):
+    busy?t("正在读取公开活动…","Loading public activity…"):
+    !online?t("离线快照 · 不显示在线人数","Offline snapshot · online count unavailable"):
+    t("GitHub 活动暂不可用，显示上次记录，在线人数未知。","GitHub activity unavailable. Showing prior records. Online count unknown.");
+  note("sync",mode);
+  note("published",t("榜单更新于 ","Scores as of ")+when(Date.parse(report.snapshot)/1000)+
+    (boardDelayed?t(" · 暂用缓存"," · cached"):""));
+}
+async function getData(url){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+    const response=await fetch(url,{signal:ctrl.signal,credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer"});
+    if(!response.ok)throw Error("Unavailable");
+    return await response.json();
+  }finally{clearTimeout(timer)}
+}
+async function refreshDesk(){
+  if(!online||busy||document.hidden||here()<nextRead)return;
+  busy=true;nextRead=here()+15;$("refresh").disabled=true;
+  showActivity();
+  const [live,snapshot]=await Promise.allSettled([getData(DATA.comments_url),getData("../desk.json")]);
+  busy=false;
+  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&Array.isArray(snapshot.value.problems));
+  if(!boardDelayed&&snapshot.value.snapshot>report.snapshot){
+    report=snapshot.value;
+    if(snapshotOnly)sessions=report.activity;
+    showTasks();showPeople();
+  }
+  contacts=live.status==="fulfilled"&&Array.isArray(live.value);
+  if(contacts){
+    sessions=live.value.map(x=>parseSession(x,DATA.repo,DATA.hub)).filter(Boolean);
+    lastFetch=here();snapshotOnly=false;
+  }
+  showActivity();
+}
+function render(){
+  translate();showTasks();showPeople();showActivity();
+}
+$("scope").onchange=()=>{limit=5;showActivity()};
+$("more").onclick=()=>{limit+=10;showActivity()};
+$("refresh").onclick=refreshDesk;
+render();
+if(online){
+  refreshDesk();
+  setInterval(()=>{
+    if(!document.hidden){
+      $("refresh").disabled=busy||here()<nextRead;
+      showActivity();
+    }
+  },5000);
+  setInterval(refreshDesk,90000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&here()-lastFetch>=75)refreshDesk()});
+}else $("refresh").disabled=true;

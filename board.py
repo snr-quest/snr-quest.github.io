@@ -174,7 +174,7 @@ def check_pr(proposed):
     print("Validated data:", json.dumps(candidate, ensure_ascii=True))
 
 
-def build(inbox=None):
+def build(inbox=None, comments=None):
     issues = []
     if inbox:
         pages = json.loads(inbox.read_bytes())
@@ -188,7 +188,7 @@ def build(inbox=None):
     for task, reference in {**REFERENCES, PILOT: BASE}.items():
         boards[task] = dict(task=task, baseline=reference, repo=repo,
                             entries=[e for e in entries if e["task"] == task])
-    build_site(boards, ROOT / "_site")
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [])
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")
@@ -197,13 +197,15 @@ def build(inbox=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("build").add_argument("--issues", type=Path)
+    generate = commands.add_parser("build")
+    generate.add_argument("--issues", type=Path)
+    generate.add_argument("--comments", type=Path)
     commands.add_parser("check").add_argument("proposed", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "check":
             check_pr(args.proposed)
         else:
-            build(args.issues)
+            build(args.issues,args.comments)
     except (OSError, ValueError, RecursionError, subprocess.CalledProcessError) as error:
         raise SystemExit("Check failed: " + str(error)) from None
