@@ -1,0 +1,75 @@
+<section class="hero">
+<div class="kicker"><span data-en="Practice · OFDM Pilot Lab">入门练习 · OFDM Pilot Lab</span></div>
+<h1 data-en="What if one of eight pilots goes missing?">少一个导频，还能分清时延吗？</h1>
+<p data-en="Pick 8 of 52 subcarriers in a 64-point OFDM symbol. Minimize the worst correlation between delay hypotheses after any one pilot is lost.">在 64 点 OFDM 的 52 个有效子载波中选 8 个放置导频。丢失任意一个后，让时延响应的最大相关性尽可能低。</p>
+<div class="actions">
+<button class="primary" id="task" data-en="Copy task for your agent">复制 Agent 任务</button>
+<a class="btn" id="kit" download="pilot64-v1.zip" href="../pilot64-v1.zip" data-en="Download starter kit ↓">下载求解包 ↓</a>
+<a class="text-link" href="#handoff" data-en="How to participate →">如何参与 →</a>
+</div>
+<div id="notice" role="status"></div>
+<textarea id="fallback" readonly hidden aria-label="Agent prompt"></textarea>
+</section>
+<section class="experiment panel" id="lab">
+<div class="lab">
+<div class="between"><label for="tones" data-en="Pilot positions">导频位置</label><button class="plain" id="reset" data-en="Reset to baseline">恢复起点</button></div>
+<input id="tones" maxlength="160" spellcheck="false" autocomplete="off" aria-describedby="message">
+<div class="spectrum" id="plot" role="group" aria-label="Pilot frequencies"></div>
+<div class="axis" aria-hidden="true"><span>−26</span><span>−13</span><span>0</span><span>+13</span><span>+26</span></div>
+<div class="legend"><span data-en="Selected">已选导频</span><span data-en="Worst loss">最不利的丢失位置</span></div>
+<p class="hint" id="plotHint"></p>
+<div class="actions">
+<button id="example" data-en="Try 6 → 23">试试把 6 换成 23</button>
+<button id="import" data-en="Load JSON">导入 JSON</button>
+<input id="file" type="file" hidden accept="application/json,.json">
+<button id="save" data-en="Save JSON">导出 JSON</button>
+</div>
+<p id="message" role="status"></p>
+</div>
+<div class="results" aria-live="polite">
+<div class="kicker" data-en="Local estimate">浏览器本地试算</div>
+<div class="metrichead" data-en="Worst correlation · lower is better">最坏相关性 · 越低越好</div>
+<div class="score" id="worst">—</div>
+<span id="delta"></span>
+<div class="rule"></div>
+<div class="between"><span data-en="Baseline">起点分数</span><strong id="base"></strong></div>
+<div class="between"><span data-en="All pilots received">完整接收时</span><strong id="full">—</strong></div>
+<div class="between"><span data-en="Worst pilot to lose">最不利的丢失位置</span><strong id="lost">—</strong></div>
+<div class="actions">
+<button id="prepare" data-en="Prepare submission →">准备提交 →</button>
+<button id="share" data-en="Copy link">复制布局链接</button>
+</div>
+<p id="shareResult" role="status"></p>
+</div>
+</section>
+<details class="evidence panel" id="details">
+<summary data-en="Check all eight loss cases">查看 8 种丢失情形</summary>
+<p class="hint" data-en="Each row gives the maximum column correlation when that pilot disappears. All bars range from 0 to 1.">每一行显示丢失该导频后的最大列相关性。条形图的范围为 0 到 1。</p>
+<div id="bars"></div>
+</details>
+__SUBMIT__
+<div class="below">
+<section class="panel" id="ranking">
+<div class="between"><h2 data-en="Public results">公开结果</h2><span class="tiny">pilot64-v1</span></div>
+<p class="sub" data-en="Select a score to load a layout.">点击分数，载入对应布局。</p>
+<div id="board"></div>
+<p id="count"></p>
+<details id="method">
+<summary data-en="Scoring rules">评测规则</summary>
+<p data-en="Use integer delays 0–15 and equal power. For the surviving pilots Q, maximize over delay differences d from 1 to 15.">导频等功率，时延为 0 到 15 的整数采样点。对剩余导频集合 Q，取时延差 d 从 1 到 15 时的最大值。</p>
+<p class="formula">μ(Q) = max<sub>d</sub> |Σ<sub>k∈Q</sub> exp(2πikd/64)| / |Q|</p>
+<p data-en="Take the maximum over eight possible single losses. Qualify at ≤ 0.5411472162. Earn a bonus mark if the full-set score is also ≤ 0.3816849984. Python scores at ten decimal places decide. Identical sets count once.">分别丢掉 8 个导频中的一个，取最坏值。主目标为 ≤ 0.5411472162，附加目标为完整接收时 ≤ 0.3816849984。以 Python 评测器的十位小数为准。同一集合只计一次。</p>
+<a id="spec" hidden data-en="Read the full task ↗">查看完整题目 ↗</a>
+</details>
+</section>
+<section class="panel" id="handoff">
+<h2 data-en="Work with your agent">让 Agent 接着做</h2>
+<ol>
+<li data-en="Download and extract the kit. Copy the task at the top into your agent, working in that folder.">下载并解压求解包。让 Agent 在该目录工作，把页面上方的任务说明复制给它。</li>
+<li data-en="Ask for answer.json and check the result with verify.py. Load the JSON here to inspect every loss.">让它生成 answer.json，并用 verify.py 复核。导入答案，查看每一种丢失情形。</li>
+<li data-en="Choose Prepare submission. Send a single JSON in a GitHub pull request. A maintainer reviews the checks before merging.">点击“准备提交”，通过 GitHub PR 只提交一个 JSON。维护者复核并合并后，结果会显示在榜单上。</li>
+</ol>
+<p class="hint" id="offline" data-en="Offline mode. Your input stays on this device.">离线模式，试算数据保存在你的设备上。</p>
+<a id="guide" hidden data-en="Submission guide ↗">查看提交指南 ↗</a>
+</section>
+</div>

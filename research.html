@@ -1,0 +1,74 @@
+<section class="hero">
+<div class="kicker">__NUMBER__ &nbsp; / &nbsp; __TOPIC__</div>
+<h1>__NAME__</h1>
+<p>__INTRO__</p>
+<div class="actions">
+<button class="primary" id="task" data-en="Copy task for your agent">复制 Agent 任务</button>
+<a class="btn" id="kit" href="../__TASK__.zip" download data-en="Download starter kit ↓">下载求解包 ↓</a>
+<a class="text-link" href="#handoff" data-en="How to participate →">如何参与 →</a>
+</div>
+<div id="notice" role="status"></div>
+<textarea id="fallback" readonly hidden aria-label="Agent prompt"></textarea>
+</section>
+<section class="experiment panel" id="lab">
+<div class="lab">
+<div class="between"><label for="candidate">__EDITOR__</label><button class="plain" id="reset" data-en="Reset to reference">恢复参考解</button></div>
+<textarea id="candidate" class="mono" maxlength="8192" spellcheck="false" autocomplete="off" aria-describedby="message"></textarea>
+<div class="actions">
+<button id="example">__TRIAL__</button>
+<button id="import" data-en="Import JSON">导入 JSON</button>
+<input id="file" type="file" hidden accept="application/json,.json">
+<button id="save" data-en="Save JSON">导出 JSON</button>
+</div>
+<p id="importNote" role="alert" class="bad"></p>
+<div id="inspect">
+<div class="between"><b id="plotTitle"></b><span id="range" class="tiny"></span></div>
+<div id="picture"></div>
+<div class="hint" id="readout"></div>
+</div>
+<p id="message" role="status"></p>
+</div>
+<div class="results" aria-live="polite">
+<div class="kicker" data-en="Local verification">浏览器本地验算</div>
+<div class="metrichead">__METRIC__ · __ORDER__</div>
+<div class="score" id="value">—</div>
+<span id="delta"></span>
+<div class="rule"></div>
+<div class="between"><span data-en="Reference">固定参考值</span><strong>__BASE__</strong></div>
+<div class="between"><span data-en="Research target">研究目标</span><strong>__TARGET__</strong></div>
+<div class="between"><span id="labelA"></span><strong id="metricA"></strong></div>
+<div class="between"><span id="labelB"></span><strong id="metricB"></strong></div>
+<div class="actions">
+<button id="prepare" data-en="Prepare submission →">准备提交 →</button>
+<button id="share" data-en="Copy link">复制候选链接</button>
+</div>
+<p id="shareResult" role="status"></p>
+</div>
+</section>
+__SUBMIT__
+<div class="below">
+<section class="panel" id="ranking">
+<div class="between"><h2 data-en="Public results">公开结果</h2><span class="tiny">__TASK__</span></div>
+<p class="sub" data-en="Select a score to load the data. The reference is unranked.">点击分数载入数据。参考解不计名次。</p>
+<div id="board"></div>
+<p id="count"></p>
+<details id="method">
+<summary data-en="Scoring rules and sources">评测规则与来源</summary>
+<p>__RULE__</p><p class="formula">__FORMULA__</p>
+<p><span data-en="Equivalent entries count once.">下列等价变换只计一次。</span> __EQUIV__</p>
+<p data-en="Fixed on 18 Dec 2026. Passing these checks establishes a construction. Novelty and optimality require separate review.">参考值固定于 2026 年 12 月 18 日。验算通过说明构造可行。首创性和全局最优性需要另外核实。</p>
+<div class="sources">__SOURCES__</div>
+<a id="spec" hidden data-en="Read the full task ↗">查看完整题目 ↗</a>
+</details>
+</section>
+<section class="panel" id="handoff">
+<h2 data-en="Work with your agent">交给你的 Agent</h2>
+<ol>
+<li data-en="Extract the starter kit. Copy the task above into your agent in that directory.">解压求解包，复制上方任务，让 Agent 在该目录中搜索。</li>
+<li data-en="Save answer.json. Run python -I research.py answer.json locally, then import it here.">生成 answer.json，用 python -I research.py answer.json 复核，再导入本站。</li>
+<li data-en="Submit one distinct candidate that matches or beats the reference via a GitHub pull request. A maintainer reviews the checks before merging.">达到或超过参考值的非等价构造可以提交。通过 GitHub PR 只提交一个 JSON，维护者复核并合并后上榜。</li>
+</ol>
+<p class="hint" id="offline" data-en="Offline mode. Input stays on your device.">离线模式，输入留在你的设备上。</p>
+<a id="guide" hidden data-en="Submission guide ↗">查看提交指南 ↗</a>
+</section>
+</div>

@@ -1,4 +1,4 @@
-"""Offline build and PR checks for the pilot64-v1 public benchmark."""
+"""Offline build and data-only PR checks for the SNR Quest catalog."""
 import argparse
 from decimal import Decimal
 import json
@@ -7,11 +7,20 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from score import load_submission, read_object, score
+from verify import verify
+import research
+
+PILOT = 'pilot64-v1'
+REFERENCES = {task: research.evaluate(load_submission(ROOT / 'problems' / task / 'reference.json'))
+              for task in research.TASKS}
+for task, ref in REFERENCES.items():
+    _, metric, _, value, _ = research.TASKS[task]
+    if ref['task'] != task or ref[metric] != value:
+        raise ValueError('Reference does not match ' + task)
 
 BASE = score(load_submission(ROOT / "start64.json"))
 EPS = Decimal("0.000001")
@@ -23,9 +32,21 @@ def check_entry(name, obj, author=None):
     match = NAME.fullmatch(name)
     if not match or (author is not None and author.lower() != match[1]):
         raise ValueError("Use submissions/<your-lowercase-GitHub-login>_<short-tag>.json")
+    if type(obj) is not dict or type(obj.get("task")) is not str:
+        raise ValueError("Missing task identifier")
+    if obj["task"] in REFERENCES:
+        if name == DEMO:
+            raise ValueError("Reserved project example filename")
+        entry = research.evaluate(obj)
+        if not entry["meets_reference"]:
+            raise ValueError("Practice only. Match or beat the fixed reference to submit.")
+        if research.canonical(entry) == research.canonical(REFERENCES[entry["task"]]):
+            raise ValueError("Equivalent to the published reference.")
+        return dict(entry, user=match[1], file=name, example=False)
+    if obj["task"] != PILOT:
+        raise ValueError("Unknown task version")
     entry = score(obj)
-    if entry["task"] != "pilot64-v1":
-        raise ValueError("This board accepts pilot64-v1 only")
+    verify(obj)
     if Decimal(str(entry["mu_worst"])) > Decimal(str(BASE["mu_worst"])) - EPS:
         raise ValueError("Try again locally. Required mu_worst <= 0.5411472162")
     entry["bonus"] = Decimal(str(entry["mu_full"])) <= Decimal(str(BASE["mu_full"])) + EPS
@@ -36,15 +57,25 @@ def check_entry(name, obj, author=None):
     return entry
 
 
+def rank_key(row):
+    task = row["task"]
+    if task == PILOT:
+        return task, row["mu_worst"], row["mu_full"], row["file"]
+    _, metric, sign, _, _ = research.TASKS[task]
+    return task, -sign*row[metric], row["file"]
+
+
 def leaderboard(entries):
     seen = set()
-    rows = []
-    for item in sorted(entries, key=lambda x: (x["mu_worst"], x["mu_full"], x["file"])):
-        key = tuple(item["pilots"])
+    rows = sorted(entries, key=rank_key)
+    for row in rows:
+        if row["task"] == PILOT:
+            key = PILOT, tuple(row["pilots"])
+        else:
+            key = research.canonical(row)
         if key in seen:
-            raise ValueError("This set of pilots is already on the board")
+            raise ValueError("Equivalent candidate already on this board")
         seen.add(key)
-        rows.append(item)
     return rows
 
 
@@ -96,32 +127,13 @@ def build():
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     if repo and not re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+", repo):
         raise ValueError("Invalid GitHub owner/repository")
-    data = {"baseline": BASE, "entries": entries, "repo": repo, "task": BASE["task"]}
-    encoded = json.dumps(data, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
-    template = (ROOT / "template.html").read_text(encoding="utf-8")
-    for marker, replacement in (
-        ("__BOARD_DATA__", encoded),
-        ("__CSS__", (ROOT / "lab.css").read_text(encoding="utf-8")),
-        ("__METRICS__", (ROOT / "metrics.js").read_text(encoding="utf-8")),
-        ("__APP__", (ROOT / "lab.js").read_text(encoding="utf-8")),
-    ):
-        if template.count(marker) != 1:
-            raise ValueError("Missing template marker " + marker)
-        template = template.replace(marker, replacement)
-    site = ROOT / "_site"
-    site.mkdir(exist_ok=True)
-    (site / "index.html").write_text(template, encoding="utf-8", newline="\n")
-    (site / "board.json").write_text(encoded + "\n", encoding="utf-8", newline="\n")
-    top = entries[0] if entries else BASE
-    starter = {key: top[key] for key in ("task", "pilots")}
-    files = {name: (ROOT / name).read_bytes() for name in
-             ("score.py", "start64.json", "TASK.md", "verify.py")}
-    files["best.json"] = (json.dumps(starter) + "\n").encode("ascii")
-    files["board.json"] = (encoded + "\n").encode("ascii")
-    with ZipFile(site / "pilot64-v1.zip", "w") as kit:
-        for name, contents in files.items():
-            kit.writestr(ZipInfo(name), contents, compress_type=ZIP_DEFLATED)
-    print("Built _site/index.html for", len(entries), "accepted layouts.")
+    from site_builder import build_site
+    boards = {}
+    for task, reference in {**REFERENCES, PILOT: BASE}.items():
+        boards[task] = dict(task=task, baseline=reference, repo=repo,
+                            entries=[e for e in entries if e["task"] == task])
+    build_site(boards, ROOT / "_site")
+    print("Built", len(boards), "labs and", len(entries), "accepted entries.")
 
 
 if __name__ == "__main__":

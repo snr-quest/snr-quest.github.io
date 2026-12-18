@@ -1,0 +1,148 @@
+"""Render static, relocatable pages and deterministic offline kits."""
+from html import escape
+import json
+from pathlib import Path
+import re
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+import art
+from catalog import CATALOG
+from research import TASKS
+
+ROOT = Path(__file__).resolve().parent
+PILOT = "pilot64-v1"
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
+
+
+def write(path, text):
+    path.write_text(text.rstrip()+"\n", encoding="utf-8", newline="\n")
+
+
+def pair(strings):
+    zh, en = map(escape, strings)
+    return f'<span data-en="{en}">{zh}</span>'
+
+
+def fill(source, **values):
+    return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], source)
+
+
+def render(site, body, data, task=None):
+    repo = data["repo"]
+    if task:
+        meta = CATALOG[task]
+        title, desc = meta["title"][1], meta["short"][1]
+        theme = meta["theme"] + " detail"
+        nav = '<a href="#ranking" data-en="Results">公开结果</a><a href="#method" data-en="Rules">评测规则</a>'
+        metrics, app = ("metrics.js", "lab.js") if task == PILOT else ("checks.js", "research.js")
+        code = read("submit.js")+"\n"+read(app)
+    else:
+        title, desc = "Open problems", "Research challenges in communications and signal processing for people and AI agents."
+        nav = '<a href="#guideHome" data-en="How it works">如何参与</a>'
+        theme, code = "catalog", read("home.js")
+    page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
+                BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css"),
+                THEME=theme, ROOT="../" if task else "", NAV=nav,
+                GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
+                BOARD_DATA=encode(data), COMMON=read("common.js"),
+                METRICS=read(metrics) if task else "", APP=code)
+    write(site/"index.html", page)
+
+
+def research_page(meta, task, base, target, sign):
+    fields = {k.upper(): pair(meta[k]) for k in ("metric","topic","intro","editor","trial","rule","equiv")}
+    sources = "".join(f'<a target="_blank" rel="noreferrer" href="{escape(url)}">{escape(label)} ↗</a>'
+                      for label,url in meta["sources"])
+    return fill(read("research.html"), **fields, TASK=task, NUMBER=meta["number"],
+                NAME=pair(meta["title"]), FORMULA=escape(meta["formula"]), BASE=base, TARGET=target,
+                SUBMIT=read("submit.html"), SOURCES=sources,
+                ORDER=pair(["越大越好","higher is better"] if sign>0 else ["越小越好","lower is better"]))
+
+
+def card(meta, task, base, target, picture, total):
+    tag = pair([f"{total} 个社区结果",f"{total} community results"]) if total else ""
+    return f"""
+    <a class="challenge panel {meta['theme']}" href="{task}/index.html">
+      <div class="fig">{picture}</div>
+      <div class="content">
+        <div class="between"><div class="tag">{meta['number']} &nbsp; / &nbsp; {pair(meta['topic'])}</div>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <h3>{pair(meta['title'])}</h3>
+        <p>{pair(meta['short'])}</p>
+        <div class="target"><div>{pair(["参考值","Reference"])}<b>{base}</b></div>
+          <span aria-hidden="true">→</span>
+          <div>{pair(["研究目标","Target"])}<b>{target}</b></div>
+        </div>{tag}
+      </div>
+    </a>"""
+
+
+def kit(site, task, board):
+    field = CATALOG[task]["field"]
+    base = board["baseline"]
+    best = board["entries"][0] if board["entries"] else base
+    if task == PILOT:
+        files = {name: read(name) for name in ("TASK.md", "verify.py", "score.py", "start64.json")}
+    else:
+        folder = Path("problems") / task
+        files = {"TASK.md": read(folder/"TASK.md"), "reference.json": read(folder/"reference.json"),
+                 "research.py": read("research.py")}
+        if (ROOT/folder/"practice.json").is_file():
+            files["practice.json"] = read(folder/"practice.json")
+    files["best.json"] = encode({"task":task, field:best[field]})+"\n"
+    files["board.json"] = encode(board)+"\n"
+    with ZipFile(site/(task+".zip"), "w") as z:
+        for filename, data in files.items():
+            z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
+
+
+def build_site(boards, site):
+    site.mkdir(exist_ok=True)
+    if set(boards) != set(CATALOG):
+        raise ValueError("Mismatched catalog and boards")
+    repo = boards[PILOT]["repo"]
+    cards, index = [], []
+    for task, meta in CATALOG.items():
+        folder = site/task
+        folder.mkdir(exist_ok=True)
+        board = boards[task]
+        write(folder/"board.json", encode(board))
+        kit(site, task, board)
+        field = meta["field"]
+        baseline = board["baseline"]
+        picture = art.figure(field,baseline[field])
+        count = sum(not r["example"] for r in board["entries"])
+        data = board.copy()
+        row = dict(task=task, title=meta["title"], field=field, page=task+"/",
+                   board=task+"/board.json", kit=task+".zip", community_entries=count)
+        if task == PILOT:
+            body = fill(read("pilot.html"), SUBMIT=read("submit.html"))
+            write(site/"board.json", encode(board))  # Original OFDM endpoint
+            row.update(kind="practice", metric="mu_worst", direction="min",
+                       reference=baseline["mu_worst"], target=0.5411472162)
+            icon = picture
+        else:
+            _, metric, sign, reference, goal = TASKS[task]
+            base = f"{reference:,}"
+            target = ("≥ " if sign>0 else "≤ ")+f"{goal:,}"
+            row.update(kind="research", metric=metric, direction="max" if sign>0 else "min",
+                       reference=reference, target=goal, sources=meta["sources"])
+            data.update(field=field, metric=metric, sign=sign, target=goal,
+                        intro=meta["intro"], equiv=meta["equiv"])
+            if field=="marks":
+                data["practice"] = json.loads(read(f"problems/{task}/practice.json"))[field]
+            cards.append(card(meta,task,base,target,picture,count))
+            body = research_page(meta, task, base, target, sign)
+        index.append(row)
+        render(folder, body, data, task)
+    write(site/"problems.json", encode({"repo":repo, "problems":index}))
+    home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon,
+                PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
+    render(site,home,dict(repo=repo))

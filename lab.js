@@ -1,23 +1,8 @@
 "use strict";
-const $ = id=>document.getElementById(id);
-const fmt = x=>x.toFixed(10);
-const initial = DATA.baseline;
-const repoURL = DATA.repo ? "https://github.com/"+DATA.repo : "";
-const online = Boolean(repoURL) && location.protocol!=="file:";
-const best = DATA.entries[0] || initial;
-let en = !/^zh/i.test(navigator.language);
-let current = null, move = null, ready = false;
-const t = (zh,english)=>en ? english : zh;
-function node(tag, name, label=null) {
-  const el=document.createElement(tag);
-  if(name) el.className=name;
-  if(label!==null) el.textContent=label;
-  return el;
-}
-function note(id, text, bad=false) {
-  $(id).textContent=text;
-  $(id).classList.toggle("bad",bad);
-}
+const initial=DATA.baseline;
+const best=DATA.entries[0]||initial;
+let current=null, move=null, ready=false;
+function submissionTag(){return current.map(k=>(k+26).toString(36).padStart(2,"0")).join("")}
 function plot(p,lost) {
   $("plot").replaceChildren();
   const hint=t("先点一根彩色导频，再点空位移动。也可以直接改数字。",
@@ -92,20 +77,6 @@ function refresh(){
   }
   updateForm();
 }
-function updateForm(){
-  $("form").hidden=!ready;
-  note("eligibility",$("message").textContent);
-  $("answer").value=ready?answer():"";
-  const name=$("login").value.trim().toLowerCase();
-  const ok=/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/.test(name)&&!name.includes("--");
-  const tag=current?current.map(k=>(k+26).toString(36).padStart(2,"0")).join(""):"";
-  const file=name+"_"+tag+".json";
-  note("fileName",ok?"submissions/"+file:t("输入 GitHub 用户名生成文件名。","Enter your GitHub username to generate the filename."));
-  $("newFile").hidden=!ok||!ready||!repoURL;
-  if(ok && ready && repoURL){
-    $("newFile").href=repoURL+"/new/main/submissions?filename="+encodeURIComponent(file);
-  }else $("newFile").removeAttribute("href");
-}
 function renderBoard(){
   $("board").replaceChildren();
   let rank=0;
@@ -126,12 +97,7 @@ function renderBoard(){
                     t("等待首个社区提交。项目示例不计名次。","Waiting for the first community entry. Examples are unranked."));
 }
 function render(){
-  document.documentElement.lang=en?"en":"zh-CN";
-  document.querySelectorAll("[data-en]").forEach(el=>{
-    if(!el.dataset.zh)el.dataset.zh=el.textContent;
-    el.textContent=t(el.dataset.zh,el.dataset.en);
-  });
-  $("lang").textContent=t("English","中文");
+  translate();
   $("plot").setAttribute("aria-label",t("导频频谱","Pilot spectrum"));
   renderBoard();refresh();
 }
@@ -145,36 +111,9 @@ function agentTask(){
     "Work in the extracted pilot64-v1 kit. Read TASK.md. Recompute the references with python score.py start64.json best.json. Current selection "+seed+". Best published score "+threshold+" at "+bestSet+". Pick eight distinct nonzero integers in [-26,26]. For each retained set Q compute the maximum over d=1..15 of |sum over k in Q of exp(2*pi*i*k*d/64)| / |Q|. Minimize the worst value after any one loss. Target <= 0.5411472162 and aim to beat the best score while keeping full-set coherence <= 0.3816849984. Exclude repeats listed in board.json. Search locally. Describe the method, unique candidate count and limitations. Save just task and pilots in answer.json, then run python score.py answer.json and python verify.py answer.json. Report both scores and the worst missing pilot. If there is no improvement, say so. Do not modify the scorer, access the network or submit anything."
   );
 }
-async function copyValue(value,id,success){
-  try{
-    await navigator.clipboard.writeText(value);
-    $("fallback").hidden=true;
-    note(id,success);
-  }catch{
-    const field=id==="copyResult"?$("answer"):$("fallback");
-    field.value=value; field.hidden=false; field.focus();field.select();
-    note(field===$("answer")?id:"notice",t("内容已选中，请手动复制。","Text selected. Please copy manually."));
-  }
-}
-$("task").onclick=()=>copyValue(agentTask(),"notice",t("已复制任务。请将求解包解压后交给 Agent。","Task copied. Give your agent the extracted kit."));
 $("tones").oninput=refresh;
 $("example").onclick=()=>setPilots(initial.pilots.map(x=>x===6?23:x));
 $("reset").onclick=()=>setPilots(initial.pilots);
-$("lang").onclick=()=>{en=!en;render()};
-$("login").oninput=updateForm;
-$("newFile").target="_blank";
-$("newFile").rel="noopener noreferrer";
-$("prepare").onclick=()=>{
-  $("submit").hidden=false;
-  updateForm();
-  $("submit").scrollIntoView({block:"nearest"});
-  if(ready)$("login").focus({preventScroll:true});
-};
-$("hideForm").onclick=()=>{$("submit").hidden=true;$("prepare").focus()};
-$("copyAnswer").onclick=()=>{
-  if(ready)copyValue(answer(),"copyResult",t("答案已复制。请粘贴到新文件中。","Copied. Paste into the new file."));
-};
-$("import").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
   const file=e.target.files[0];e.target.value="";
   if(!file)return;
@@ -186,12 +125,6 @@ $("file").onchange=async e=>{
   }catch{
     note("message",t("导入失败。请检查版本、8 个互异位置及 4096 字节限制。原布局未变。","Invalid file. Check the version, eight distinct pilots and 4096-byte limit. The prior layout is unchanged."),true);
   }
-};
-$("save").onclick=()=>{
-  if(!current)return;
-  const blob=new Blob([answer()+"\n"],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="answer.json";
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $("share").onclick=()=>{
   if(!current)return;
@@ -207,15 +140,6 @@ function loadHash(){
   if(location.hash==="#method")$("method").open=true;
 }
 window.addEventListener("hashchange",loadHash);
-document.querySelector('a[href="#method"]').onclick=()=>{$("method").open=true};
-if(repoURL){
-  for(const [id,suffix] of [["guide","#contribute"],["source",""],["spec","/blob/main/TASK.md"]]){
-    $(id).hidden=false;$(id).href=repoURL+suffix;
-  }
-}
-$("offline").hidden=online;
-$("share").hidden=location.protocol==="file:";
-if(location.protocol==="file:")$("kit").hidden=true;
 $("tones").value=initial.pilots.join(", ");
 render();
 loadHash();
