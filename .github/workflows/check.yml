@@ -1,0 +1,36 @@
+name: Check benchmark data
+"on":
+  pull_request:
+    branches: [main]
+    paths: ["submissions/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the base version of the scoring tool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - name: Get the merge commit and its parents in a separate directory
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: proposed
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Test the base scorer and verify one data contribution
+        env:
+          PR_LOGIN: ${{ github.event.pull_request.user.login }}
+        run: |
+          python3 -I trusted/test_board.py
+          python3 -I trusted/board.py check proposed
