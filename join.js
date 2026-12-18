@@ -6,15 +6,28 @@ function joinPrompt(link){
 }
 async function copyClaim(link,label=""){
   const message=joinPrompt(link);
+  const box=$("joinManual");
+  const reveal=()=>{
+    box.hidden=false;
+    box.focus();
+    box.select();
+  };
+  box.value=message;
   try{
     await navigator.clipboard.writeText(message);
-    $("joinManual").hidden=true;
-    note("joinFeedback",label+t("已复制。发给 Agent 后即可开始。","Copied. Send this to your agent."));
   }catch{
-    const box=$("joinManual");
-    box.value=message;box.hidden=false;box.focus();box.select();
+    reveal();
     note("joinFeedback",t("任务已选中，请手动复制。","Prompt selected. Copy it manually."));
+    return false;
   }
+  box.hidden=true;
+  note("joinFeedback",label+t("已复制。发给 Agent 后即可开始。","Copied. Send this to your agent."));
+  const preview=node("button","reviewPrompt",t("查看指令","View prompt"));
+  preview.type="button";
+  preview.setAttribute("aria-controls","joinManual");
+  preview.onclick=reveal;
+  $("joinFeedback").append(preview);
+  return true;
 }
 $("joinCopy").onclick=()=>copyClaim(joinLink.href);
 function addReceipt(person,entry){

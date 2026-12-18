@@ -12,6 +12,8 @@ const requested=new URLSearchParams(location.search).get("lang");
 if(["en","zh"].includes(requested))en=requested==="en";
 function switchLanguage(){
   en=!en;
+  $("joinManual").hidden=true;
+  note("joinFeedback","");
   try{localStorage.setItem("snr-quest-lang",en?"en":"zh")}catch{}
   if(requested&&location.protocol!=="file:"){
     const u=new URL(location.href);u.searchParams.delete("lang");history.replaceState(null,"",u);

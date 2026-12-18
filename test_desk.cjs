@@ -24,4 +24,28 @@ assert.equal(view.find(r=>r.id===22).phase,"conflict");
 assert.equal(view.find(r=>r.id===3).phase,"expired");
 assert.equal(sessionView([run],now+299,300).count,1);
 assert.equal(sessionView([run],now+300,300).count,0);
-console.log("Desk checks passed");
+async function checkCopy(){
+  const url="https://wjc1207.github.io/snr-quest/labs451-v1/join.txt";
+  let copied,preview,selected;
+  const clipboard={async writeText(value){copied=value}};
+  const box={focus(){},select(){selected=this.value}};
+  const elements={joinCopy:{},joinLink:{href:url},joinManual:box,
+    joinFeedback:{append(button){preview=button}}};
+  const context={navigator:{clipboard},$:id=>elements[id],t:zh=>zh,
+    note(){},node(){return {setAttribute(){}}}};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync("join.js","utf8"),context);
+  assert.equal(await elements.joinCopy.onclick(),true);
+  assert.ok(copied.includes(url)&&copied.includes("--track --submit")&&copied.includes("#3"));
+  assert.equal(box.hidden,true);
+  preview.onclick();
+  assert.equal(box.hidden,false);
+  assert.equal(selected,copied);
+  clipboard.writeText=async()=>{throw new Error("Clipboard unavailable")};
+  selected="";
+  assert.equal(await elements.joinCopy.onclick(),false);
+  assert.equal(selected,copied);
+}
+checkCopy().then(()=>console.log("Desk and prompt checks passed")).catch(error=>{
+  console.error(error);
+  process.exitCode=1;
+});

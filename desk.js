@@ -39,8 +39,7 @@ function showTasks(){
     action.setAttribute("aria-label",action.textContent+" · "+t(...p.title));
     action.onclick=async()=>{
       const link="https://wjc1207.github.io/snr-quest/"+p.task+"/join.txt";
-      await copyClaim(link,t(...p.title)+" · ");
-      if($("joinManual").hidden){
+      if(await copyClaim(link,t(...p.title)+" · ")){
         action.textContent=t("已复制 ✓","Copied ✓");
         setTimeout(()=>{action.textContent=t("复制认领指令","Copy claim")},2400);
       }

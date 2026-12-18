@@ -125,6 +125,7 @@ footer{border-top:1px solid var(--line)}
 #joinFeedback{font-size:13px;color:var(--sea)}
 #joinFeedback:not(:empty){margin-top:6px}
 .receipt{display:block;font-size:12px}
-#joinManual{height:100px;font-size:14px;max-width:570px}
+#joinManual{height:166px;font-size:14px;max-width:650px}
+#joinFeedback .reviewPrompt{padding:2px 6px;background:none;border:none;font-size:13px;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
 .detail .hero .actions{gap:12px}
 @media(max-width:570px){.detail .hero .actions{gap:9px}.intro .join-note,.hero .join-note{font-size:12px}.intro .join-actions{margin-top:12px}}
