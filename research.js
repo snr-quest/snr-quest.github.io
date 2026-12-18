@@ -137,6 +137,7 @@ function render(){
   for(const [i,row] of [...entries,baseline].entries()){
     if(i===0||row[metric]!==entries[i-1][metric])rank=i+1;
     const box=node("div","row"),person=node("span","person",row.user?"@"+row.user:t("公开参考解","Published reference"));
+    addReceipt(person,row);
     if(row.beats_reference)person.append(node("small","",t("超过参考值","Beats reference")));
     const button=node("button","",format(row[metric]));
     button.onclick=()=>{setCandidate(row[field]);$("lab").scrollIntoView()};

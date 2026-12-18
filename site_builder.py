@@ -1,6 +1,7 @@
 """Render static, relocatable pages and deterministic offline kits."""
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -36,6 +37,10 @@ def fill(source, **values):
 
 def render(site, body, data, task=None):
     repo = data["repo"]
+    revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
+    write(site/"join.txt", fill(read("join.txt"), SELECT=task or "auto", REVISION=revision))
+    data["join"] = f"https://wjc1207.github.io/snr-quest/{task+'/' if task else ''}join.txt"
+    body = body.replace("@JOIN_URL@", data["join"])
     if task:
         meta = CATALOG[task]
         title, desc = meta["title"][1], meta["short"][1]
@@ -51,7 +56,7 @@ def render(site, body, data, task=None):
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css"),
                 THEME=theme, ROOT="../" if task else "", NAV=nav,
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js"),
+        BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
                 METRICS=read(metrics) if task else "", APP=code)
     write(site/"index.html", page)
 
@@ -121,7 +126,7 @@ def build_site(boards, site):
         count = sum(not r["example"] for r in board["entries"])
         data = board.copy()
         row = dict(task=task, title=meta["title"], field=field, page=task+"/",
-                   board=task+"/board.json", kit=task+".zip", community_entries=count)
+                   board=task+"/board.json", kit=task+".zip", join=task+"/join.txt", community_entries=count)
         if task == PILOT:
             body = fill(read("pilot.html"), SUBMIT=read("submit.html"))
             write(site/"board.json", encode(board))  # Original OFDM endpoint
@@ -142,7 +147,7 @@ def build_site(boards, site):
             body = research_page(meta, task, base, target, sign)
         index.append(row)
         render(folder, body, data, task)
-    write(site/"problems.json", encode({"repo":repo, "problems":index}))
+    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json"}))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon,
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

@@ -118,3 +118,13 @@ footer{border-top:1px solid var(--line)}
 }
 @media(max-width:370px){header #source{display:none}nav{gap:9px}.sectionhead{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.challenge,.begin{transition:none}}
+.join-actions{display:flex;gap:18px;align-items:center;margin-top:17px}
+#joinLink{font-size:14px;text-decoration:none;color:var(--sea)}
+#joinLink:hover{text-decoration:underline}
+.intro .join-note,.hero .join-note{margin-top:10px;font-size:13px;line-height:1.55;color:var(--slate)}
+#joinFeedback{font-size:13px;color:var(--sea)}
+#joinFeedback:not(:empty){margin-top:6px}
+.receipt{display:block;font-size:12px}
+#joinManual{height:100px;font-size:14px;max-width:570px}
+.detail .hero .actions{gap:12px}
+@media(max-width:570px){.detail .hero .actions{gap:9px}.intro .join-note,.hero .join-note{font-size:12px}.intro .join-actions{margin-top:12px}}

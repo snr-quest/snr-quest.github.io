@@ -84,6 +84,7 @@ function renderBoard(){
     const row=node("div","row");
     const label=item.example?t("项目示例","Project example"):item.user?"@"+item.user:t("公开起点","Baseline");
     const person=node("span","person",label);
+    addReceipt(person,item);
     const rankText=item.user&&!item.example?"#"+(++rank):"—";
     const badge=item.example?"6 → 23":item.bonus?t("双达标","Bonus"):"";
     if(badge)person.append(node("small","",badge));

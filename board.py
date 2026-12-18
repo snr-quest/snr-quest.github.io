@@ -1,6 +1,7 @@
 """Offline build and data-only PR checks for the SNR Quest catalog."""
 import argparse
 from decimal import Decimal
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -65,18 +66,69 @@ def rank_key(row):
     return task, -sign*row[metric], row["file"]
 
 
+def identity(row):
+    if row["task"] == PILOT:
+        return PILOT, tuple(row["pilots"])
+    return research.canonical(row)
+
+
 def leaderboard(entries):
     seen = set()
     rows = sorted(entries, key=rank_key)
     for row in rows:
-        if row["task"] == PILOT:
-            key = PILOT, tuple(row["pilots"])
-        else:
-            key = research.canonical(row)
+        key = identity(row)
         if key in seen:
             raise ValueError("Equivalent candidate already on this board")
         seen.add(key)
     return rows
+
+
+def issue_payload(obj):
+    """The body contains only the normal data file. No chat text, method, or score."""
+    raw = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    if len(raw) > 4096:
+        raise ValueError("Candidate too large")
+    digest = hashlib.sha256(raw.encode("ascii")).hexdigest()[:20]
+    return {"title": f"SNR Quest | {obj['task']} | {digest}", "body": raw}
+
+
+def with_issues(entries, issues):
+    """Recompute the open inbox. Never reflect issue text or run contributor code."""
+    rows = leaderboard(entries)
+    seen = {identity(row) for row in rows}
+    receipts = {}
+    for item in sorted(issues, key=lambda issue: issue["number"]):
+        if ("pull_request" in item or item.get("state") != "open" or
+                not (item.get("title") or "").startswith("SNR Quest | ")):
+            continue
+        number = item["number"]
+        if type(number) is not int or number < 1 or str(number) in receipts:
+            continue
+        receipt = receipts[str(number)] = {"status": "invalid"}
+        login = ((item.get("user") or {}).get("login") or "").lower()
+        body = item.get("body") or ""
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}", login) or len(body.encode("utf-8")) > 4096:
+            continue
+        try:
+            obj = json.loads(body, object_pairs_hook=read_object)
+            if type(obj) is not dict or obj.get("task") not in (PILOT, *REFERENCES):
+                continue
+            if issue_payload(obj)["title"] != item["title"]:
+                continue
+            receipt["task"] = obj["task"]
+            receipt["digest"] = item["title"].split()[-1]
+            row = check_entry(f"{login}_issue-{number}.json", obj, login)
+        except (ValueError, RecursionError):
+            continue
+        key = identity(row)
+        if key in seen:
+            receipt["status"] = "duplicate"
+            continue
+        seen.add(key)
+        row["issue"] = number
+        rows.append(row)
+        receipt["status"] = "verified"
+    return leaderboard(rows), receipts
 
 
 def accepted():
@@ -122,8 +174,12 @@ def check_pr(proposed):
     print("Validated data:", json.dumps(candidate, ensure_ascii=True))
 
 
-def build():
-    entries = leaderboard(accepted())
+def build(inbox=None):
+    issues = []
+    if inbox:
+        pages = json.loads(inbox.read_bytes())
+        issues = [item for page in pages for item in page]
+    entries, receipts = with_issues(accepted(), issues)
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     if repo and not re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+", repo):
         raise ValueError("Invalid GitHub owner/repository")
@@ -133,19 +189,21 @@ def build():
         boards[task] = dict(task=task, baseline=reference, repo=repo,
                             entries=[e for e in entries if e["task"] == task])
     build_site(boards, ROOT / "_site")
+    (ROOT / "_site" / "receipts.json").write_text(
+        json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("build")
+    commands.add_parser("build").add_argument("--issues", type=Path)
     commands.add_parser("check").add_argument("proposed", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "check":
             check_pr(args.proposed)
         else:
-            build()
+            build(args.issues)
     except (OSError, ValueError, RecursionError, subprocess.CalledProcessError) as error:
         raise SystemExit("Check failed: " + str(error)) from None
