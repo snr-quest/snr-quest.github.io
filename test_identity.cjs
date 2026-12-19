@@ -1,0 +1,61 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {webcrypto}=require("node:crypto");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const sources=["metrics","checks","branch-check","hunt-check","account-check"];
+const context=vm.createContext({crypto:webcrypto,URL,TextEncoder});
+vm.runInContext(sources.map(file=>fs.readFileSync(file+".js","utf8")).join("\n"),context);
+const {deviceKey,matchesDevice,fresh,newIssue,accountPayload,checkCandidate}=context;
+const repo="snr-quest/snr-quest.github.io";
+const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
+
+(async()=>{
+  const now=Date.now();
+  const device={secret:"a".repeat(64),uid:7,login:"alice",started:now};
+  assert.ok(fresh(device,now));
+  assert.ok(!fresh(device,now+1200000));
+  assert.ok(fresh({...device,issue:8},now+1200000));
+  assert.ok(!fresh({...device,issue:8},now+30*86400000));
+  const key=await deviceKey(device,repo);
+  assert.notEqual(key,await deviceKey({...device,uid:12},repo));
+  assert.notEqual(key,await deviceKey({...device,secret:"b".repeat(64)},repo));
+  const data=accountPayload("device",{key});
+  assert.ok(!newIssue(repo,data).url.includes(device.secret));
+  const issue={...data,number:8,state:"open",user:{id:7,type:"User",login:"alice"},
+               url:"https://api.github.com/repos/"+repo+"/issues/8"};
+  assert.ok(matchesDevice(issue,device,key,repo));
+  assert.ok(!matchesDevice(issue,{...device,issue:5},key,repo));
+  for(const change of [{state:"closed"},{pull_request:{}},{user:{...issue.user,id:12}},
+                       {user:{...issue.user,type:"Bot"}},{title:"bad"},{body:"{}"},{url:"other"}]){
+    assert.ok(!matchesDevice({...issue,...change},device,key,repo));
+  }
+  const manual=newIssue(repo,{title:"test",body:"x".repeat(7000)});
+  assert.ok(manual.manual&&!new URL(manual.url).searchParams.has("body"));
+  const raw=JSON.stringify({task:"pilot64-v1",pilots:[-17,-14,-5,-2,2,16,23,26]});
+  const ofdm=await checkCandidate(raw,load);
+  assert.equal(ofdm.digest,"14888ba578c4167f68b7");
+  assert.equal(ofdm.value,5070011377);
+  await assert.rejects(checkCandidate(raw.replace("{",'{"owner":1,'),load));
+  await assert.rejects(checkCandidate('{"task":"unregistered"}',load));
+  for(const row of load("problems.json").problems.filter(r=>r.kind==="research")){
+    const obj=JSON.stringify({task:row.task,[row.field]:load(row.board).baseline[row.field]});
+    assert.equal((await checkCandidate(obj,load)).value,row.reference);
+    await assert.rejects(checkCandidate(obj,load,true),/duplicate/);
+  }
+  const branches=load("branches.json");
+  const word=context.inputs(branches,branches.cases[0]).remaining[0];
+  const pack=await checkCandidate(JSON.stringify({task:branches.task,branch:1,kind:"pack",data:[word]}),load);
+  assert.equal(pack.value,1);
+  assert.ok(pack.title.startsWith("SNR Branch | del16-w68-v1 | "));
+  const rs=load("audits/rs.json"),ref=rs.tracks[5].reference;
+  const sim=await checkCandidate(JSON.stringify({task:rs.task,layer:7,mask:ref.mask}),load);
+  assert.equal(sim.value,ref.ppm);
+  assert.ok(sim.title.startsWith("SNR Diffraction | sim-rs-v1 | L7 | "));
+  for(const x of load("accounts.json").results){
+    const c=await checkCandidate(JSON.stringify(x.candidate),load);
+    assert.equal(c.digest,x.digest);
+    assert.equal(c.value,x.value);
+  }
+  console.log("Device binding and independent result checks passed");
+})().catch(e=>{console.error(e);process.exitCode=1});

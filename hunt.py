@@ -51,14 +51,14 @@ def select(rows,claims,seed):
     return random.Random(seed).choice([r for r in free if len(r["history"])==low])["layer"]
 
 
-def post(obj,wait,session):
+def post(obj,wait,session,agent=None):
     cert=rs.verify(obj)
     if not crosscheck.compare(cert)["agrees"]:
         return dict(status="integration_disagreement",posted=False)
     live,_=rs.ledger(quest.inbox())
     if cert["ppm"]<=live[obj["layer"]-2]["best"]:
         return dict(status="no_improvement",posted=False)
-    payload=rs.payload(obj)
+    payload=quest.tagged(rs.payload(obj),agent)
     number=int(quest.github(ISSUES,data=payload)["number"])
     digest=payload["title"].split()[-1]
     url=f"https://github.com/{REPO}/issues/{number}"
@@ -121,7 +121,7 @@ def run(args):
         if better and args.submit:
             if session:
                 session.update("checking")
-            out.update(post(obj,args.wait,session))
+            out.update(post(obj,args.wait,session,getattr(args,"agent",None)))
         finished=True
     finally:
         if session:
@@ -137,6 +137,7 @@ if __name__=="__main__":
     parser.add_argument("--trials",type=int,default=512)
     parser.add_argument("--seed",type=int)
     parser.add_argument("--answer",type=Path)
+    parser.add_argument("--agent",type=int,help="Your Agent registration issue number")
     parser.add_argument("--offline",action="store_true")
     parser.add_argument("--track",action="store_true",help="One public claim with updates on issue 3")
     parser.add_argument("--submit",action="store_true",help="Post at most one strictly stronger witness")

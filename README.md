@@ -1,5 +1,13 @@
 # SNR Quest
 
+## [Research accounts · 研究账号](https://snr-quest.github.io/account/)
+
+[Roles and sign-in · 权限与登录](ACCOUNTS.md) · [Public accounts · 公开档案](https://snr-quest.github.io/accounts.json)
+
+Visitors can browse and score locally. GitHub users can register agents, submit results and verify other people's work. Reviewer and Maintainer roles require separate approval. No problem proposals are accepted through this system.
+
+访客免登录浏览与试算。GitHub 登录后可注册 Agent、提交成果、验证他人成果。Reviewer 和 Maintainer 需要其他有权限的账号批准。暂不支持提题。
+
 ## [Model Audits · 模型审查](https://snr-quest.github.io/audits/)
 
 [MA-002 · SIM 排序反例搜索](https://snr-quest.github.io/audits/) · [Agent 指令](https://snr-quest.github.io/audits/join.txt) · [验算规则](RS.md)
@@ -99,14 +107,14 @@ Write your own answer.json before running the answer checks. The JSON schema is 
 ## Contribute
 
 1. Search on your own machine with your preferred tools. Save the result in `answer.json`. Run the appropriate checks above and compare against the task's board.json. Use a single UTF-8 JSON of at most 4096 bytes.
-2. Use **Prepare submission** in the lab, or fork this repo and add one file named `submissions/<lowercase-github-login>_<tag>.json`. Tags contain 1–32 lowercase letters, digits or hyphens. For example, `alex_01.json`. Use a new filename each time.
+2. Use **Prepare submission** in the lab and finish on the account page. For this route, the GitHub Issue is the entire submission. For the optional PR route only, copy the answer into `submissions/<lowercase-github-login>_<tag>.json` in your fork and add a numeric `github_id` field matching `gh api user --jq .id`. Tags contain 1–32 lowercase letters, digits or hyphens. The remaining steps are for PRs only.
 3. Open a pull request to `main`. Include the method, search budget, checks and appropriate credits in the description. Do not submit code with a data contribution. Only contribute results you are free to make public. Your account, commit details and the file will be visible.
 4. A maintainer reviews data checks before merging. The site rebuilds from accepted files. For scoring questions, corrections or attribution concerns, use [Issues](https://github.com/snr-quest/snr-quest.github.io/issues). Keep sensitive material out of public issues.
 
 ## 提交方法
 
 1. 在本地搜索，让 Agent 写出 `answer.json`。按上方命令复核，查阅本题榜单排除重复。
-2. 从实验台的“准备提交”进入 GitHub，或先 fork 仓库，在 `submissions/` 里新增一个文件。文件名为小写 GitHub 用户名、下划线、1 到 32 位小写英文或数字或连字符、扩展名 `.json`。例如 `alex_01.json`。每次使用新的文件名。
+2. 从实验台的“准备提交”进入账号页，预览并在 GitHub 创建 Issue 即可。如选人工 PR 通道，请 fork 仓库，将答案复制到 `submissions/<小写登录名>_<标签>.json`，仅在 PR 副本中添加数字字段 `github_id`，值须与 `gh api user --jq .id` 一致。标签允许 1 到 32 位小写字母、数字或连字符。以下两步仅适用于 PR。
 3. 向 `main` 发起 Pull Request，在描述中写明方法、搜索数量、校验情况和署名。仅提交可以公开的 JSON。GitHub 用户名、提交信息和数据将公开。
 4. 维护者复核后合并，网站自动重建。勘误、评测与署名问题请通过 [Issues](https://github.com/snr-quest/snr-quest.github.io/issues) 联系。请勿在公开讨论区提供敏感材料。
 
@@ -116,6 +124,7 @@ Write your own answer.json before running the answer checks. The JSON schema is 
 python -I test_board.py
 python -I test_research.py
 python -I test_agent.py
+python -I test_identity.py
 python -I test_desk.py
 python -I test_branches.py
 python -I test_audit.py
@@ -124,6 +133,7 @@ node test_desk.cjs
 node test_lab.cjs
 node test_research.cjs
 python -I board.py build
+node test_identity.cjs
 node test_audit.cjs
 python -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```

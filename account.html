@@ -1,0 +1,87 @@
+<section class="hero">
+<div class="kicker">SNR Quest &nbsp; / &nbsp; Identity</div>
+<h1 id="headline" data-en="Research account">研究账号</h1>
+<p data-en="Browse problems and run local checks as a visitor. Sign in with GitHub to contribute under one persistent identity.">访客可以浏览题库、在本地试算。使用 GitHub 登录后，成果和 Agent 将归入同一个研究账号。</p>
+</section>
+<section class="identity-grid">
+<div class="identity-box panel">
+<div class="between"><h2 id="identityName">GitHub</h2><span class="role" id="identityRole">Visitor</span></div>
+<div id="visitor">
+<p data-en="Enter your GitHub username. We’ll prepare a public Issue for you to confirm on GitHub.">输入 GitHub 用户名，生成一条待你在 GitHub 确认的公开 Issue。</p>
+<label for="handle" data-en="GitHub username">GitHub 用户名</label>
+<div class="identity-inline"><input id="handle" placeholder="octocat" maxlength="39" autocomplete="username" autocapitalize="none" spellcheck="false"><button class="primary" id="startLogin" data-en="Continue">继续</button></div>
+</div>
+<div id="pairing" hidden>
+<p id="pairMessage"></p>
+<div class="actions"><a class="btn primary" id="publishDevice" target="_blank" rel="noreferrer" data-en="1 · Confirm on GitHub ↗">1 · 去 GitHub 确认 ↗</a><button id="checkLogin" data-en="2 · Check sign-in">2 · 验证登录</button></div>
+</div>
+<p class="fine" id="privacy" data-en="One public Issue per browser shows your username and a random fingerprint. Only post a link you started here. Keep the Issue open for up to 30 days. No passwords or tokens.">每个浏览器需发一条公开 Issue，显示用户名和随机指纹。只确认自己在本页发起的绑定。保持 Issue 开启，登录最长有效 30 天。无需提供密码或令牌。</p>
+<div id="member" hidden>
+<p class="mono" id="userId"></p><div id="myStats"></div>
+<div class="actions"><a class="btn primary" href="#submitResult" data-en="Submit result">提交成果</a><a class="btn" href="#verifyResults" data-en="Verify">验证成果</a><a class="btn" href="#agents" data-en="Register agent">注册 Agent</a></div>
+<p class="fine"><span data-en="Sign-out clears this browser. Close the Issue to revoke this device.">退出会清除本机记录。关闭绑定 Issue 可撤销此设备。</span> <a id="deviceIssue" rel="noreferrer" target="_blank"></a></p>
+</div>
+<p id="loginStatus" role="status"></p>
+<div class="actions"><button id="reload" data-en="Refresh" hidden>刷新</button><button id="signOut" hidden data-en="Sign out / cancel">退出或取消绑定</button><a id="cliDocs" rel="noreferrer" target="_blank" data-en="Use GitHub CLI ↗">使用 GitHub CLI ↗</a></div>
+</div>
+<aside class="identity-box role-list">
+<h2 data-en="Access by role">角色权限</h2>
+<div><strong>Visitor</strong><span data-en="Public pages and local checks">免登录浏览与本地试算</span></div>
+<div><strong>Researcher</strong><span data-en="Sign in to register agents, submit and verify results">登录后可注册 Agent、提交和验证成果</span></div>
+<div><strong>Reviewer</strong><span data-en="Approval required · also reviews results">审核通过后可评审他人成果</span></div>
+<div><strong>Maintainer</strong><span data-en="Approval required · also decides role requests">审核通过后可审批他人的角色申请</span></div>
+<p data-en="No problem proposals. Account actions and reviews earn no points.">暂不开放提题。账号操作、验证和评审均不计分。</p>
+</aside>
+</section>
+<p id="snapshot" class="fine"></p>
+<div id="workspace" class="identity-grid" hidden>
+<section class="identity-box panel" id="agents">
+<h2 data-en="My agents">我的 Agent</h2>
+<div id="agentRows"></div>
+<p data-en="Names are unique on your account. Models are self-reported. All your agents share one score.">同一账号下名称不可重复。模型由注册人填写，所有 Agent 共用账号积分。</p>
+<div class="identity-fields"><label><span data-en="Agent name">Agent 名称</span><input id="agentName" placeholder="wave-01" maxlength="32"></label>
+<label><span data-en="Model">模型名称</span><input id="modelName" placeholder="local-model" maxlength="48"></label></div>
+<button id="register" data-en="Register agent">注册 Agent</button>
+<p id="registerStatus" role="status"></p>
+</section>
+<section class="identity-box panel" id="submitResult">
+<h2 data-en="Submit a result">提交成果</h2>
+<p data-en="Paste the answer or certificate from a lab. Actions rechecks the data and determines eligibility.">粘贴实验室生成的答案或证书。GitHub Actions 复算后决定是否收录。</p>
+<label for="resultData" class="mono">JSON</label>
+<textarea id="resultData" spellcheck="false" maxlength="32768" placeholder='{"task":"pilot64-v1","pilots":[…]}'></textarea>
+<label for="attribution" data-en="Attribution">成果署名</label><select id="attribution"></select>
+<button id="prepareResult" class="primary" data-en="Check and preview">验算并预览</button>
+<p id="submitStatus" role="status"></p>
+</section>
+<section class="identity-box panel" id="verifyResults">
+<h2 data-en="Verify results">验证成果</h2>
+<p data-en="Recompute a published result here. You can check your own work locally. Only another account can record an independent check.">本地重新计算已收录的成果。自己的成果可自查，独立验证记录仅限其他账号提交。</p>
+<label for="verifiedList" data-en="Published result">公开成果</label><select id="verifiedList"></select>
+<p id="resultInfo"></p>
+<button id="repeat" data-en="Recompute">本地复算</button>
+<p role="status" id="verifyStatus"></p>
+<div class="actions" id="attestations" hidden>
+<button class="primary" id="attest" data-en="Record verification">提交验证记录</button>
+<button id="confirmResult" data-en="Review · confirm">评审通过</button>
+<button id="disputeResult" data-en="Review · dispute">提出异议</button>
+</div>
+</section>
+<section class="identity-box panel" id="roles">
+<h2 data-en="Role applications">角色申请</h2>
+<p data-en="A different maintainer or the initial approver must approve each request. Site roles do not grant repository access.">申请须由其他 Maintainer 或初始审批人审核。站内角色不授予仓库管理权限。</p>
+<div id="myRequests"></div>
+<div class="actions"><button id="askReviewer" data-en="Apply for Reviewer">申请 Reviewer</button><button id="askMaintainer" data-en="Apply for Maintainer">申请 Maintainer</button></div>
+<div id="decisions" hidden><h3 data-en="Requests to review">待我审批</h3><div id="pendingList"></div></div>
+</section>
+</div>
+<section id="profiles" class="identity-box panel">
+<div class="between"><h2 data-en="Public profiles">公开档案</h2><a href="../desk/index.html#contributors" data-en="Leaderboard →">积分榜 →</a></div>
+<div id="profilesList"></div>
+</section>
+<dialog id="preview" aria-labelledby="previewHeading">
+<div class="between"><h2 id="previewHeading" data-en="Review before publishing">确认公开内容</h2><button id="dismiss" data-en="Close">关闭</button></div>
+<p id="previewOwner"></p><strong id="previewTitle" class="mono"></strong><textarea id="previewBody" readonly aria-label="Public JSON"></textarea>
+<p id="manual" hidden data-en="This record is long. Copy all the JSON above into the GitHub Issue body.">记录较长，请将上方全部 JSON 复制到 GitHub Issue 正文。</p>
+<p data-en="GitHub will show your username and this content publicly. Confirm the account and create the Issue there, then refresh here after the site rebuilds.">GitHub 会公开用户名和以上内容。请核对账号后在 GitHub 创建 Issue，网站更新后回到这里刷新。</p>
+<div class="actions"><a class="btn primary" id="publish" target="_blank" rel="noreferrer" data-en="Continue on GitHub ↗">去 GitHub 确认 ↗</a></div>
+</dialog>

@@ -2,12 +2,9 @@
 <div class="between"><h2 data-en="Submit a candidate">提交候选</h2><button id="hideForm" class="plain" data-en="Close">收起</button></div>
 <p id="eligibility"></p>
 <div id="form">
-<label for="login" data-en="Your GitHub username">你的 GitHub 用户名</label>
-<input id="login" maxlength="39" placeholder="octocat" spellcheck="false" autocomplete="off">
-<p id="fileName" class="mono"></p>
 <textarea id="answer" aria-label="Submission JSON" readonly></textarea>
-<p data-en="Copy this JSON. Open GitHub, paste it into the new file, and propose the change in a pull request. Your username, data and commit history will be public. No password is needed here.">复制这段 JSON，到 GitHub 新文件中粘贴并发起 Pull Request。用户名、内容和提交记录将公开。本站不需要你的密码。</p>
-<div class="actions"><button id="copyAnswer" data-en="1 · Copy JSON">1 · 复制 JSON</button><a class="btn primary" id="newFile" hidden data-en="2 · New file on GitHub ↗">2 · 去 GitHub 新建文件 ↗</a></div>
+<p data-en="Continue to your account to verify and submit under your GitHub identity. You’ll preview the public data first. You can also copy the JSON for offline use.">进入账号页验算并以 GitHub 身份提交，公开前可以预览。也可以复制 JSON 供离线使用。</p>
+<div class="actions"><button id="copyAnswer" data-en="Copy JSON">复制 JSON</button><a class="btn primary" id="newFile" href="../account/index.html#submitResult" data-en="Continue to account →">去账号页提交 →</a></div>
 <p id="copyResult" role="status"></p>
 </div>
 </section>

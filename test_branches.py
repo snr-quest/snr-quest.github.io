@@ -18,7 +18,7 @@ from desk import summarize
 
 
 def entry(obj,n,user="Tester"):
-    return dict(b.payload(obj),number=n,state="open",user=dict(login=user))
+    return dict(b.payload(obj),number=n,state="open",user=dict(login=user,id=51,type="User"))
 
 
 def options(**kwargs):
@@ -112,7 +112,7 @@ class BranchTests(unittest.TestCase):
         activities=[]
         def api(endpoint,data=None,paginate=False,method="POST"):
             if endpoint==activity.ISSUES:
-                posts.append(dict(data,state="open",user=dict(login="Tester"),number=31))
+                posts.append(dict(data,state="open",user=dict(login="Tester",id=51,type="User"),number=31))
                 return posts[-1]
             if paginate:
                 return [posts if endpoint.startswith(activity.ISSUES+"?") else []]

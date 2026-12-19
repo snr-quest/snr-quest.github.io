@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import board
 from activity import REPO, SITE, ISSUES, Reservation, active
+from identity import actor, Registry, with_agent
 from research import evaluate, TASKS
 from score import load_submission, score
 from search import SEARCH, solve
@@ -42,9 +43,19 @@ def github(endpoint, data=None, paginate=False, method="POST"):
     return json.loads(proc.stdout)
 
 
-def inbox():
+def registry():
     pages = github(ISSUES+"?state=open&per_page=100&sort=created&direction=asc",paginate=True)
-    return [row for page in pages for row in page]
+    return Registry(row for page in pages for row in page)
+
+
+def inbox():
+    return registry().submissions
+
+
+def tagged(data,agent,uid=None):
+    if agent is None:
+        return data
+    return with_agent(data,agent,uid or actor(github("user"))[0],registry())
 
 
 def wait_for(number, digest, seconds, session=None):
@@ -64,17 +75,17 @@ def wait_for(number, digest, seconds, session=None):
     return "pending"
 
 
-def submit(obj, seconds, session=None):
+def submit(obj, seconds, session=None, agent=None):
     # Re-validate the exact object and check the live inbox immediately before sending.
-    login = github("user")["login"].lower()
+    uid,login = actor(github("user"))
     entry = board.check_entry(login+"_agent.json",obj,login)
     rows,_ = board.with_issues(board.accepted(),inbox())
     if any(board.identity(r)==board.identity(entry) for r in rows):
         return dict(status="duplicate")
-    if any(r["task"]==obj["task"] and r["user"]==login and not r["example"] and
+    if any(r["task"]==obj["task"] and r.get("owner_id")==uid and not r["example"] and
            board.rank_key(r)[:-1]<=board.rank_key(entry)[:-1] for r in rows):
         return dict(status="no_personal_improvement")
-    data = board.issue_payload(obj)
+    data = tagged(board.issue_payload(obj),agent,uid)
     item = github(ISSUES, data=data)
     number = int(item["number"])
     url = f"https://github.com/{REPO}/issues/{number}"
@@ -185,7 +196,7 @@ def attempt(args,task,seed,obj,session):
         return dict(info,status="eligible")
     if session:
         session.update("checking")
-    response = submit(obj,args.wait,session)
+    response = submit(obj,args.wait,session,getattr(args,"agent",None))
     return dict(info,**response) | {"posted":"issue" in response}
 
 
@@ -197,6 +208,7 @@ def main():
     parser.add_argument("--answer",type=Path,help="Check a custom two-field JSON instead of searching")
     parser.add_argument("--offline",action="store_true",help="Check only committed entries, omit live results")
     parser.add_argument("--submit",action="store_true",help="Post at most one eligible public result with gh")
+    parser.add_argument("--agent",type=int,help="Credit your registered Agent issue number when posting")
     parser.add_argument("--track",action="store_true",
                         help="Publicly claim a task/seed and update one GitHub comment with search progress")
     parser.add_argument("--wait",type=int,default=180,help="Seconds to wait for Pages after submission (0 to 600)")

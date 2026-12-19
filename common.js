@@ -12,8 +12,8 @@ const requested=new URLSearchParams(location.search).get("lang");
 if(["en","zh"].includes(requested))en=requested==="en";
 function switchLanguage(){
   en=!en;
-  $("joinManual").hidden=true;
-  note("joinFeedback","");
+  if($("joinManual"))$("joinManual").hidden=true;
+  if($("joinFeedback"))note("joinFeedback","");
   try{localStorage.setItem("snr-quest-lang",en?"en":"zh")}catch{}
   if(requested&&location.protocol!=="file:"){
     const u=new URL(location.href);u.searchParams.delete("lang");history.replaceState(null,"",u);
@@ -33,6 +33,15 @@ function translate(){
     el.textContent=t(el.dataset.zh,el.dataset.en);
   });
   $("lang").textContent=t("English","中文");
+  const entry=$("accountLink");
+  if(entry){
+    let linked=false;
+    try{
+      const binding=JSON.parse(localStorage.getItem("snrq-device-v1"));
+      linked=!!binding?.issue&&Date.now()-binding.started<30*86400000;
+    }catch{}
+    entry.textContent=linked?t("我的账号","Account"):t("登录","Sign in");
+  }
 }
 $("lang").onclick=switchLanguage;
 if(location.protocol!=="file:"){

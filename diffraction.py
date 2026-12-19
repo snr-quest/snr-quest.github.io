@@ -7,6 +7,7 @@ import math
 import re
 
 from score import read_object
+from identity import actor
 
 TASK = "sim-rs-v1"
 PAPER = "https://arxiv.org/pdf/2309.02687v2#page=4"
@@ -211,10 +212,10 @@ def ledger(issues=()):
             continue
         rec=receipts[str(number)]={"status":"invalid"}
         raw=item.get("body") or ""
-        user=((item.get("user") or {}).get("login") or "").lower()
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}",user) or len(raw.encode("utf8"))>4096:
+        if type(raw) is not str or len(raw.encode("utf8"))>4096:
             continue
         try:
+            uid,user=actor(item.get("user"))
             obj=json.loads(raw,object_pairs_hook=read_object)
             if type(obj) is not dict or not {"layer","mask"}<=obj.keys():
                 continue
@@ -230,7 +231,7 @@ def ledger(issues=()):
         if cert["ppm"]<=row["best"]:
             rec.update(status="no_improvement")
             continue
-        rec.update(status="verified")
+        rec.update(status="verified",value=cert["ppm"])
         row["best"]=cert["ppm"]
-        row["history"].append(dict(cert,issue=number,user=user))
+        row["history"].append(dict(cert,issue=number,user=user,owner_id=uid,agent=item.get("agent")))
     return list(rows.values()),receipts

@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from score import load_submission, read_object, score
 from verify import verify
 import research
+from identity import Registry, actor, valid_id
 
 PILOT = 'pilot64-v1'
 REFERENCES = {task: research.evaluate(load_submission(ROOT / 'problems' / task / 'reference.json'))
@@ -105,11 +106,11 @@ def with_issues(entries, issues):
         if type(number) is not int or number < 1 or str(number) in receipts:
             continue
         receipt = receipts[str(number)] = {"status": "invalid"}
-        login = ((item.get("user") or {}).get("login") or "").lower()
         body = item.get("body") or ""
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}", login) or len(body.encode("utf-8")) > 4096:
+        if type(body) is not str or len(body.encode("utf-8")) > 4096:
             continue
         try:
+            uid,login = actor(item.get("user"))
             obj = json.loads(body, object_pairs_hook=read_object)
             if type(obj) is not dict or obj.get("task") not in (PILOT, *REFERENCES):
                 continue
@@ -125,10 +126,24 @@ def with_issues(entries, issues):
             receipt["status"] = "duplicate"
             continue
         seen.add(key)
-        row["issue"] = number
+        row.update(issue=number,owner_id=uid,agent=item.get("agent"))
         rows.append(row)
-        receipt["status"] = "verified"
+        value=round(row["mu_worst"]*10**10) if obj["task"]==PILOT else row[research.TASKS[obj["task"]][1]]
+        receipt.update(status="verified",value=value)
     return leaderboard(rows), receipts
+
+
+def file_entry(name,obj,author=None,expected_id=None):
+    # Pull requests bind the file to GitHub's authenticated PR author before merge.
+    if name==DEMO and author is None:
+        return check_entry(name,obj)
+    if type(obj) is not dict or not valid_id(obj.get("github_id")):
+        raise ValueError("A contribution file requires a numeric github_id")
+    clean=obj.copy()
+    uid=clean.pop("github_id")
+    if author is not None and (expected_id!=str(uid) or name==DEMO):
+        raise ValueError("The github_id must match the signed-in PR author")
+    return dict(check_entry(name,clean,author),owner_id=uid)
 
 
 def accepted():
@@ -141,7 +156,7 @@ def accepted():
             continue
         if path.is_symlink() or not path.is_file() or not NAME.fullmatch(path.name):
             raise ValueError("Unexpected file in submissions")
-        entries.append(check_entry(path.name, load_submission(path)))
+        entries.append(file_entry(path.name, load_submission(path)))
     return entries
 
 
@@ -168,8 +183,8 @@ def check_pr(proposed):
     if int(git(proposed, "cat-file", "-s", obj)) > 4096:
         raise ValueError("Maximum size is 4096 bytes")
     data = git(proposed, "cat-file", "blob", obj)
-    candidate = check_entry(name, json.loads(data.decode("utf-8-sig"), object_pairs_hook=read_object),
-                            os.environ.get("PR_LOGIN", ""))
+    candidate = file_entry(name, json.loads(data.decode("utf-8-sig"), object_pairs_hook=read_object),
+                           os.environ.get("PR_LOGIN", ""),os.environ.get("PR_USER_ID", ""))
     leaderboard(accepted() + [candidate])
     print("Validated data:", json.dumps(candidate, ensure_ascii=True))
 
@@ -179,6 +194,8 @@ def build(inbox=None, comments=None):
     if inbox:
         pages = json.loads(inbox.read_bytes())
         issues = [item for page in pages for item in page]
+    registry=Registry(issues)
+    issues=registry.submissions
     entries, receipts = with_issues(accepted(), issues)
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     if repo and not re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+", repo):
@@ -194,7 +211,8 @@ def build(inbox=None, comments=None):
     import diffraction
     results,audit_receipts=diffraction.ledger(issues)
     receipts.update(audit_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results)
+    accounts=registry.finish(receipts)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")

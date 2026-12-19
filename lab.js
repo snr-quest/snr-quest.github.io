@@ -2,7 +2,6 @@
 const initial=DATA.baseline;
 const best=DATA.entries[0]||initial;
 let current=null, move=null, ready=false;
-function submissionTag(){return current.map(k=>(k+26).toString(36).padStart(2,"0")).join("")}
 function plot(p,lost) {
   $("plot").replaceChildren();
   const hint=t("先点一根彩色导频，再点空位移动。也可以直接改数字。",

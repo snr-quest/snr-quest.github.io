@@ -73,11 +73,16 @@ function showPeople(){
     group.open=opened.has(person.user);
     const summary=node("summary");
     const who=node("span","who");
-    who.append(node("b","","@"+person.user),
+    who.append(node("b","","@"+person.user+(person.role?" · "+person.role:"")),
       node("small","",t(person.results+" 份已验算成果",
       person.results+" verified result"+(person.results===1?"":"s"))));
     summary.append(node("span","rank","#"+person.rank),who,node("strong","",person.points+t(" 分"," pts")));
     group.append(summary);
+    if(person.owner_id){
+      const profile=node("a","deskShortcut",t("个人资料和 Agent →","Profile and agents →"));
+      profile.href="../account/index.html?user="+person.owner_id+"&lang="+t("zh","en")+"#profiles";
+      group.append(profile);
+    }
     for(const a of person.awards){
       const p=taskById(a.task);
       const item=node("div","award");

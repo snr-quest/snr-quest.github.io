@@ -8,6 +8,7 @@ import re
 import random
 
 from research import load_submission, evaluate, erase_bit, require, read_object
+from identity import actor
 
 ROOT=Path(__file__).resolve().parent
 TASK="del16-v1"
@@ -259,8 +260,8 @@ def ledger(issues=()):
         receipt=receipts[str(n)]={"status":"invalid"}
         try:
             raw=item.get("body") or ""
-            user=((item.get("user") or {}).get("login") or "").lower()
-            if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}",user) or len(raw.encode("utf8"))>LIMIT:
+            uid,user=actor(item.get("user"))
+            if type(raw) is not str or len(raw.encode("utf8"))>LIMIT:
                 continue
             obj=json.loads(raw,object_pairs_hook=read_object)
             require(payload(obj)["title"]==title,"Fingerprint mismatch")
@@ -280,7 +281,7 @@ def ledger(issues=()):
         before=row[key]
         row[key]=value
         receipt["status"]="verified"
-        row["history"].append(dict(issue=n,user=user,kind=kind,before=before,value=value,
+        row["history"].append(dict(issue=n,user=user,owner_id=uid,agent=item.get("agent"),kind=kind,before=before,value=value,
                                    digest=receipt["digest"],outcome=status(row)))
         winners[row["id"],kind]=obj
     for row in rows:

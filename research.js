@@ -4,11 +4,6 @@ const known=new Set([baseline,...entries].map(r=>keyOf(field,r[field])));
 const format=n=>n.toLocaleString("en-US");
 let current=null,ready=false;
 function answer(){return JSON.stringify({task,[field]:current})}
-function submissionTag(){
-  let h=2166136261;
-  for(const c of answer())h=Math.imul(h^c.charCodeAt(0),16777619);
-  return task.split("-")[0]+"-"+(h>>>0).toString(36);
-}
 function setCandidate(x){
   $("candidate").value=field==="sequence"?x:x.join(", ");
   $("candidate").scrollTop=0;

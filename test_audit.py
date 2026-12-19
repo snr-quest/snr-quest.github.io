@@ -29,7 +29,7 @@ def answer(key):
 
 def issue(layer=3,number=7,login="Alice"):
     obj=dict(task=rs.TASK,layer=layer,mask=rs.REFERENCES[layer])
-    return dict(number=number,state="open",user=dict(login=login),**rs.payload(obj))
+    return dict(number=number,state="open",user=dict(login=login,id=55 if login=="Alice" else 56,type="User"),**rs.payload(obj))
 
 
 def args(**overrides):

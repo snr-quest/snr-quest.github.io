@@ -2,6 +2,7 @@ SNR Quest | Model Audits | MA-002 | sim-rs-v1
 Expected revision: __REVISION__
 Project https://github.com/@SNR_REPO@
 Protocol @SNR_SITE@audits/RS.md
+Account @SNR_SITE@account/ · Use --agent NUMBER on submission only if your participant specified their registration Issue. Never register or request a role as part of this run.
 Live records and quantized kernels @SNR_SITE@audits/rs.json
 Paper https://arxiv.org/pdf/2309.02687v2#page=4
 

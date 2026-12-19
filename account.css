@@ -1,0 +1,48 @@
+header nav #accountLink{display:inline-flex!important;color:var(--sea);font-weight:700;white-space:nowrap}
+@media(max-width:1050px){header nav{gap:15px}header #source span{display:none}}
+@media(max-width:885px){header nav a[href^="#"]{display:none}}
+@media(max-width:700px){
+ body header #source,body header nav a[href^="#"]{display:none!important}
+ body header{display:grid;grid-template-columns:1fr auto auto;height:auto;padding:12px 0 10px;gap:10px 14px}
+ body header nav{display:contents;font-size:13px}
+ body header .brand{grid-row:1;grid-column:1;font-size:18px;gap:7px}
+ body header .brand svg{width:30px;height:30px}
+ body header #accountLink{grid-row:1;grid-column:2;justify-self:end}
+ body header #lang{grid-row:1;grid-column:3}
+ body header nav .catalog-link,body header nav .audit-link,body header nav .desk-link{display:inline-flex!important;grid-row:2;white-space:nowrap}
+ body header nav .catalog-link{grid-column:1}
+ body header nav .audit-link{grid-column:2;justify-self:end}
+ body header nav .desk-link{grid-column:3;justify-self:end}
+}
+@media(max-width:365px){body header .brand{font-size:16px;gap:5px}body header .brand svg{width:25px}body header{column-gap:6px}body header #lang{padding:5px 6px}}
+.identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.identity-box,.account dialog{padding:26px;scroll-margin-top:20px;overflow-wrap:anywhere;font-size:14px}
+.identity-box .between,.account dialog .between{flex-wrap:wrap;gap:8px}
+.identity-box p:not(:empty),.account dialog p{margin:12px 0}
+.identity-box .actions,.account dialog .actions{margin-top:16px;gap:8px}
+.identity-box .actions:empty,.identity-box p:empty{display:none}
+.account .role{font:600 13px var(--mono);color:var(--sea);padding:7px 11px;background:#e2f5e8;border-radius:6px}
+.account .fine{font-size:13px;line-height:1.65;margin:16px 0;color:var(--slate)}
+.identity-box label{font-weight:600;display:block}
+.identity-inline,.identity-fields{display:flex;align-items:center;gap:10px}
+.identity-fields label{flex:1;min-width:0}
+.identity-box input,.identity-box select,.account textarea{border:1px solid #b7ccc2;background:#f9fbf8;border-radius:7px;color:var(--ink);font:14px/1.5 var(--mono);padding:10px 12px;width:100%;display:block;margin:6px 0 14px}
+.identity-inline input{min-width:0;margin:0}
+.identity-inline{margin:6px 0 14px}
+.identity-box select{height:44px;text-overflow:ellipsis}
+.account textarea{resize:vertical;min-height:94px;height:100px}
+.account .primary{background:var(--sea);border-color:var(--sea);color:#fff}
+.account .primary:hover{background:#03493f}
+.account .role-list{color:white;background:#123c39;border-radius:15px}
+.account .role-list div{display:grid;grid-template-columns:125px 1fr;align-items:baseline;gap:10px;border-bottom:1px solid #ffffff29;padding:14px 0}
+.account .role-list strong{color:var(--mint);font:600 15px var(--mono)}
+.account .role-list p{color:#c3d9d1;font-size:13px;margin-bottom:0}
+.account .profile-row,.account .line-item{padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
+.account .line-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.account .profile-row.selected{background:#edf7eb;padding:12px}
+.account .profile-row p{margin:6px 0}
+.account #profiles,.account #decisions{margin-top:18px}
+.account dialog{width:min(525px,92%);border:none;color:var(--ink);border-radius:16px}
+.account dialog::backdrop{background:#08272577}
+.account .bad{color:var(--rust)}
+@media(max-width:775px){.identity-grid{grid-template-columns:minmax(0,1fr)}.identity-box,.account dialog{padding:19px}.account .role-list div{grid-template-columns:104px 1fr}.identity-box .actions{flex-wrap:wrap}.identity-box .actions button,.identity-box .btn{padding:9px 10px}.identity-fields{flex-wrap:wrap}.identity-fields label{flex-basis:150px}}

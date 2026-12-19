@@ -36,13 +36,13 @@ def improves(row,obj):
     return count>row["low"] if obj["kind"]=="pack" else count<row["high"]
 
 
-def post(obj,wait,session):
+def post(obj,wait,session,agent=None):
     # Recompute from live GitHub issues to avoid re-posting superseded records.
     b.region().check(obj)
     report,_,_=b.ledger(quest.inbox())
     if not improves(report["cases"][obj["branch"]-1],obj):
         return dict(status="no_improvement",posted=False)
-    data=b.payload(obj)
+    data=quest.tagged(b.payload(obj),agent)
     n=int(quest.github(ISSUES,data=data)["number"])
     digest=data["title"].split()[-1]
     url=f"https://github.com/{REPO}/issues/{n}"
@@ -112,7 +112,7 @@ def run(args):
         if better and args.submit:
             if session:
                 session.update("checking")
-            out.update(post(obj,args.wait,session))
+            out.update(post(obj,args.wait,session,getattr(args,"agent",None)))
         finished=True
     finally:
         if session:
@@ -129,6 +129,7 @@ if __name__=="__main__":
     parser.add_argument("--seed",type=int)
     parser.add_argument("--trials",type=int,default=64)
     parser.add_argument("--answer",type=Path)
+    parser.add_argument("--agent",type=int,help="Your Agent registration issue number")
     parser.add_argument("--offline",action="store_true")
     parser.add_argument("--track",action="store_true",help="One public comment with updates on issue 3")
     parser.add_argument("--submit",action="store_true",help="One public certificate if it improves a live bound")

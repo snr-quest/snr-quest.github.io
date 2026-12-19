@@ -11,6 +11,13 @@ AWARDS = {"practice":5, "match":25, "improve":100}
 def summarize(boards, comments=(),region=None,audits=None):
     """Read only scored, de-duplicated boards. The first row for each user is their best."""
     people, problems = {}, []
+    def contributor(row):
+        uid = row.get("owner_id")
+        key = uid if uid is not None else row["user"]
+        person = people.setdefault(key,dict(owner_id=uid,user=row["user"],points=0,results=0,awards=[]))
+        if "issue" in row:
+            person["user"]=row["user"]
+        return key,person
     for task, board in boards.items():
         meta = CATALOG[task]
         research = task in TASKS
@@ -22,12 +29,11 @@ def summarize(boards, comments=(),region=None,audits=None):
         best = entries[0][metric] if entries else None
         awarded = set()
         for row in entries:
-            login = row["user"]
-            person = people.setdefault(login,dict(user=login,points=0,results=0,awards=[]))
+            key,person = contributor(row)
             person["results"] += 1
-            if login in awarded:
+            if key in awarded:
                 continue
-            awarded.add(login)
+            awarded.add(key)
             tier = ("improve" if sign*(row[metric]-reference)>0 else "match") if research else "practice"
             amount = AWARDS[tier]
             person["points"] += amount
@@ -47,9 +53,10 @@ def summarize(boards, comments=(),region=None,audits=None):
         for row in region["cases"]:
             for event in row["history"]:
                 branch_count+=1
-                by_user.setdefault(event["user"],[]).append((row["id"],event))
-        for login,credits in by_user.items():
-            person=people.setdefault(login,dict(user=login,points=0,results=0,awards=[]))
+                key,_=contributor(event)
+                by_user.setdefault(key,[]).append((row["id"],event))
+        for key,credits in by_user.items():
+            person=people[key]
             person["results"]+=len(credits)
             # Cap routine branch credit across the whole pilot. A decisive result supersedes it.
             amount=min(5,len({n for n,event in credits}))
@@ -65,10 +72,11 @@ def summarize(boards, comments=(),region=None,audits=None):
     contributions = {}
     for track in audits:
         for record in track["history"]:
-            contributions.setdefault(record["user"], []).append(
+            key,_=contributor(record)
+            contributions.setdefault(key, []).append(
                 dict(id="L"+str(track["layer"]),issue=record["issue"],ppm=record["ppm"]))
-    for login, credits in contributions.items():
-        person=people.setdefault(login,dict(user=login,points=0,results=0,awards=[]))
+    for key, credits in contributions.items():
+        person=people[key]
         amount=min(25,5*len({s["id"] for s in credits}))
         person["points"]+=amount
         person["results"]+=len(credits)

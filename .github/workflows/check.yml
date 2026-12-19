@@ -31,6 +31,7 @@ jobs:
       - name: Test the base scorer and verify one data contribution
         env:
           PR_LOGIN: ${{ github.event.pull_request.user.login }}
+          PR_USER_ID: ${{ github.event.pull_request.user.id }}
         run: |
           python3 -I trusted/test_board.py
           python3 -I trusted/test_research.py

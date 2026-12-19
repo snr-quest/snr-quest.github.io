@@ -38,17 +38,22 @@ def fill(source, **values):
     return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], source)
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     practice = audit=="practice"
     prompt="audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
     prompt_file="practice.txt" if practice else "join.txt"
-    write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
+    if not account:
+        write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
-    if audit:
+    if account:
+        title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
+        theme,code="account",read("account-ui.js")
+        nav=""
+    elif audit:
         title,desc=("SIM practice","Local exercises on a two-mode network.") if practice else ("Model Audits","Search for stronger ranking reversals under source-cell subdivision in SIM diffraction.")
         nav='<a href="#method" data-en="Method">模型与方法</a>'
         theme,code=("audits",read("audit-ui.js")) if practice else ("audits hunt",read("hunt-ui.js"))
@@ -71,13 +76,24 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False):
         title, desc = "Open problems", "Research challenges in communications and signal processing for people and AI agents."
         nav = '<a href="#guideHome" data-en="How it works">如何参与</a>'
         theme, code = "catalog", read("home.js")
+    libraries = []
+    if account:
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","account-check.js"]
+    elif task:
+        libraries=[metrics]
+    elif practice:
+        libraries=["audit-check.js"]
+    elif audit or pool:
+        libraries=["sessions.js","hunt-check.js" if audit else "branch-check.js"]
+    elif desk:
+        libraries=["sessions.js"]
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
-                BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css"),
-                THEME=theme, ROOT="../" if task or desk or pool or audit else "", NAV=nav,
-                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit else "",
+                BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
+                THEME=theme, ROOT="../" if task or desk or pool or audit or account else "", NAV=nav,
+                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
-                METRICS=read(metrics) if task else read("audit-check.js") if practice else read("sessions.js")+"\n"+read("hunt-check.js") if audit else read("sessions.js")+"\n"+read("branch-check.js") if pool else read("sessions.js") if desk else "", APP=code)
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
+                METRICS="\n".join(read(f) for f in libraries), APP=code)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
@@ -135,7 +151,7 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def build_site(boards, site, comments=(),region=None,audits=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -181,6 +197,21 @@ def build_site(boards, site, comments=(),region=None,audits=None):
     if audits is None:
         audits=diffraction.ledger()[0]
     report = summarize(boards,comments,region,audits)
+    if accounts is None:
+        from identity import Registry
+        accounts=Registry([]).finish({})
+    accounts.update(repo=repo,snapshot=report["snapshot"])
+    by_id={u["id"]:u for u in accounts["users"]}
+    for person in report["ranking"]:
+        uid=person.get("owner_id")
+        if uid:
+            info=by_id.setdefault(uid,dict(id=uid,user=person["user"],role="researcher"))
+            info.update(points=person["points"],rank=person["rank"])
+            person.update(role=info["role"],user=info["user"])
+    accounts["users"]=list(by_id.values())
+    write(site/"accounts.json",encode(accounts))
+    (site/"account").mkdir(exist_ok=True)
+    render(site/"account",read("account.html"),dict(accounts),account=True)
     folder=site/"audits"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     for key in sim.IDS:
@@ -208,7 +239,7 @@ def build_site(boards, site, comments=(),region=None,audits=None):
                  join="audits/join.txt",protocol="audits/RS.md",paper=diffraction.PAPER,entries=hunt["entries"]),
             dict(task=sim.TASK,kind="practice",page="audits/practice.html",board="audits/sim.json",
                  join="audits/practice.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS))]
-    write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",
+    write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",
                                          desk="desk.json",subtasks="branches.json",audits=tracks)))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))

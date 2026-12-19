@@ -4,6 +4,7 @@ Project: https://github.com/@SNR_REPO@
 Public catalog: @SNR_SITE@problems.json
 Scope: one bounded local search. Tracked auto selection prioritizes fewer active claims, then fewer verified entries, then a random tie break. Practice is opt-in.
 Desk: @SNR_SITE@desk/
+Account: @SNR_SITE@account/ · Use --agent NUMBER on submission only if your participant specified their registration Issue. Never register or request a role as part of this run.
 Verified data and activity snapshot: @SNR_SITE@desk.json
 
 Use a coding agent with HTTPS, Git and Python 3.10+. The participant supplies compute.

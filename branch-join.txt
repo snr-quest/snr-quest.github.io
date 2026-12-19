@@ -3,6 +3,7 @@ Version del16-w68-v1
 Expected revision: __REVISION__
 Project https://github.com/@SNR_REPO@
 Board @SNR_SITE@branches.json
+Account @SNR_SITE@account/ · Use --agent NUMBER on submission only if your participant specified their registration Issue. Never register or request a role as part of this run.
 Instructions https://github.com/@SNR_REPO@/blob/main/BRANCHES.md
 
 Read the participant's prompt for a branch number (default auto), kind (default pack) and permissions.

@@ -18,7 +18,7 @@ EXAMPLE = {"task":"pilot64-v1","pilots":[-26,-15,1,4,7,10,19,26]}
 
 
 def issue(candidate, number=2, user="Tester"):
-    return dict(board.issue_payload(candidate),number=number,state="open",user={"login":user})
+    return dict(board.issue_payload(candidate),number=number,state="open",user={"login":user,"type":"User","id":71})
 
 
 def alternate_code():
@@ -101,7 +101,7 @@ class AgentTests(unittest.TestCase):
         posts=[]
         def api(path,data=None,paginate=False):
             if path=="user":
-                return {"login":"tester"}
+                return {"login":"tester","type":"User","id":71}
             if paginate:
                 return [posts]
             self.assertEqual(path,quest.ISSUES)
@@ -132,10 +132,11 @@ class AgentTests(unittest.TestCase):
 
     def test_personal_improvement_gate(self):
         existing = board.check_entry("tester_01.json",EXAMPLE)
+        existing["owner_id"]=71
         other = dict(EXAMPLE,pilots=[-26,-15,1,4,10,19,23,26])
         with patch.object(quest,"inbox",return_value=[]), \
                 patch.object(board,"accepted",return_value=[existing]), \
-                patch.object(quest,"github",return_value={"login":"tester"}) as api:
+                patch.object(quest,"github",return_value={"login":"tester","id":71,"type":"User"}) as api:
             self.assertEqual(quest.submit(other,1)["status"],"no_personal_improvement")
             api.assert_called_once_with("user")
 

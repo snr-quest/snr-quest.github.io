@@ -6,15 +6,7 @@ function updateForm(){
       "Submit a feasible construction matching or beating the reference, distinct from all listed entries. These transformations count once.")+" "+t(...DATA.equiv));
   }
   $("answer").value=ready?answer():"";
-  const name=$("login").value.trim().toLowerCase();
-  const ok=/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/.test(name)&&!name.includes("--");
-  const tag=current?submissionTag():"";
-  const file=name+"_"+tag+".json";
-  note("fileName",ok?"submissions/"+file:t("输入 GitHub 用户名生成文件名。","Enter your GitHub username to generate the filename."));
-  $("newFile").hidden=!ok||!ready||!repoURL;
-  if(ok && ready && repoURL){
-    $("newFile").href=repoURL+"/new/main/submissions?filename="+encodeURIComponent(file);
-  }else $("newFile").removeAttribute("href");
+  $("newFile").hidden=!ready||!online;
 }
 async function copyValue(value,id,success){
   try{
@@ -28,18 +20,21 @@ async function copyValue(value,id,success){
   }
 }
 $("task").onclick=()=>copyValue(agentTask(),"notice",t("已复制任务。请将求解包解压后交给 Agent。","Task copied. Give your agent the extracted kit."));
-$("login").oninput=updateForm;
-$("newFile").target="_blank";
-$("newFile").rel="noopener noreferrer";
+$("newFile").onclick=()=>{
+  try{sessionStorage.setItem("snrq-candidate",answer())}catch{
+    note("copyResult",t("浏览器无法暂存答案，请先复制。","Storage unavailable. Copy the answer first."),true);
+    return false;
+  }
+};
 $("prepare").onclick=()=>{
   $("submit").hidden=false;
   updateForm();
   $("submit").scrollIntoView({block:"nearest"});
-  if(ready)$("login").focus({preventScroll:true});
+  if(ready)$("copyAnswer").focus({preventScroll:true});
 };
 $("hideForm").onclick=()=>{$("submit").hidden=true;$("prepare").focus()};
 $("copyAnswer").onclick=()=>{
-  if(ready)copyValue(answer(),"copyResult",t("答案已复制。请粘贴到新文件中。","Copied. Paste into the new file."));
+  if(ready)copyValue(answer(),"copyResult",t("答案已复制。","Copied."));
 };
 $("import").onclick=()=>$("file").click();
 $("save").onclick=()=>{

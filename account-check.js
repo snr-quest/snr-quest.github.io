@@ -1,0 +1,85 @@
+"use strict";
+// Public device link for the UI. GitHub authenticates every write independently.
+const deviceStore="snrq-device-v1";
+const goodId=n=>Number.isSafeInteger(n)&&n>0;
+const validLogin=s=>typeof s==="string"&&/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(s)&&!s.includes("--");
+const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+async function checksum(text){
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))));
+}
+function fresh(link,now=Date.now()){
+  return link&&goodId(link.uid)&&validLogin(link.login)&&/^[0-9a-f]{64}$/.test(link.secret)&&
+    (!("issue" in link)||goodId(link.issue))&&Number.isSafeInteger(link.started)&&
+    link.started<=now&&now-link.started<(link.issue?30*86400:1200)*1000;
+}
+async function deviceKey(link,repo){
+  return checksum("SNR Quest device v1/"+repo+"/"+link.uid+"/"+link.secret);
+}
+function matchesDevice(item,link,key,repo){
+  return item?.state==="open"&&!Object.hasOwn(item,"pull_request")&&goodId(item.number)&&
+    (!link.issue||item.number===link.issue)&&item.user?.id===link.uid&&item.user.type==="User"&&
+    validLogin(item.user.login)&&item.url==="https://api.github.com/repos/"+repo+"/issues/"+item.number&&
+    item.title==="SNR Account | device"&&typeof item.body==="string"&&item.body.length<1024&&
+    item.body.trim()===JSON.stringify({key});
+}
+function accountPayload(action,body){
+  return {title:"SNR Account | "+action,body:JSON.stringify(body)};
+}
+function newIssue(repo,data){
+  const url=new URL("https://github.com/"+repo+"/issues/new");
+  url.searchParams.set("title",data.title);
+  url.searchParams.set("body",data.body);
+  const manual=url.href.length>6500;
+  if(manual)url.searchParams.delete("body");
+  return {url:url.href,manual};
+}
+function metricText(task,value){
+  return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"?" ppm":"");
+}
+async function checkCandidate(raw,load,eligible=false){
+  const size=new TextEncoder().encode(raw).length;
+  if(size>32768)throw Error("size");
+  const obj=JSON.parse(raw), task=obj?.task;
+  const fieldByTask={"array27-v1":"marks","labs451-v1":"sequence","del16-v1":"words"};
+  let prefix="SNR Quest | "+task, value, values;
+  if(task!=="del16-w68-v1"&&size>4096)throw Error("size");
+  if(task==="pilot64-v1"){
+    values=validateFile(raw);
+    if(!values)throw Error("format");
+    value=Math.round(evaluatePilots(values).worst*1e10);
+    if(eligible&&value>5411472162)throw Error("threshold");
+  }else if(typeof task==="string"&&Object.hasOwn(fieldByTask,task)){
+    const k=fieldByTask[task];
+    values=parseResearch(raw,task,k);
+    if(!values)throw Error("format");
+    const score=scoreResearch[k](values);
+    if(!score.valid)throw Error("infeasible");
+    value=score.value;
+  }else if(task==="del16-w68-v1"&&goodId(obj.branch)){
+    const data=await load("branches.json"),row=data.cases[obj.branch-1];
+    if(!row)throw Error("scope");
+    value=checkBranch(inputs(data,row),raw).value;
+    if(eligible&&(row.state!=="open"||(obj.kind==="pack"?value<=row.low:value>=row.high)))throw Error("threshold");
+    prefix="SNR Branch | "+task;
+  }else if(task==="sim-rs-v1"&&Object.keys(obj).length===3&&(raw.match(/:/g)||[]).length===3){
+    const data=await load("audits/rs.json"),result=checkWitness(data,obj.layer,obj.mask);
+    value=result.ppm;
+    if(!result.stable||value<data.min_ppm||
+      (eligible&&value<=data.tracks.find(row=>row.layer===obj.layer).best))throw Error("threshold");
+    prefix="SNR Diffraction | "+task+" | L"+obj.layer;
+  }else throw Error("format");
+  if(eligible&&values){
+    const board=await load(task+"/board.json");
+    if(task==="pilot64-v1"){
+      if(board.entries.some(row=>row.pilots.join()===values.join()))throw Error("duplicate");
+    }else{
+      const k=fieldByTask[task];
+      const meta=(await load("problems.json")).problems.find(row=>row.task===task);
+      if(meta.direction==="max"?value<meta.reference:value>meta.reference)throw Error("threshold");
+      const key=keyOf(k,values);
+      if([board.baseline,...board.entries].some(row=>keyOf(k,row[k])===key))throw Error("duplicate");
+    }
+  }
+  const body=JSON.stringify(obj,Object.keys(obj).sort()),digest=(await checksum(body)).slice(0,20);
+  return {task,value,digest,body,title:prefix+" | "+digest};
+}
