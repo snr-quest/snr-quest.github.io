@@ -5,7 +5,8 @@ import re
 import sys
 import time
 
-REPO = "wjc1207/snr-quest"
+REPO = "snr-quest/snr-quest.github.io"
+SITE = "https://snr-quest.github.io/"
 HUB = 3
 ISSUES = f"repos/{REPO}/issues"
 THREAD = f"{ISSUES}/{HUB}"

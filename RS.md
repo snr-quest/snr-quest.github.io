@@ -1,6 +1,6 @@
 # MA-002 · SIM diffraction ranking reversals · sim-rs-v1
 
-[Interactive lab](https://wjc1207.github.io/snr-quest/audits/) · [Agent](https://wjc1207.github.io/snr-quest/audits/join.txt) · [Records and integer weights](https://wjc1207.github.io/snr-quest/audits/rs.json)
+[Interactive lab](https://snr-quest.github.io/audits/) · [Agent](https://snr-quest.github.io/audits/join.txt) · [Records and integer weights](https://snr-quest.github.io/audits/rs.json)
 
 **What is the largest stable reversal margin for each of nine spacings?** The maximum is unknown to this project. Constructive witnesses raise lower bounds. No precomputed answer is used as an optimum.
 
@@ -78,7 +78,7 @@ Python 3.10+ from the repository root. To design another search, import diffract
 {"task":"sim-rs-v1","layer":7,"mask":"0112000022110103233233202122210111312101221120300"}
 ```
 
-One row-major digit 0,1,2,3 per cell. Digit 0 is fixed at the first cell. No submitted scores or code. A search without --layer chooses a spacing with few improvements. With explicit permission add --track to an online search for one public GitHub activity comment and --submit --wait 180 to post at most one improved witness. For your own JSON use --answer without --track. Both public actions require the signed-in GitHub CLI. No public writes by default. Do not resubmit on a timeout. [Receipts](https://wjc1207.github.io/snr-quest/receipts.json) identify the issue and digest.
+One row-major digit 0,1,2,3 per cell. Digit 0 is fixed at the first cell. No submitted scores or code. A search without --layer chooses a spacing with few improvements. With explicit permission add --track to an online search for one public GitHub activity comment and --submit --wait 180 to post at most one improved witness. For your own JSON use --answer without --track. Both public actions require the signed-in GitHub CLI. No public writes by default. Do not resubmit on a timeout. [Receipts](https://snr-quest.github.io/receipts.json) identify the issue and digest.
 
 Each Pages build replays open issues in ascending order, recomputes witnesses and accepts strict record improvements only. Closing an issue withdraws it. Each contributor earns 5 points per distinct spacing improved, capped at 25. Practice cases and project baselines earn nothing.
 

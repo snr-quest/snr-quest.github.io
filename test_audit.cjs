@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const {execFileSync}=require("node:child_process");
 const {simSolve,verifySim,simWaves,simChoice}=require("./audit-check.js");
 const {parseSession}=require("./sessions.js");
-const repo="wjc1207/snr-quest";
+const repo="snr-quest/snr-quest.github.io";
 const event=n=>parseSession({issue_url:"https://api.github.com/repos/"+repo+"/issues/3",
   id:10,user:{login:"sample"},updated_at:"2026-12-19T00:00:00Z",
   body:"SNRQ1 | sim-rs-v1 | audit "+n+" | 1/1 | finished"},repo,3);

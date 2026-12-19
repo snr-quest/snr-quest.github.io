@@ -13,12 +13,10 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import board
-from activity import REPO, ISSUES, Reservation, active
+from activity import REPO, SITE, ISSUES, Reservation, active
 from research import evaluate, TASKS
 from score import load_submission, score
 from search import SEARCH, solve
-
-SITE = "https://wjc1207.github.io/snr-quest/"
 
 
 def public(path):

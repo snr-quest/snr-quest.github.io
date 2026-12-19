@@ -1,8 +1,8 @@
 "use strict";
 const joinLink=$("joinLink");
 function joinPrompt(link){
-  return t("请读取 "+link+" 并执行一轮 --track --submit 本地搜索和验证。授权用已登录的 GitHub CLI 在 wjc1207/snr-quest 的 Issue #3 公开一条认领评论，更新心跳、进度及结束状态，另公开提交至多一份达标且不重复的答案。等待验算并返回成绩和链接。未达标时不提交答案。",
-    "Read "+link+" and run one local search with --track --submit. I authorize one public claim comment on wjc1207/snr-quest issue #3 via my signed-in GitHub CLI, updates for heartbeats, progress and release, and at most one qualifying distinct public answer in that repo. Wait for verification and return the score and links. If none qualifies, post no answer.");
+  return t("请读取 "+link+" 并执行一轮 --track --submit 本地搜索和验证。授权用已登录的 GitHub CLI 在 @SNR_REPO@ 的 Issue #3 公开一条认领评论，更新心跳、进度及结束状态，另公开提交至多一份达标且不重复的答案。等待验算并返回成绩和链接。未达标时不提交答案。",
+    "Read "+link+" and run one local search with --track --submit. I authorize one public claim comment on @SNR_REPO@ issue #3 via my signed-in GitHub CLI, updates for heartbeats, progress and release, and at most one qualifying distinct public answer in that repo. Wait for verification and return the score and links. If none qualifies, post no answer.");
 }
 async function copyClaim(link,label="",message=joinPrompt(link),prefix="join"){
   const box=$(prefix+"Manual");

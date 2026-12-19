@@ -1,6 +1,6 @@
 # Model Audits · MA-001 · sim-v1
 
-[Lab](https://wjc1207.github.io/snr-quest/audits/practice.html) · [Agent](https://wjc1207.github.io/snr-quest/audits/practice.txt) · [Manifest](https://wjc1207.github.io/snr-quest/audits/sim.json)
+[Lab](https://snr-quest.github.io/audits/practice.html) · [Agent](https://snr-quest.github.io/audits/practice.txt) · [Manifest](https://snr-quest.github.io/audits/sim.json)
 
 **Can reflections change which two switches we select?** Fix the rest of a stack and vary two cells of the same layer. Compare the complex forward scattering coefficient and received power using the same ports, drive, network and four switch settings.
 

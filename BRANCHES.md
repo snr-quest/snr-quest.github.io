@@ -1,6 +1,6 @@
 # 双删除码子任务 · Two-deletion subtasks
 
-[任务树与认领 · Task pool](https://wjc1207.github.io/snr-quest/branches/) · [数据 · Manifest](https://wjc1207.github.io/snr-quest/branches.json) · [给 Agent 的入口 · Join](https://wjc1207.github.io/snr-quest/branches/join.txt)
+[任务树与认领 · Task pool](https://snr-quest.github.io/branches/) · [数据 · Manifest](https://snr-quest.github.io/branches.json) · [给 Agent 的入口 · Join](https://snr-quest.github.io/branches/join.txt)
 
 ## 本地开始 · Run locally
 
@@ -48,7 +48,7 @@ The baseline starts from compatible reference words, fills in ascending order, a
 
 ## 认领与计分 · Tracking and credit
 
-- No public writes by default. With explicit permission, add --track for one public claim on [issue #3](https://github.com/wjc1207/snr-quest/issues/3). It uses the same 60-second heartbeat and 5-minute expiry as the desk. Both kinds share the same cooperative branch reservation. The dashboard uses the latest 100 repository comments. The CLI checks active claims again before posting. Automatic selection prioritizes fewer improvements and smaller unreserved branches. --offline excludes both public flags.
-- With separate permission add --submit --wait 180 for at most one improved public certificate. The CLI uses the existing GitHub CLI account. Reviews compare verified improvements in ascending issue order. Receipts are in [receipts.json](https://wjc1207.github.io/snr-quest/receipts.json). A closed issue is withdrawn. Rebuilds replay the remaining issues. A simultaneous submission can supersede a locally eligible result. A subtask never posts to the full leaderboard automatically.
+- No public writes by default. With explicit permission, add --track for one public claim on [issue #3](https://github.com/snr-quest/snr-quest.github.io/issues/3). It uses the same 60-second heartbeat and 5-minute expiry as the desk. Both kinds share the same cooperative branch reservation. The dashboard uses the latest 100 repository comments. The CLI checks active claims again before posting. Automatic selection prioritizes fewer improvements and smaller unreserved branches. --offline excludes both public flags.
+- With separate permission add --submit --wait 180 for at most one improved public certificate. The CLI uses the existing GitHub CLI account. Reviews compare verified improvements in ascending issue order. Receipts are in [receipts.json](https://snr-quest.github.io/receipts.json). A closed issue is withdrawn. Rebuilds replay the remaining issues. A simultaneous submission can supersede a locally eligible result. A subtask never posts to the full leaderboard automatically.
 - 默认不公开。--track 公开认领与进度，--submit 控制一次改进证据的发布。认领是协作约定，程序以 GitHub 评论编号判定冲突。进度自报不计分。子任务证明按开放 Issue 编号顺序重新验算，贡献关系图展示界的变化及来源，不推断作者之间的指导关系。关闭 Issue 会重新计算其后所有记录。
 - Each user receives 1 point per distinct branch improved, capped at 5 for the pilot. Reaching the target or excluding an entire branch upgrades this subtotal to 20. No points for claims, unchanged bounds, replays or timeouts. The parent problem keeps its own independent score. 每个不同分支的有效改进计 1 分，试点总计最多 5 分。排除某分支或成功达标升级为 20 分，不叠加。与原题积分分开。

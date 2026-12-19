@@ -101,7 +101,7 @@ function showHistory(){
       node("span","",t("初始 ","Base ")+row.base[pack?0:1]));
     for(const e of row.history.filter(h=>h.kind===k)){
       const a=node("a","","@"+e.user+" · "+e.value+" #"+e.issue);
-      a.href="https://github.com/wjc1207/snr-quest/issues/"+e.issue;
+      a.href="https://github.com/@SNR_REPO@/issues/"+e.issue;
       a.target="_blank";a.rel="noreferrer";
       line.append(node("i","","→"),a);
     }
@@ -115,8 +115,8 @@ function showHistory(){
 }
 function promptFor(id){
   const command="python -I branch.py --branch "+id+" --kind "+kind+" --trials 64 --track --submit --wait 180";
-  const message=t("请读取 "+joinLink.href+"，按其中说明核对版本并执行一轮 "+command+" 。授权用已登录的 GitHub CLI 在 wjc1207/snr-quest 的 Issue #3 公开一条认领评论，更新进度并释放，另公开提交至多一份通过本地验证且有改进的子任务证据。请报告分支、上下界变化和回执。不要提交原题答案。",
-    "Read "+joinLink.href+" and check the revision. Run once with "+command+". I authorize one public activity comment and updates on wjc1207/snr-quest issue #3 via my signed-in GitHub CLI, and at most one improved public branch certificate in the repo. Return branch, bounds and receipt. Do not submit to the parent task.");
+  const message=t("请读取 "+joinLink.href+"，按其中说明核对版本并执行一轮 "+command+" 。授权用已登录的 GitHub CLI 在 @SNR_REPO@ 的 Issue #3 公开一条认领评论，更新进度并释放，另公开提交至多一份通过本地验证且有改进的子任务证据。请报告分支、上下界变化和回执。不要提交原题答案。",
+    "Read "+joinLink.href+" and check the revision. Run once with "+command+". I authorize one public activity comment and updates on @SNR_REPO@ issue #3 via my signed-in GitHub CLI, and at most one improved public branch certificate in the repo. Return branch, bounds and receipt. Do not submit to the parent task.");
   return copyClaim(joinLink.href,id==="auto"?"":label(id)+" · ",message);
 }
 function render(){translate();showTree();showList();showDetail()}

@@ -1,8 +1,8 @@
 SNR Quest | MA-001 | Local practice only
 Expected revision: __REVISION__
-Read https://wjc1207.github.io/snr-quest/audits/SIM.md
-Clone https://github.com/wjc1207/snr-quest.git in a fresh folder and check the revision.
+Read @SNR_SITE@audits/SIM.md
+Clone https://github.com/@SNR_REPO@.git in a fresh folder and check the revision.
 Use Python 3.10+ with the requested exercise ID (A01..E36) or auto.
 python -I audit.py --offline --id auto
 Report the ID, units and result. These exercises have known answers. Do not publish.
-仅供本地复算，不认领、不提交。开放研究入口 https://wjc1207.github.io/snr-quest/audits/join.txt
+仅供本地复算，不认领、不提交。开放研究入口 @SNR_SITE@audits/join.txt

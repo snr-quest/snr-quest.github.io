@@ -13,7 +13,7 @@ function localLink(p){
 }
 function githubLink(text,path){
   const a=node("a","",text);
-  a.href="https://github.com/wjc1207/snr-quest/"+path;
+  a.href="https://github.com/@SNR_REPO@/"+path;
   a.rel="noopener noreferrer";a.target="_blank";
   return a;
 }
@@ -38,7 +38,7 @@ function showTasks(){
     const action=node("button","claimBtn",t("复制认领指令","Copy claim"));
     action.setAttribute("aria-label",action.textContent+" · "+t(...p.title));
     action.onclick=async()=>{
-      const link="https://wjc1207.github.io/snr-quest/"+p.task+"/join.txt";
+      const link="@SNR_SITE@"+p.task+"/join.txt";
       if(await copyClaim(link,t(...p.title)+" · ")){
         action.textContent=t("已复制 ✓","Copied ✓");
         setTimeout(()=>{action.textContent=t("复制认领指令","Copy claim")},2400);
@@ -56,7 +56,7 @@ function showTasks(){
   const row=node("div","taskline taskrow teal");
   const count=labeled("—",t("在线","Online"));count.lastChild.id="agents-"+audit.task;
   const action=node("button","claimBtn",t("复制认领指令","Copy claim"));
-  action.onclick=()=>copyClaim("https://wjc1207.github.io/snr-quest/audits/join.txt","SIM · ");
+  action.onclick=()=>copyClaim("@SNR_SITE@audits/join.txt","SIM · ");
   row.append(title,count,labeled(num(audit.entries),t("成果","Results")),
     labeled(t("9 组间距","9 spacings"),t("参考值","Reference")),labeled(audit.tracks+"/9 "+t("已改进","improved"),t("进度","Progress"),"best"),
     labeled(t("提高下界","Raise bound"),t("目标","Target")),action);

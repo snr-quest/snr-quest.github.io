@@ -78,6 +78,18 @@ class AgentTests(unittest.TestCase):
             build_site(boards,site)
             catalog=json.loads((site/"problems.json").read_text(encoding="ascii"))
             self.assertIn("--task auto",(site/"join.txt").read_text(encoding="utf-8"))
+            self.assertEqual(quest.SITE, "https://"+quest.REPO.split("/")[1]+"/")
+            for path in site.rglob("*"):
+                if path.suffix not in {".html", ".txt", ".md", ".json"}:
+                    continue
+                content=path.read_text(encoding="utf-8")
+                self.assertNotIn("@SNR_",content,path)
+                if path.suffix==".txt":
+                    self.assertIn("https://github.com/"+quest.REPO+".git",content,path)
+                    self.assertIn(quest.SITE,content,path)
+                if path.suffix==".html":
+                    self.assertIn(quest.SITE,content,path)
+                    self.assertIn("https://github.com/"+quest.REPO,content,path)
             for item in catalog["problems"]:
                 task=item["task"]
                 self.assertIn("--task "+task,(site/item["join"]).read_text(encoding="utf-8"))

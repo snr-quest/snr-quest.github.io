@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const {parseSession,sessionView}=require("./sessions.js");
 const {inputs,checkBranch}=require("./branch-check.js");
-const repo="wjc1207/snr-quest";
+const repo="snr-quest/snr-quest.github.io";
 const c={issue_url:"https://api.github.com/repos/"+repo+"/issues/3",user:{login:"a"},id:2,
   updated_at:"2026-12-18T00:00:00Z",body:"SNRQ1 | del16-v1 | case 1 | 4/64 | running"};
 const run=parseSession(c,repo,3);

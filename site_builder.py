@@ -7,6 +7,7 @@ import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import art
+from activity import REPO, SITE
 from catalog import CATALOG
 from research import TASKS
 from desk import summarize
@@ -16,7 +17,8 @@ PILOT = "pilot64-v1"
 
 
 def read(name):
-    return (ROOT / name).read_text(encoding="utf-8")
+    text = (ROOT / name).read_text(encoding="utf-8")
+    return text.replace("@SNR_REPO@", REPO).replace("@SNR_SITE@", SITE)
 
 
 def encode(obj):
@@ -44,7 +46,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False):
     prompt_file="practice.txt" if practice else "join.txt"
     write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="audits/" if audit else "branches/" if pool else task+'/' if task else ''
-    data["join"] = f"https://wjc1207.github.io/snr-quest/{segment}{prompt_file}"
+    data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     if audit:
         title,desc=("SIM practice","Local exercises on a two-mode network.") if practice else ("Model Audits","Search for stronger ranking reversals under source-cell subdivision in SIM diffraction.")

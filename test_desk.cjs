@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {parseSession,sessionView}=require("./sessions.js");
-const repo="wjc1207/snr-quest",task="labs451-v1";
+const repo="snr-quest/snr-quest.github.io",task="labs451-v1";
 const raw={id:22,user:{login:"Tester"},updated_at:"2026-12-18T00:00:00Z",
   issue_url:"https://api.github.com/repos/"+repo+"/issues/3",
   body:"SNRQ1 | labs451-v1 | seed 42 | 25/100 | running"};
@@ -25,7 +25,7 @@ assert.equal(view.find(r=>r.id===3).phase,"expired");
 assert.equal(sessionView([run],now+299,300).count,1);
 assert.equal(sessionView([run],now+300,300).count,0);
 async function checkCopy(){
-  const url="https://wjc1207.github.io/snr-quest/labs451-v1/join.txt";
+  const url="https://snr-quest.github.io/labs451-v1/join.txt";
   let copied,preview,selected;
   const clipboard={async writeText(value){copied=value}};
   const box={focus(){},select(){selected=this.value}};
@@ -33,9 +33,9 @@ async function checkCopy(){
     joinFeedback:{append(button){preview=button}}};
   const context={navigator:{clipboard},$:id=>elements[id],t:zh=>zh,
     note(){},node(){return {setAttribute(){}}}};
-  require("node:vm").runInNewContext(require("node:fs").readFileSync("join.js","utf8"),context);
+  require("node:vm").runInNewContext(require("node:fs").readFileSync("join.js","utf8").replaceAll("@SNR_REPO@",repo),context);
   assert.equal(await elements.joinCopy.onclick(),true);
-  assert.ok(copied.includes(url)&&copied.includes("--track --submit")&&copied.includes("#3"));
+  assert.ok(copied.includes(url)&&copied.includes("--track --submit")&&copied.includes("#3")&&copied.includes(repo));
   assert.equal(box.hidden,true);
   preview.onclick();
   assert.equal(box.hidden,false);
