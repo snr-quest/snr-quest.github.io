@@ -17,6 +17,11 @@ def reproduce(result):
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)
+    elif task=="senf-lobes-v1":
+        import senf_data, sidelobes
+        senf_data.prepare()
+        value=sidelobes.evaluate(obj)["value"]
+        data=sidelobes.payload(obj)
     elif task=="nf-assumptions-v1":
         import assumptions
         value=assumptions.score(obj)

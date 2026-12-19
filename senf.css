@@ -1,0 +1,25 @@
+#focusCases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+#focusCases button{padding:8px 3px}
+#focusCases [aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+#pattern{display:block;width:100%;height:265px;cursor:crosshair}
+#sample{width:100%;padding:0;accent-color:var(--sea);margin:3px 0}
+#sampleH{color:var(--sea)}#sampleS{color:var(--rust)}
+#readout{padding:7px 0}
+.senf .proofFine{line-height:1.65;margin-bottom:12px}
+.senf .actions,.senf details,.senf .crAgent p,.senf .scanBlock p{margin-top:12px}
+.senf .crAgent pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+.senf .results{font-size:14px}.senf .results strong{font:600 18px var(--mono)}
+.senf details{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.senf summary{cursor:pointer;color:var(--sea);font-weight:600}
+.senf #candidate{font:13px/1.5 var(--mono);height:90px}
+#scanFiles{max-width:100%}
+.scanBlock{margin-top:18px;font-size:14px;padding:24px}
+.scanBlock li{margin-bottom:6px}.scanBlock ol{padding-left:20px}
+#scanRecords>div{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+#zoomPeak{font-size:12px;padding:5px 9px}
+#localStatus.bad{color:var(--rust)}
+@media(max-width:560px){
+ #focusCases{gap:4px}#focusCases button{font-size:12px}
+ #pattern{height:210px}.scanBlock{padding:16px}#readout{font-size:11px;gap:3px}
+ .senf .crEditor h2{font-size:18px}
+}

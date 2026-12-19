@@ -44,10 +44,13 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     practice = audit=="practice"
     array = audit=="crb"
     study = audit=="assumptions"
+    senf = audit=="senf"
     prompt="crb-join.txt" if array else "audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
     prompt_file=data["join"] if formal else "crb.txt" if array else "practice.txt" if practice else "join.txt"
     if study:
         prompt,prompt_file="assumption-join.txt","assumptions.txt"
+    if senf:
+        prompt,prompt_file="senf-join.txt","senf.txt"
     if not account and not formal:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
@@ -61,6 +64,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
         theme,code="account",read("account-ui.js")
         nav=""
+    elif senf:
+        title,desc="Hidden sidelobes","Search ETH SENF simulations for sidelobes underestimated by a spherical model."
+        nav='<a href="#method" data-en="Method">验算方法</a>'
+        theme,code="audits formal crb senf",read("senf-ui.js")
     elif study:
         title,desc="Assumption Audit","Change one assumption and check when near-field array rankings reverse."
         nav='<a href="#evidence" data-en="Evidence">证据</a>'
@@ -94,9 +101,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme, code = "catalog", read("home.js")
     libraries = []
     if account:
-        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","account-check.js"]
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
+    elif senf:
+        libraries=["senf-check.js"]
     elif study:
         libraries=["sessions.js","assumption-check.js","array-editor.js"]
     elif array:
@@ -114,20 +123,22 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
-    if formal or array or study:
+    if formal or array or study or senf:
         page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
         page=page.replace("</style>",read("branches.css")+"</style>",1)
-    if array or study:
+    if array or study or senf:
         page=page.replace("</style>",read("crb.css")+"</style>",1)
-    if study:
+    if senf:
+        page=page.replace("</style>",read("senf.css")+"</style>",1)
+    elif study:
         page=page.replace("</style>",read("assumption.css")+"</style>",1)
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     filename=data["page"] if formal else "crb.html" if array else "practice.html" if practice else "index.html"
-    write(site/("assumptions.html" if study else filename),page)
+    write(site/("senf.html" if senf else "assumptions.html" if study else filename),page)
 
 
 def research_page(meta, task, base, target, sign):
@@ -233,7 +244,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -296,6 +307,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                                 entries=len(study["records"]),total=len(study["cases"]),
                                 tracks=sum(bool(row["best"]) for row in study["cases"]))
     report["total"]+=len(contributions)+report["array_audit"]["entries"]+len(study["records"])
+    import sidelobes
+    scan=dict(sidelobes.manifest(scans or []),repo=repo,revision=cr_lab["revision"])
+    report["senf"]=dict(task=scan["task"],title=["隐藏旁瓣","Hidden sidelobes"],
+                        entries=len(scan["records"]),total=len(scan["cases"]),
+                        tracks=sum(bool(row["best"]) for row in scan["cases"]))
+    report["total"]+=len(scan["records"])
     accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
@@ -333,6 +350,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                                            revision=study["revision"],protocol=study["protocol"])))
         write(site/row["prompt"],fill(read("assumption-join.txt"),SELECT=row["id"],REVISION=study["revision"]))
     render(folder,read("assumption.html"),dict(study),audit="assumptions")
+    write(folder/"SENF.md",read("SENF.md"))
+    write(folder/"senf.json",encode(scan))
+    (folder/"senf").mkdir(exist_ok=True)
+    for row in scan["cases"]:
+        write(site/row["prompt"],fill(read("senf-join.txt"),SELECT=row["id"],REVISION=scan["revision"]))
+    render(folder,read("senf.html"),dict(scan),audit="senf")
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -351,6 +374,9 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     tracks.append(dict(task=study["task"],kind="open",page="audits/assumptions.html",
                        board="audits/assumptions.json",join=study["join"],protocol=study["protocol"],
                        total=len(study["cases"]),entries=len(study["records"]),evidence=study["evidence"]))
+    tracks.append(dict(task=scan["task"],kind="open",page="audits/senf.html",
+                       board="audits/senf.json",join=scan["join"],protocol=scan["protocol"],
+                       total=len(scan["cases"]),entries=len(scan["records"]),evidence=scan["evidence"]))
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
@@ -361,6 +387,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                 REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),
+                SENF=str(report["senf"]["tracks"]),
                 FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

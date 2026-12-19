@@ -3,4 +3,5 @@ __pycache__/
 *.py[cod]
 answer.json
 agent-runs/
+.senf-cache/
 .DS_Store

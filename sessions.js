@@ -3,7 +3,7 @@
 function parseSession(item,repo,hub){
   if(!item||item.issue_url!=="https://api.github.com/repos/"+repo+"/issues/"+hub||
       typeof item.body!=="string"||item.body.length>120||!Number.isSafeInteger(item.id)||item.id<1)return null;
-  const m=/^SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|crb-array-v1|nf-assumptions-v1) \| (seed|case|audit|lemma|study) ([0-9]{1,10}) \| ([0-9]{1,6})\/([0-9]{1,6}) \| (running|checking|finished|released)$/.exec(item.body);
+  const m=/^SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|crb-array-v1|nf-assumptions-v1|senf-lobes-v1) \| (seed|case|audit|lemma|study|focus) ([0-9]{1,10}) \| ([0-9]{1,6})\/([0-9]{1,6}) \| (running|checking|finished|released)$/.exec(item.body);
   const login=item.user?.login;
   if(!m||typeof login!=="string"||!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(login))return null;
   if(typeof item.updated_at!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(item.updated_at))return null;
@@ -17,7 +17,9 @@ function parseSession(item,repo,hub){
   if(lemma!==(m[1]==="mw-v1"||crb)||(lemma&&(seed<1||seed>(crb?12:18)||total!==1)))return null;
   const study=m[2]==="study";
   if(study!==(m[1]==="nf-assumptions-v1")||(study&&(seed<1||seed>16||total<2||total>100000)))return null;
-  const key=study?"GPAW"[Math.floor((seed-1)/4)]+["32","64","128","ALL"][(seed-1)%4]:lemma?(crb?"CR":"MW")+String(seed).padStart(2,"0"):audit?"L"+seed:seed;
+  const focus=m[2]==="focus";
+  if(focus!==(m[1]==="senf-lobes-v1")||(focus&&(seed<1||seed>4||total>20000)))return null;
+  const key=focus?["F00","F15","F30","F45"][seed-1]:study?"GPAW"[Math.floor((seed-1)/4)]+["32","64","128","ALL"][(seed-1)%4]:lemma?(crb?"CR":"MW")+String(seed).padStart(2,"0"):audit?"L"+seed:seed;
   if(branch&&(m[1]!=="del16-v1"||seed<1||seed>1140))return null;
   return {task:m[1],id:item.id,user:login.toLowerCase(),seed:branch?"B"+String(seed).padStart(4,"0"):key,done,total,state,updated};
 }

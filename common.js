@@ -45,7 +45,7 @@ function translate(){
 }
 $("lang").onclick=switchLanguage;
 if(location.protocol!=="file:"){
-  for(const a of document.querySelectorAll('a[href*="index.html"],a[href*="crb.html"],a[href*="assumptions.html"]')){
+  for(const a of document.querySelectorAll('a[href*="index.html"],a[href*="crb.html"],a[href*="assumptions.html"],a[href*="senf.html"]')){
     const link=new URL(a.href);
     link.pathname=link.pathname.replace(/\/index\.html$/,"/");
     if(["zh","en"].includes(requested))link.searchParams.set("lang",requested);

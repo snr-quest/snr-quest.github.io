@@ -32,6 +32,15 @@ jobs:
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
       - run: python3 -I test_assumptions.py
+      - name: Cache pinned ETH SENF port responses
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .senf-cache
+          key: senf-circle-v1-${{ hashFiles('senf-sha256.json') }}
+      - name: Authenticate SENF files and replay uniform controls
+        run: |
+          python3 -I senf.py --fetch
+          python3 -I test_senf.py
       - run: python3 -I test_desk.py
       - run: python3 -I test_branches.py
       - run: python3 -I test_audit.py
@@ -70,6 +79,8 @@ jobs:
       - run: node test_formal.cjs
       - run: node test_crb.cjs
       - run: node test_assumptions.cjs
+      - name: Independently recompute MA-006 from the raw fields
+        run: node test_senf.cjs
       - run: node test_branches.cjs site
       - run: node test_identity.cjs
       - run: node test_audit.cjs

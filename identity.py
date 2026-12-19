@@ -8,7 +8,7 @@ from score import read_object
 # This does not grant a site role, repository permissions or an exception to self-review.
 ROLE_ADMINS = (85719815,)
 PREFIX = "SNR Account | "
-AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|CRB|Assumption) \| .+)$")
+AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|CRB|Assumption|SENF) \| .+)$")
 ROLES = ("researcher", "reviewer", "maintainer")
 BASE = ("register_agent","submit","verify","request_role")
 PERMISSIONS = {"visitor":(), "researcher":BASE,
@@ -79,7 +79,7 @@ class Registry:
             n=item["number"]
             title=item["title"]
             if not title.startswith(("SNR Quest | ","SNR Branch | ","SNR Diffraction | ",
-                                     "SNR Lean | ", "SNR CRB | ", "SNR Assumption | ", "SNR Agent #", PREFIX)):
+                                     "SNR Lean | ", "SNR CRB | ", "SNR Assumption | ", "SNR SENF | ", "SNR Agent #", PREFIX)):
                 continue
             if n in self.by_number:
                 continue

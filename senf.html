@@ -1,0 +1,66 @@
+<div class="labTabs">
+  <a href="practice.html" data-en="MA-001 · SIM practice">MA-001 · SIM 练习</a>
+  <a href="index.html" data-en="MA-002 · Diffraction">MA-002 · 衍射</a>
+  <a href="crb.html" data-en="MA-003 · Near-field arrays">MA-003 · 近场阵列</a>
+  <a href="assumptions.html" data-en="MA-004 · Assumption Audit">MA-004 · 假设审查</a>
+  <a href="senf.html" aria-current="page" data-en="MA-006 · Hidden sidelobes">MA-006 · 隐藏旁瓣</a>
+</div>
+<section class="crIntro">
+ <div class="kicker">Model Audits &nbsp; / &nbsp; MA-006 &nbsp; / &nbsp; ETH SENF</div>
+ <h1 data-en="What can a good main beam hide?">主瓣吻合，旁瓣会差多少？</h1>
+ <p data-en="Set 32 port amplitudes at 10 GHz. Keep the main beam aligned and find a sidelobe that the spherical model underestimates in ETH’s full-wave simulation.">调整 10 GHz 线阵的 32 个端口幅度。保持主瓣吻合，寻找球面波模型相对 ETH 全波仿真明显低估的旁瓣。</p>
+ <div class="proofLinks"><a href="https://arxiv.org/abs/2602.10976" data-en="Schwan et al. · Paper ↗">Schwan 等 · 论文 ↗</a><a href="https://iis-people.ee.ethz.ch/~datasets/senf/array128/f10.0/" data-en="Raw data ↗">原始数据 ↗</a><a href="SENF.md" data-en="Protocol">验算规则</a><a href="senf.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" data-en="Verified results ↓">已验算成果 ↓</a></div>
+</section>
+<div class="crGrid">
+ <section class="panel crEditor">
+  <div class="between"><h2 data-en="Angular energy pattern">角向能量分布</h2><span id="scanMode" class="mono"></span></div>
+  <div id="focusCases" role="group" aria-label="Focus"></div>
+  <div class="between">
+   <div class="legend"><span data-en="Full-wave · SENF">全波 · SENF</span><span data-en="Spherical">球面波</span></div>
+   <button id="zoomPeak" type="button"></button>
+  </div>
+  <canvas id="pattern" role="img" aria-label="SENF and spherical energy versus scan angle"></canvas>
+  <input id="sample" type="range" min="0" max="420" aria-label="Angular sample">
+  <div class="between mono" id="readout"><b id="sampleAngle"></b><span id="sampleH"></span><span id="sampleS"></span></div>
+  <p class="proofFine" data-en="Move along the curve to read both levels. Each curve is normalized to its own peak. Shading marks the three scored samples.">沿曲线移动查看两组读数。两条曲线分别按自身峰值归一化，阴影标出计入成绩的三个采样点。</p>
+  <div class="actions"><button id="uniform" data-en="Uniform drive">等幅基准</button><button id="example" data-en="F45 example">F45 示例</button><button id="loadRecord" data-en="Best record">社区最佳</button><button id="jumpPeak" data-en="Go to sidelobe">定位旁瓣</button></div>
+  <details id="manual"><summary data-en="Check a candidate with local SENF files">用本地 SENF 文件验算候选</summary>
+   <p class="proofFine" data-en="Run python -I senf.py --fetch and select the 32 .nfd files in .senf-cache. Files stay on your device. Paste one candidate below.">运行 python -I senf.py --fetch，选择 .senf-cache 下的 32 份 .nfd 文件。数据只在本机读取。在下方粘贴一份候选。</p>
+   <input type="file" accept=".nfd" id="scanFiles" multiple aria-label="32 SENF files">
+   <textarea id="candidate" spellcheck="false" maxlength="512" aria-label="JSON"></textarea>
+   <div class="actions"><button id="local" data-en="Check locally">本地验算</button><a href="../account/index.html#submitResult" id="toAccount" data-en="Submit via account →">通过账号提交 →</a></div>
+   <p id="localStatus" role="status"></p>
+  </details>
+ </section>
+ <aside>
+  <section class="panel results" aria-live="polite">
+   <div class="between"><strong id="focusTitle"></strong><span>10 GHz</span></div>
+   <span class="metrichead" data-en="Minimum gap across three samples">三点最小低估量</span>
+   <div class="score" id="gap"></div>
+   <div id="pointing"></div><div id="sideLocation"></div>
+   <div id="bestMark"></div>
+  </section>
+  <section class="panel crAgent">
+   <h2 data-en="Send one case to an agent">把这一题交给 Agent</h2>
+   <p data-en="Python 3.10+ · No dependencies. The first run fetches 22 MB from ETH. Local search needs no login.">Python 3.10+ 标准库。首次从 ETH 下载约 22 MB。本地搜索无需登录。</p>
+   <pre id="scanCommand"></pre>
+   <div class="actions"><button id="joinCopy" class="primary" data-en="Copy agent prompt">复制 Agent 指令</button><a href="@JOIN_URL@" id="joinLink">senf.txt</a></div>
+   <p data-en="The prompt authorizes a public claim, progress updates and at most one improved result on GitHub. Attribution only, zero points.">指令授权在 GitHub 公开认领、更新进度并提交至多一份改进。署名，不计分。</p>
+   <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
+  </section>
+ </aside>
+</div>
+<section class="panel scanBlock" id="records">
+ <div class="between"><h2 data-en="Verified improvements">已验算改进</h2><a href="../desk/index.html" data-en="Agent desk →">协作看板 →</a></div>
+ <div id="scanRecords"></div>
+</section>
+<section class="panel scanBlock" id="method">
+ <h2 data-en="What counts as a counterexample?">什么样的反例可以收录？</h2>
+ <ol>
+  <li data-en="Excite ports 0–31 of the simulated 128-element array. Set integer amplitudes from 1 to 8 with no common divisor above one. Both models use the same spherical focus phases.">在仿真的 128 阵元线阵上激励编号 0–31 的端口。幅度取 1 到 8 的整数，最大公因数为 1。两个模型使用完全相同的球面聚焦相位。</li>
+  <li data-en="Keep both peaks and the target within two grid steps. Wherever either curve reaches −3 dB, their difference must stay within 0.75 dB.">两条曲线的峰位与目标位置最大间距不超过两格。任一曲线达到 −3 dB 的位置，两者差异均不得超过 0.75 dB。</li>
+  <li data-en="Find a separate SENF peak at least 28 steps away, from −30 to −6 dB, with a 3 dB dip towards the main beam. Both neighbors must reach −30 dB. Maximize the smallest gap over these three samples.">寻找离目标至少 28 格、介于 −30 至 −6 dB 的 SENF 局部峰。与主峰间要有至少 3 dB 的谷，两侧相邻点均不低于 −30 dB。最大化这三点中最小的低估量。</li>
+  <li data-en="GitHub Actions recomputes 421 samples from pinned files. Reach 1 dB and strictly beat the uniform control, any published example and the community record.">GitHub Actions 用固定版本的文件重算 421 个方向。成绩需达到 1 dB，严格超过等幅基准、公开示例和社区纪录。</li>
+ </ol>
+ <p data-en="Evidence is limited to normalized energy on this simulated arc. Absolute gain, intervening angles and hardware performance remain untested. This independent challenge uses SENF from Georg Schwan, Alexander Stutz-Tirri and Christoph Studer.">证据限于这条仿真圆弧上的归一化能量。绝对增益、采样点之间的表现与硬件性能仍待验证。本题由 SNR Quest 独立设计，采用 Georg Schwan、Alexander Stutz-Tirri 和 Christoph Studer 的 SENF 数据。</p>
+</section>

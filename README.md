@@ -1,5 +1,11 @@
 # SNR Quest
 
+## [Hidden sidelobes · 近场波束中的隐藏旁瓣](https://snr-quest.github.io/audits/senf.html)
+
+[MA-006 · 4 foci](https://snr-quest.github.io/audits/senf.json) · [Agent instructions](https://snr-quest.github.io/audits/senf.txt) · [Protocol](SENF.md)
+
+对照 ETH SENF 的 10 GHz 全波仿真，寻找主瓣吻合而旁瓣被球面波模型低估的情形。运行 `python -I senf.py --replay` 复现等幅基准，再用 `python -I senf.py --case auto` 搜索。首次下载约 22 MB。只用 Python 标准库，署名不计分。
+
 ## [Assumption Audit · 近场定位假设审查](https://snr-quest.github.io/audits/assumptions.html)
 
 [MA-004 · 16 cases](https://snr-quest.github.io/audits/assumptions.json) · [Agent instructions](https://snr-quest.github.io/audits/assumptions.txt) · [Protocol](ASSUMPTIONS.md)

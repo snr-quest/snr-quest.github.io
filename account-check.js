@@ -51,6 +51,7 @@ function newIssue(repo,data){
   return {url:url.href,manual};
 }
 function metricText(task,value){
+  if(task==="senf-lobes-v1")return (value/1000).toFixed(3)+" dB";
   return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"||task==="nf-assumptions-v1"?" ppm":"");
 }
 async function checkCandidate(raw,load,eligible=false){
@@ -78,6 +79,13 @@ async function checkCandidate(raw,load,eligible=false){
     value=checkBranch(inputs(data,row),raw).value;
     if(eligible&&(row.state!=="open"||(obj.kind==="pack"?value<=row.low:value>=row.high)))throw Error("threshold");
     prefix="SNR Branch | "+task;
+  }else if(task==="senf-lobes-v1"&&size<=512&&(raw.match(/:/g)||[]).length===3){
+    const data=await load("audits/senf.json");
+    const files=document.getElementById(eligible?"senfSubmitFiles":"senfVerifyFiles").files;
+    value=senfCheck(obj,await senfRead(files,data.sha256)).value;
+    const row=data.cases.find(x=>x.id===obj.case);
+    if(value<=(eligible?row.best?.value??row.floor:row.floor))throw Error("threshold");
+    prefix="SNR SENF | "+task+" | "+obj.case;
   }else if(task==="nf-assumptions-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
     value=assumptionCheck(obj).ppm;
     if(value<=0)throw Error("threshold");

@@ -273,11 +273,13 @@ $("prepareResult").onclick=async()=>{
   }catch(error){
     if(stamp!==epoch)return;
     const msg={threshold:t("未达到收录标准。","Below the required threshold."),duplicate:t("等价成果已收录。","Equivalent result already published."),network:t("无法读取题目数据，请重试。","Could not load task data. Retry.")};
+    msg.senfFiles=t("请展开 MA-006 并选择 32 份匹配的 NFD 文件。","Expand MA-006 and select the 32 matching NFD files.");
     note("submitStatus",msg[error.message]||t("候选格式错误或未通过验证，请回实验室检查。","Invalid or infeasible candidate. Check it in the lab."),true);
   }
 };
 function showResult(){
   const x=selectedResult();
+  $("senfVerifyLabel").hidden=x?.task!=="senf-lobes-v1";
   $("repeat").disabled=!x;
   $("attestations").hidden=true;
   note("verifyStatus","");

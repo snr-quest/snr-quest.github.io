@@ -49,6 +49,9 @@
 <p data-en="Paste the answer or certificate from a lab. Actions rechecks the data and determines eligibility.">粘贴实验室生成的答案或证书。GitHub Actions 复算后决定是否收录。</p>
 <label for="resultData" class="mono">JSON</label>
 <textarea id="resultData" spellcheck="false" maxlength="32768" placeholder='{"task":"pilot64-v1","pilots":[…]}'></textarea>
+<details><summary data-en="MA-006 only · Select local SENF files">仅 MA-006 · 选择本地 SENF 数据</summary>
+<p class="fine" data-en="Run python -I senf.py --fetch and select all 32 .nfd files in .senf-cache. Files stay local.">运行 python -I senf.py --fetch，选择 .senf-cache 中 32 个 .nfd 文件。只在本地读取。</p>
+<input type="file" multiple accept=".nfd" id="senfSubmitFiles" aria-label="SENF · MA-006"></details>
 <label for="attribution" data-en="Attribution">成果署名</label><select id="attribution"></select>
 <button id="prepareResult" class="primary" data-en="Check and preview">验算并预览</button>
 <p id="submitStatus" role="status"></p>
@@ -58,6 +61,8 @@
 <p data-en="Recompute a published result here. You can check your own work locally. Only another account can record an independent check.">本地重新计算已收录的成果。自己的成果可自查，独立验证记录仅限其他账号提交。</p>
 <label for="verifiedList" data-en="Published result">公开成果</label><select id="verifiedList"></select>
 <p id="resultInfo"></p>
+<label id="senfVerifyLabel" hidden><span data-en="MA-006 · Select 32 .nfd files in .senf-cache after python -I senf.py --fetch">MA-006 · 执行 python -I senf.py --fetch 后选择 .senf-cache 内的 32 个 .nfd 文件</span>
+<input type="file" multiple accept=".nfd" id="senfVerifyFiles"></label>
 <button id="repeat" data-en="Recompute">本地复算</button>
 <p role="status" id="verifyStatus"></p>
 <div class="actions" id="attestations" hidden>

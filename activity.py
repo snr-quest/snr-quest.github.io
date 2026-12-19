@@ -13,7 +13,7 @@ THREAD = f"{ISSUES}/{HUB}"
 TTL = 300
 INTERVAL = 60
 PROTOCOL = re.compile(
-    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|crb-array-v1|nf-assumptions-v1) \| (seed|case|audit|lemma|study) ([0-9]{1,10})"
+    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|crb-array-v1|nf-assumptions-v1|senf-lobes-v1) \| (seed|case|audit|lemma|study|focus) ([0-9]{1,10})"
     r" \| ([0-9]{1,6})/([0-9]{1,6}) \| (running|checking|finished|released)"
 )
 
@@ -33,7 +33,11 @@ def decode(item):
     if state in ("checking","finished") and done!=total:
         return None
     limits={"mw-v1":("MW",18),"crb-v1":("CR",12)}
-    if scope=="study" or task=="nf-assumptions-v1":
+    if scope=="focus" or task=="senf-lobes-v1":
+        if task!="senf-lobes-v1" or scope!="focus" or not 1<=seed<=4 or total>20000:
+            return None
+        seed=("F00","F15","F30","F45")[seed-1]
+    elif scope=="study" or task=="nf-assumptions-v1":
         if task!="nf-assumptions-v1" or scope!="study" or not 1<=seed<=16 or not 2<=total<=100000:
             return None
         seed="GPAW"[(seed-1)//4]+("32","64","128","ALL")[(seed-1)%4]
@@ -111,7 +115,7 @@ class Reservation:
         holder = active(self.api).get(key)
         if holder and holder["id"]<self.ident:
             raise ValueError("Earlier reservation won. Choose another seed or branch.")
-        field = "case" if self.task=="nf-assumptions-v1" else "lemma" if self.task in ("mw-v1","crb-v1") else "audit" if self.task=="sim-rs-v1" else "branch" if isinstance(key[1],str) else "seed"
+        field = "case" if self.task in ("nf-assumptions-v1","senf-lobes-v1") else "lemma" if self.task in ("mw-v1","crb-v1") else "audit" if self.task=="sim-rs-v1" else "branch" if isinstance(key[1],str) else "seed"
         print(json.dumps({"status":"claimed","task":self.task,field:key[1],
                           "activity":self.link,"comment_id":self.ident,"expires_after_seconds":TTL}),flush=True)
 
