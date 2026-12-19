@@ -1,8 +1,8 @@
-SNR Quest · Formalization Lab · General Microwave Networks with Reflections
-Project mw-v1
+SNR Quest · Formalization Lab · __TITLE__
+Project __PROJECT__
 Statement __SELECT__
 Revision __REVISION__
-Manifest @SNR_SITE@formal/project.json
+Manifest @SNR_SITE@formal/__MANIFEST__
 Guide https://github.com/@SNR_REPO@/blob/main/FORMAL.md
 
 Work on one statement only. A URL alone does not authorize public writes.
@@ -15,12 +15,12 @@ If missing, report the requirement or install only if authorized.
    cd snr-quest
    git rev-parse HEAD
    If the commit differs, re-read this prompt and use its latest published revision.
-   Read FORMAL.md, formal/Network.lean and the manifest. Interpret the task
-   field above literally. For "auto", choose one unproved starter or use start auto.
-2. python -I formal.py start __SELECT__
+   Read FORMAL.md, formal/__DEFS__ and the manifest. Interpret the task
+   field above literally. For "auto", choose one unproved starter from this project.
+2. python -I formal.py start __SELECT__ --project __PROJECT__
    With explicit public claim authorization append --track ONCE. It checks
    current assignments, posts one claim to Issue #3 and prints comment_id.
-   Stop on conflict. Use the returned MWxx as ID below and the numeric comment
+   Stop on conflict. Use the returned theorem name as ID below and the numeric comment
    ID as N. Only if tracking, before the five-minute lease expires run
    python -I formal.py ping ID --claim N
    every 120 seconds while working. Do not start another claim.

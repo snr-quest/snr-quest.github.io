@@ -3,6 +3,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = "mw-v1"
+NAMESPACE = "Microwave"
+MANIFEST = "project.json"
+DEFS = "Network.lean"
+PAGE = "index.html"
+JOIN = "join.txt"
 TITLE = "General Microwave Networks with Reflections"
 VERSION = "4.36.0"
 BASE = (ROOT / "formal" / "Network.lean").read_text(encoding="utf8").rstrip()

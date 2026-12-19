@@ -10,7 +10,7 @@ const receipts=require("./_site/receipts.json");
 assert.equal(book.project,"mw-v1");
 assert.equal(book.tasks.length,18);
 assert.equal(book.contributions.length,report.formal.entries);
-assert.deepEqual(book.contributions,accounts.proofs);
+assert.deepEqual(book.contributions,accounts.proofs.filter(x=>x.task===book.project));
 for(const task of book.tasks){
   const input="./_site/formal/";
   const raw=fs.readFileSync(input+task.starter,"utf8");

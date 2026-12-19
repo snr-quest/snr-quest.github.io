@@ -45,7 +45,7 @@ function translate(){
 }
 $("lang").onclick=switchLanguage;
 if(location.protocol!=="file:"){
-  for(const a of document.querySelectorAll('a[href*="index.html"]')){
+  for(const a of document.querySelectorAll('a[href*="index.html"],a[href*="crb.html"]')){
     const link=new URL(a.href);
     link.pathname=link.pathname.replace(/\/index\.html$/,"/");
     if(["zh","en"].includes(requested))link.searchParams.set("lang",requested);

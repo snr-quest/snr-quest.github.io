@@ -17,6 +17,10 @@ def reproduce(result):
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)
+    elif task=="crb-array-v1":
+        import crb
+        value=crb.score(obj)
+        data=crb.payload(obj)
     elif task=="sim-rs-v1":
         import diffraction
         value=diffraction.verify(obj)["ppm"]

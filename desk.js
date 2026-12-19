@@ -3,7 +3,9 @@ let report=DATA, sessions=DATA.activity, lastFetch=0, contacts=false, busy=false
 let nextRead=0, limit=5, snapshotOnly=true, boardDelayed=false;
 const num=n=>n.toLocaleString("en-US");
 const measure=(p,n)=>p.task==="pilot64-v1"?n.toFixed(10):num(n);
-const taskById=id=>id==="mw-v1"?report.formal:id==="sim-rs-v1"?report.audit:report.problems.find(p=>p.task===id);
+const labRows=()=>[report.formal,report.crb_lab].filter(Boolean);
+const allRows=()=>[...report.problems,report.audit,report.array_audit,...labRows()].filter(Boolean);
+const taskById=id=>allRows().find(p=>p.task===id);
 const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const here=()=>Math.floor(Date.now()/1000);
 function localLink(p){
@@ -61,14 +63,28 @@ function showTasks(){
     labeled(t("9 组间距","9 spacings"),t("参考值","Reference")),labeled(audit.tracks+"/9 "+t("已改进","improved"),t("进度","Progress"),"best"),
     labeled(t("提高下界","Raise bound"),t("目标","Target")),action);
   $("auditRow").replaceChildren(row);
-  const lab=report.formal,formalRow=node("div","taskline taskrow teal");
-  const page=node("a","taskname");page.href="../formal/index.html?lang="+t("zh","en");
-  page.append(node("strong","",t(...lab.title)),node("small","",t("微波网络 · 证明不计分","Microwave networks · Unscored")));
-  const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+lab.task;
-  const open=node("a","btn",t("选一条引理","Pick a lemma"));open.href=page.href;
-  formalRow.append(page,live,labeled(num(lab.entries),t("证明","Proofs")),labeled("Lean 4",t("工具","Tool")),
-    labeled(lab.entries+"/"+lab.total,t("进度","Progress"),"best"),labeled(num(lab.total-lab.entries),t("待证明","Open")),open);
-  $("auditRow").append(formalRow);
+  const cr=report.array_audit;
+  if(cr){
+    const line=node("div","taskline taskrow teal");
+    const page=node("a","taskname");page.href="../audits/crb.html?lang="+t("zh","en");
+    page.append(node("strong","",t(...cr.title)),node("small","",t("模型审查 · 排序反例","Model Audits · Reversals")));
+    const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+cr.task;
+    const open=node("a","btn",t("比较阵列","Compare arrays"));open.href=page.href;
+    line.append(page,live,labeled(num(cr.entries),t("成果","Results")),
+      labeled(t("3 组距离","3 ranges"),t("参考值","Reference")),labeled(cr.tracks+"/3 "+t("已改进","improved"),t("进度","Progress"),"best"),
+      labeled(t("提高下界","Raise bound"),t("目标","Target")),open);
+    $("auditRow").append(line);
+  }
+  for(const lab of labRows()){
+    const formalRow=node("div","taskline taskrow teal");
+    const page=node("a","taskname");page.href="../formal/"+(lab.page||"index.html")+"?lang="+t("zh","en");
+    page.append(node("strong","",t(...lab.title)),node("small","",t("形式化实验室 · 证明不计分","Formalization Lab · Unscored")));
+    const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+lab.task;
+    const open=node("a","btn",t("选一条引理","Pick a lemma"));open.href=page.href;
+    formalRow.append(page,live,labeled(num(lab.entries),t("证明","Proofs")),labeled("Lean 4",t("工具","Tool")),
+      labeled(lab.entries+"/"+lab.total,t("进度","Progress"),"best"),labeled(num(lab.total-lab.entries),t("待证明","Open")),open);
+    $("auditRow").append(formalRow);
+  }
   note("resultCount",num(report.total));note("contributorCount",num(report.ranking.length));
 }
 function showPeople(){
@@ -116,8 +132,8 @@ function showActivity(){
   const now=here(),state=sessionView(sessions,now,report.ttl);
   const fresh=contacts&&now-lastFetch<180;
   note("onlineCount",fresh?num(state.count):"—");
-  note("busyCount",fresh?Object.keys(state.active).length+" / "+(report.problems.length+2):"—");
-  for(const p of [...report.problems,report.audit,report.formal]){
+  note("busyCount",fresh?Object.keys(state.active).length+" / "+allRows().length:"—");
+  for(const p of allRows()){
     const id="agents-"+p.task;
     note(id,fresh?(state.active[p.task]||0):"—");
     $(id).classList.toggle("inUse",!!(fresh&&state.active[p.task]));
@@ -139,9 +155,11 @@ function showActivity(){
     const status=r.online&&!fresh?t("待确认","Unconfirmed"):labels[r.phase];
     head.append(link,node("span","phase"+(r.online&&fresh?" lit":""),status));
     const task=taskById(r.task);
-    const desc=node("div","sessionTitle",t(...task.title)+" · "+(r.task==="mw-v1"||r.task==="sim-rs-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
+    if(!task)continue;
+    const isProof=labRows().includes(task);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
     const amount=node("div","between runmetric");
-    amount.append(node("span","",(r.task==="mw-v1"?t("证明 ","Proof "):t("迭代 ","Trials "))+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
+    amount.append(node("span","",(isProof?t("证明 ","Proof "):t("迭代 ","Trials "))+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
     const meter=node("progress");meter.max=r.total;meter.value=r.done;
     meter.setAttribute("aria-label",t("本轮搜索进度","Run progress"));
     const timeText=t("最后更新 ","Updated ")+when(r.updated)+(fresh&&r.online?

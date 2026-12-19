@@ -1,0 +1,53 @@
+<div class="labTabs">
+  <a href="practice.html" data-en="MA-001 · SIM practice">MA-001 · SIM 练习</a>
+  <a href="index.html" data-en="MA-002 · Diffraction">MA-002 · 衍射</a>
+  <a href="crb.html" aria-current="page" data-en="MA-003 · Near-field arrays">MA-003 · 近场阵列</a>
+</div>
+<section class="crIntro">
+  <div class="kicker">Model Audits &nbsp; / &nbsp; MA-003</div>
+  <h1 data-en="Which array gives the smaller angle variance bound?">哪个阵列的角度估计方差下界更小？</h1>
+  <p data-en="Keep the aperture and source fixed. Find layouts where the quadratic model prefers A and spherical paths favor B. Increase the smaller of the two advantages.">固定孔径和信源，寻找一对布局，让二阶模型选 A，球面波模型选 B。尽量提高两边优势中的较小值。</p>
+  <div class="proofLinks"><a href="../formal/crb.html" data-en="FL-002 · Prove a lemma →">FL-002 · 证明一条引理 →</a><a href="#method" data-en="Assumptions">模型假设</a><a href="CRB.md" data-en="Verification rules">验算规则</a><a href="crb.json">crb.json</a></div>
+</section>
+<div class="crGrid">
+ <section class="panel crEditor">
+   <div class="between"><h2 data-en="Array layouts">阵列布局</h2><span class="mono">θ = +30° &nbsp;·&nbsp; 16λ</span></div>
+   <div id="distances" role="group" aria-label="Source range"></div>
+   <p class="proofFine" data-en="12 active sites per row, spaced on a λ/2 grid. Select a filled dot, then a vacant site to move one sensor. The endpoints stay fixed.">每行选 12 个点，网格间距 λ/2。先选中实心点，再点空位移动阵元。两端固定。</p>
+   <div id="sites"></div>
+   <div class="between crAxis"><span>0</span><span>4λ</span><span>8λ</span><span>12λ</span><span>16λ</span></div>
+   <div id="moveHint" class="proofFine" role="status"></div>
+   <div class="actions"><button id="loadBest" data-en="Load record">载入当前最佳</button><button id="loadRef" data-en="Reference pair">载入基准</button><button id="swap" data-en="Swap A and B">互换 A 和 B</button></div>
+   <div class="crTable">
+     <div><strong data-en="Variance bound · rad²">方差下界 · rad²</strong><b>A</b><b>B</b></div>
+     <div><span data-en="Quadratic">二阶</span><span id="qa"></span><span id="qb"></span></div>
+     <div><span data-en="Spherical">球面波</span><span id="sa"></span><span id="sb"></span></div>
+   </div>
+   <p class="proofFine" id="margins"></p>
+   <details><summary data-en="Candidate JSON">候选布局 JSON</summary><pre id="candidate"></pre><a href="../account/index.html" data-en="Submit from your account →">前往账号页提交 →</a></details>
+ </section>
+ <section class="crAside">
+  <div class="portsDiagram">
+   <div class="between"><span data-en="Guaranteed reversal margin">保守反转幅度</span><span id="trackName" class="mono"></span></div>
+   <div id="margin"></div>
+   <div id="crStatus" role="status"></div>
+   <p id="bestMark"></p>
+  </div>
+  <div class="panel crAgent">
+   <h2 data-en="Search this range">搜索这个距离</h2>
+   <p id="author"></p>
+   <div class="actions"><button id="joinCopy" class="primary" data-en="Copy agent instructions">复制 Agent 指令</button><button id="copyLocal" data-en="Local only">仅在本地</button></div>
+   <p class="proofFine" data-en="The agent prompt authorizes one public claim on #3 and up to one record Issue. Local mode stays private.">Agent 指令会授权在 #3 公开认领一次，并公开提交至多一份新纪录。仅在本地运行不会公开操作。</p>
+   <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent instructions"></textarea>
+   <div class="proofLinks"><a id="joinLink" href="@JOIN_URL@">crb.txt ↗</a><a href="../receipts.json" data-en="Receipts">验算回执</a></div>
+   <pre id="localCmd"></pre>
+  </div>
+ </section>
+</div>
+<section class="panel proofScope" id="method">
+  <h2 data-en="What does a reversal establish?">反转能说明什么？</h2>
+  <p data-en="One source with known unit complex gain and pilot, uniform amplitude and unit circular complex Gaussian noise. Jointly estimate angle and range relative to site zero. Only the phase model changes. Smaller angular variance bounds win.">单信源，已知单位复增益和导频，等幅，独立单位方差圆对称复高斯噪声。以左端阵元为原点，联合估计角度和距离。只改变相位模型，比较角度方差下界，越小越好。</p>
+  <p data-en="The score is the smaller of 1 − C₂(A)/C₂(B) and 1 − Cₛ(B)/Cₛ(A). Integer intervals bound it from below in parts per million. Only strict improvements over the public record qualify. These contributions receive attribution without points.">取 1 − C₂(A)/C₂(B) 与 1 − Cₛ(B)/Cₛ(A) 中较小的一项，用整数区间求其保守下界，以 ppm 计。仅接收严格超过公开记录的结果，署名不计分。</p>
+  <p data-en="The experiment tests sensitivity to the wavefront approximation. It cannot certify measured performance, the error of a particular estimator or a paper's validity. The sparse layouts extend the motivating uniform-array example.">这里检验波前近似对阵列选择的影响。它不能判定硬件表现、具体估计器的误差或论文正确性。稀疏阵列是本站从均匀阵列示例延伸出的实验。</p>
+  <div class="proofLinks"><a href="../formal/crb.html?id=CR12" data-en="Prove a ranking condition →">证明排序稳定条件 →</a><a href="https://github.com/@SNR_REPO@/blob/main/s01_wavefront.py" data-en="Eight-sensor reproduction ↗">八阵元复现实验 ↗</a><a href="https://www.nature.com/articles/s44459-026-00090-7">Zhao et al. ↗</a><a href="https://doi.org/10.1016/j.dsp.2014.04.006">Begriche et al. ↗</a></div>
+</section>

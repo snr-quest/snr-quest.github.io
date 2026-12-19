@@ -1,0 +1,24 @@
+<section class="proofHero">
+  <div>
+    <div class="kicker">Formalization Lab &nbsp; / &nbsp; 01</div>
+    <h1 data-en="General Microwave Networks with Reflections">含反射的一般微波网络</h1>
+    <p data-en="When does the one-way model hold? Choose a small statement about a microwave cascade and prove it in Lean.">只算单程传输，什么时候足够？从两段微波网络之间的往返波出发，选一个小命题，用 Lean 写出证明。</p>
+    <div class="proofLinks"><a href="GUIDE.md" data-en="Proof guide">参与指南</a><a href="project.json">project.json</a><a id="joinLink" href="@JOIN_URL@">join.txt ↗</a><a href="WeakReflection.lean" data-en="Complete example">完整证明示例</a></div>
+  </div>
+  <div class="portsDiagram">
+    <div class="between"><span data-en="Internal waves">界面波</span><span class="mono">MW · v1</span></div>
+    <svg viewBox="0 0 326 118" role="img" aria-label="Network Q sends wave w into S. Wave v returns from S to Q. Inputs x and z.">
+      <g fill="none" stroke="#b6d6c8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="54" y="25" width="58" height="68" rx="7"/><rect x="214" y="25" width="58" height="68" rx="7"/>
+        <path d="M17 42H54m-6-5 6 5-6 5M309 77H272m6-5-6 5 6 5M54 77H17m6-5-6 5 6 5M272 42H309m-6-5 6 5-6 5"/>
+        <path d="M112 42H214m-7-6 7 6-7 6M214 77H112m7-6-7 6 7 6" stroke="#c5f591" stroke-width="2.4"/>
+      </g>
+      <g text-anchor="middle" fill="#fff" font-family="monospace" font-size="19">
+        <text x="83" y="65">Q</text><text x="243" y="65">S</text>
+        <text x="33" y="30">x</text><text x="292" y="99">z</text>
+        <text x="163" y="29" fill="#c5f591">w</text><text x="163" y="101" fill="#c5f591">v</text>
+      </g>
+    </svg>
+    <div class="mono">w = Q.right x v &nbsp; · &nbsp; v = S.left w z</div>
+  </div>
+</section>

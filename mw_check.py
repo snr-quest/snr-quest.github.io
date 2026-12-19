@@ -10,7 +10,8 @@ import tempfile
 import time
 
 from identity import actor
-from mw_tasks import PROJECT, ROOT, TASKS, VERSION, source
+from mw_tasks import ROOT, VERSION
+from proof_projects import BY_KEY, TASKS, source
 from score import read_object
 
 PREFIX = "SNR Lean | "
@@ -25,7 +26,8 @@ WORDS = TACTICS | set("""by at with from using only this as fun let False True A
     Eq Iff Not Prod mk fst snd symm trans ext mp mpr inl inr le lt neg ne
     id congrArg congrFun absurd False.elim of x y z all_goals skip
     Ports Coupled RoundTrip Transmits Passive Lossless Reciprocal S waves loop det direct
-    residual power Vec Mat act feedback minor ll lr rl rr L M R Rat""".split())
+    residual power Vec Mat act feedback minor ll lr rl rr L M R Rat
+    Jet prod phase slope val gram info""".split())
 NAMES = re.compile(r"[a-z][0-9']{0,4}|h[a-z0-9_']{0,16}|[a-z][a-z]'?|[a-z]_[a-z0-9_]{1,10}|_")
 TOKEN = re.compile(r"[A-Za-z_][a-zA-Z0-9_']*|[0-9]+|[ .,:=+*/^()<>≤≥≠¬∧∨→↔←⟨⟩\[\]{}?·-]")
 
@@ -58,11 +60,12 @@ def clean(proof):
 
 def payload(key,proof):
     if type(key) is not str or key not in TASKS:
-        raise ValueError("Unknown microwave task")
-    obj={"project":PROJECT,"id":key,"proof":clean(proof)}
+        raise ValueError("Unknown proof task")
+    project=BY_KEY[key].PROJECT
+    obj={"project":project,"id":key,"proof":clean(proof)}
     body=json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":"))
     digest=hashlib.sha256(body.encode("utf8")).hexdigest()[:20]
-    return dict(title=PREFIX+PROJECT+" | "+key+" | "+digest,body=body)
+    return dict(title=PREFIX+project+" | "+key+" | "+digest,body=body)
 
 
 def parse(item):
@@ -70,10 +73,10 @@ def parse(item):
     if type(raw) is not str or len(raw.encode("utf8"))>8192:
         raise ValueError("Invalid record size")
     data=json.loads(raw,object_pairs_hook=read_object)
-    if type(data) is not dict or set(data)!={"project","id","proof"} or data["project"]!=PROJECT:
+    if type(data) is not dict or set(data)!={"project","id","proof"}:
         raise ValueError("Invalid record")
     expected=payload(data["id"],data["proof"])
-    if item["title"]!=expected["title"]:
+    if data["project"]!=BY_KEY[data["id"]].PROJECT or item["title"]!=expected["title"]:
         raise ValueError("Fingerprint mismatch")
     return data["id"],clean(data["proof"])
 
@@ -137,7 +140,7 @@ def run_lean(text, names, *, diagnostic=False):
 
 
 def verify(key,proof,diagnostic=False):
-    return run_lean(source(key,clean(proof)),["Microwave."+key],diagnostic=diagnostic)
+    return run_lean(source(key,clean(proof)),[BY_KEY[key].NAMESPACE+"."+key],diagnostic=diagnostic)
 
 
 def reference():
@@ -162,7 +165,7 @@ def ledger(issues,enabled=False):
         except (ValueError,RecursionError,OverflowError):
             continue
         digest=item["title"].split()[-1]
-        rec.update(task=PROJECT,id=key,owner_id=uid,agent=item.get("agent"),digest=digest)
+        rec.update(task=BY_KEY[key].PROJECT,id=key,owner_id=uid,agent=item.get("agent"),digest=digest)
         if key in winners:
             rec.update(status="duplicate",first=winners[key]["issue"])
             continue

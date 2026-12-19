@@ -9,20 +9,22 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import activity
 from identity import Registry, actor
-from mw_tasks import BASE, PROJECT, TASKS, VERSION, source
+from mw_tasks import PROJECT, VERSION
+from proof_projects import PROJECTS, BY_KEY, TASKS, source
 import mw_check
 import quest
 
 
 class ProofClaim(activity.Reservation):
     def __init__(self,key):
-        super().__init__(quest.github,PROJECT,int(key[2:]),1)
+        self.code=key
+        super().__init__(quest.github,BY_KEY[key].PROJECT,int(key[2:]),1)
 
     def key(self):
-        return self.task,f"MW{self.seed:02d}"
+        return self.task,self.code
 
     def payload(self,state):
-        return {"body":f"SNRQ1 | {PROJECT} | lemma {self.seed} | {self.done}/1 | {state}"}
+        return {"body":f"SNRQ1 | {self.task} | lemma {self.seed} | {self.done}/1 | {state}"}
 
     def resume(self,number):
         if not 0<number<2**53:
@@ -39,15 +41,15 @@ class ProofClaim(activity.Reservation):
         return self
 
 
-def published():
-    book=quest.public("formal/project.json")
-    if book.get("project")!=PROJECT or book.get("repo")!=activity.REPO:
+def published(project=PROJECT):
+    book=quest.public("formal/"+PROJECTS[project].MANIFEST)
+    if book.get("project")!=project or book.get("repo")!=activity.REPO:
         raise ValueError("Unexpected project manifest")
     return {row["id"] for row in book["tasks"] if row["result"]}
 
 
-def choose(done,claims):
-    ready=[k for k in TASKS if k not in done and (PROJECT,k) not in claims]
+def choose(done,claims,project=PROJECT):
+    ready=[k for k in PROJECTS[project].TASKS if k not in done and (project,k) not in claims]
     if not ready:
         raise ValueError("No available task. Check the project page later.")
     return min(ready,key=lambda key:TASKS[key]["level"])
@@ -55,10 +57,13 @@ def choose(done,claims):
 
 def begin(args):
     key=args.id
+    project=(args.project or PROJECT) if key=="auto" else BY_KEY[key].PROJECT
+    if args.project and args.project!=project:
+        raise ValueError("Statement and project do not match")
     if key=="auto" or args.track:
-        done=published()
+        done=published(project)
         if key=="auto":
-            key=choose(done,activity.active(quest.github) if args.track else {})
+            key=choose(done,activity.active(quest.github) if args.track else {},project)
         if key in done:
             raise ValueError("This statement already has an accepted proof")
     if args.track:
@@ -70,7 +75,7 @@ def begin(args):
 
 
 def submit(key,proof,agent,wait,claim):
-    if key in published():
+    if key in published(BY_KEY[key].PROJECT):
         return dict(status="duplicate",id=key)
     uid,_=actor(quest.github("user"))
     if claim and claim.key() in (claims:=activity.active(quest.github)):
@@ -115,17 +120,29 @@ def ci_checks():
     if ref["status"]!="verified":
         raise RuntimeError(f"Trusted example failed: {ref}")
     print("Reference proof checked:",ref,flush=True)
-    lines=[BASE,"namespace Microwave","variable {L M R : Type}"]
-    for key,row in TASKS.items():
-        signature,statement=row["statement"].removesuffix(" := by").split(") :",1)
-        lines.append(signature.replace("theorem ","def goal_",1)+") : Prop :="+statement)
-    lines.extend(["theorem smoke (q : S) : power q.ll = q.ll*q.ll := by","  rfl",
-                  "#print axioms Microwave.smoke","end Microwave"])
-    checked=mw_check.run_lean("\n".join(lines),["Microwave.smoke"],diagnostic=True)
-    if checked["status"]!="verified":
-        raise RuntimeError(f"Trusted declarations failed: {checked}")
+    for module in PROJECTS.values():
+        ns=module.NAMESPACE
+        lines=[module.BASE,"namespace "+ns]
+        if module.PROJECT==PROJECT:
+            lines.append("variable {L M R : Type}")
+        for key,row in module.TASKS.items():
+            signature,statement=row["statement"].removesuffix(" := by").split(") :",1)
+            lines.append(signature.replace("theorem ","def goal_",1)+") : Prop :="+statement)
+        sample=("theorem smoke (q : S) : power q.ll = q.ll*q.ll := by"
+                if module.PROJECT==PROJECT else
+                "theorem smoke (a b c : Rat) : gram a c b = a*b-c*c := by")
+        lines.extend([sample,"  rfl","#print axioms "+ns+".smoke","end "+ns])
+        checked=mw_check.run_lean("\n".join(lines),[ns+".smoke"],diagnostic=True)
+        if checked["status"]!="verified":
+            raise RuntimeError(f"Trusted declarations failed: {checked}")
+    example=(Path(__file__).parent/"formal"/"S01Fisher.lean").read_text(encoding="utf8")
+    names=["S01Fisher."+n for n in ("determinant","angle_entry","two_sensors_singular")]
+    ref=mw_check.run_lean(example,names,diagnostic=True)
+    if ref["status"]!="verified":
+        raise RuntimeError(f"CRB reference failed: {ref}")
+    print("S01 algebra checked:",ref,flush=True)
     print("Lean",VERSION,"checked",len(TASKS),"task signatures and a complete sample.")
-    if mw_check.verify("MW11","rfl")["status"]!="rejected":
+    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12")):
         raise RuntimeError("Expected an invalid proof to fail")
     print("Negative proof test rejected as expected.")
 
@@ -145,6 +162,7 @@ def main():
     cmds=parser.add_subparsers(dest="action",required=True)
     start=cmds.add_parser("start",help="Print a self-contained Lean starter. auto reads the public manifest")
     start.add_argument("id",nargs="?",default="auto",choices=["auto",*TASKS])
+    start.add_argument("--project",choices=PROJECTS,help="Select the project for auto (default mw-v1)")
     start.add_argument("--track",action="store_true",help="Create one public claim on issue #3")
     for name in ("ping","release"):
         p=cmds.add_parser(name,help="Update your public claim")

@@ -1,0 +1,18 @@
+<section class="proofHero">
+  <div>
+    <div class="kicker">Formalization Lab &nbsp; / &nbsp; FL-002</div>
+    <h1 data-en="Near-field localization and Cramér–Rao bounds">近场定位与克拉美–罗下界</h1>
+    <p data-en="Why does range drop out of the angle bound in a quadratic wavefront model? Prove a step in the derivation, then test whether the preferred array changes.">二阶波前模型里，为何角度估计的方差下界与距离无关？证明推导中的一步，再检验换一个模型是否会改变阵列选择。</p>
+    <div class="proofLinks"><a href="../audits/crb.html" data-en="MA-003 · Compare arrays →">MA-003 · 比较阵列 →</a><a href="../audits/CRB.md" data-en="Model">模型说明</a><a href="crb.json">crb.json</a><a id="joinLink" href="@JOIN_URL@">crb.txt ↗</a><a href="S01Fisher.lean" data-en="Worked example">证明示例</a></div>
+  </div>
+  <div class="portsDiagram">
+    <div class="between"><span data-en="One source · joint angle and range">单源 · 角度和距离联合估计</span><span class="mono">CR · v1</span></div>
+    <svg viewBox="0 0 326 137" role="img" aria-label="Source at angle theta from broadside. Range R to the leftmost sensor and D to the sensor at x.">
+      <g stroke="#badacc" stroke-width="1.3" fill="none"><path d="M20 106H305M40 12V106" stroke-dasharray="4 4"/><path d="M40 106L155 18 230 106" stroke="#c5f591" stroke-width="2"/><path d="M40 69A37 37 0 0 1 69 84M40 115v5h190v-5"/></g>
+      <g fill="#bde6d6"><circle cx="40" cy="106" r="4"/><circle cx="78" cy="106" r="4"/><circle cx="116" cy="106" r="4"/><circle cx="154" cy="106" r="4"/><circle cx="192" cy="106" r="4"/><circle cx="230" cy="106" r="4"/><circle cx="268" cy="106" r="4"/></g>
+      <g fill="#c5f591"><circle cx="155" cy="18" r="5"/><circle cx="40" cy="106" r="5"/><circle cx="230" cy="106" r="5"/></g>
+      <g fill="white" font-size="15" font-family="monospace"><text x="86" y="53">R</text><text x="201" y="60">D</text><text x="52" y="64">θ</text><text x="129" y="135">x</text></g>
+    </svg>
+    <div class="mono">D² = R² + x² − 2Rx sin θ</div>
+  </div>
+</section>

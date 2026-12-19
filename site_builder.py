@@ -42,21 +42,26 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     practice = audit=="practice"
-    prompt="formal-join.txt" if formal else "audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
-    prompt_file="practice.txt" if practice else "join.txt"
-    if not account:
+    array = audit=="crb"
+    prompt="crb-join.txt" if array else "audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
+    prompt_file=data["join"] if formal else "crb.txt" if array else "practice.txt" if practice else "join.txt"
+    if not account and not formal:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     if formal:
-        title,desc="Formalization Lab","Check microwave network proofs in Lean 4."
+        title,desc="Formalization Lab",data["title"]+" in Lean 4."
         theme,code="formal",read("formal-ui.js")
         nav=""
     elif account:
         title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
         theme,code="account",read("account-ui.js")
         nav=""
+    elif array:
+        title,desc="Near-field array audit","Search for reversals in CRB rankings between wavefront models."
+        nav='<a href="#method" data-en="Method">模型与方法</a>'
+        theme,code="audits formal crb",read("crb-ui.js")
     elif audit:
         title,desc=("SIM practice","Local exercises on a two-mode network.") if practice else ("Model Audits","Search for stronger ranking reversals under source-cell subdivision in SIM diffraction.")
         nav='<a href="#method" data-en="Method">模型与方法</a>'
@@ -82,9 +87,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme, code = "catalog", read("home.js")
     libraries = []
     if account:
-        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","account-check.js"]
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
+    elif array:
+        libraries=["crb-check.js"]
     elif practice:
         libraries=["audit-check.js"]
     elif audit or pool:
@@ -98,15 +105,18 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
-    if formal:
+    if formal or array:
         page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
         page=page.replace("</style>",read("branches.css")+"</style>",1)
-    if audit and not practice:
+    if array:
+        page=page.replace("</style>",read("crb.css")+"</style>",1)
+    if audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
-    write(site/("practice.html" if practice else "index.html"), page)
+    filename=data["page"] if formal else "crb.html" if array else "practice.html" if practice else "index.html"
+    write(site/filename,page)
 
 
 def research_page(meta, task, base, target, sign):
@@ -157,45 +167,62 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def publish_formal(site, repo, report, proofs):
-    from mw_tasks import BASE, GROUPS, PROJECT, TASKS, TITLE, VERSION, source
+def publish_formal(site, repo, report, proofs, project="mw-v1"):
+    import mw_tasks
+    from proof_projects import PROJECTS
+    module=PROJECTS[project]
+    cr=project=="crb-v1"
+    prefix="crb" if cr else "mw"
+    example="S01Fisher.lean" if cr else "WeakReflection.lean"
     folder=site/"formal"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     (folder/"proofs").mkdir(exist_ok=True)
-    write(folder/"Network.lean",BASE)
-    write(folder/"WeakReflection.lean",read("formal/WeakReflection.lean"))
+    write(folder/module.DEFS,module.BASE)
+    write(folder/example,read("formal/"+example))
     write(folder/"GUIDE.md",read("FORMAL.md"))
     revision=os.environ.get("GITHUB_SHA","local preview")
     run=os.environ.get("GITHUB_RUN_ID","")
+    def prompt(key):
+        defs=("WirelessMathlib/" if cr else "")+module.DEFS
+        return fill(read("formal-join.txt"),REVISION=revision,SELECT=key,DEFS=defs,
+                    TITLE=module.TITLE,MANIFEST=module.MANIFEST,PROJECT=project)
+    write(folder/module.JOIN,prompt("auto"))
     tasks,contributions=[],[]
-    for key,task in TASKS.items():
+    for key,task in module.TASKS.items():
         result=None
         solution=folder/"proofs"/(key+".lean")
         if key in proofs:
             winner=proofs[key]
-            write(solution,source(key,winner["proof"]))
+            write(solution,module.source(key,winner["proof"]))
             result={k:v for k,v in winner.items() if k!="proof"}
             contributions.append(result)
         elif solution.exists():
             solution.unlink()
         row=dict(task,result=result,starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
         tasks.append(row)
-        write(folder/row["starter"],source(key,"skip"))
-        write(folder/row["prompt"],fill(read("formal-join.txt"),REVISION=revision,SELECT=key))
-        write(folder/"tasks"/(key+".json"),encode(dict(row,project=PROJECT,lean=VERSION)))
-    report["formal"]=dict(task=PROJECT,title=["形式化实验室","Formalization Lab"],
-                          entries=len(contributions),total=len(tasks))
-    data=dict(project=PROJECT,title=TITLE,repo=repo,lean=VERSION,revision=revision,
-              run=run if run.isdigit() else None,tasks=tasks,groups=GROUPS,contributions=contributions,
-              definitions="Network.lean",example="WeakReflection.lean",guide="GUIDE.md",
-              join="join.txt",comments_url=report["comments_url"],hub=report["hub"],
+        write(folder/row["starter"],module.source(key,"skip"))
+        write(folder/row["prompt"],prompt(key))
+        write(folder/"tasks"/(key+".json"),encode(dict(row,project=project,lean=mw_tasks.VERSION)))
+    report["crb_lab" if cr else "formal"]=dict(task=project,page=module.PAGE,
+        title=["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
+        entries=len(contributions),total=len(tasks))
+    data=dict(project=project,title=module.TITLE,repo=repo,lean=mw_tasks.VERSION,revision=revision,
+              run=run if run.isdigit() else None,tasks=tasks,groups=module.GROUPS,contributions=contributions,
+              definitions=module.DEFS,example=example,guide="GUIDE.md",page=module.PAGE,
+              join=module.JOIN,comments_url=report["comments_url"],hub=report["hub"],
               ttl=report["ttl"],snapshot=report["snapshot"])
-    write(folder/"project.json",encode(data))
-    render(folder,read("formal.html"),dict(data,base=BASE),formal=True)
+    if cr:
+        data.update(audit="../audits/crb.json",protocol="../audits/CRB.md")
+    write(folder/module.MANIFEST,encode(data))
+    active='aria-current="page"'
+    body=fill(read("formal.html"),CR=active if cr else "",MW="" if cr else active,
+              HERO=read(prefix+"-hero.html"),SCOPE=read(prefix+"-scope.html"),
+              CITATIONS=read(prefix+"-citations.html"))
+    render(folder,body,dict(data,base=module.BASE),formal=True)
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -245,8 +272,14 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
         from identity import Registry
         accounts=Registry([]).finish({})
     formal=publish_formal(site,repo,report,proofs or {})
-    report["total"]+=len(formal["contributions"])
-    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=formal["contributions"])
+    cr_lab=publish_formal(site,repo,report,proofs or {},"crb-v1")
+    contributions=formal["contributions"]+cr_lab["contributions"]
+    import crb
+    audit_crb=dict(crb.manifest(reversals or []),repo=repo,revision=cr_lab["revision"])
+    report["array_audit"]=dict(task=crb.TASK,title=["近场阵列","Near-field arrays"],
+                                entries=len(audit_crb["records"]),tracks=sum(bool(x["best"]) for x in audit_crb["tracks"]))
+    report["total"]+=len(contributions)+report["array_audit"]["entries"]
+    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
         uid=person.get("owner_id")
@@ -272,6 +305,9 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     write(folder/"rs.json",encode(hunt))
     write(folder/"RS.md",read("RS.md"))
     render(folder,read("hunt.html"),hunt,audit=True)
+    write(folder/"CRB.md",read("CRB.md"))
+    write(folder/"crb.json",encode(audit_crb))
+    render(folder,read("crb.html"),dict(audit_crb),audit="crb")
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -285,11 +321,18 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                  join="audits/join.txt",protocol="audits/RS.md",paper=diffraction.PAPER,entries=hunt["entries"]),
             dict(task=sim.TASK,kind="practice",page="audits/practice.html",board="audits/sim.json",
                  join="audits/practice.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS))]
+    tracks.append(dict(task=crb.TASK,kind="open",page="audits/crb.html",board="audits/crb.json",
+                       join="audits/crb.txt",protocol="audits/CRB.md",entries=len(audit_crb["records"])))
+    from proof_projects import PROJECTS
+    labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
+               join="formal/"+p.JOIN) for p in PROJECTS.values()]
     write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",
                                          desk="desk.json",subtasks="branches.json",audits=tracks,
-                                         formalization=dict(project=formal["project"],page="formal/",
+                                         formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
                                                             manifest="formal/project.json",join="formal/join.txt"))))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
+                CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
+                REVERSALS=str(len(audit_crb["records"])),
                 FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

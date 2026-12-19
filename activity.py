@@ -13,7 +13,7 @@ THREAD = f"{ISSUES}/{HUB}"
 TTL = 300
 INTERVAL = 60
 PROTOCOL = re.compile(
-    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1) \| (seed|case|audit|lemma) ([0-9]{1,10})"
+    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|crb-array-v1) \| (seed|case|audit|lemma) ([0-9]{1,10})"
     r" \| ([0-9]{1,6})/([0-9]{1,6}) \| (running|checking|finished|released)"
 )
 
@@ -32,10 +32,11 @@ def decode(item):
         return None
     if state in ("checking","finished") and done!=total:
         return None
-    if scope=="lemma" or task=="mw-v1":
-        if scope!="lemma" or task!="mw-v1" or not 1<=seed<=18 or total!=1:
+    limits={"mw-v1":("MW",18),"crb-v1":("CR",12)}
+    if scope=="lemma" or task in limits:
+        if scope!="lemma" or task not in limits or not 1<=seed<=limits[task][1] or total!=1:
             return None
-        seed=f"MW{seed:02d}"
+        seed=f"{limits[task][0]}{seed:02d}"
     elif scope=="audit" or task=="sim-rs-v1":
         if scope!="audit" or task!="sim-rs-v1" or not 2<=seed<=10:
             return None
@@ -106,7 +107,7 @@ class Reservation:
         holder = active(self.api).get(key)
         if holder and holder["id"]<self.ident:
             raise ValueError("Earlier reservation won. Choose another seed or branch.")
-        field = "lemma" if self.task=="mw-v1" else "audit" if self.task=="sim-rs-v1" else "branch" if isinstance(key[1],str) else "seed"
+        field = "lemma" if self.task in ("mw-v1","crb-v1") else "audit" if self.task=="sim-rs-v1" else "branch" if isinstance(key[1],str) else "seed"
         print(json.dumps({"status":"claimed","task":self.task,field:key[1],
                           "activity":self.link,"comment_id":self.ident,"expires_after_seconds":TTL}),flush=True)
 
