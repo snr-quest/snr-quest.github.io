@@ -38,18 +38,22 @@ def fill(source, **values):
     return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], source)
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     practice = audit=="practice"
-    prompt="audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
+    prompt="formal-join.txt" if formal else "audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
     prompt_file="practice.txt" if practice else "join.txt"
     if not account:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
-    segment="audits/" if audit else "branches/" if pool else task+'/' if task else ''
+    segment="formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
-    if account:
+    if formal:
+        title,desc="Formalization Lab","Check microwave network proofs in Lean 4."
+        theme,code="formal",read("formal-ui.js")
+        nav=""
+    elif account:
         title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
         theme,code="account",read("account-ui.js")
         nav=""
@@ -85,15 +89,17 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         libraries=["audit-check.js"]
     elif audit or pool:
         libraries=["sessions.js","hunt-check.js" if audit else "branch-check.js"]
-    elif desk:
+    elif desk or formal:
         libraries=["sessions.js"]
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if task or desk or pool or audit or account else "", NAV=nav,
-                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account else "",
+                THEME=theme, ROOT="../" if task or desk or pool or audit or account or formal else "", NAV=nav,
+                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
+    if formal:
+        page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
@@ -151,7 +157,45 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None):
+def publish_formal(site, repo, report, proofs):
+    from mw_tasks import BASE, GROUPS, PROJECT, TASKS, TITLE, VERSION, source
+    folder=site/"formal"
+    (folder/"tasks").mkdir(parents=True,exist_ok=True)
+    (folder/"proofs").mkdir(exist_ok=True)
+    write(folder/"Network.lean",BASE)
+    write(folder/"WeakReflection.lean",read("formal/WeakReflection.lean"))
+    write(folder/"GUIDE.md",read("FORMAL.md"))
+    revision=os.environ.get("GITHUB_SHA","local preview")
+    run=os.environ.get("GITHUB_RUN_ID","")
+    tasks,contributions=[],[]
+    for key,task in TASKS.items():
+        result=None
+        solution=folder/"proofs"/(key+".lean")
+        if key in proofs:
+            winner=proofs[key]
+            write(solution,source(key,winner["proof"]))
+            result={k:v for k,v in winner.items() if k!="proof"}
+            contributions.append(result)
+        elif solution.exists():
+            solution.unlink()
+        row=dict(task,result=result,starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
+        tasks.append(row)
+        write(folder/row["starter"],source(key,"skip"))
+        write(folder/row["prompt"],fill(read("formal-join.txt"),REVISION=revision,SELECT=key))
+        write(folder/"tasks"/(key+".json"),encode(dict(row,project=PROJECT,lean=VERSION)))
+    report["formal"]=dict(task=PROJECT,title=["形式化实验室","Formalization Lab"],
+                          entries=len(contributions),total=len(tasks))
+    data=dict(project=PROJECT,title=TITLE,repo=repo,lean=VERSION,revision=revision,
+              run=run if run.isdigit() else None,tasks=tasks,groups=GROUPS,contributions=contributions,
+              definitions="Network.lean",example="WeakReflection.lean",guide="GUIDE.md",
+              join="join.txt",comments_url=report["comments_url"],hub=report["hub"],
+              ttl=report["ttl"],snapshot=report["snapshot"])
+    write(folder/"project.json",encode(data))
+    render(folder,read("formal.html"),dict(data,base=BASE),formal=True)
+    return data
+
+
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -200,7 +244,9 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None):
     if accounts is None:
         from identity import Registry
         accounts=Registry([]).finish({})
-    accounts.update(repo=repo,snapshot=report["snapshot"])
+    formal=publish_formal(site,repo,report,proofs or {})
+    report["total"]+=len(formal["contributions"])
+    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=formal["contributions"])
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
         uid=person.get("owner_id")
@@ -240,7 +286,10 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None):
             dict(task=sim.TASK,kind="practice",page="audits/practice.html",board="audits/sim.json",
                  join="audits/practice.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS))]
     write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",
-                                         desk="desk.json",subtasks="branches.json",audits=tracks)))
+                                         desk="desk.json",subtasks="branches.json",audits=tracks,
+                                         formalization=dict(project=formal["project"],page="formal/",
+                                                            manifest="formal/project.json",join="formal/join.txt"))))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
+                FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

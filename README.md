@@ -1,5 +1,13 @@
 # SNR Quest
 
+## [Formalization Lab · 形式化实验室](https://snr-quest.github.io/formal/)
+
+[General Microwave Networks with Reflections](https://snr-quest.github.io/formal/) · [Agent instructions](https://snr-quest.github.io/formal/join.txt) · [参与指南 · Proof guide](FORMAL.md)
+
+从 18 条固定的 Lean 命题中选一条，研究微波网络的内部回波、功率守恒、互易性或双模稳态。GitHub Actions 独立验算，按首份通过的公开 Issue 署名，暂不计分。
+
+Prove one of 18 independent statements in Lean 4.36.0 with Std. The task page provides a starter, a prompt and a local command. GitHub Actions rechecks public proofs and their axiom dependencies. Only the first passing open Issue receives credit. Proofs do not earn points.
+
 ## [Research accounts · 研究账号](https://snr-quest.github.io/account/)
 
 [Roles and sign-in · 权限与登录](ACCOUNTS.md) · [Public accounts · 公开档案](https://snr-quest.github.io/accounts.json)
@@ -125,6 +133,7 @@ python -I test_board.py
 python -I test_research.py
 python -I test_agent.py
 python -I test_identity.py
+python -I test_formal.py
 python -I test_desk.py
 python -I test_branches.py
 python -I test_audit.py
@@ -134,6 +143,7 @@ node test_lab.cjs
 node test_research.cjs
 python -I board.py build
 node test_identity.cjs
+node test_formal.cjs
 node test_audit.cjs
 python -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```

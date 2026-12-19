@@ -189,7 +189,7 @@ def check_pr(proposed):
     print("Validated data:", json.dumps(candidate, ensure_ascii=True))
 
 
-def build(inbox=None, comments=None):
+def build(inbox=None, comments=None, lean=False):
     issues = []
     if inbox:
         pages = json.loads(inbox.read_bytes())
@@ -212,7 +212,10 @@ def build(inbox=None, comments=None):
     results,audit_receipts=diffraction.ledger(issues)
     receipts.update(audit_receipts)
     accounts=registry.finish(receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts)
+    import mw_check
+    proofs,proof_receipts=mw_check.ledger(issues,enabled=lean)
+    receipts.update(proof_receipts)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")
@@ -224,12 +227,13 @@ if __name__ == "__main__":
     generate = commands.add_parser("build")
     generate.add_argument("--issues", type=Path)
     generate.add_argument("--comments", type=Path)
+    generate.add_argument("--lean", action="store_true", help="Recheck Lean Issues in the trusted CI sandbox")
     commands.add_parser("check").add_argument("proposed", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "check":
             check_pr(args.proposed)
         else:
-            build(args.issues,args.comments)
+            build(args.issues,args.comments,args.lean)
     except (OSError, ValueError, RecursionError, subprocess.CalledProcessError) as error:
         raise SystemExit("Check failed: " + str(error)) from None

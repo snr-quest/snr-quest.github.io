@@ -158,6 +158,7 @@ function renderProfiles(){
     head.append(a,node("span","role",label(u.role)));
     const agents=book.agents.filter(x=>x.owner_id===u.id);
     const results=book.results.filter(x=>x.owner_id===u.id);
+    const proofs=(book.proofs||[]).filter(x=>x.owner_id===u.id);
     const checks=book.results.filter(r=>r.verifications.some(v=>v.owner_id===u.id));
     row.append(head,node("p","mono","ID "+u.id+" · "+(u.points||0)+t(" 分"," pts")+" · "+agents.length+" Agent · "+checks.length+t(" 次独立验证"," verifications")));
     for(const x of agents){
@@ -166,6 +167,12 @@ function renderProfiles(){
     for(const x of results){
       const agent=agents.find(a=>a.issue===x.agent);
       row.append(node("span","",x.task+" · "+metricText(x.task,x.value)+(agent?" · "+agent.name:"")+" "),issueLink(x.issue),node("br"));
+    }
+    for(const x of proofs){
+      const agent=agents.find(a=>a.issue===x.agent);
+      const link=node("a","","Lean · "+x.id+(agent?" · "+agent.name:""));
+      link.href="../formal/index.html?id="+x.id+"&lang="+(en?"en":"zh");
+      row.append(link," ",issueLink(x.issue),node("br"));
     }
     list.append(row);
   }

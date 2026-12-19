@@ -1,0 +1,57 @@
+.formal header .formal-link{font-weight:700;color:var(--sea)}
+.proofHero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(318px,1fr);align-items:center;gap:48px;padding:36px 0 28px}
+.proofHero h1{font-size:clamp(30px,3.3vw,44px);max-width:670px}
+.proofHero p{max-width:620px}
+.proofLinks,.proofBottom,#relatedTasks,.labSummary{display:flex;align-items:center;gap:9px 18px;flex-wrap:wrap;font-size:14px}
+.proofLinks{margin-top:16px}
+.portsDiagram{background:#103d36;color:#e1f1e8;padding:17px 23px;border-radius:16px;font-size:13px}
+.portsDiagram svg{display:block;max-width:350px;margin:0 auto;width:100%}
+.portsDiagram>.mono{font-size:12px;color:#c5f591;text-align:center}
+.labSummary{padding:14px 0;border-block:1px solid var(--line);margin-bottom:24px}
+.labSummary strong{font:700 18px var(--mono);color:var(--sea)}
+.labSummary progress{height:8px;width:130px;accent-color:var(--sea)}
+#toolVersion{margin-left:auto;font-size:13px}
+.proofLayout{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);gap:20px;align-items:start}
+.proofList{padding:20px 15px}
+.proofList>.between{padding:0 7px}
+#proofFilter{background:#fff;color:var(--ink);border:1px solid #bfd1ca;padding:7px 9px;border-radius:7px;font:inherit;font-size:14px}
+#statementRows h3{font-size:13px;font-weight:600;color:var(--slate);margin:19px 8px 6px}
+.proofChoice{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;text-align:left;white-space:normal;width:100%;padding:11px 8px;border:1px solid transparent;border-radius:8px;font-weight:500}
+.proofChoice .mono{font-size:12px;color:var(--sea)}
+.proofChoice[aria-pressed=true]{background:#ecf6ec;color:#095348;border-color:#bbd8c4;font-weight:700}
+.proofChoice small{color:var(--slate);font-size:12px}
+.theoremView{position:sticky;top:12px;padding:26px;scroll-margin-top:14px}
+.theoremView h2{margin:12px 0 7px;font-size:25px}
+.theoremView p,.proofScope p{font-size:15px;margin:8px 0}
+.proofBadge{color:#00544a;font-size:13px;font-weight:600;background:#e1f4e6;padding:5px 10px;border-radius:6px;overflow-wrap:anywhere}
+.formal pre{margin:14px 0;padding:18px;color:#e1f3ee;background:#123c39;border-radius:10px;line-height:1.66;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;tab-size:2}
+#taskLean{color:#f1faef}
+#baseLean,#checkCommands{background:#f2f6f2;color:var(--ink);font-size:13px}
+.formal details{margin:13px 0;font-size:14px}
+.formal summary{color:var(--sea);cursor:pointer;font-weight:600}
+.theoremView:has(details[open]){position:static}
+#relatedTasks{gap:7px;font-size:13px;color:var(--slate)}
+#relatedTasks:empty,.proofFine:empty,#joinFeedback:empty{display:none}
+.theoremView .proofFine{font-size:13px;margin-top:12px}
+.proofBottom{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);justify-content:space-between}
+#allTasks{display:none}
+.proofScope{padding:24px 28px;margin-top:22px}
+.proofScope p{max-width:900px}
+@media(max-width:850px){
+ .proofHero{gap:20px;grid-template-columns:1fr 300px}
+ .proofLayout{grid-template-columns:280px minmax(0,1fr);gap:13px}
+ .proofList{padding:15px 9px}.theoremView{padding:18px}
+ .proofChoice{gap:5px}.proofChoice small{font-size:11px}
+}
+@media(max-width:735px){
+ .proofHero,.proofLayout{grid-template-columns:minmax(0,1fr)}
+ .proofHero{padding:24px 0 15px;gap:16px}.proofHero h1{font-size:29px}
+ .portsDiagram{padding:12px 16px}.portsDiagram svg{max-width:288px}
+ .proofLinks{font-size:13px;gap:9px 14px}
+ .theoremView{grid-row:1;position:static}
+ .theoremView h2{font-size:22px}.formal pre{font-size:13px;padding:13px}
+ .labSummary{gap:9px;font-size:13px;margin-bottom:16px}.labSummary progress{width:80px}
+ #allTasks{display:inline-block}#toolVersion{margin-left:0}
+ .proofScope{padding:18px}.proofChoice{gap:10px;padding:12px}
+}
+@media(max-height:760px){.theoremView{position:static}}
