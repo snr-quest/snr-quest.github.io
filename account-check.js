@@ -8,17 +8,34 @@ async function checksum(text){
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))));
 }
 function fresh(link,now=Date.now()){
-  return link&&goodId(link.uid)&&validLogin(link.login)&&/^[0-9a-f]{64}$/.test(link.secret)&&
+  return link&&validLogin(link.login)&&(goodId(link.uid)||
+    (link.uid===null&&!link.issue&&link.keyLogin===link.login.toLowerCase()))&&/^[0-9a-f]{64}$/.test(link.secret)&&
     (!("issue" in link)||goodId(link.issue))&&Number.isSafeInteger(link.started)&&
     link.started<=now&&now-link.started<(link.issue?30*86400:1200)*1000;
 }
 async function deviceKey(link,repo){
-  return checksum("SNR Quest device v1/"+repo+"/"+link.uid+"/"+link.secret);
+  const subject=link.keyLogin?"login/"+link.keyLogin:link.uid;
+  return checksum("SNR Quest device v1/"+repo+"/"+subject+"/"+link.secret);
+}
+function sameOwner(link,id,login){
+  return goodId(id)&&validLogin(login)&&(link.uid===null?
+    link.keyLogin===login.toLowerCase():id===link.uid);
+}
+function publishedDevice(data,link,key,repo){
+  if(data.repo!==repo)return null;
+  for(const d of data.devices||[]){
+    if(!goodId(d.issue)||d.key!==key||(link.issue&&link.issue!==d.issue))continue;
+    const owner=data.users.find(u=>u.id===d.owner_id);
+    if(owner&&sameOwner(link,owner.id,owner.user)){
+      return {number:d.issue,user:{id:owner.id,login:owner.user}};
+    }
+  }
+  return null;
 }
 function matchesDevice(item,link,key,repo){
   return item?.state==="open"&&!Object.hasOwn(item,"pull_request")&&goodId(item.number)&&
-    (!link.issue||item.number===link.issue)&&item.user?.id===link.uid&&item.user.type==="User"&&
-    validLogin(item.user.login)&&item.url==="https://api.github.com/repos/"+repo+"/issues/"+item.number&&
+    (!link.issue||item.number===link.issue)&&item.user?.type==="User"&&sameOwner(link,item.user.id,item.user.login)&&
+    item.url==="https://api.github.com/repos/"+repo+"/issues/"+item.number&&
     item.title==="SNR Account | device"&&typeof item.body==="string"&&item.body.length<1024&&
     item.body.trim()===JSON.stringify({key});
 }

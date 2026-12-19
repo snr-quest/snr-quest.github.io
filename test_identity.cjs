@@ -26,6 +26,19 @@ const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
                url:"https://api.github.com/repos/"+repo+"/issues/8"};
   assert.ok(matchesDevice(issue,device,key,repo));
   assert.ok(!matchesDevice(issue,{...device,issue:5},key,repo));
+  const pending={...device,uid:null,keyLogin:"alice"};
+  const fingerprint=await deviceKey(pending,repo);
+  const snapshot={repo,devices:[{issue:8,owner_id:7,key:fingerprint}],users:[{id:7,user:"Alice"}]};
+  const confirmed={...pending,uid:7,issue:8};
+  assert.ok(fresh(pending,now)&&fresh(confirmed,now));
+  assert.equal(fingerprint,await deviceKey(confirmed,repo));
+  assert.equal(context.publishedDevice(snapshot,pending,fingerprint,repo).user.id,7);
+  assert.equal(context.publishedDevice(snapshot,confirmed,fingerprint,repo).number,8);
+  for(const invalid of [{repo:"other"},{devices:[]},{users:[{id:7,user:"Bob"}]}]){
+    assert.equal(context.publishedDevice({...snapshot,...invalid},pending,fingerprint,repo),null);
+  }
+  assert.equal(context.publishedDevice(snapshot,confirmed,key,repo),null);
+  assert.equal(context.publishedDevice(snapshot,{...confirmed,uid:3},fingerprint,repo),null);
   for(const change of [{state:"closed"},{pull_request:{}},{user:{...issue.user,id:12}},
                        {user:{...issue.user,type:"Bot"}},{title:"bad"},{body:"{}"},{url:"other"}]){
     assert.ok(!matchesDevice({...issue,...change},device,key,repo));

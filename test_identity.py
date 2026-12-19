@@ -45,6 +45,16 @@ def build(items):
 
 
 class Accounts(unittest.TestCase):
+    def test_public_device_records(self):
+        row=action(1,90,"device",key="f"*64)
+        records=[row,dict(row,number=2,state="closed"),dict(row,number=3,user=None),
+                 action(4,88,"device",key="bad")]
+        _,book,receipts=build(records)
+        self.assertEqual(book["devices"],[dict(owner_id=90,issue=1,key="f"*64)])
+        self.assertEqual(receipts["1"]["status"],"bound")
+        self.assertEqual(receipts["4"]["status"],"invalid")
+        self.assertEqual(book["users"][0]["role"],"researcher")
+
     def test_login_is_not_authority(self):
         self.assertEqual(auth.PERMISSIONS["visitor"],())
         for uid in [True,-3,2**53,"23",None]:

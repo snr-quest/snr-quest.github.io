@@ -64,6 +64,7 @@ def with_agent(data,agent,uid,registry):
 class Registry:
     def __init__(self,issues):
         self.users={}
+        self.devices=[]
         self.agents={}
         self.requests={}
         self.receipts={}
@@ -113,6 +114,7 @@ class Registry:
         if action=="device":
             if type(data["key"]) is not str or not re.fullmatch("[a-f0-9]{64}",data["key"]):
                 raise ValueError("Invalid browser binding")
+            self.devices.append(dict(issue=n,owner_id=uid,key=data["key"]))
             return "bound"
         if action=="agent":
             name,model=data["name"],data["model"]
@@ -206,6 +208,6 @@ class Registry:
                     status="reproduced"
             self.receipts[str(n)]["status"]=status
         receipts.update(self.receipts)
-        return dict(users=list(self.users.values()),agents=list(self.agents.values()),
+        return dict(users=list(self.users.values()),agents=list(self.agents.values()),devices=self.devices,
                     requests=list(self.requests.values()),results=list(results.values()),
                     permissions=PERMISSIONS,role_admins=ROLE_ADMINS)

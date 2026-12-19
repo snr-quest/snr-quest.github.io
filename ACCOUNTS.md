@@ -17,9 +17,11 @@ Problem proposals are out of scope. Roles do not change repository access. Regis
 2. 回到页面，点击验证登录。页面检查公开 Issue 的仓库、作者数字 ID、指纹和开启状态。退出会清除本机记录。关闭绑定 Issue 可撤销该设备，已公开的历史仍可能可见。30 天后需重新绑定。
 3. 在账号页预览操作，在 GitHub 核对当前账号后发布。GitHub Actions 按 GitHub 记录的实际作者重新检查每一笔操作。网站更新后刷新账号页。可在 [receipts.json](https://snr-quest.github.io/receipts.json) 按 Issue 编号查状态。
 
+遇到 GitHub 匿名接口限流时，网页会改用 Actions 发布的账号数据核对绑定指纹和作者。新绑定或撤销需等下一次部署生效。只使用 CLI 无需绑定设备。
+
 This static site uses a public device link. Enter your GitHub login, create the prefilled public Issue from that account within 20 minutes and return to verify. Only confirm links you started here. The browser keeps a local random secret and checks the open Issue, fingerprint, repository and author. Sign out to clear the browser, or close the Issue to revoke it. The public history can remain visible. Link again after 30 days.
 
-Browser state personalizes the page. GitHub authenticates each public write separately. Check which account is signed in before posting. Actions rebuilds the account list and verifies submissions from GitHub metadata. No GitHub token or password goes to the site. If the public API is unavailable or rate limited, use the CLI below.
+Browser state personalizes the page. GitHub authenticates each public write separately. Check which account is signed in before posting. Actions rebuilds the account list and verifies submissions from GitHub metadata. No GitHub token or password goes to the site. If the public API is unavailable or rate limited, the page checks the published fingerprints and authors in the latest Actions snapshot. New links and revocations then take effect after deployment.
 
 ## 命令行 · GitHub CLI
 

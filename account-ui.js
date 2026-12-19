@@ -10,7 +10,7 @@ const selectedResult=()=>book.results.find(r=>r.issue===Number($("verifiedList")
 const load=path=>getJSON("../"+path);
 async function getJSON(url){
   const r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
-  if(!r.ok)throw Error(r.status===403||r.status===429?"limit":"network");
+  if(!r.ok)throw Error(r.status===403||r.status===429?"limit":r.status===404?"missing":"network");
   return r.json();
 }
 function issueLink(n){
@@ -54,9 +54,12 @@ async function prepareDevice(){
   note("loginStatus",t("正在查找 GitHub 账号…","Looking up your GitHub account…"));
   try{
     if(!online)throw Error("offline");
-    const user=await getJSON(api+"/users/"+login);
-    if(!goodId(user.id)||user.type!=="User"||user.login.toLowerCase()!==login.toLowerCase())throw Error("login");
-    const pending={uid:user.id,login:user.login,secret:hex(crypto.getRandomValues(new Uint8Array(32))),started:Date.now()};
+    let user;
+    try{user=await getJSON(api+"/users/"+login)}
+    catch(error){if(error.message==="missing")throw error}
+    if(user&&(!goodId(user.id)||user.type!=="User"||user.login.toLowerCase()!==login.toLowerCase()))throw Error("login");
+    const pending={uid:user?.id??null,login:user?.login||login,secret:hex(crypto.getRandomValues(new Uint8Array(32))),started:Date.now()};
+    if(!user)pending.keyLogin=login.toLowerCase();
     const key=await deviceKey(pending,DATA.repo);
     if(stamp!==epoch)return;
     localStorage.setItem(deviceStore,JSON.stringify(pending));
@@ -70,7 +73,7 @@ async function prepareDevice(){
 function showDevice(key){
   $("publishDevice").href=newIssue(DATA.repo,accountPayload("device",{key})).url;
 }
-async function restore(){
+async function restore(pagesOnly=false){
   if(!link)return;
   if(!fresh(link))return clearSession();
   const current=link,stamp=++epoch;
@@ -81,30 +84,47 @@ async function restore(){
     if(stamp!==epoch)return;
     if(!current.issue)showDevice(key);
     const endpoint=current.issue?issues+"/"+current.issue:issues+"?state=open&sort=created&direction=desc&per_page=50&creator="+current.login;
-    const response=await getJSON(endpoint);
+    let found,viaPages=pagesOnly;
+    if(!viaPages){
+      try{
+        const response=await getJSON(endpoint);
+        found=(current.issue?[response]:response).find(item=>matchesDevice(item,current,key,DATA.repo));
+      }catch(error){viaPages=error.message!=="missing"}
+    }
     if(stamp!==epoch)return;
-    const found=(current.issue?[response]:response).find(item=>matchesDevice(item,current,key,DATA.repo));
+    let updated=false;
+    if(viaPages||found){
+      try{
+        const latest=await load("accounts.json?check="+Date.now());
+        if(stamp!==epoch)return;
+        if(latest.repo!==DATA.repo)throw Error("repo");
+        book=latest;
+        updated=true;
+      }catch(error){if(viaPages)throw error}
+      if(viaPages)found=publishedDevice(book,current,key,DATA.repo);
+    }
+    if(stamp!==epoch)return;
     if(!found){
-      if(current.issue){
+      if(viaPages){
+        me=null;
+        $("preview").close();
+        render();
+        note("loginStatus",t("GitHub 接口暂不可用，正在等待网站更新。发布后通常需 1–2 分钟。若已关闭绑定，请退出后重新登录。","Waiting for the site to rebuild while the GitHub API is unavailable. Allow 1–2 minutes. If revoked, sign out and start again."));
+        if(Date.now()-current.started<180000)setTimeout(()=>{
+          if(epoch===stamp&&!document.hidden)restore(true);
+        },15000);
+      }else if(current.issue){
         clearSession();
         note("loginStatus",t("绑定失效或已撤销，请重新登录。","Device link inactive. Sign in again."),true);
       }else note("loginStatus",t("尚未找到匹配的 Issue。请用指定账号原样发布，再点击验证。","No match yet. Publish the unchanged Issue from this account and check again."));
       return;
     }
     if(!fresh(current))return clearSession();
-    let updated=true;
-    try{
-      const latest=await load("accounts.json");
-      if(stamp!==epoch)return;
-      if(latest.repo!==DATA.repo)throw Error("repo");
-      book=latest;
-    }catch{updated=false}
-    if(stamp!==epoch)return;
-    if(!fresh(current))return clearSession();
-    link={...current,login:found.user.login,issue:found.number};
+    link={...current,uid:found.user.id,login:found.user.login,issue:found.number};
     localStorage.setItem(deviceStore,JSON.stringify(link));
     me={role:"researcher",...person(link.uid),id:link.uid,user:link.login};
-    note("loginStatus",updated?"":t("账号资料未刷新，显示页面快照。","Account list unavailable. Showing the page snapshot."),!updated);
+    note("loginStatus",viaPages?t("已通过 GitHub Actions 最近发布的记录确认。","Verified using the latest published GitHub Actions records."):
+      updated?"":t("账号资料未刷新，显示页面快照。","Account list unavailable. Showing the page snapshot."),!updated);
     render();
     if(location.hash==="#submitResult")$("submitResult").scrollIntoView({block:"start"});
   }catch(error){
@@ -117,7 +137,7 @@ async function restore(){
 $("startLogin").onclick=prepareDevice;
 $("handle").onkeydown=e=>{if(e.key==="Enter"&&!$("startLogin").disabled)prepareDevice()};
 $("signOut").onclick=clearSession;
-$("checkLogin").onclick=$("reload").onclick=restore;
+$("checkLogin").onclick=$("reload").onclick=()=>restore();
 document.addEventListener("visibilitychange",()=>{
   if(!document.hidden&&link&&(!link.issue||!fresh(link)))restore();
 });
