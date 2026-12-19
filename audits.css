@@ -1,0 +1,121 @@
+.auditHero{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:5%;padding:34px 0 30px}
+.auditHero h1{font-size:clamp(30px,2.8vw,39px);text-wrap:balance;margin:10px 0 12px;line-height:1.24}
+.auditHero p{font-size:15px;max-width:620px;text-wrap:pretty}
+.auditHero .join-actions{flex-wrap:wrap;gap:10px 18px;font-size:14px}
+.auditHero .consent{font-size:12px;margin-top:9px}
+.stackGraphic{background:radial-gradient(ellipse at 60% 45%,#19564b,#0d3734);border-radius:16px;overflow:hidden}
+.stackGraphic svg{display:block;width:100%}
+.auditHead{border-top:1px solid var(--line);padding:20px 0 15px;flex-wrap:wrap;gap:9px}
+.auditProgress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--slate)}
+.auditProgress progress{accent-color:var(--sea);height:9px;width:115px}
+.auditProgress b{color:var(--sea);font-size:15px}
+.auditWorkspace{display:grid;grid-template-columns:1fr 1.15fr 1.16fr;overflow:hidden}
+.auditWorkspace>div,.auditLab>div,.auditMethod,.auditLog{padding:24px;min-width:0}
+.familyPane{border-right:1px solid var(--line)}
+.auditWorkspace h3{font-size:16px;line-height:1.4}
+#families{display:grid;gap:7px;margin:19px 0 12px}
+.kind{display:flex;align-items:center;gap:11px;width:100%;padding:10px;text-align:left;white-space:normal;border-color:transparent;font-size:14px;line-height:1.35}
+.kind b{color:var(--sea);background:#eff5f1;display:grid;place-items:center;min-width:28px;height:28px;border-radius:6px}
+.kind small{margin-left:auto;font-weight:500;color:var(--slate)}
+.kind[aria-pressed=true]{background:#e7f5ed;border-color:#76b6a7;color:#095a4b}
+.kind[aria-pressed=true] b{background:var(--sea);color:white}
+.hint,#mapCaption,#syncNote,.scaleKey{font-size:12px;line-height:1.55}
+.mapPane{text-align:center}
+#metric{font:500 13px system-ui;color:var(--sea);border:1px solid #bdcec6;border-radius:6px;background:#fff;padding:5px 7px;max-width:50%}
+.axis,.vertical,.axisTick{font:12px var(--mono);color:var(--slate)}
+.axis{padding:13px 0 6px 50px}
+.matrixWrap{display:flex;align-items:center;gap:7px;max-width:320px;margin:auto}
+.vertical{writing-mode:vertical-rl;transform:rotate(180deg)}
+#matrix{display:grid;grid-template-columns:35px repeat(6,minmax(0,1fr));width:100%;gap:5px;align-items:center}
+.axisTick{font-size:11px}
+.mapCell{position:relative;border:0;padding:0;min-width:0;width:100%;aspect-ratio:1.17;min-height:30px;line-height:1;color:#104038;border-radius:5px;font-size:13px;font-weight:600}
+.tone0{background:#eef3f0}.tone1{background:#d5efdb}.tone2{background:#abddc0}.tone3{background:#72c2a2}.tone4{background:#28826b;color:white}.tone5{background:#095446;color:white}
+.mapCell[aria-pressed=true]{outline:2px solid #a54215;outline-offset:1px}
+.mapCell:hover,.mapCell:focus-visible{background:#ffe2bd;color:var(--ink)}
+.flag{position:absolute;right:2px;top:2px;font-size:10px}
+.scaleKey{margin:12px 0 5px;color:var(--slate);display:flex;align-items:center;gap:8px;justify-content:center}
+.ramp{display:block;height:7px;width:110px;border-radius:2px;background:linear-gradient(90deg,#eef3f0,#abddc0,#095446)}
+#syncNote{margin-top:4px;color:var(--slate)}
+.jobPane{background:#113e39;color:#fff;display:flex;flex-direction:column;align-items:stretch}
+#taskID{font-weight:650;color:var(--mint);font-size:22px}
+#taskStatus{font-size:13px;color:#d5ebdf;overflow-wrap:anywhere}
+#jobTitle{font-size:22px;margin:19px 0 5px}
+#params{font-size:13px;color:#b2d8ca}
+#instruction{font-size:15px;color:#ebf5ee;margin:13px 0 21px;line-height:1.74}
+#casePreview{display:grid;grid-template-columns:1fr 1fr;padding:12px 0;margin-bottom:18px;border-block:1px solid #ffffff29;color:#bad7ce;font-size:12px;gap:9px}
+#casePreview b{display:block;color:white;font-size:17px;line-height:1.5}
+.jobActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.jobActions button{padding:9px 12px;font-size:13px;white-space:normal}
+#copyOne{background:var(--mint);border-color:var(--mint);color:#153c35}
+#copyOne:hover{filter:brightness(1.08)}
+#nextTask{border-color:#72a69b;color:white;background:transparent}
+#nextTask:hover{background:#ffffff17}
+#jobFeedback{font-size:13px;color:var(--mint)}
+#jobFeedback:not(:empty){margin-top:10px}
+#jobFeedback button{background:transparent;border:none;color:white;text-decoration:underline;padding:2px 8px;font-size:13px}
+#jobManual{font-size:13px;color:var(--ink)}
+.jobLinks{display:flex;gap:7px 15px;flex-wrap:wrap;margin-top:17px}
+.jobPane a{font-size:13px;color:#e4f7ef}
+#resultLink:not(:empty){margin-top:12px}
+.auditLab,.auditMethod,.auditLog{margin:22px 0}
+.auditLab{display:grid;grid-template-columns:1.15fr 1fr}
+.auditLab p,.auditMethod p,.auditLog p{font-size:14px;line-height:1.68;margin:9px 0}
+.auditLab .between{flex-wrap:wrap;gap:5px}
+.auditLab a,.auditLog a,.auditMethod a{font-size:13px}
+.synthetic{color:var(--sea);font-size:13px}
+.barKey{display:flex;gap:17px;font-size:12px;color:var(--slate);margin:16px 0 9px}
+.barKey span:before{content:"";display:inline-block;width:12px;height:9px;background:#b1c9c0;border-radius:2px;margin-right:7px}
+.barKey span+span:before{background:var(--sea)}
+.iqRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;padding:11px 0;border-top:1px solid #edf1ef}
+.iqRow .mono{font-size:13px}
+.iqBars i{height:7px;display:block;background:#b1c9c0;border-radius:2px}
+.iqBars i+i{background:var(--sea);margin-top:3px}
+#conclusion{font-size:14px;color:#145145;background:#e8f6ee;border-radius:7px;padding:10px 13px;margin:8px 0 14px}
+.custom{font-size:14px}
+.custom textarea{font-size:13px;height:110px}
+#epsilon{padding:7px;font-size:14px;margin-top:5px}
+.certPane{border-left:1px solid var(--line)}
+.certPane .actions,.custom .actions{margin-top:10px}
+#certificate{height:100px;font-size:14px}
+#verdict:not(.bad){color:var(--sea)}
+.audits code{display:block;border-radius:6px;background:#f2f6f2;margin:9px 0;padding:8px 10px;font:13px/1.55 var(--mono);overflow-wrap:anywhere}
+.methodGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:27px;margin-top:15px}
+#log{display:flex;gap:10px;flex-wrap:wrap;max-height:260px;overflow:auto;margin:8px 0}
+#log a{padding:5px 8px;border-radius:5px;background:#edf5ee}
+@media(max-width:1070px){
+.auditWorkspace>div,.auditLab>div{padding:18px}
+.kind{gap:7px;font-size:13px;padding:10px 6px}
+.auditHero{gap:3%}
+.jobActions button{padding:8px 10px}
+.auditWorkspace{grid-template-columns:1fr 1.18fr 1.08fr}
+}
+@media(max-width:960px){
+.auditWorkspace{grid-template-columns:1.07fr 1fr}
+.familyPane{grid-column:1/-1;border:0;border-bottom:1px solid var(--line)}
+#families{grid-template-columns:repeat(5,1fr);margin:11px 0}
+.kind{flex-direction:column;align-items:flex-start;gap:6px;padding:9px}
+.kind small{margin:0}
+.auditLab,.methodGrid{grid-template-columns:1fr;gap:0}
+.methodGrid article+article{margin-top:12px}
+.certPane{border:0;border-top:1px solid var(--line)}
+.auditHero{grid-template-columns:1fr .65fr}
+}
+@media(max-width:720px){
+.auditHero{display:flex;flex-direction:column-reverse;gap:18px;align-items:stretch;padding:19px 0 24px}
+.stackGraphic svg{height:145px}
+.auditHero h1{font-size:28px}
+.audits h2{font-size:20px}
+.auditWorkspace{display:block}
+#families{display:grid;grid-template-columns:1fr;gap:2px}
+.kind{flex-direction:row;align-items:center;padding:5px 9px;font-size:14px}
+.kind small{margin-left:auto}
+.auditWorkspace>div,.auditLab>div,.auditMethod,.auditLog{padding:17px}
+.iqRow{gap:9px}.iqRow .mono{font-size:12px}
+.auditHero p,#instruction{font-size:14px}
+.auditHero .join-actions{gap:8px 13px}
+#jobTitle{margin-top:10px}
+.auditProgress progress{width:70px}
+.auditLab,.auditLog,.auditMethod{margin:16px 0}
+}
+@media(max-width:410px){.iqRow span.mono{font-size:11px}.auditProgress progress{display:none}.iqRow{gap:6px}.auditHero .join-actions a{font-size:13px}}
+@media(max-width:360px){.vertical{display:none}.axisTick{font-size:10px}.iqRow span.mono{font-size:10px}}

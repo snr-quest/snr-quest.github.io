@@ -6,6 +6,12 @@ nav{gap:30px}
 nav a{font-weight:500}
 .brand:hover{color:var(--sea)}
 .catalog nav .catalog-link{color:var(--sea);font-weight:700}
+.audits nav .audit-link{font-weight:700;color:var(--sea)}
+.audit-entry{background:linear-gradient(105deg,#e8f6ef,#fcfefa);border-color:#b9dace}
+.audit-entry .starter{background:#d3ebdf;color:#115846}
+.audit-entry p b{color:var(--sea);font-family:var(--mono)}
+@media(max-width:930px){nav{gap:16px}header #source span{display:none}}
+@media(max-width:800px){nav a[href^="#"]{display:none}}
 .catalog .intro{display:grid;grid-template-columns:1fr .97fr;align-items:center;padding:31px 0 35px;min-height:294px}
 .intro-copy{position:relative;z-index:1}
 .intro h1{font-size:clamp(39px,4.2vw,58px);letter-spacing:-2px;line-height:1.16;margin:13px 0 16px;font-weight:730}
@@ -117,6 +123,9 @@ footer{border-top:1px solid var(--line)}
  #candidate{font-size:13px}#guideHome{padding:27px 0}.detail #answer{height:110px}
 }
 @media(max-width:370px){header #source{display:none}nav{gap:9px}.sectionhead{flex-wrap:wrap}}
+@media(max-width:600px){.catalog nav .audit-link,.desk nav .audit-link{display:inline-block}.catalog nav .catalog-link{display:none}.catalog header #source,.desk header #source{display:none}}
+@media(max-width:430px){.catalog nav,.catalog header,.desk nav,.desk header{gap:9px}.catalog nav,.desk nav{font-size:12px}}
+@media(max-width:365px){.catalog nav .audit-link,.desk nav .audit-link{display:none}}
 @media(prefers-reduced-motion:reduce){.challenge,.begin{transition:none}}
 .join-actions{display:flex;gap:18px;align-items:center;margin-top:17px}
 #joinLink{font-size:14px;text-decoration:none;color:var(--sea)}

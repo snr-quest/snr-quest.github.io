@@ -3,7 +3,7 @@
 function parseSession(item,repo,hub){
   if(!item||item.issue_url!=="https://api.github.com/repos/"+repo+"/issues/"+hub||
       typeof item.body!=="string"||item.body.length>120||!Number.isSafeInteger(item.id)||item.id<1)return null;
-  const m=/^SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1) \| (seed|case) ([0-9]{1,10}) \| ([0-9]{1,6})\/([0-9]{1,6}) \| (running|checking|finished|released)$/.exec(item.body);
+  const m=/^SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-v1) \| (seed|case|audit) ([0-9]{1,10}) \| ([0-9]{1,6})\/([0-9]{1,6}) \| (running|checking|finished|released)$/.exec(item.body);
   const login=item.user?.login;
   if(!m||typeof login!=="string"||!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(login))return null;
   if(typeof item.updated_at!=="string"||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(item.updated_at))return null;
@@ -11,9 +11,11 @@ function parseSession(item,repo,hub){
   const seed=+m[3],done=+m[4],total=+m[5],state=m[6];
   if(!Number.isFinite(updated)||seed>=2**32||!total||done>total||total>500000||
      (["finished","checking"].includes(state)&&done!==total))return null;
-  const branch=m[2]==="case";
+  const branch=m[2]==="case",audit=m[2]==="audit";
+  if(audit!==(m[1]==="sim-v1")||(audit&&(seed<1||seed>180)))return null;
+  const key=audit?"ABCDE"[Math.floor((seed-1)/36)]+String((seed-1)%36+1).padStart(2,"0"):seed;
   if(branch&&(m[1]!=="del16-v1"||seed<1||seed>1140))return null;
-  return {task:m[1],id:item.id,user:login.toLowerCase(),seed:branch?"B"+String(seed).padStart(4,"0"):seed,done,total,state,updated};
+  return {task:m[1],id:item.id,user:login.toLowerCase(),seed:branch?"B"+String(seed).padStart(4,"0"):key,done,total,state,updated};
 }
 function sessionView(rows,now,ttl){
   const reserved=new Set(),active={},view=[];

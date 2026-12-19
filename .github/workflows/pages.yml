@@ -30,6 +30,7 @@ jobs:
       - run: python3 -I test_agent.py
       - run: python3 -I test_desk.py
       - run: python3 -I test_branches.py
+      - run: python3 -I test_audit.py
       - run: |
           for file in *.js; do node --check "$file"; done
           node test_lab.cjs
@@ -47,6 +48,7 @@ jobs:
       - name: Verify submissions and render all boards
         run: python3 -I board.py build --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json"
       - run: node test_branches.cjs site
+      - run: node test_audit.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

@@ -191,7 +191,10 @@ def build(inbox=None, comments=None):
                             entries=[e for e in entries if e["task"] == task])
     region,local_receipts,_=branches.ledger(issues)
     receipts.update(local_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region)
+    import sim
+    results,audit_receipts=sim.ledger(issues)
+    receipts.update(audit_receipts)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")

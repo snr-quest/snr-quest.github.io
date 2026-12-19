@@ -36,14 +36,19 @@ def fill(source, **values):
     return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], source)
 
 
-def render(site, body, data, task=None, desk=False, pool=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
-    write(site/"join.txt", fill(read("branch-join.txt" if pool else "join.txt"), SELECT=task or "auto", REVISION=revision))
-    segment="branches/" if pool else task+'/' if task else ''
+    prompt="audit-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
+    write(site/"join.txt", fill(read(prompt), SELECT=task or "auto", REVISION=revision))
+    segment="audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"https://wjc1207.github.io/snr-quest/{segment}join.txt"
     body = body.replace("@JOIN_URL@", data["join"])
-    if pool:
+    if audit:
+        title,desc="Model Audits","Study SIM reflections with four switch configurations and independently checked certificates."
+        nav='<a href="#method" data-en="Method">模型与方法</a>'
+        theme,code="audits",read("audit-ui.js")
+    elif pool:
         title,desc="Subtasks","Explore code constructions and local bounds for 1,140 branches."
         nav='<a href="#lineage" data-en="Contributions">贡献关系</a>'
         theme,code="branches",read("branch-ui.js")
@@ -64,11 +69,13 @@ def render(site, body, data, task=None, desk=False, pool=False):
         theme, code = "catalog", read("home.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css"),
-                THEME=theme, ROOT="../" if task or desk or pool else "", NAV=nav,
-                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool else "",
+                THEME=theme, ROOT="../" if task or desk or pool or audit else "", NAV=nav,
+                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
-                METRICS=read(metrics) if task else read("sessions.js")+"\n"+read("branch-check.js") if pool else read("sessions.js") if desk else "", APP=code)
+                METRICS=read(metrics) if task else read("sessions.js")+"\n"+read("audit-check.js") if audit else read("sessions.js")+"\n"+read("branch-check.js") if pool else read("sessions.js") if desk else "", APP=code)
+    if audit:
+        page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
         page=page.replace("</style>",read("branches.css")+"</style>",1)
     write(site/"index.html", page)
@@ -122,7 +129,7 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def build_site(boards, site, comments=(),region=None):
+def build_site(boards, site, comments=(),region=None,audits=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -164,7 +171,18 @@ def build_site(boards, site, comments=(),region=None):
     import branches
     if region is None:
         region,_,_=branches.ledger()
-    report = summarize(boards,comments,region)
+    import sim
+    report = summarize(boards,comments,region,audits)
+    folder=site/"audits"
+    (folder/"tasks").mkdir(parents=True,exist_ok=True)
+    for key in sim.IDS:
+        write(folder/"tasks"/(key+".json"),encode(sim.spec(key)))
+    audit_data=dict(sim.manifest(audits or {}),repo=repo,comments_url=report["comments_url"],
+                    hub=report["hub"],ttl=report["ttl"],snapshot=report["snapshot"],
+                    join="audits/join.txt",protocol="audits/SIM.md",input="audits/tasks/{id}.json")
+    write(folder/"sim.json",encode(audit_data))
+    write(folder/"SIM.md",read("SIM.md"))
+    render(folder,read("audits.html"),audit_data,audit=True)
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -174,7 +192,7 @@ def build_site(boards, site, comments=(),region=None):
                   comments_url=report["comments_url"],hub=report["hub"],ttl=report["ttl"],join="branches/join.txt")
     write(site/"branches.json",encode(manifest))
     render(site/"branches",read("branches.html"),manifest,pool=True)
-    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json", "desk":"desk.json","subtasks":"branches.json"}))
-    home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon,
+    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json", "desk":"desk.json","subtasks":"branches.json","audits":[dict(task=sim.TASK, page="audits/",board="audits/sim.json",join="audits/join.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS),verified=len(audits or {}))]}))
+    home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(len(audits or {})),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

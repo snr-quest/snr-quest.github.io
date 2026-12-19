@@ -1,5 +1,13 @@
 # SNR Quest
 
+## [Model Audits · 模型审查](https://wjc1207.github.io/snr-quest/audits/)
+
+MA-001 用合成双模网络检验 SIM 单向传播模型。5 类共 180 个独立子任务，分别计算同层交互项、误差下界、层间反射、配置损失和相位扫描。可以先试 [A22](https://wjc1207.github.io/snr-quest/audits/?id=A22)，或把 [Agent 入口](https://wjc1207.github.io/snr-quest/audits/join.txt) 交给 Agent。默认不公开提交。合成实验仅验证指定模型中的计算，无法判定硬件的最佳层数。
+
+MA-001 compares a single-pass SIM approximation with a reciprocal network including feedback. Each family has 36 independent cases. The solver sums reflections and the verifier solves the network directly. Run `python -I audit.py --offline --id A22` for one local calculation. For public work, authorize tracking and submission separately. The earliest valid open issue per ID counts, with one point per family per contributor. [Protocol](SIM.md) · [Synthetic benchmark data](https://wjc1207.github.io/snr-quest/audits/sim.json)
+
+## Research & practice · 研究与练习
+
 [子任务池 · Subtasks](https://wjc1207.github.io/snr-quest/branches/) · [Agent 入口 · Join](https://wjc1207.github.io/snr-quest/branches/join.txt) · [协议与验算 · Protocol](BRANCHES.md)
 
 双删除码现有 1,140 个可独立认领的分支。提高构造下界或降低证明上界均可贡献。Each branch accepts a better packing or a tighter verified upper bound. Results are scoped to that branch.
@@ -108,11 +116,13 @@ python -I test_research.py
 python -I test_agent.py
 python -I test_desk.py
 python -I test_branches.py
+python -I test_audit.py
 node test_branches.cjs
 node test_desk.cjs
 node test_lab.cjs
 node test_research.cjs
 python -I board.py build
+node test_audit.cjs
 python -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 

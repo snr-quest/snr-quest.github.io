@@ -3,7 +3,7 @@ let report=DATA, sessions=DATA.activity, lastFetch=0, contacts=false, busy=false
 let nextRead=0, limit=5, snapshotOnly=true, boardDelayed=false;
 const num=n=>n.toLocaleString("en-US");
 const measure=(p,n)=>p.task==="pilot64-v1"?n.toFixed(10):num(n);
-const taskById=id=>report.problems.find(p=>p.task===id);
+const taskById=id=>id==="sim-v1"?report.audit:report.problems.find(p=>p.task===id);
 const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const here=()=>Math.floor(Date.now()/1000);
 function localLink(p){
@@ -49,6 +49,19 @@ function showTasks(){
       labeled((p.sign>0?"≥ ":"≤ ")+measure(p,p.target),t("目标","Target")),action);
     $("progressRows").append(row);
   }
+  const audit=report.audit;
+  const title=node("a","taskname");
+  title.href="../audits/index.html?lang="+t("zh","en");
+  title.append(node("strong","",t(...audit.title)),node("small","",t("模型审查 · 合成数据","Model Audits · Synthetic")));
+  const row=node("div","taskline taskrow teal");
+  const count=labeled("—",t("在线","Online"));count.lastChild.id="agents-"+audit.task;
+  const action=node("button","claimBtn",t("复制认领指令","Copy claim"));
+  action.onclick=()=>copyClaim("https://wjc1207.github.io/snr-quest/audits/join.txt","SIM · ");
+  action.disabled=audit.entries===audit.total;
+  row.append(title,count,labeled(num(audit.entries),t("成果","Results")),
+    labeled("—",t("参考值","Reference")),labeled(t("覆盖 ","Coverage ")+Math.floor(100*audit.entries/audit.total)+"%",t("进度","Progress"),"best"),
+    labeled(num(audit.total),t("任务总数","Total tasks")),action);
+  $("auditRow").replaceChildren(row);
   note("resultCount",num(report.total));note("contributorCount",num(report.ranking.length));
 }
 function showPeople(){
@@ -69,7 +82,12 @@ function showPeople(){
     for(const a of person.awards){
       const p=taskById(a.task);
       const item=node("div","award");
-      if(a.tier==="branch"){
+      if(a.tier==="audit"){
+        const list=node("div","");
+        list.append(node("span","",t("SIM 模型审查","SIM model audit")),node("br",""));
+        for(const s of a.sources)list.append(githubLink(s.id+" ","issues/"+s.issue));
+        item.append(list,node("b","","+"+a.points));
+      }else if(a.tier==="branch"){
         const list=node("div","");
         const link=node("a","",t("双删除码子任务 · "+a.value+" 次改进","Code subtasks · "+a.value+" improvements"));
         link.href="../branches/"+(location.protocol==="file:"?"index.html":"")+"?b="+a.branch+"&lang="+t("zh","en")+"#lineage";
@@ -86,8 +104,8 @@ function showActivity(){
   const now=here(),state=sessionView(sessions,now,report.ttl);
   const fresh=contacts&&now-lastFetch<180;
   note("onlineCount",fresh?num(state.count):"—");
-  note("busyCount",fresh?Object.keys(state.active).length+" / "+report.problems.length:"—");
-  for(const p of report.problems){
+  note("busyCount",fresh?Object.keys(state.active).length+" / "+(report.problems.length+1):"—");
+  for(const p of [...report.problems,report.audit]){
     const id="agents-"+p.task;
     note(id,fresh?(state.active[p.task]||0):"—");
     $(id).classList.toggle("inUse",!!(fresh&&state.active[p.task]));
@@ -109,7 +127,7 @@ function showActivity(){
     const status=r.online&&!fresh?t("待确认","Unconfirmed"):labels[r.phase];
     head.append(link,node("span","phase"+(r.online&&fresh?" lit":""),status));
     const task=taskById(r.task);
-    const desc=node("div","sessionTitle",t(...task.title)+" · "+(typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+(r.task==="sim-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
     const amount=node("div","between runmetric");
     amount.append(node("span","",t("迭代 ","Trials ")+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
     const meter=node("progress");meter.max=r.total;meter.value=r.done;
@@ -144,7 +162,7 @@ async function refreshDesk(){
   showActivity();
   const [live,snapshot]=await Promise.allSettled([getData(DATA.comments_url),getData("../desk.json")]);
   busy=false;
-  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&Array.isArray(snapshot.value.problems));
+  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&snapshot.value.audit&&Array.isArray(snapshot.value.problems));
   if(!boardDelayed&&snapshot.value.snapshot>report.snapshot){
     report=snapshot.value;
     if(snapshotOnly)sessions=report.activity;

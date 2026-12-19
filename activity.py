@@ -12,7 +12,7 @@ THREAD = f"{ISSUES}/{HUB}"
 TTL = 300
 INTERVAL = 60
 PROTOCOL = re.compile(
-    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1) \| (seed|case) ([0-9]{1,10})"
+    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-v1) \| (seed|case|audit) ([0-9]{1,10})"
     r" \| ([0-9]{1,6})/([0-9]{1,6}) \| (running|checking|finished|released)"
 )
 
@@ -31,7 +31,11 @@ def decode(item):
         return None
     if state in ("checking","finished") and done!=total:
         return None
-    if scope=="case":
+    if scope=="audit" or task=="sim-v1":
+        if scope!="audit" or task!="sim-v1" or not 1<=seed<=180:
+            return None
+        seed=audit_id(seed)
+    elif scope=="case":
         if task!="del16-v1" or not 1<=seed<=1140:
             return None
         seed=f"B{seed:04d}"
@@ -97,7 +101,8 @@ class Reservation:
         holder = active(self.api).get(key)
         if holder and holder["id"]<self.ident:
             raise ValueError("Earlier reservation won. Choose another seed or branch.")
-        print(json.dumps({"status":"claimed","task":self.task,("branch" if isinstance(key[1],str) else "seed"):key[1],
+        field = "audit" if self.task=="sim-v1" else "branch" if isinstance(key[1],str) else "seed"
+        print(json.dumps({"status":"claimed","task":self.task,field:key[1],
                           "activity":self.link,"expires_after_seconds":TTL}),flush=True)
 
     @property
@@ -149,3 +154,16 @@ class BranchReservation(Reservation):
 
     def payload(self,state):
         return {"body":f"SNRQ1 | {self.task} | case {self.seed} | {self.done}/{self.total} | {state}"}
+
+
+def audit_id(n):
+    kind, case = divmod(n-1, 36)
+    return f"{'ABCDE'[kind]}{case+1:02d}"
+
+
+class AuditReservation(Reservation):
+    def key(self):
+        return self.task,audit_id(self.seed)
+
+    def payload(self,state):
+        return {"body":f"SNRQ1 | {self.task} | audit {self.seed} | {self.done}/{self.total} | {state}"}

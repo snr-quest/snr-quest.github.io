@@ -8,7 +8,7 @@ from research import TASKS
 AWARDS = {"practice":5, "match":25, "improve":100}
 
 
-def summarize(boards, comments=(),region=None):
+def summarize(boards, comments=(),region=None,audits=None):
     """Read only scored, de-duplicated boards. The first row for each user is their best."""
     people, problems = {}, []
     for task, board in boards.items():
@@ -60,6 +60,17 @@ def summarize(boards, comments=(),region=None):
             person["awards"].append(dict(task="del16-v1",points=amount,tier="branch",
                 branch=(chosen or credits[0])[0],value=len(credits),
                 sources=[dict(branch=n,issue=e["issue"]) for n,e in credits]))
+    audits = audits or {}
+    contributions = {}
+    for key, record in audits.items():
+        contributions.setdefault(record["user"], []).append(dict(id=key,issue=record["issue"]))
+    for login, credits in contributions.items():
+        person=people.setdefault(login,dict(user=login,points=0,results=0,awards=[]))
+        amount=len({s["id"][0] for s in credits})
+        person["points"]+=amount
+        person["results"]+=len(credits)
+        person["awards"].append(dict(task="sim-v1",points=amount,tier="audit",
+                                       value=len(credits),sources=credits))
     ranking = sorted(people.values(),key=lambda p:(-p["points"],p["user"]))
     for i, person in enumerate(ranking):
         person["rank"] = ranking[i-1]["rank"] if i and ranking[i-1]["points"]==person["points"] else i+1
@@ -68,6 +79,8 @@ def summarize(boards, comments=(),region=None):
     return dict(repo=boards["pilot64-v1"]["repo"],hub=HUB,ttl=TTL,heartbeat=INTERVAL,
                 snapshot=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 problems=problems,ranking=ranking,awards=AWARDS,
-                activity=history[:100],total=sum(p["entries"] for p in problems)+branch_count,
+                activity=history[:100],total=sum(p["entries"] for p in problems)+branch_count+len(audits),
+                audit=dict(task="sim-v1",title=["SIM 模型审查","SIM model audit"],entries=len(audits),
+                           participants=len(contributions),total=180),
                 branch_results=branch_count,
                 comments_url=f"https://api.github.com/repos/{REPO}/issues/comments?sort=updated&direction=desc&per_page=100")
