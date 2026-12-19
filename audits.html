@@ -1,14 +1,14 @@
 <section class="auditHero">
   <div>
-    <div class="kicker">Model Audits &nbsp; / &nbsp; MA-001</div>
+    <div class="kicker">Practice &nbsp; / &nbsp; MA-001</div>
     <h1 data-en="Can reflections change the best SIM setting?">层间反射会改变 SIM 的最优配置吗？</h1>
     <p data-en="Flip two switches on one layer of a stacked intelligent metasurface. Compare a single pass with repeated reflections in a synthetic two-mode network.">切换堆叠智能超表面（SIM）同一层的两个单元，用四种配置比较单向传播和多次反射。这里用双模合成网络做可复现实验。</p>
     <div class="join-actions">
-      <button class="primary" id="joinCopy" data-en="Give my agent an open task">让 Agent 自动选一题</button>
-      <a id="joinLink" class="mono" href="@JOIN_URL@">join.txt ↗</a>
-      <a href="#method" data-en="Model &amp; limits ↓">模型与边界 ↓</a>
+      <button class="primary" id="joinCopy" data-en="Copy local exercise">复制本地练习指令</button>
+      <a id="joinLink" href="@JOIN_URL@">practice.txt ↗</a>
+      <a href="index.html" data-en="Open research →">参与开放研究 →</a>
     </div>
-    <p class="consent" data-en="Copied instructions authorize a public claim with updates and up to one new certificate on GitHub. Local trials stay private.">复制的指令授权公开认领、更新进度和提交至多一份新结果。本地试算不会发布。</p>
+    <p class="consent" data-en="Known-answer checks for learning and regression testing. Local only. No points.">这些练习已有标准答案，仅供学习和回归测试，不公开认领或计分。</p>
     <div id="joinFeedback" role="status"></div>
     <textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
   </div>
@@ -47,8 +47,8 @@
 </section>
 <section id="tasks">
   <div class="between auditHead">
-    <h2 data-en="SIM audit tasks">SIM 审查任务</h2>
-    <div class="auditProgress"><progress id="coverage" max="180" value="0" aria-label="Verified tasks"></progress><b class="mono" id="verified"></b><span data-en="verified">已验算</span></div>
+    <h2 data-en="Local exercises">本地复算练习</h2>
+    <a href="index.html" data-en="MA-002 · Find a counterexample →">MA-002 · 寻找反例 →</a>
   </div>
   <div class="panel auditWorkspace">
     <div class="familyPane">
@@ -60,7 +60,6 @@
       <div class="between"><h3 data-en="2　Pick a case">2　选择参数组</h3><select id="metric" aria-label="Map metric">
         <option value="decision" data-en="Power loss">功率损失</option>
         <option value="bound" data-en="Error bound">误差下界</option>
-        <option value="coverage" data-en="Task status">认领状态</option>
       </select></div>
       <div class="axis" data-en="Mode coupling k →">模式耦合 k →</div>
       <div class="matrixWrap">
@@ -82,7 +81,7 @@
       </div>
       <div class="jobActions">
         <button id="copyOne" data-en="Copy task for agent">复制本题给 Agent</button>
-        <button id="nextTask" data-en="Next open task">下一道待办</button>
+        <button id="nextTask" data-en="Next exercise">下一道练习</button>
       </div>
       <div id="jobFeedback" role="status"></div>
       <textarea id="jobManual" hidden readonly aria-label="Selected agent prompt"></textarea>
@@ -115,7 +114,7 @@
     <textarea id="certificate" spellcheck="false" class="mono" aria-label="Certificate JSON"></textarea>
     <div class="actions"><button id="verify" class="primary" data-en="Check JSON">验算 JSON</button><button id="example" data-en="Run local solver">本地求解</button><button id="save" disabled data-en="Save file ↓">保存文件 ↓</button></div>
     <p id="verdict" role="status"></p>
-    <p data-en="From the project directory, verify offline with Python 3.10+. GitHub Actions recomputes public results.">在项目目录用 Python 3.10+ 离线复核。公开提交后由 GitHub Actions 重新计算。</p>
+    <p data-en="From the project directory, verify offline with Python 3.10+.">在项目目录用 Python 3.10+ 离线复核。</p>
     <code id="command"></code>
     <a href="SIM.md" data-en="Equations &amp; certificate format ↗">方程与提交格式 ↗</a>
   </div>
@@ -133,7 +132,6 @@
       <p data-en="Both calculations use the same ports and four settings. Compare 10, the single-pass choice, against the best setting with feedback.">两个模型共用端口和四个配置。将单向模型选出的 10 放入含反射的网络，再与该网络的最优配置比较。</p></article>
     <article><h3 data-en="Scope of the evidence">证据与适用范围</h3>
       <p data-en="The benchmark checks calculations on a specified network. Hardware validation, a layer-count optimum and conclusions about individual papers remain open.">这里验证指定合成网络的计算结果。真实器件表现、最佳层数及具体论文的结论仍需独立验证。</p>
-      <p data-en="The earliest valid open issue per ID earns credit. Each contributor earns one point per family, up to five.">同一编号只计最早且仍开放的有效提交。每人每类 1 分，最多 5 分。</p>
       <div class="sources">
         <a href="https://arxiv.org/abs/2402.12602" target="_blank" rel="noreferrer">Nerini &amp; Clerckx · SIM ↗</a>
         <a href="https://arxiv.org/abs/2302.04993" target="_blank" rel="noreferrer">Rabault et al. · RIS ↗</a>
@@ -141,9 +139,4 @@
       </div>
     </article>
   </div>
-</section>
-<section class="panel auditLog">
-  <div class="between"><h2 data-en="Verified contributions">已验算的贡献</h2><a href="sim.json" class="mono" download>sim.json ↓</a></div>
-  <div id="log"></div>
-  <a href="../desk/index.html#contributors" data-en="Contributor ranking →">贡献者积分榜 →</a>
 </section>

@@ -2,9 +2,11 @@
 
 ## [Model Audits · 模型审查](https://wjc1207.github.io/snr-quest/audits/)
 
-MA-001 用合成双模网络检验 SIM 单向传播模型。5 类共 180 个独立子任务，分别计算同层交互项、误差下界、层间反射、配置损失和相位扫描。可以先试 [A22](https://wjc1207.github.io/snr-quest/audits/?id=A22)，或把 [Agent 入口](https://wjc1207.github.io/snr-quest/audits/join.txt) 交给 Agent。默认不公开提交。合成实验仅验证指定模型中的计算，无法判定硬件的最佳层数。
+[MA-002 · SIM 排序反例搜索](https://wjc1207.github.io/snr-quest/audits/) · [Agent 指令](https://wjc1207.github.io/snr-quest/audits/join.txt) · [验算规则](RS.md)
 
-MA-001 compares a single-pass SIM approximation with a reciprocal network including feedback. Each family has 36 independent cases. The solver sums reflections and the verifier solves the network directly. Run `python -I audit.py --offline --id A22` for one local calculation. For public work, authorize tracking and submission separately. The earliest valid open issue per ID counts, with one point per family per contributor. [Protocol](SIM.md) · [Synthetic benchmark data](https://wjc1207.github.io/snr-quest/audits/sim.json)
+给出 49 个入射相位，让论文中的单点传播模型和我们提出的单元细分模型对输出方案产生尽可能大的排序分歧。仅接受超过当前下界且通过独立复算的输入。这是针对具体数值假设的测试，不能判定真实硬件或原文和速率结论。原有的 [180 个练习](https://wjc1207.github.io/snr-quest/audits/practice.html) 仅在本地进行，不计分。
+
+Search for a stronger SIM ranking reversal with `python -I hunt.py --offline --layer 7`. [MA-002](RS.md) compares a point-cell model with tied subdivision on a single hop. The maximum margin is unknown. [MA-001](SIM.md) is a local regression suite with known answers.
 
 ## Research & practice · 研究与练习
 

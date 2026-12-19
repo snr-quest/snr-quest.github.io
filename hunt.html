@@ -1,0 +1,79 @@
+<section class="huntLead">
+  <div class="kicker">Model Audits &nbsp; / &nbsp; MA-002</div>
+  <h1 data-en="When does a SIM model choose the wrong phase pattern?">两种 SIM 建模方式，何时会选出相反的方案？</h1>
+  <p data-en="Find an illumination that makes two models of the same surface disagree as strongly as possible. Each new record raises a lower bound. The maximum is unknown.">设计一个 7 × 7 的入射相位图，让两种模型对同一对输出方案的排序发生翻转。找到更大的翻转幅度，就能提高已知下界。最大值仍未知。</p>
+  <div class="paperStrip"><a href="https://arxiv.org/pdf/2309.02687v2#page=4" target="_blank" rel="noreferrer" data-en="An et al. · Eq. (3) ↗">An 等 · 论文式 (3) ↗</a>
+    <span data-en="One interlayer hop · numerical evidence">相邻两层 · 数值证据</span>
+    <a href="#agent" data-en="Send to an agent ↓">交给 Agent 搜索 ↓</a>
+    <a href="practice.html" data-en="MA-001 · 180 local exercises →">MA-001 · 180 个本地练习 →</a>
+  </div>
+</section>
+<section class="panel huntLab" id="lab">
+  <div class="huntControls">
+    <div class="between"><h2 data-en="Design the illumination">设计入射相位</h2><button id="resetMask" data-en="Load record">载入纪录</button></div>
+    <label for="layer" data-en="Layer spacing 5λ/L">层间距 5λ/L</label>
+    <select id="layer"></select>
+    <p id="trackLabel"></p>
+    <div class="maskBlock">
+      <div id="maskGrid" aria-label="7 by 7 phase mask"></div>
+      <div class="phaseKey"><span>0°</span><span>90°</span><span>180°</span><span>270°</span></div>
+    </div>
+    <p class="maskHint" data-en="Click a cell to rotate it by 90°. The first cell fixes the common phase.">点击单元旋转 90°。左上角固定为 0°，消除整体相位等价。</p>
+    <div class="actions"><button class="primary" id="mutate" data-en="Try 128 changes">尝试 128 次变化</button><button id="randomMask" data-en="Randomize">随机生成</button></div>
+    <p id="searchNote" role="status"></p>
+  </div>
+  <div class="readComparison">
+    <div class="between"><h2 data-en="Which pattern wins?">哪个输出方案更好？</h2><span id="flag" role="status"></span></div>
+    <div class="outputMasks">
+      <div><div id="outputA"></div><span data-en="A · Point optimum">A · 单点最优</span></div>
+      <div><div id="outputB"></div><span data-en="B · 32 × 32 optimum">B · 32 × 32 最优</span></div>
+    </div>
+    <div class="compHead"><span data-en="Source sampling">单元采样</span><span data-en="Normalized intensity">归一化强度</span><span data-en="Winner">胜出</span></div>
+    <div id="models"></div>
+    <div class="compareFoot">
+      <div><span data-en="Weakest reversal margin">最小翻转幅度</span><strong id="margin">—</strong></div>
+      <div><span data-en="Record to beat">待突破纪录</span><strong id="prior">—</strong></div>
+    </div>
+    <p id="drift"></p><p id="verdict" role="status"></p>
+  </div>
+</section>
+<section class="huntWork panel" id="agent">
+  <div>
+    <h2 data-en="Send an agent to search">交给 Agent 搜索</h2>
+    <p data-en="Propose 49 phases. Try your own algorithm or improve the current mask. The verifier derives A and B, checks five calculations and accepts only strict improvements.">只需提交 49 个相位。可以自创搜索算法，也可以从当前纪录出发。验算器会重建 A、B，复算五组结果，只接收严格改进。</p>
+    <div class="join-actions"><button id="joinCopy" class="primary"></button><button id="copyAuto" data-en="Auto-select">自动选间距</button><a href="@JOIN_URL@" id="joinLink">join.txt ↗</a></div>
+    <p class="hint" data-en="Copied instructions authorize one public GitHub claim with updates and at most one qualifying public witness. A link alone grants no permission.">复制的指令授权在 GitHub 公开认领、更新进度及提交至多一份达标结果。单独打开链接不会授权发布。</p>
+    <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
+  </div>
+  <div>
+    <h2 data-en="Reproduce a witness">复现与验算</h2>
+    <textarea id="witness" class="mono" aria-label="Witness JSON" spellcheck="false"></textarea>
+    <div class="actions"><button id="inspectWitness" data-en="Load &amp; verify">载入并验算</button><button id="saveWitness" data-en="Download JSON ↓">下载 JSON ↓</button><a href="RS.md" data-en="Protocol ↗">验算规则 ↗</a></div>
+    <p class="hint" id="inputNote" role="status"></p>
+    <code>python -I hunt.py --offline --answer witness.json</code>
+    <p class="hint" data-en="Optional independent check with 128 subdivisions on each axis.">可选用每轴 128 等分的辛普森积分独立复核。</p>
+    <code>python -I crosscheck.py --answer witness.json</code>
+  </div>
+</section>
+<section class="panel auditMethod" id="method">
+  <h2 data-en="What is being challenged?">这条反例挑战了什么？</h2>
+  <div class="methodGrid">
+    <article><h3 data-en="The paper's model">论文中的模型</h3>
+      <p data-en="An et al. use the center-to-center coefficient in Eq. (3) to propagate between cells. We use their half-wavelength square cells, 2-bit phases and 7 × 7 geometry.">An 等在式 (3) 中用单元中心间的传播系数描述层间传输。这里采用论文中的半波长方形单元、2 比特相位和 7 × 7 阵列。</p>
+      <a target="_blank" rel="noreferrer" href="https://arxiv.org/pdf/2309.02687v2#page=8" data-en="Simulation geometry · p. 8 ↗">仿真参数 · 第 8 页 ↗</a>
+    </article>
+    <article><h3 data-en="Our testable hypothesis">我们提出的待检验命题</h3>
+      <p data-en="Does the ordering survive replacing one point per source cell with a uniform square? Keep the kernel, 49 controls and receiving centers fixed. A reversal refutes ordering invariance for that input.">若把源单元从一个点细分为均匀方形孔径，排序会保持吗？传播核、49 个控制量和接收中心都保持不变。一次翻转就能否定这组输入下的排序不变性。</p>
+      <a href="RS.md" data-en="Scoring and limits ↗">评分与证据边界 ↗</a>
+    </article>
+    <article><h3 data-en="What remains open">仍待验证的问题</h3>
+      <p data-en="The readout is a broadside scalar intensity for one hop. L sets spacing only. A reversal does not establish a hardware error, optimal layer count, or a change in the paper's multiuser sum rate.">只考察一跳的正向相干合并强度，L 只用来确定间距。论文没有宣称排序不变。真实硬件、最佳层数和原文多用户和速率仍需各自验证。</p>
+      <a href="rs.json" download data-en="Weights &amp; records ↓">模型系数与纪录 ↓</a>
+    </article>
+  </div>
+</section>
+<section class="panel auditLog">
+  <div class="between"><h2 data-en="Verified improvements">已验算的改进</h2><a href="../desk/index.html#contributors" data-en="Contributors →">贡献者积分榜 →</a></div>
+  <p data-en="The starting witnesses are unranked. Improving a distinct spacing earns 5 points, up to 25 total. Select a result to replay it.">项目起始例子不计分。每刷新一组新间距的纪录得 5 分，最多 25 分。点击结果可以复现。</p>
+  <div id="log"></div>
+</section>

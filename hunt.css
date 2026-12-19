@@ -1,0 +1,61 @@
+.huntLead{padding:32px 0 25px}
+.huntLead h1{font-size:clamp(29px,3vw,41px);text-wrap:balance;line-height:1.26}
+.huntLead p{max-width:890px;font-size:16px}
+.paperStrip{display:flex;gap:8px 20px;font-size:14px;flex-wrap:wrap;margin-top:14px;color:var(--slate)}
+.paperStrip a:last-child{margin-left:auto}
+.huntLab,.huntWork{display:grid;grid-template-columns: .88fr 1.22fr;overflow:hidden}
+.huntControls,.readComparison,.huntWork>div{min-width:0;padding:24px 30px}
+.huntControls .between,.readComparison .between{gap:6px;flex-wrap:wrap}
+.huntControls label{font-size:14px;font-weight:600;display:block;margin:15px 0 4px}
+#layer{display:block;font:14px var(--mono);border:1px solid #b4cec3;border-radius:7px;padding:9px 10px;background:#f9fcf9;color:var(--ink);max-width:100%}
+#trackLabel,.maskHint,#searchNote,#inputNote{font-size:13px;line-height:1.5;margin-top:8px}
+.maskBlock{display:flex;justify-content:center;align-items:center;gap:22px;margin:21px 0 17px}
+#maskGrid,#outputA,#outputB{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#maskGrid{width:min(76%,264px)}
+#maskGrid button{border:0;border-radius:4px;aspect-ratio:1;padding:0;font:600 14px var(--mono);position:relative}
+#maskGrid button:disabled{opacity:1;box-shadow:inset 0 0 0 2px #81ac9e}
+#maskGrid button:enabled:hover{outline:2px solid #c56428;outline-offset:1px}
+.phase0,.phaseKey span:first-child:before{background:#e1f1e6;color:#1b5747}
+.phase1,.phaseKey span:nth-child(2):before{background:#8dd2a4;color:#113c31}
+.phase2,.phaseKey span:nth-child(3):before{background:#218075;color:white}
+.phase3,.phaseKey span:last-child:before{background:#162f50;color:white}
+.phaseKey{display:grid;gap:14px;font:13px var(--mono);color:var(--slate)}
+.phaseKey span:before{content:"";width:13px;height:13px;border-radius:3px;margin-right:7px;display:inline-block;vertical-align:-2px}
+.huntControls .actions{margin:15px 0 0}
+#resetMask{font-size:12px;padding:6px 11px}
+.readComparison{background:#103b36;color:#fff;display:flex;flex-direction:column}
+#flag{font-size:13px;color:#c5f591;border:1px solid #598376;padding:3px 8px;border-radius:5px}
+.outputMasks,.outputMasks>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.outputMasks{gap:20px 32px;margin:20px 0;font-size:13px}
+.outputMasks>div{flex:1}
+#outputA,#outputB{width:64px;gap:1px}
+.outputMasks i{aspect-ratio:1;border-radius:1px}
+.outputMasks span{flex:1;min-width:80px}
+.outputMasks>div:first-child,.winA{color:#c5f591}
+.outputMasks>div:last-child,.winB{color:#ffca88}
+.compHead,.modelRow{display:grid;grid-template-columns:90px minmax(0,1fr) 52px;gap:12px;align-items:center}
+.compHead{color:#bed4cd;font-size:12px;padding-bottom:6px}
+.compHead span:last-child,.modelRow>b{text-align:right}
+.modelRow{padding:8px 0;border-top:1px solid #ffffff24;font:13px var(--mono)}
+.modelRow>b{font-size:17px}
+.signalBars>div{display:grid;align-items:center;grid-template-columns:12px 1fr 64px;gap:5px;color:#c5f591}
+.signalBars>div+div{color:#ffca88;margin-top:4px}
+.signalBars i{height:7px;border-radius:2px;background:currentColor;display:block}
+.signalBars b{font-weight:500;text-align:right}
+.compareFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#cfe6dd;font-size:13px;padding-top:15px;margin-top:auto;border-top:1px solid #ffffff47}
+.compareFoot strong{display:block;font:600 clamp(17px,1.8vw,24px) var(--mono);color:white;padding-top:4px}
+#margin{color:var(--mint)}
+#drift,#verdict,#verdict:not(.bad){color:#d1e7df;font-size:13px;line-height:1.5;margin-top:8px}
+#verdict:not(.bad){color:#fff;margin-top:3px}
+.huntWork{margin-top:21px;grid-template-columns:1fr 1fr}
+.huntWork>div+div{border-left:1px solid var(--line)}
+.huntWork p{font-size:14px;margin-top:8px}
+.huntWork .hint{font-size:12px}
+.huntWork .actions,.huntWork .join-actions{margin-top:13px;flex-wrap:wrap;gap:9px}
+.huntWork a{font-size:13px}
+#witness{font-size:13px;height:92px;overflow-wrap:anywhere}
+.hunt #log>div{display:flex;gap:5px;align-items:center;max-width:100%}
+.hunt #log button{white-space:normal;overflow-wrap:anywhere;font-size:13px}
+@media(max-width:1000px){.huntControls,.readComparison,.huntWork>div{padding:20px}.maskBlock{gap:10px}.compHead,.modelRow{grid-template-columns:75px minmax(0,1fr) 44px;gap:9px}.outputMasks{gap:10px}.paperStrip a:last-child{margin-left:0}}
+@media(max-width:770px){.huntLab,.huntWork{display:block}.huntWork>div+div{border:0;border-top:1px solid var(--line)}.huntLead{padding:20px 0}.huntLead p{font-size:14px}.paperStrip{font-size:13px}.huntControls,.readComparison,.huntWork>div{padding:17px}.compHead,.modelRow{grid-template-columns:66px minmax(0,1fr) 36px;gap:6px}.modelRow{font-size:12px}.outputMasks>div{display:grid}.hunt h2{font-size:19px}#maskGrid button{font-size:12px}.phaseKey{font-size:11px}.compareFoot strong{font-size:16px}#trackLabel{overflow-wrap:anywhere}}
+@media(max-width:390px){.huntLab .actions button,.huntWork button{font-size:12px;padding:8px}.compHead,.modelRow{grid-template-columns:51px minmax(0,1fr) 28px}.signalBars>div{grid-template-columns:9px 1fr 57px;gap:4px}.compareFoot strong{font-size:14px}}

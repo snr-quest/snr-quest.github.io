@@ -39,15 +39,17 @@ def fill(source, **values):
 def render(site, body, data, task=None, desk=False, pool=False, audit=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
-    prompt="audit-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
-    write(site/"join.txt", fill(read(prompt), SELECT=task or "auto", REVISION=revision))
+    practice = audit=="practice"
+    prompt="audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
+    prompt_file="practice.txt" if practice else "join.txt"
+    write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="audits/" if audit else "branches/" if pool else task+'/' if task else ''
-    data["join"] = f"https://wjc1207.github.io/snr-quest/{segment}join.txt"
+    data["join"] = f"https://wjc1207.github.io/snr-quest/{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     if audit:
-        title,desc="Model Audits","Study SIM reflections with four switch configurations and independently checked certificates."
+        title,desc=("SIM practice","Local exercises on a two-mode network.") if practice else ("Model Audits","Search for stronger ranking reversals under source-cell subdivision in SIM diffraction.")
         nav='<a href="#method" data-en="Method">模型与方法</a>'
-        theme,code="audits",read("audit-ui.js")
+        theme,code=("audits",read("audit-ui.js")) if practice else ("audits hunt",read("hunt-ui.js"))
     elif pool:
         title,desc="Subtasks","Explore code constructions and local bounds for 1,140 branches."
         nav='<a href="#lineage" data-en="Contributions">贡献关系</a>'
@@ -73,12 +75,14 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False):
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
-                METRICS=read(metrics) if task else read("sessions.js")+"\n"+read("audit-check.js") if audit else read("sessions.js")+"\n"+read("branch-check.js") if pool else read("sessions.js") if desk else "", APP=code)
+                METRICS=read(metrics) if task else read("audit-check.js") if practice else read("sessions.js")+"\n"+read("hunt-check.js") if audit else read("sessions.js")+"\n"+read("branch-check.js") if pool else read("sessions.js") if desk else "", APP=code)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
         page=page.replace("</style>",read("branches.css")+"</style>",1)
-    write(site/"index.html", page)
+    if audit and not practice:
+        page=page.replace("</style>",read("hunt.css")+"</style>",1)
+    write(site/("practice.html" if practice else "index.html"), page)
 
 
 def research_page(meta, task, base, target, sign):
@@ -171,18 +175,24 @@ def build_site(boards, site, comments=(),region=None,audits=None):
     import branches
     if region is None:
         region,_,_=branches.ledger()
-    import sim
+    import sim, diffraction
+    if audits is None:
+        audits=diffraction.ledger()[0]
     report = summarize(boards,comments,region,audits)
     folder=site/"audits"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     for key in sim.IDS:
         write(folder/"tasks"/(key+".json"),encode(sim.spec(key)))
-    audit_data=dict(sim.manifest(audits or {}),repo=repo,comments_url=report["comments_url"],
-                    hub=report["hub"],ttl=report["ttl"],snapshot=report["snapshot"],
-                    join="audits/join.txt",protocol="audits/SIM.md",input="audits/tasks/{id}.json")
+    audit_data=dict(sim.manifest({}),repo=repo,kind="practice",join="audits/practice.txt",
+                    protocol="audits/SIM.md",input="audits/tasks/{id}.json")
     write(folder/"sim.json",encode(audit_data))
     write(folder/"SIM.md",read("SIM.md"))
-    render(folder,read("audits.html"),audit_data,audit=True)
+    render(folder,read("audits.html"),audit_data,audit="practice")
+    hunt=dict(diffraction.manifest(audits),repo=repo,comments_url=report["comments_url"],
+              hub=report["hub"],ttl=report["ttl"],snapshot=report["snapshot"])
+    write(folder/"rs.json",encode(hunt))
+    write(folder/"RS.md",read("RS.md"))
+    render(folder,read("hunt.html"),hunt,audit=True)
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -192,7 +202,12 @@ def build_site(boards, site, comments=(),region=None,audits=None):
                   comments_url=report["comments_url"],hub=report["hub"],ttl=report["ttl"],join="branches/join.txt")
     write(site/"branches.json",encode(manifest))
     render(site/"branches",read("branches.html"),manifest,pool=True)
-    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json", "desk":"desk.json","subtasks":"branches.json","audits":[dict(task=sim.TASK, page="audits/",board="audits/sim.json",join="audits/join.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS),verified=len(audits or {}))]}))
-    home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(len(audits or {})),
+    tracks=[dict(task=diffraction.TASK,kind="open",page="audits/",board="audits/rs.json",
+                 join="audits/join.txt",protocol="audits/RS.md",paper=diffraction.PAPER,entries=hunt["entries"]),
+            dict(task=sim.TASK,kind="practice",page="audits/practice.html",board="audits/sim.json",
+                 join="audits/practice.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS))]
+    write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",
+                                         desk="desk.json",subtasks="branches.json",audits=tracks)))
+    home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

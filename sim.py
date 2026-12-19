@@ -1,15 +1,9 @@
 """MA-001. Trusted SIM benchmark, closed-form verifier and data-only ledger."""
 import cmath
 from functools import lru_cache
-import hashlib
-import json
 import math
-import re
-
-from score import read_object
 
 TASK = "sim-v1"
-PREFIX = "SNR Audit | "
 SCALE = 10**9
 EPS = 2_000_000  # uncertainty radius in quantized complex-amplitude units
 PHASE = 30
@@ -108,43 +102,6 @@ def verify(obj):
     if tuple(data) != expected(obj["id"]):
         raise ValueError("Certificate disagrees with the independent network calculation")
     return obj["id"]
-
-
-def payload(obj):
-    raw = json.dumps(obj, sort_keys=True, separators=(",",":"), ensure_ascii=True)
-    digest = hashlib.sha256(raw.encode("ascii")).hexdigest()[:20]
-    return dict(title=f"{PREFIX}{TASK} | {obj['id']} | {digest}", body=raw)
-
-
-def ledger(issues=()):
-    """Rebuild in issue order. Only the first valid, still open record counts per ID."""
-    results, receipts = {}, {}
-    for item in sorted(issues, key=lambda i:i["number"]):
-        title = item.get("title") or ""
-        if "pull_request" in item or item.get("state")!="open" or not title.startswith(PREFIX):
-            continue
-        number = item["number"]
-        if type(number) is not int or not 0<number<2**53 or str(number) in receipts:
-            continue
-        receipt = receipts[str(number)] = {"status":"invalid"}
-        raw = item.get("body") or ""
-        user = ((item.get("user") or {}).get("login") or "").lower()
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}", user) or len(raw.encode("utf8"))>4096:
-            continue
-        try:
-            obj = json.loads(raw, object_pairs_hook=read_object)
-            key = verify(obj)
-            if title != payload(obj)["title"]:
-                continue
-        except (ValueError, RecursionError, OverflowError):
-            continue
-        receipt.update(task=TASK, id=key, digest=title.split()[-1])
-        if key in results:
-            receipt.update(status="duplicate", first=results[key]["issue"])
-            continue
-        receipt.update(status="verified")
-        results[key] = dict(issue=number, user=user, data=obj["data"])
-    return results, receipts
 
 
 def manifest(results):

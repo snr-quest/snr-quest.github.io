@@ -1,4 +1,4 @@
-"""One SIM audit. Sum successive reflections locally and verify via a matrix inverse."""
+"""MA-001 practice only, entirely offline. For open research use hunt.py."""
 import argparse
 import json
 import math
@@ -9,9 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-import quest
 import sim
-from activity import AuditReservation, ISSUES, REPO, active
 from score import load_submission
 
 
@@ -66,98 +64,35 @@ def solve(spec, progress=None):
     return dict(task=sim.TASK, id=key, data=data)
 
 
-def post(obj, wait, session):
-    key = sim.verify(obj)
-    if key in sim.ledger(quest.inbox())[0]:
-        return dict(status="duplicate", posted=False)
-    payload = sim.payload(obj)
-    number = int(quest.github(ISSUES, data=payload)["number"])
-    digest = payload["title"].split()[-1]
-    url = f"https://github.com/{REPO}/issues/{number}"
-    print(json.dumps(dict(status="submitted",issue=url,digest=digest)),flush=True)
-    return dict(status=quest.wait_for(number,digest,wait,session),posted=True,issue=url,digest=digest)
-
-
 def run(args):
-    if args.offline and (args.track or args.submit):
-        raise ValueError("Offline mode cannot track or submit")
-    if args.answer and args.track:
-        raise ValueError("Use tracking for active work only")
-    if not 0<=args.wait<=600:
-        raise ValueError("Wait must be 0..600 seconds")
-    key = args.id.upper()
-    answer = None
+    key=args.id.upper()
     if args.answer:
-        answer = load_submission(args.answer)
-        found = sim.verify(answer)
-        if key not in ("AUTO", found):
-            raise ValueError("Wrong task ID for the certificate")
-        key = found
-    if key!="AUTO":
-        sim.check_id(key)
-    if args.track or args.submit:
-        results = sim.ledger(quest.inbox())[0]
-    elif args.offline:
-        results = {}
+        obj=load_submission(args.answer)
+        actual=sim.verify(obj)
+        if key not in ("AUTO",actual):
+            raise ValueError("Wrong exercise ID")
+        key=actual
     else:
-        board = quest.public("audits/sim.json")
-        if board["task"]!=sim.TASK or board["repo"]!=REPO:
-            raise ValueError("Unexpected audit version or repository")
-        results = board["results"]
-    if key=="AUTO":
-        claims = active(quest.github) if args.track else ()
-        free = [i for i in sim.IDS if i not in results and (sim.TASK,i) not in claims]
-        if not free:
-            return dict(status="no_open_task",posted=False,task=sim.TASK)
-        key = secrets.choice(free[:36])
-    spec = sim.spec(key)
-    out = dict(task=sim.TASK,id=key,evidence="synthetic",posted=False,
-               page=quest.SITE+"audits/?id="+key)
-    if key in results and (args.track or args.submit):
-        return dict(out,status="duplicate")
-    session = AuditReservation(quest.github,sim.TASK,sim.IDS.index(key)+1,
-                               180 if key.startswith("E") else 1) if args.track else None
-    finished = False
-    try:
-        if session:
-            session.acquire()
-        obj = answer or solve(spec, session.progress if session else None)
+        if key=="AUTO":
+            key=secrets.choice(sim.IDS)
+        spec=sim.spec(key)
+        obj=solve(spec)
         sim.verify(obj)
-        path = args.answer
-        if not path:
-            runs = ROOT/"agent-runs"
-            runs.mkdir(exist_ok=True)
-            folder = Path(tempfile.mkdtemp(prefix="SIM-"+key+"-",dir=runs))
-            path = folder/"certificate.json"
-            path.write_text(sim.payload(obj)["body"]+"\n",encoding="ascii")
-            (folder/"input.json").write_text(json.dumps(spec)+"\n",encoding="ascii")
-        out.update(status="duplicate" if key in results else "eligible",
-                   data=obj["data"],certificate=str(path))
-        if args.submit:
-            if session:
-                session.update("checking")
-            out.update(post(obj,args.wait,session))
-        finished = True
-    finally:
-        if session:
-            session.close(finished)
-    if session:
-        out.update(activity=session.link,activity_warning=session.warning)
-    return out
+        runs=ROOT/"agent-runs"
+        runs.mkdir(exist_ok=True)
+        folder=Path(tempfile.mkdtemp(prefix="SIM-"+key+"-",dir=runs))
+        (folder/"input.json").write_text(json.dumps(spec)+"\n",encoding="ascii")
+        args.answer=folder/"certificate.json"
+        args.answer.write_text(json.dumps(obj)+"\n",encoding="ascii")
+    return dict(status="practice",posted=False,task=sim.TASK,id=key,data=obj["data"],certificate=str(args.answer))
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--id", default="auto", help="auto or A01..E36")
-    parser.add_argument("--answer",type=Path,help="Verify your own certificate")
-    parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--track",action="store_true",help="Record public progress on issue 3")
-    parser.add_argument("--submit",action="store_true",help="Post at most one new verified result")
-    parser.add_argument("--wait",type=int,default=180)
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--id",default="auto")
+    parser.add_argument("--answer",type=Path)
+    parser.add_argument("--offline",action="store_true",help="Kept for compatibility. Always local.")
     try:
-        result = run(parser.parse_args())
-    except (ValueError,OSError,KeyError,TypeError,RecursionError,OverflowError) as error:
-        print(json.dumps(dict(status="error",reason=str(error))))
-        raise SystemExit(1)
-    print(json.dumps(result))
-    raise SystemExit(int(result["status"]=="invalid"))
+        print(json.dumps(run(parser.parse_args())))
+    except (ValueError,OSError,RecursionError) as error:
+        parser.error(str(error))

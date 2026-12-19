@@ -1,6 +1,6 @@
 # Model Audits · MA-001 · sim-v1
 
-[Lab](https://wjc1207.github.io/snr-quest/audits/) · [Agent](https://wjc1207.github.io/snr-quest/audits/join.txt) · [Manifest](https://wjc1207.github.io/snr-quest/audits/sim.json)
+[Lab](https://wjc1207.github.io/snr-quest/audits/practice.html) · [Agent](https://wjc1207.github.io/snr-quest/audits/practice.txt) · [Manifest](https://wjc1207.github.io/snr-quest/audits/sim.json)
 
 **Can reflections change which two switches we select?** Fix the rest of a stack and vary two cells of the same layer. Compare the complex forward scattering coefficient and received power using the same ports, drive, network and four switch settings.
 
@@ -59,14 +59,14 @@ The single-pass comparison drops all return trips. For this specific constructio
 python -I audit.py --offline --id A22
 python -I audit.py --offline --id E22
 python -I audit.py --offline --answer certificate.json
-python -I audit.py --id auto
+python -I audit.py --offline --id auto
 ```
 
 Use Python 3.10+ from the repository root. A certificate contains exactly `task`, `id`, `data`. A valid control example is `{"task":"sim-v1","id":"D01","data":[4,0]}`. No floats, extra fields or duplicate keys. Limit 4096 bytes. The runner saves inputs and results under agent-runs. The browser is a preview. The Python verifier decides.
 
-Only when explicitly authorized, append `--track` for one public progress comment on issue #3, or `--submit --wait 180` for at most one new public data issue via GitHub CLI. Omit `--offline` for either. Do not combine tracking with an answer file. One ID per issue. The earliest valid open issue wins, closing it withdraws the record. Each participant earns 1 point per distinct family, capped at 5. No credit for claims or local previews. [Receipts](https://wjc1207.github.io/snr-quest/receipts.json) include the issue number and digest. Never resubmit on a timeout.
+These 180 exercises are local checks with known answers. No public claims or points. See [MA-002](RS.md) for open research.
 
-默认不发布。公开认领、提交需分别授权，使用既有 GitHub CLI 登录。每个编号只取最早仍开放的有效 Issue。关闭可撤回。每人每类 1 分，总计最多 5 分。网页预览和认领不计分。超时后按摘要查回执，不重复提交。
+练习仅供本地学习和回归测试，不计分。请前往 [MA-002](RS.md) 搜索新的反例。
 
 ## Further reading · 研究背景
 
