@@ -36,13 +36,18 @@ def fill(source, **values):
     return re.sub(r"__([A-Z_]+)__", lambda m: values[m[1]], source)
 
 
-def render(site, body, data, task=None, desk=False):
+def render(site, body, data, task=None, desk=False, pool=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
-    write(site/"join.txt", fill(read("join.txt"), SELECT=task or "auto", REVISION=revision))
-    data["join"] = f"https://wjc1207.github.io/snr-quest/{task+'/' if task else ''}join.txt"
+    write(site/"join.txt", fill(read("branch-join.txt" if pool else "join.txt"), SELECT=task or "auto", REVISION=revision))
+    segment="branches/" if pool else task+'/' if task else ''
+    data["join"] = f"https://wjc1207.github.io/snr-quest/{segment}join.txt"
     body = body.replace("@JOIN_URL@", data["join"])
-    if desk:
+    if pool:
+        title,desc="Subtasks","Explore code constructions and local bounds for 1,140 branches."
+        nav='<a href="#lineage" data-en="Contributions">贡献关系</a>'
+        theme,code="branches",read("branch-ui.js")
+    elif desk:
         title, desc = "Agent desk", "Activity, research progress and verified contributor scores."
         nav = '<a href="#contributors" data-en="Leaderboard">积分榜</a>'
         theme, code = "desk", read("desk.js")
@@ -59,11 +64,13 @@ def render(site, body, data, task=None, desk=False):
         theme, code = "catalog", read("home.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css"),
-                THEME=theme, ROOT="../" if task or desk else "", NAV=nav,
-                CONNECT="connect-src 'self' https://api.github.com; " if desk else "",
+                THEME=theme, ROOT="../" if task or desk or pool else "", NAV=nav,
+                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+"\n"+read("join.js"),
-                METRICS=read(metrics) if task else read("sessions.js") if desk else "", APP=code)
+                METRICS=read(metrics) if task else read("sessions.js")+"\n"+read("branch-check.js") if pool else read("sessions.js") if desk else "", APP=code)
+    if pool:
+        page=page.replace("</style>",read("branches.css")+"</style>",1)
     write(site/"index.html", page)
 
 
@@ -74,6 +81,7 @@ def research_page(meta, task, base, target, sign):
     return fill(read("research.html"), **fields, TASK=task, NUMBER=meta["number"],
                 NAME=pair(meta["title"]), FORMULA=escape(meta["formula"]), BASE=base, TARGET=target,
                 SUBMIT=read("submit.html"), SOURCES=sources,
+                BRANCH_LINK=' &nbsp; <a class="deskShortcut" href="../branches/index.html" data-en="Try a subtask →">从子任务开始 →</a>' if task=="del16-v1" else "",
                 ORDER=pair(["越大越好","higher is better"] if sign>0 else ["越小越好","lower is better"]))
 
 
@@ -114,7 +122,7 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def build_site(boards, site, comments=()):
+def build_site(boards, site, comments=(),region=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -153,11 +161,20 @@ def build_site(boards, site, comments=()):
             body = research_page(meta, task, base, target, sign)
         index.append(row)
         render(folder, body, data, task)
-    report = summarize(boards,comments)
+    import branches
+    if region is None:
+        region,_,_=branches.ledger()
+    report = summarize(boards,comments,region)
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
-    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json", "desk":"desk.json"}))
+    (site/"branches").mkdir(exist_ok=True)
+    graph=branches.region()
+    manifest=dict(region,repo=repo,words=graph.pool,frozen=graph.frozen,snapshot=report["snapshot"],
+                  comments_url=report["comments_url"],hub=report["hub"],ttl=report["ttl"],join="branches/join.txt")
+    write(site/"branches.json",encode(manifest))
+    render(site/"branches",read("branches.html"),manifest,pool=True)
+    write(site/"problems.json", encode({"repo":repo, "problems":index, "join":"join.txt", "receipts":"receipts.json", "desk":"desk.json","subtasks":"branches.json"}))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon,
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

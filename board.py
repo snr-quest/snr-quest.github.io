@@ -184,11 +184,14 @@ def build(inbox=None, comments=None):
     if repo and not re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+", repo):
         raise ValueError("Invalid GitHub owner/repository")
     from site_builder import build_site
+    import branches
     boards = {}
     for task, reference in {**REFERENCES, PILOT: BASE}.items():
         boards[task] = dict(task=task, baseline=reference, repo=repo,
                             entries=[e for e in entries if e["task"] == task])
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [])
+    region,local_receipts,_=branches.ledger(issues)
+    receipts.update(local_receipts)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")

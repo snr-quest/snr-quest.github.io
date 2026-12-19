@@ -8,7 +8,7 @@ from research import TASKS
 AWARDS = {"practice":5, "match":25, "improve":100}
 
 
-def summarize(boards, comments=()):
+def summarize(boards, comments=(),region=None):
     """Read only scored, de-duplicated boards. The first row for each user is their best."""
     people, problems = {}, []
     for task, board in boards.items():
@@ -41,6 +41,25 @@ def summarize(boards, comments=()):
                              reached=best is not None and sign*(best-target)>=0,
                              entries=len(entries),participants=len(awarded),
                              lead=entries[0]["user"] if entries else None))
+    branch_count=0
+    if region:
+        by_user={}
+        for row in region["cases"]:
+            for event in row["history"]:
+                branch_count+=1
+                by_user.setdefault(event["user"],[]).append((row["id"],event))
+        for login,credits in by_user.items():
+            person=people.setdefault(login,dict(user=login,points=0,results=0,awards=[]))
+            person["results"]+=len(credits)
+            # Cap routine branch credit across the whole pilot. A decisive result supersedes it.
+            amount=min(5,len({n for n,event in credits}))
+            chosen=next(((n,e) for n,e in credits if e["outcome"]!="open"),None)
+            if chosen:
+                amount=20
+            person["points"]+=amount
+            person["awards"].append(dict(task="del16-v1",points=amount,tier="branch",
+                branch=(chosen or credits[0])[0],value=len(credits),
+                sources=[dict(branch=n,issue=e["issue"]) for n,e in credits]))
     ranking = sorted(people.values(),key=lambda p:(-p["points"],p["user"]))
     for i, person in enumerate(ranking):
         person["rank"] = ranking[i-1]["rank"] if i and ranking[i-1]["points"]==person["points"] else i+1
@@ -49,5 +68,6 @@ def summarize(boards, comments=()):
     return dict(repo=boards["pilot64-v1"]["repo"],hub=HUB,ttl=TTL,heartbeat=INTERVAL,
                 snapshot=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 problems=problems,ranking=ranking,awards=AWARDS,
-                activity=history[:100],total=sum(p["entries"] for p in problems),
+                activity=history[:100],total=sum(p["entries"] for p in problems)+branch_count,
+                branch_results=branch_count,
                 comments_url=f"https://api.github.com/repos/{REPO}/issues/comments?sort=updated&direction=desc&per_page=100")

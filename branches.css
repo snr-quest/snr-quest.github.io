@@ -1,0 +1,28 @@
+.branch-head{padding:30px 0 21px}.branches .between{gap:8px;flex-wrap:wrap}.branches .mono{font-size:13px}.branches a{text-decoration:none}.branches a:hover{text-decoration:underline}
+.branches p{font-size:14px;line-height:1.7}.branches h2{font-size:21px}.branches small,.branches .meta{color:var(--slate);font-size:13px;line-height:1.65;display:block}
+.tree{display:grid;grid-template-columns:1fr 1fr 1.9fr;gap:34px;align-items:center;padding:22px 26px;background:#123c36;color:#f1fbf5}
+.tree strong{font-size:17px}.tree small{color:#c5dbd1;margin:3px 0}.tree-core,.tree-leaves{position:relative}.tree-core:before,.tree-leaves:before{position:absolute;left:-34px;top:calc(50% - 14px);content:"→";color:#b6e792;font-size:19px}
+.tree #closedCount{color:#c5f591;font-size:13px}.flexrow,.filters,.choices,.measures{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#layers{gap:6px;margin-top:9px}#layers button{font-size:13px;line-height:1.5;min-width:33px;color:#e7f5ec;background:#204e47;border-color:#58837b;padding:5px 8px}
+#layers button[aria-pressed=true],#layers button:hover{color:#163a32;background:#c5f591;border-color:#c5f591}
+.why{margin:12px 0 21px;font-size:14px}.why p,.local p{margin:9px 0}
+.pool-layout{display:grid;gap:19px;grid-template-columns:minmax(314px,35%) 1fr;align-items:start}
+.list-panel,.selection,.lineage{padding:22px;min-width:0}.branches .filters{flex-wrap:nowrap;margin:14px 0}
+.filters>*{min-width:0;flex:1;padding:8px 10px;font-size:14px;border-radius:7px;border:1px solid #bccfc7;background:white;color:var(--ink);font-family:inherit}
+#listRows{display:grid;gap:4px}
+#listRows button{display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center;padding:10px;border:1px solid transparent;text-align:left;font-weight:500}
+#listRows button[aria-pressed=true]{border-color:var(--sea);background:#edf8f2;color:#00594e}
+#listRows small{font-size:12px;text-align:right}#listRows .tagStatus{font-size:12px;text-align:right}
+.pages{margin:12px 0}.pages button,#resetList{font-size:13px;padding:5px 12px}.list-panel .flexrow{justify-content:space-between;gap:5px}#liveText{font-size:12px;flex:1}
+#condition{margin:9px 0;overflow-wrap:anywhere}.measures{display:grid;grid-template-columns:repeat(3,1fr);background:#f1f6f2;padding:15px 3%;border-radius:10px;margin:17px 0 10px}
+.measures b{display:block;font:600 30px/1.25 var(--mono);margin-top:5px}.measures #goal{color:var(--sea)}
+#claimStatus{font-size:14px;color:var(--sea);overflow-wrap:anywhere}.choices{margin:18px 0 12px;display:grid;grid-template-columns:1fr 1fr}
+.choices button{padding:13px 15px;text-align:left;white-space:normal;min-width:0}.choices span{font-size:13px;display:block;font-weight:400;margin-top:3px}.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--sea);background:#f0faf5;color:#005948;border-color:var(--sea)}
+#description{min-height:46px}.selection .flexrow{margin:15px 0 9px}.selection>small{font-size:12px}
+.local{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;font-size:14px}.local code{display:block;margin-top:12px;overflow-wrap:anywhere;padding:10px;background:#f2f6f2;border-radius:6px}.local input{max-width:100%;padding:8px;font-size:13px}#verdict{margin-top:8px}
+.lineage{margin:20px 0 34px}.lineage .meta{display:flex;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.lineage p{margin:9px 0}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin:13px 0}
+.chain strong{min-width:94px}.chain span,.chain a{padding:7px 12px;background:#edf3ee;border-radius:7px;overflow-wrap:anywhere}.chain a{background:#e4f4eb}.chain .end{background:#123c36;color:#e4f9cc}.chain i{font-style:normal;color:#65827d}
+@media(max-width:945px){.tree{grid-template-columns:1fr 1fr;gap:15px 32px}.tree-leaves{grid-column:1/-1}.tree-leaves:before{display:none}.list-panel,.selection,.lineage{padding:16px}.pool-layout{grid-template-columns:minmax(280px,38%) 1fr;gap:12px}}
+@media(max-width:750px){.pool-layout{grid-template-columns:1fr}.tree{padding:15px}.tree strong{font-size:15px}.tree small{font-size:12px}.branch-head{padding:23px 0 16px}.measures b{font-size:23px}.choices button{padding:10px}.selection .flexrow button{font-size:13px;padding:9px 10px}#selected{scroll-margin-top:8px}.chain strong{width:100%}.branches .measures small{font-size:12px}#listRows button{padding:8px}}
+@media(max-width:400px){.tree{grid-template-columns:1fr;gap:8px}.tree-core:before{display:none}.tree small{margin:0}.branch-head h1{font-size:27px}.choices{gap:6px}.choices button{font-size:13px}.selection .flexrow{gap:7px}}

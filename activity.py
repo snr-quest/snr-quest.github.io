@@ -12,7 +12,7 @@ THREAD = f"{ISSUES}/{HUB}"
 TTL = 300
 INTERVAL = 60
 PROTOCOL = re.compile(
-    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1) \| seed ([0-9]{1,10})"
+    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1) \| (seed|case) ([0-9]{1,10})"
     r" \| ([0-9]{1,6})/([0-9]{1,6}) \| (running|checking|finished|released)"
 )
 
@@ -25,12 +25,16 @@ def decode(item):
     match = PROTOCOL.fullmatch(raw) if type(raw) is str and len(raw)<=120 else None
     if not match:
         return None
-    task, seed, done, total, state = match.groups()
+    task, scope, seed, done, total, state = match.groups()
     seed, done, total = int(seed), int(done), int(total)
     if not (0<=seed<2**32 and 0<=done<=total<=500000 and total>0):
         return None
     if state in ("checking","finished") and done!=total:
         return None
+    if scope=="case":
+        if task!="del16-v1" or not 1<=seed<=1140:
+            return None
+        seed=f"B{seed:04d}"
     try:
         login = item["user"]["login"]
         ident = item["id"]
@@ -74,12 +78,15 @@ class Reservation:
     def payload(self, state):
         return {"body":f"SNRQ1 | {self.task} | seed {self.seed} | {self.done}/{self.total} | {state}"}
 
+    def key(self):
+        return self.task,self.seed
+
     def acquire(self):
         if not 0<=self.seed<2**32 or not 1<=self.total<=500000:
             raise ValueError("Tracked seeds use 0..4294967295 and a budget of 1..500000")
-        key = self.task,self.seed
+        key = self.key()
         if key in active(self.api):
-            raise ValueError("Task and seed in use. Choose a different seed.")
+            raise ValueError("Already reserved. Choose another seed or branch.")
         response = self.api(THREAD+"/comments",data=self.payload("running"))
         r = decode(response)
         if not r or (r["task"],r["seed"])!=key or response["body"]!=self.payload("running")["body"]:
@@ -89,8 +96,8 @@ class Reservation:
         # The lowest GitHub ID wins a simultaneous claim. An API read may lag a write.
         holder = active(self.api).get(key)
         if holder and holder["id"]<self.ident:
-            raise ValueError("Earlier reservation took this seed. Choose a different seed.")
-        print(json.dumps({"status":"claimed","task":self.task,"seed":self.seed,
+            raise ValueError("Earlier reservation won. Choose another seed or branch.")
+        print(json.dumps({"status":"claimed","task":self.task,("branch" if isinstance(key[1],str) else "seed"):key[1],
                           "activity":self.link,"expires_after_seconds":TTL}),flush=True)
 
     @property
@@ -134,3 +141,11 @@ class Reservation:
     def close(self, completed):
         if self.ident is not None:
             self.update("finished" if completed and self.done==self.total else "released")
+
+
+class BranchReservation(Reservation):
+    def key(self):
+        return self.task,f"B{self.seed:04d}"
+
+    def payload(self,state):
+        return {"body":f"SNRQ1 | {self.task} | case {self.seed} | {self.done}/{self.total} | {state}"}

@@ -1,4 +1,7 @@
 nav .desk-link,.deskShortcut{display:inline-block}
+.branchmark{color:var(--sea);display:flex;align-items:center}
+.branch-entry .starter{color:var(--sea)}
+@media(max-width:680px){.branchmark{display:none}}
 .deskShortcut{font-size:14px;margin-top:10px;text-decoration:none;color:var(--sea);font-weight:600}
 .deskShortcut:hover{text-decoration:underline}
 .desk nav .desk-link{font-weight:700;color:var(--sea)}

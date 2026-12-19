@@ -62,14 +62,21 @@ function showPeople(){
     const summary=node("summary");
     const who=node("span","who");
     who.append(node("b","","@"+person.user),
-      node("small","",t(person.awards.length+" 题 · "+person.results+" 份成果",
-      person.awards.length+" task(s) · "+person.results+" result(s)")));
+      node("small","",t(person.results+" 份已验算成果",
+      person.results+" verified result"+(person.results===1?"":"s"))));
     summary.append(node("span","rank","#"+person.rank),who,node("strong","",person.points+t(" 分"," pts")));
     group.append(summary);
     for(const a of person.awards){
       const p=taskById(a.task);
       const item=node("div","award");
-      item.append(githubLink(t(...p.title)+" · "+measure(p,a.value)+" ↗",a.source),node("b","","+"+a.points));
+      if(a.tier==="branch"){
+        const list=node("div","");
+        const link=node("a","",t("双删除码子任务 · "+a.value+" 次改进","Code subtasks · "+a.value+" improvements"));
+        link.href="../branches/"+(location.protocol==="file:"?"index.html":"")+"?b="+a.branch+"&lang="+t("zh","en")+"#lineage";
+        list.append(link,node("br",""));
+        for(const s of a.sources)list.append(githubLink("#"+s.issue+" ","issues/"+s.issue));
+        item.append(list,node("b","","+"+a.points));
+      }else item.append(githubLink(t(...p.title)+" · "+measure(p,a.value)+" ↗",a.source),node("b","","+"+a.points));
       group.append(item);
     }
     $("people").append(group);
@@ -102,7 +109,7 @@ function showActivity(){
     const status=r.online&&!fresh?t("待确认","Unconfirmed"):labels[r.phase];
     head.append(link,node("span","phase"+(r.online&&fresh?" lit":""),status));
     const task=taskById(r.task);
-    const desc=node("div","sessionTitle",t(...task.title)+" · "+t("种子 ","Seed ")+r.seed);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+(typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
     const amount=node("div","between runmetric");
     amount.append(node("span","",t("迭代 ","Trials ")+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
     const meter=node("progress");meter.max=r.total;meter.value=r.done;
