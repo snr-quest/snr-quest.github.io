@@ -4,7 +4,7 @@ let nextRead=0, limit=5, snapshotOnly=true, boardDelayed=false;
 const num=n=>n.toLocaleString("en-US");
 const measure=(p,n)=>p.task==="pilot64-v1"?n.toFixed(10):num(n);
 const labRows=()=>[report.formal,report.crb_lab].filter(Boolean);
-const allRows=()=>[...report.problems,report.audit,report.array_audit,...labRows()].filter(Boolean);
+const allRows=()=>[...report.problems,report.audit,report.array_audit,report.assumptions,...labRows()].filter(Boolean);
 const taskById=id=>allRows().find(p=>p.task===id);
 const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const here=()=>Math.floor(Date.now()/1000);
@@ -73,6 +73,18 @@ function showTasks(){
     line.append(page,live,labeled(num(cr.entries),t("成果","Results")),
       labeled(t("3 组距离","3 ranges"),t("参考值","Reference")),labeled(cr.tracks+"/3 "+t("已改进","improved"),t("进度","Progress"),"best"),
       labeled(t("提高下界","Raise bound"),t("目标","Target")),open);
+    $("auditRow").append(line);
+  }
+  const study=report.assumptions;
+  if(study){
+    const line=node("div","taskline taskrow teal");
+    const page=node("a","taskname");page.href="../audits/assumptions.html?lang="+t("zh","en");
+    page.append(node("strong","",t(...study.title)),node("small","",t("近场定位 · 不计分","Near-field · Unscored")));
+    const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+study.task;
+    const open=node("a","btn",t("选择任务","Pick a case"));open.href=page.href;
+    line.append(page,live,labeled(num(study.entries),t("成果","Results")),
+      labeled(t("4 项假设","4 factors"),t("范围","Scope")),labeled(study.tracks+"/"+study.total,t("已改进","Improved"),"best"),
+      labeled(t("加大反转幅度","Increase gap"),t("目标","Target")),open);
     $("auditRow").append(line);
   }
   for(const lab of labRows()){
@@ -157,7 +169,7 @@ function showActivity(){
     const task=taskById(r.task);
     if(!task)continue;
     const isProof=labRows().includes(task);
-    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"||r.task==="nf-assumptions-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
     const amount=node("div","between runmetric");
     amount.append(node("span","",(isProof?t("证明 ","Proof "):t("迭代 ","Trials "))+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
     const meter=node("progress");meter.max=r.total;meter.value=r.done;

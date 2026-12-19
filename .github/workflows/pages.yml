@@ -31,6 +31,7 @@ jobs:
       - run: python3 -I test_identity.py
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
+      - run: python3 -I test_assumptions.py
       - run: python3 -I test_desk.py
       - run: python3 -I test_branches.py
       - run: python3 -I test_audit.py
@@ -68,6 +69,7 @@ jobs:
         run: python3 -I board.py build --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json" --lean
       - run: node test_formal.cjs
       - run: node test_crb.cjs
+      - run: node test_assumptions.cjs
       - run: node test_branches.cjs site
       - run: node test_identity.cjs
       - run: node test_audit.cjs

@@ -1,0 +1,44 @@
+#factors,#ranges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:17px}
+#factors{scroll-margin-top:15px}
+.nfFactor{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;gap:4px;padding:14px 17px;border-radius:12px}
+.nfFactor b{font-size:16px}
+.nfFactor span{font-size:13px;font-weight:400;color:var(--slate)}
+.nfFactor[aria-pressed=true]{background:#e1f1e6;border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea);color:var(--sea)}
+#fixed{font-size:14px;margin:6px 0 16px}
+#ranges button{padding:7px 4px}
+#ranges button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+#why{font-size:14px;line-height:1.6;margin-bottom:13px}
+.nfChart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nfStep{padding:13px 14px;background:#f3f6f3;border-radius:10px;font-size:14px}
+.nfWinner{font-weight:600;color:var(--sea);font-size:13px}
+.nfBar{display:grid;grid-template-columns:15px 1fr 68px;align-items:center;color:#006458;gap:6px;margin:10px 0 3px}
+.nfBar.b{color:#aa451c}
+.nfBar span{text-align:right}
+.nfRail{background:#dce4df;border-radius:3px}
+.nfRail div{height:10px;background:currentColor;border-radius:3px}
+.nfLayout{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.study .crAgent #claimStatus{color:var(--sea);font-weight:600}
+.study .crAgent{padding:20px}
+.study .crAgent .actions button{padding:9px 11px;white-space:normal}
+.study #margin{font-size:clamp(27px,3vw,42px);overflow-wrap:anywhere}
+.study #pairData{margin:12px 0;width:100%;height:100px;padding:10px;font:13px/1.5 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:7px;resize:vertical;overflow-wrap:anywhere}
+.study select{font:14px var(--mono);border-radius:8px;border:1px solid var(--line);background:white;padding:8px}
+.nfTable>div{display:grid;grid-template-columns:2fr 1fr 1fr .55fr;padding:10px;gap:6px;font-size:14px;border-bottom:1px solid var(--line);align-items:center}
+.nfTable>div>:not(:first-child){text-align:right}
+.nfTable .nfHighlight{color:var(--sea);background:#e9f6df}
+.nfEvidence{display:grid;grid-template-columns:170px 180px 1fr;align-items:center;gap:16px;border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.nfEvidence small{display:block;color:var(--slate)}
+.nfEvidence button{text-align:left}
+.nfEvidence div{color:var(--sea);font-weight:600}
+@media(max-width:750px){
+ #factors{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .nfFactor{padding:9px 11px;gap:1px}.nfFactor b{font-size:14px}.nfFactor span{font-size:12px}
+ .nfEvidence{grid-template-columns:1fr 1fr;gap:8px}.nfEvidence span{grid-column:1/-1}
+ .nfTable>div{padding:9px 2px;font-size:12px}.nfTable .mono{font-size:11px}
+ .study .labTabs a{font-size:12px;padding:6px 8px}
+}
+@media(max-width:560px){
+ #ranges{gap:5px}#ranges button{font-size:12px;white-space:normal}
+ .nfChart{grid-template-columns:1fr}.nfStep{padding:10px 12px}.nfBar{margin-top:6px}
+ .nfEvidence button{padding:8px;white-space:normal}.study .crAgent{padding:16px}
+}

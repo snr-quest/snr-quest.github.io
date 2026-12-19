@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const {webcrypto}=require("node:crypto");
 const fs=require("node:fs");
 const vm=require("node:vm");
-const sources=["metrics","checks","branch-check","hunt-check","crb-check","account-check"];
+const sources=["metrics","checks","branch-check","hunt-check","crb-check","assumption-check","account-check"];
 const context=vm.createContext({crypto:webcrypto,URL,TextEncoder});
 vm.runInContext(sources.map(file=>fs.readFileSync(file+".js","utf8")).join("\n"),context);
 const {deviceKey,matchesDevice,fresh,newIssue,accountPayload,checkCandidate}=context;
@@ -70,6 +70,14 @@ const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
   assert.equal(checkedCrb.value,cr.floor);
   assert.equal(checkedCrb.title,"SNR CRB | crb-array-v1 | 32 | 1ce1f55d837bfc4734d0");
   await assert.rejects(checkCandidate(crRaw,load,true),/threshold/);
+  const cases=load("audits/assumptions.json").cases;
+  for(const c of cases){
+    const pair=JSON.stringify(c.reference);
+    const checked=await checkCandidate(pair,load);
+    assert.equal(checked.value,c.floor);
+    assert.ok(checked.title.startsWith("SNR Assumption | nf-assumptions-v1 | "+c.id+" | "));
+    await assert.rejects(checkCandidate(pair,load,true),/threshold/);
+  }
   for(const x of load("accounts.json").results){
     const c=await checkCandidate(JSON.stringify(x.candidate),load);
     assert.equal(c.digest,x.digest);

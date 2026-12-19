@@ -17,6 +17,11 @@ def reproduce(result):
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)
+    elif task=="nf-assumptions-v1":
+        import assumptions
+        value=assumptions.score(obj)
+        assumptions.cross_check(obj)
+        data=assumptions.payload(obj)
     elif task=="crb-array-v1":
         import crb
         value=crb.score(obj)

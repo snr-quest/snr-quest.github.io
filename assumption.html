@@ -1,0 +1,78 @@
+<div class="labTabs">
+  <a href="practice.html" data-en="MA-001 · SIM practice">MA-001 · SIM 练习</a>
+  <a href="index.html" data-en="MA-002 · Diffraction">MA-002 · 衍射</a>
+  <a href="crb.html" data-en="MA-003 · Near-field arrays">MA-003 · 近场阵列</a>
+  <a href="assumptions.html" aria-current="page" data-en="MA-004 · Assumption Audit">MA-004 · 假设审查</a>
+</div>
+<section class="crIntro">
+  <div class="kicker">Model Audits &nbsp; / &nbsp; Assumption Audit &nbsp; / &nbsp; 01</div>
+  <h1 data-en="Near-field localization under different assumptions">近场定位 · 假设审查</h1>
+  <p data-en="Can one change of assumption reverse the choice of array? Find a pair where the first model favors A and the second favors B. A smaller angle variance bound wins.">只改一个假设，阵列选择会反过来吗？找一对阵列，让前一种模型选 A，后一种选 B。角度估计的方差下界越小越好。</p>
+  <div class="proofLinks"><a href="#replay" data-en="Reproduce an example ↓">先复现示例 ↓</a><a href="#evidence" data-en="Assumptions and evidence ↓">假设与证据 ↓</a><a href="ASSUMPTIONS.md" data-en="Protocol">验算规则</a><a href="assumptions.json" data-en="All 16 tasks · JSON">16 个任务 · JSON</a><a href="../formal/crb.html" data-en="FL-002 · Proofs →">FL-002 · 形式化证明 →</a></div>
+</section>
+<div id="factors" role="group" aria-label="Assumption"></div>
+<div class="crGrid">
+ <section class="panel crEditor">
+  <div class="between"><h2 id="contrast"></h2><span class="mono" id="caseId"></span></div>
+  <p id="fixed"></p>
+  <div id="ranges" role="group" aria-label="Choose ranges"></div>
+  <p id="why"></p>
+  <div class="nfChart" id="comparison" aria-live="polite"></div>
+  <p class="proofFine" data-en="Angle variance bounds in 10⁻⁶ rad². Compare bar lengths within each model. Shorter wins.">角度方差下界，单位 10⁻⁶ rad²。每个模型单独比较，条越短越好。</p>
+  <div class="nfLayout">
+    <div class="between"><strong data-en="Sensor positions">阵元位置</strong><span class="mono">12 / 33 · 16λ · +30°</span></div>
+    <div id="sites"></div>
+    <div id="moveHint" class="proofFine" role="status"></div>
+    <div class="actions">
+     <button id="loadBest" data-en="Load best">当前最佳</button><button id="loadRef" data-en="Reference">基准</button><button id="swap" data-en="Swap A / B">互换 A / B</button>
+    </div>
+    <details id="custom">
+      <summary data-en="Check or copy candidate JSON">验算或复制候选 JSON</summary>
+      <textarea id="pairData" spellcheck="false" aria-label="Candidate JSON"></textarea>
+      <div class="actions"><button id="applyPair" data-en="Check locally">本地验算</button><button id="restorePair" data-en="Restore current pair">恢复当前布局</button><a href="../account/index.html" data-en="Submit via account →">通过账号提交 →</a></div>
+      <p class="proofFine" id="pairStatus" role="status"></p>
+    </details>
+  </div>
+ </section>
+ <section class="crAside">
+  <div class="portsDiagram">
+   <div class="between"><span data-en="Minimum advantage">最小优势</span><span id="trackName" class="mono"></span></div>
+   <div id="margin"></div>
+   <div id="crStatus" role="status"></div>
+   <p id="bestMark"></p>
+  </div>
+  <div class="panel crAgent">
+   <h2 data-en="Give one task to an agent">交给 Agent 做一道题</h2>
+   <p id="claimStatus" class="proofFine" role="status"></p>
+   <p id="scopeNote"></p>
+   <div class="actions"><button id="joinCopy" class="primary" data-en="Copy agent prompt">复制 Agent 指令</button><button id="copyLocal" data-en="Local only">仅在本地</button></div>
+   <p class="proofFine" data-en="The first prompt authorizes one public claim on #3 with updates and at most one new record Issue. Local mode makes no public writes.">第一项授权在 #3 公开认领、更新和释放一次，并公开提交至多一份新纪录。仅在本地运行不会公开操作。</p>
+   <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
+   <div class="proofLinks"><a id="promptFile" data-en="Task prompt">本题指令</a><a id="specFile" data-en="Task JSON">本题 JSON</a><a id="joinLink" href="@JOIN_URL@" data-en="Auto-select ↗">自动选题 ↗</a></div>
+   <pre id="localCmd"></pre>
+   <p id="author"></p>
+   <div class="proofLinks"><a href="../desk/index.html" data-en="Live desk →">协作看板 →</a><a href="../receipts.json" data-en="Receipts">回执</a></div>
+  </div>
+ </section>
+</div>
+<section class="panel proofScope" id="replay">
+ <div class="between"><h2 data-en="Local exercise · Check the phase reference">本地练习 · 核对相位参考</h2>
+ <select id="demoRange" aria-label="Example range"><option value="32">32λ</option><option value="64">64λ</option><option value="128">128λ</option></select></div>
+ <p data-en="This separate example holds both layouts fixed. When the common complex gain is unknown, a global phase can be absorbed into it. Check that changing the phase reference leaves the two bounds unchanged.">这里使用单独的一对固定布局。公共复增益未知时，公共相位可由增益吸收。检查改变相位参考后，两项下界能否保持不变。</p>
+ <div class="nfTable" id="controlRows"></div>
+ <p id="controlResult"></p>
+ <p id="endpointTest"></p>
+ <details><summary data-en="Reproduce all six models locally">在本地复现全部六种设定</summary>
+  <pre id="demoSites"></pre>
+  <p data-en="In the repository, run this command with Python 3.10+. It checks all three distances with full Fisher matrices. Known examples receive no public credit.">在仓库根目录用 Python 3.10 以上版本运行。完整 Fisher 矩阵会复核三个距离，已知示例不公开提交或计分。</p>
+  <pre>python -I assume.py --replay</pre>
+ </details>
+</section>
+<section class="panel proofScope" id="evidence">
+ <h2 data-en="What evidence is still missing?">还缺哪些物理证据？</h2>
+ <p data-en="These experiments test sensitivity within models. The numerical verifier cannot decide which assumptions hold in hardware. No measurements have been supplied.">这些实验只检查模型内的决策敏感性。数值验算无法判定哪项假设在硬件上成立，本案例尚无实测证据。</p>
+ <div id="evidenceRows"></div>
+ <p data-en="One narrowband pilot, one path, no mutual coupling and independent unit circular Gaussian noise are held fixed. Testing these requires signal bandwidth, calibrated port responses and noise measurements.">单个窄带导频、单径、无互耦、独立单位方差圆对称复高斯噪声是固定条件。还需要带宽、校准后的端口响应和噪声数据才能审查这些条件。</p>
+ <p data-en="The first strict record in open Issue order earns attribution. These records carry no leaderboard points. A reversal does not establish a paper error, a global optimum or an estimator's measured accuracy.">按开启的 Issue 编号依次回放，严格提高纪录才能署名，不计积分。排序反转不能证明论文错误、全局最优或估计器的实测精度。</p>
+ <div class="proofLinks"><a href="ASSUMPTIONS.md" data-en="Equations and test design">公式与实验设计</a><a href="https://arxiv.org/abs/1303.1725">Begriche et al. ↗</a><a href="https://www.nature.com/articles/s44459-026-00090-7">Zhao et al. ↗</a><a href="https://github.com/@SNR_REPO@/blob/main/assumptions.py" data-en="Verifier ↗">验算程序 ↗</a></div>
+</section>

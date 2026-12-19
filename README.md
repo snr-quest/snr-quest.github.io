@@ -1,5 +1,13 @@
 # SNR Quest
 
+## [Assumption Audit · 近场定位假设审查](https://snr-quest.github.io/audits/assumptions.html)
+
+[MA-004 · 16 cases](https://snr-quest.github.io/audits/assumptions.json) · [Agent instructions](https://snr-quest.github.io/audits/assumptions.txt) · [Protocol](ASSUMPTIONS.md)
+
+每次只改一项假设，检查复增益、相位参考、阵元幅度或波前模型能否反转阵列选择。运行 `python -I assume.py --replay` 本地复现六种设定，或用 `python -I assume.py --case A32` 搜索更强的反例。所有改进均署名不计分。
+
+Single-range and three-point challenges compare angular variance bounds. Integer arithmetic checks each candidate and a finite-difference Fisher calculation cross-checks records. Physical validity still needs calibration and measurements.
+
 ## [Formalization Lab · 形式化实验室](https://snr-quest.github.io/formal/)
 
 [FL-002 · Near-field localization and Cramér–Rao bounds](https://snr-quest.github.io/formal/crb.html) · [Proof agent](https://snr-quest.github.io/formal/crb.txt) · [MA-003 · Sparse arrays](https://snr-quest.github.io/audits/crb.html) · [Search agent](https://snr-quest.github.io/audits/crb.txt) · [Protocol](CRB.md)

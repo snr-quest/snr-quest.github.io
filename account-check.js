@@ -51,7 +51,7 @@ function newIssue(repo,data){
   return {url:url.href,manual};
 }
 function metricText(task,value){
-  return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"?" ppm":"");
+  return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"||task==="nf-assumptions-v1"?" ppm":"");
 }
 async function checkCandidate(raw,load,eligible=false){
   const size=new TextEncoder().encode(raw).length;
@@ -78,6 +78,14 @@ async function checkCandidate(raw,load,eligible=false){
     value=checkBranch(inputs(data,row),raw).value;
     if(eligible&&(row.state!=="open"||(obj.kind==="pack"?value<=row.low:value>=row.high)))throw Error("threshold");
     prefix="SNR Branch | "+task;
+  }else if(task==="nf-assumptions-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
+    value=assumptionCheck(obj).ppm;
+    if(value<=0)throw Error("threshold");
+    if(eligible){
+      const row=(await load("audits/assumptions.json")).cases.find(x=>x.id===obj.case);
+      if(value<=(row.best?.value??row.floor))throw Error("threshold");
+    }
+    prefix="SNR Assumption | "+task+" | "+obj.case;
   }else if(task==="crb-array-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
     value=crbCheck(obj).ppm;
     if(value<=0)throw Error("threshold");

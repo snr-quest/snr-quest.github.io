@@ -214,11 +214,14 @@ def build(inbox=None, comments=None, lean=False):
     import crb
     reversals,crb_receipts=crb.ledger(issues)
     receipts.update(crb_receipts)
+    import assumptions
+    studies,study_receipts=assumptions.ledger(issues)
+    receipts.update(study_receipts)
     accounts=registry.finish(receipts)
     import mw_check
     proofs,proof_receipts=mw_check.ledger(issues,enabled=lean)
     receipts.update(proof_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")
