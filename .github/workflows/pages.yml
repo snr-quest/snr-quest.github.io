@@ -32,6 +32,8 @@ jobs:
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
       - run: python3 -I test_assumptions.py
+      - name: Check MA-007 data, challenges and independent defenses
+        run: python3 -I test_ris.py
       - name: Cache pinned ETH SENF port responses
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -81,6 +83,8 @@ jobs:
       - run: node test_assumptions.cjs
       - name: Independently recompute MA-006 from the raw fields
         run: node test_senf.cjs
+      - name: Replay MA-007 decisions and all 21 common shifts in JavaScript
+        run: node test_ris.cjs
       - run: node test_branches.cjs site
       - run: node test_identity.cjs
       - run: node test_audit.cjs

@@ -267,12 +267,17 @@ $("prepareResult").onclick=async()=>{
   try{
     const checked=await checkCandidate(raw,load,true);
     if(stamp!==epoch||raw!==$("resultData").value||agent!==Number($("attribution").value))return;
+    if(checked.task==="ris-300-v1"){
+      const obj=JSON.parse(checked.body);
+      if(obj.role==="defender"&&book.results.some(r=>r.issue===obj.issue&&owned(r)))throw Error("self");
+    }
     if(agent&&!book.agents.some(x=>x.issue===agent&&owned(x)))throw Error("agent");
     note("submitStatus",t("本地验算通过 · ","Local check passed · ")+metricText(checked.task,checked.value));
     preview({body:checked.body,title:(agent?"SNR Agent #"+agent+" | ":"")+checked.title});
   }catch(error){
     if(stamp!==epoch)return;
     const msg={threshold:t("未达到收录标准。","Below the required threshold."),duplicate:t("等价成果已收录。","Equivalent result already published."),network:t("无法读取题目数据，请重试。","Could not load task data. Retry.")};
+    msg.self=t("同一账号不能答辩自己的挑战。","Another account must defend this challenge.");
     msg.senfFiles=t("请展开 MA-006 并选择 32 份匹配的 NFD 文件。","Expand MA-006 and select the 32 matching NFD files.");
     note("submitStatus",msg[error.message]||t("候选格式错误或未通过验证，请回实验室检查。","Invalid or infeasible candidate. Check it in the lab."),true);
   }

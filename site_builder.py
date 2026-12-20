@@ -45,12 +45,15 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     array = audit=="crb"
     study = audit=="assumptions"
     senf = audit=="senf"
+    mirror = audit=="ris"
     prompt="crb-join.txt" if array else "audit-join.txt" if practice else "hunt-join.txt" if audit else "branch-join.txt" if pool else "join.txt"
     prompt_file=data["join"] if formal else "crb.txt" if array else "practice.txt" if practice else "join.txt"
     if study:
         prompt,prompt_file="assumption-join.txt","assumptions.txt"
     if senf:
         prompt,prompt_file="senf-join.txt","senf.txt"
+    if mirror:
+        prompt,prompt_file="ris-join.txt","ris.txt"
     if not account and not formal:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
@@ -64,6 +67,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
         theme,code="account",read("account-ui.js")
         nav=""
+    elif mirror:
+        title,desc="300 GHz RIS","Challenge a simulated mirror-beam decision against measured S21 and test its sensitivity."
+        nav='<a href="#method" data-en="Method">验算方法</a>'
+        theme,code="audits formal crb ris",read("ris-ui.js")
     elif senf:
         title,desc="Hidden sidelobes","Search ETH SENF simulations for sidelobes underestimated by a spherical model."
         nav='<a href="#method" data-en="Method">验算方法</a>'
@@ -101,9 +108,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme, code = "catalog", read("home.js")
     libraries = []
     if account:
-        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","account-check.js"]
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","ris-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
+    elif mirror:
+        libraries=["ris-check.js"]
     elif senf:
         libraries=["senf-check.js"]
     elif study:
@@ -123,22 +132,24 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
-    if formal or array or study or senf:
+    if formal or array or study or senf or mirror:
         page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
         page=page.replace("</style>",read("branches.css")+"</style>",1)
-    if array or study or senf:
+    if array or study or senf or mirror:
         page=page.replace("</style>",read("crb.css")+"</style>",1)
-    if senf:
+    if mirror:
+        page=page.replace("</style>",read("ris.css")+"</style>",1)
+    elif senf:
         page=page.replace("</style>",read("senf.css")+"</style>",1)
     elif study:
         page=page.replace("</style>",read("assumption.css")+"</style>",1)
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     filename=data["page"] if formal else "crb.html" if array else "practice.html" if practice else "index.html"
-    write(site/("senf.html" if senf else "assumptions.html" if study else filename),page)
+    write(site/("ris.html" if mirror else "senf.html" if senf else "assumptions.html" if study else filename),page)
 
 
 def research_page(meta, task, base, target, sign):
@@ -244,7 +255,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -313,6 +324,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                         entries=len(scan["records"]),total=len(scan["cases"]),
                         tracks=sum(bool(row["best"]) for row in scan["cases"]))
     report["total"]+=len(scan["records"])
+    import ris
+    mirror=dict(ris.manifest(mirrors or []),repo=repo,revision=cr_lab["revision"])
+    report["ris"]=dict(task=ris.TASK,title=["300 GHz 镜像波束","300 GHz mirror beam"],
+                       entries=len(mirror["records"]),pending=len(mirror["pending"]),
+                       challenges=sum(r["role"]=="challenger" for r in mirror["records"]))
+    report["total"]+=len(mirror["records"])
     accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
@@ -356,6 +373,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     for row in scan["cases"]:
         write(site/row["prompt"],fill(read("senf-join.txt"),SELECT=row["id"],REVISION=scan["revision"]))
     render(folder,read("senf.html"),dict(scan),audit="senf")
+    write(folder/"RIS.md",read("RIS.md"))
+    write(folder/"ris.json",encode(mirror))
+    (folder/"ris-slice.json").write_bytes(ris.raw)
+    for role,path in mirror["roles"].items():
+        write(site/path,fill(read("ris-join.txt"),SELECT=role,REVISION=mirror["revision"]))
+    render(folder,read("ris.html"),dict(mirror,slice=ris.DATA),audit="ris")
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -377,6 +400,9 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     tracks.append(dict(task=scan["task"],kind="open",page="audits/senf.html",
                        board="audits/senf.json",join=scan["join"],protocol=scan["protocol"],
                        total=len(scan["cases"]),entries=len(scan["records"]),evidence=scan["evidence"]))
+    tracks.append(dict(task=ris.TASK,kind="open",page="audits/ris.html",board="audits/ris.json",
+                       join=mirror["join"],protocol=mirror["protocol"],roles=mirror["roles"],
+                       entries=len(mirror["records"]),evidence=mirror["evidence"]))
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
@@ -387,7 +413,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                 REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),
-                SENF=str(report["senf"]["tracks"]),
+                SENF=str(report["senf"]["tracks"]),RIS=str(report["ris"]["pending"]),
                 FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

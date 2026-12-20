@@ -1,0 +1,26 @@
+name: Reproduce MA-007 from Zenodo
+"on":
+  push:
+    branches: [main]
+    paths:
+      - ris_extract.py
+      - ris-slice.json
+      - .github/workflows/ris-source.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the source reader in isolation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader"
+          "$RUNNER_TEMP/reader/bin/pip" install --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+      - name: Compare the derived slice byte for byte
+        run: |
+          "$RUNNER_TEMP/reader/bin/python" -I ris_extract.py

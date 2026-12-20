@@ -220,11 +220,14 @@ def build(inbox=None, comments=None, lean=False):
     import sidelobes
     scans,scan_receipts=sidelobes.ledger(issues)
     receipts.update(scan_receipts)
+    import ris
+    mirrors,mirror_receipts=ris.ledger(issues)
+    receipts.update(mirror_receipts)
     accounts=registry.finish(receipts)
     import mw_check
     proofs,proof_receipts=mw_check.ledger(issues,enabled=lean)
     receipts.update(proof_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")

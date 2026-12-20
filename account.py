@@ -10,13 +10,17 @@ import quest
 from identity import actor, payload, PERMISSIONS
 
 
-def reproduce(result):
+def reproduce(result,records=()):
     obj=result["candidate"]
     task=obj["task"]
     if task=="del16-w68-v1":
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)
+    elif task=="ris-300-v1":
+        import ris
+        value=ris.evaluate(obj,records)["value"]
+        data=ris.payload(obj)
     elif task=="senf-lobes-v1":
         import senf_data, sidelobes
         senf_data.prepare()
@@ -60,7 +64,12 @@ def run(args):
         result=next((x for x in book["results"] if x["issue"]==args.issue),None)
         if book["repo"]!=quest.REPO or not result:
             raise ValueError("No verified Issue with that number on the current board")
-        data=reproduce(result)
+        data=reproduce(result,book["results"])
+        if result["task"]=="ris-300-v1":
+            import ris
+            live=ris.ledger(index.submissions)[1].get(str(args.issue),{})
+            if live.get("status")!="verified" or live.get("digest")!=data["digest"]:
+                raise ValueError("Challenge or reply changed. Wait for a fresh build.")
         target=next((x for x in index.submissions if x["number"]==args.issue),None)
         if (not target or actor(target["user"])[0]!=result["owner_id"]
                 or target["title"].split()[-1]!=data["digest"]

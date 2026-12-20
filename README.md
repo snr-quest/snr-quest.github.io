@@ -1,5 +1,11 @@
 # SNR Quest
 
+## [300 GHz RIS · 镜像波束审查](https://snr-quest.github.io/audits/ris.html)
+
+[MA-007 · Auto](https://snr-quest.github.io/audits/ris.txt) · [Challenger](https://snr-quest.github.io/audits/challenger.txt) · [Defender](https://snr-quest.github.io/audits/defender.txt) · [Protocol](RIS.md)
+
+Challenger 寻找 3-bit RIS 仿真达标、实测未达标的连续采样点。Defender 用另一个 GitHub 账号检验统一角度偏移和相对增益变化的影响。运行 `python -I mirror.py --replay` 复现示例，或用 `python -I mirror.py --role auto --live` 读取当前任务。两者均不会发帖。两种角色只署名、不计分。
+
 ## [Hidden sidelobes · 近场波束中的隐藏旁瓣](https://snr-quest.github.io/audits/senf.html)
 
 [MA-006 · 4 foci](https://snr-quest.github.io/audits/senf.json) · [Agent instructions](https://snr-quest.github.io/audits/senf.txt) · [Protocol](SENF.md)

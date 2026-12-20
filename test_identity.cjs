@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const {webcrypto}=require("node:crypto");
 const fs=require("node:fs");
 const vm=require("node:vm");
-const sources=["metrics","checks","branch-check","hunt-check","crb-check","assumption-check","account-check"];
+const sources=["metrics","checks","branch-check","hunt-check","crb-check","assumption-check","ris-check","account-check"];
 const context=vm.createContext({crypto:webcrypto,URL,TextEncoder});
 vm.runInContext(sources.map(file=>fs.readFileSync(file+".js","utf8")).join("\n"),context);
 const {deviceKey,matchesDevice,fresh,newIssue,accountPayload,checkCandidate}=context;
@@ -79,6 +79,8 @@ const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
     await assert.rejects(checkCandidate(pair,load,true),/threshold/);
   }
   for(const x of load("accounts.json").results){
+    // The SENF check needs the NFD file handles provided by test_senf.cjs.
+    if(x.task==="senf-lobes-v1")continue;
     const c=await checkCandidate(JSON.stringify(x.candidate),load);
     assert.equal(c.digest,x.digest);
     assert.equal(c.value,x.value);
