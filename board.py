@@ -226,11 +226,14 @@ def build(inbox=None, comments=None, lean=False):
     import airy
     shadows,shadow_receipts=airy.ledger(issues)
     receipts.update(shadow_receipts)
+    import sensing
+    signals,signal_receipts=sensing.ledger(issues)
+    receipts.update(signal_receipts)
     accounts=registry.finish(receipts)
     import mw_check
     proofs,proof_receipts=mw_check.ledger(issues,enabled=lean)
     receipts.update(proof_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows,signals)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")

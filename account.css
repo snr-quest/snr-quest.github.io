@@ -1,23 +1,29 @@
 header nav #accountLink{display:inline-flex!important;color:var(--sea);font-weight:700;white-space:nowrap}
 @media(max-width:1010px){body header nav a[href^="#"]{display:none}}
-@media(max-width:790px){body header nav .formal-link{display:none}}
-@media(max-width:1050px){header nav{gap:15px}header #source span{display:none}}
-@media(max-width:885px){header nav a[href^="#"]{display:none}}
-@media(max-width:700px){
+body.signal-lab header .signal-link{color:var(--sea);font-weight:700}
+@media(max-width:1150px){header nav{gap:14px}header #source span{display:none}body header nav a[href^="#"]{display:none}}
+@media(max-width:965px){
  body header #source,body header nav a[href^="#"]{display:none!important}
- body header{display:grid;grid-template-columns:1fr auto auto auto;height:auto;padding:12px 0 10px;gap:10px 14px}
+ body header{display:grid;grid-template-columns:1fr 1.5fr 1.35fr 1fr auto;height:auto;padding:12px 0 10px;gap:10px}
  body header nav{display:contents;font-size:13px}
- body header .brand{grid-row:1;grid-column:1/3;font-size:18px;gap:7px}
+ body header .brand{grid-row:1;grid-column:1/4;font-size:18px;gap:7px}
  body header .brand svg{width:30px;height:30px}
- body header #accountLink{grid-row:1;grid-column:3;justify-self:end}
- body header #lang{grid-row:1;grid-column:4}
- body header nav .catalog-link,body header nav .audit-link,body header nav .formal-link,body header nav .desk-link{display:inline-flex!important;grid-row:2;white-space:nowrap}
- body header nav .catalog-link{grid-column:1}
- body header nav .audit-link{grid-column:2;justify-self:end}
- body header nav .formal-link{grid-column:3;justify-self:end}
- body header nav .desk-link{grid-column:4;justify-self:end}
+ body header #accountLink{grid-row:1;grid-column:4;justify-self:end}
+ body header #lang{grid-row:1;grid-column:5;justify-self:end}
+ body header nav a[class$="-link"]{display:inline-flex!important;grid-row:2;line-height:1.25;text-wrap:balance;text-align:center;justify-self:center}
+ body header nav .catalog-link{grid-column:1;justify-self:start}
+ body header nav .signal-link{grid-column:2}
+ body header nav .audit-link{grid-column:3}
+ body header nav .formal-link{grid-column:4}
+ body header nav .desk-link{grid-column:5;justify-self:end}
 }
-@media(max-width:365px){body header .brand{font-size:16px;gap:5px}body header .brand svg{width:25px}body header{column-gap:6px}body header #lang{padding:5px 6px}}
+@media(max-width:530px){
+ body header{column-gap:6px}
+ body header nav{font-size:12px}
+ body header .brand{font-size:16px;gap:5px}body header .brand svg{width:25px}
+ body header #lang{padding:5px 6px}
+}
+@media(max-width:385px){body header{column-gap:4px}body header nav{font-size:11px}}
 .identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .identity-box,.account dialog{padding:26px;scroll-margin-top:20px;overflow-wrap:anywhere;font-size:14px}
 .identity-box .between,.account dialog .between{flex-wrap:wrap;gap:8px}

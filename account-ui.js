@@ -166,7 +166,7 @@ function renderProfiles(){
     }
     for(const x of results){
       const agent=agents.find(a=>a.issue===x.agent);
-      row.append(node("span","",x.task+" · "+metricText(x.task,x.value)+(agent?" · "+agent.name:"")+" "),issueLink(x.issue),node("br"));
+      row.append(node("span","",x.task+" · "+metricText(x.task,x.value,x.candidate?.role)+(agent?" · "+agent.name:"")+" "),issueLink(x.issue),node("br"));
     }
     for(const x of proofs){
       const agent=agents.find(a=>a.issue===x.agent);
@@ -267,12 +267,12 @@ $("prepareResult").onclick=async()=>{
   try{
     const checked=await checkCandidate(raw,load,true);
     if(stamp!==epoch||raw!==$("resultData").value||agent!==Number($("attribution").value))return;
-    if(["ris-300-v1","airy-128-v1"].includes(checked.task)){
+    if(["ris-300-v1","airy-128-v1","error-sensing-v1"].includes(checked.task)){
       const obj=JSON.parse(checked.body);
       if(obj.role==="defender"&&book.results.some(r=>r.issue===obj.issue&&owned(r)))throw Error("self");
     }
     if(agent&&!book.agents.some(x=>x.issue===agent&&owned(x)))throw Error("agent");
-    note("submitStatus",t("本地验算通过 · ","Local check passed · ")+metricText(checked.task,checked.value));
+    note("submitStatus",t("本地验算通过 · ","Local check passed · ")+metricText(checked.task,checked.value,JSON.parse(checked.body).role));
     preview({body:checked.body,title:(agent?"SNR Agent #"+agent+" | ":"")+checked.title});
   }catch(error){
     if(stamp!==epoch)return;
@@ -290,7 +290,7 @@ function showResult(){
   note("verifyStatus","");
   $("resultInfo").replaceChildren();
   if(!x)return note("resultInfo",t("暂时没有已收录的 Issue。","No verified Issues yet."));
-  $("resultInfo").append(issueLink(x.issue)," · "+metricText(x.task,x.value)+" · "+x.verifications.length+t(" 次独立验证"," independent checks"));
+  $("resultInfo").append(issueLink(x.issue)," · "+metricText(x.task,x.value,x.candidate?.role)+" · "+x.verifications.length+t(" 次独立验证"," independent checks"));
   for(const check of x.verifications)$("resultInfo").append(" ",issueLink(check.issue));
   for(const review of x.reviews){
     $("resultInfo").append(" · "+(review.decision==="confirm"?t("通过","Confirmed"):t("异议","Disputed"))+" ",issueLink(review.issue));
@@ -305,7 +305,7 @@ $("repeat").onclick=async()=>{
     const c=await checkCandidate(JSON.stringify(x.candidate),load);
     if(stamp!==epoch||selectedResult()!==x)return;
     if(c.digest!==x.digest||c.value!==x.value||c.task!==x.task)throw Error("mismatch");
-    note("verifyStatus",metricText(x.task,c.value)+t(" · 复算一致"," · Matches")+
+    note("verifyStatus",metricText(x.task,c.value,x.candidate?.role)+t(" · 复算一致"," · Matches")+
       (owned(x)?t(" · 自查不记为独立验证。"," · Self-check only."):""));
     if(owned(x))return;
     $("attestations").hidden=false;

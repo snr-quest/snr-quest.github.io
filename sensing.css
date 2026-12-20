@@ -1,0 +1,30 @@
+.signal-lab .crIntro p{max-width:875px}
+.signal-lab .crEditor,.signal-lab aside{min-width:0}
+#tag{margin-right:auto;color:var(--slate)}
+.signal-lab .legend{margin:8px 0 0}
+.signal-lab .legend small{font-size:12px;margin-left:auto}
+#waveform{display:block;width:100%;height:186px;margin:6px 0 12px}
+#ribbon{display:grid;grid-template-columns:repeat(61,minmax(0,1fr));gap:1px;height:22px;margin-top:10px}
+#ribbon i{border-radius:2px;background:#9ac9b5}
+#ribbon i.split{background:#c15724}#ribbon i.invalid{background:var(--line)}
+#ribbon i.selected{outline:2px solid #123c39;outline-offset:1px}
+.signal-lab #probe,.signal-lab #phase{width:100%;padding:0;accent-color:var(--sea);margin:6px 0}
+.signal-lab #inspect{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px}
+.signal-lab #inspect b,#match{color:var(--sea)}.signal-lab #inspect b:last-child{color:var(--rust)}
+.spSettings{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:14px}
+.signal-lab .proofFine,.signal-lab label{font-size:13px;color:var(--slate)}
+.signal-lab #preview,.signal-lab #respond,.signal-lab #explore,.signal-lab #respond p{margin-top:12px}
+.signal-lab #params{font-size:12px;overflow-wrap:anywhere;color:var(--slate)}
+.signal-lab #ranges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.signal-lab #ranges button{font:12px var(--mono);padding:8px 0}
+.signal-lab #ranges strong{display:block;font-size:16px;margin-top:4px}
+.signal-lab #ranges [aria-pressed=true]{background:var(--sea);color:white}
+.signal-lab #candidate{height:110px}
+.signal-lab #method{margin-bottom:32px}
+@media(max-width:600px){
+ .signal-lab .legend small{margin-left:0}
+ .signal-lab #ranges{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .signal-lab #inspect{font-size:11px}
+ .signal-lab #waveform{height:148px}
+ .signal-lab .crAgent a{font-size:13px}
+}

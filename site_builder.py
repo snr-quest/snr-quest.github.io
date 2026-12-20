@@ -57,7 +57,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -78,9 +78,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="ris-join.txt","ris.txt"
     if shadow:
         prompt,prompt_file="airy-join.txt","airy.txt"
+    if signal:
+        prompt,prompt_file="sensing-join.txt","join.txt"
     if not account and not formal:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
-    segment="formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
+    segment="signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     if formal:
@@ -91,6 +93,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
         theme,code="account",read("account-ui.js")
         nav=""
+    elif signal:
+        title,desc="Signal Processing","SP-001 · Error Sensing. Can distinct signals produce the same ADC codes?"
+        nav='<a href="#method" data-en="Protocol">验算规则</a>'
+        theme,code="signal-lab crb ris",read("sensing-ui.js")
     elif shadow:
         title,desc="Airy beams under blockage","Find a simple visible-port rule that approaches the full-wave energy limit."
         nav='<a href="#method" data-en="Method">验算方法</a>'
@@ -136,9 +142,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme, code = "catalog", read("home.js")
     libraries = []
     if account:
-        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","ris-check.js","airy-check.js","account-check.js"]
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
+    elif signal:
+        libraries=["sensing-check.js"]
     elif shadow:
         libraries=["airy-check.js"]
     elif mirror:
@@ -157,20 +165,22 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         libraries=["sessions.js"]
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if task or desk or pool or audit or account or formal else "", NAV=nav,
+                THEME=theme, ROOT="../" if task or desk or pool or audit or account or formal or signal else "", NAV=nav,
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
-    if formal or audit:
+    if formal or audit or signal:
         page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
     if pool:
         page=page.replace("</style>",read("branches.css")+"</style>",1)
-    if array or study or senf or mirror or shadow:
+    if array or study or senf or mirror or shadow or signal:
         page=page.replace("</style>",read("crb.css")+"</style>",1)
-    if mirror or shadow:
+    if signal:
+        page=page.replace("</style>",read("ris.css")+read("sensing.css")+"</style>",1)
+    elif mirror or shadow:
         page=page.replace("</style>",read("ris.css")+(read("airy.css") if shadow else "")+"</style>",1)
     elif senf:
         page=page.replace("</style>",read("senf.css")+"</style>",1)
@@ -285,7 +295,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -366,6 +376,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                         entries=len(shadow["records"]),pending=len(shadow["pending"]),
                         challenges=sum(r["role"]=="challenger" for r in shadow["records"]))
     report["total"]+=len(shadow["records"])
+    import sensing
+    sp=dict(sensing.manifest(signals or []),repo=repo,revision=cr_lab["revision"])
+    report["signal"]=dict(task=sensing.TASK,title=["SP-001 · 误差感知","SP-001 · Error Sensing"],
+                          entries=len(sp["records"]),pending=len(sp["pending"]),
+                          challenges=sum(r["role"]=="challenger" for r in sp["records"]))
+    report["total"]+=len(sp["records"])
     accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
@@ -421,6 +437,13 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     for role,path in shadow["roles"].items():
         write(site/path,fill(read("airy-join.txt"),SELECT=role,REVISION=shadow["revision"]))
     render(folder,read("airy.html"),dict(shadow,grid=airy.DATA),audit="airy")
+    section=site/"signal"
+    section.mkdir(exist_ok=True)
+    write(section/"SENSING.md",read("SENSING.md"))
+    write(section/"sp-001.json",encode(sp))
+    for role,path in sp["roles"].items():
+        write(site/path,fill(read("sensing-join.txt"),SELECT=role,REVISION=sp["revision"]))
+    render(section,read("sensing.html"),dict(sp),signal=True)
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -453,12 +476,16 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
     write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",
                                          desk="desk.json",subtasks="branches.json",audits=tracks,
+                                         signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
+                                           board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
+                                           roles=sp["roles"],entries=len(sp["records"]),points=0)],
                                          formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
                                                             manifest="formal/project.json",join="formal/join.txt"))))
     home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                 REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),
                 SENF=str(report["senf"]["tracks"]),RIS=str(report["ris"]["pending"]),AIRY=str(report["airy"]["pending"]),
+                SIGNAL=str(report["signal"]["pending"]),
                 FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

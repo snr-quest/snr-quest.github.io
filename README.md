@@ -1,5 +1,11 @@
 # SNR Quest
 
+## [Signal Processing · SP-001 · Error Sensing](https://snr-quest.github.io/signal/)
+
+[Auto](https://snr-quest.github.io/signal/join.txt) · [Challenger](https://snr-quest.github.io/signal/challenger.txt) · [Defender](https://snr-quest.github.io/signal/defender.txt) · [Protocol](SENSING.md)
+
+Challenger 搜索两条不同的带限信号，使量化残差在 61 个采样点完全同码，且误差下界超过待检验上界。Defender 独立积分复算，再改变 ADC 量程检查敏感性。用 `python -I sensing.py --replay` 复现示例，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。双方署名，零积分。结论限于固定量程、有限窗口的定理 3 解释。
+
 ## [MA-008 · 遮挡与 Airy 波束](https://snr-quest.github.io/audits/airy.html)
 
 [Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Defender](https://snr-quest.github.io/audits/airy-defender.txt) · [Protocol](AIRY.md)
