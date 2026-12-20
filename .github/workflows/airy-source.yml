@@ -1,0 +1,27 @@
+name: Reproduce MA-008 from ETH SENF
+"on":
+  push:
+    branches: [main]
+    paths:
+      - airy_extract.py
+      - airy-metrics.json
+      - airy-sha256.json
+      - .github/workflows/airy-source.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the source reader in isolation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader"
+          "$RUNNER_TEMP/reader/bin/pip" install --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+      - name: Check all port files and reproduce the projected matrices and beam references
+        run: |
+          "$RUNNER_TEMP/reader/bin/python" -I airy_extract.py

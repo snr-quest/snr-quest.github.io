@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 import re
 
-from identity import actor, valid_id
-from score import read_object
+import audit_pairs
+from audit_pairs import pending
+from identity import valid_id
 
 TASK = "ris-300-v1"
+SCOPE,UNIT,STEPS,MAX_TRIALS = "mirror","mdB",21,961
 PREFIX = "SNR RIS | "
 LIMITS = {"T08":8000,"T10":10000,"T12":12000,"T15":15000}
 SLICE = Path(__file__).with_name("ris-slice.json")
@@ -149,49 +151,8 @@ def available(case,records):
                for x,result in options(case,left,right))
 
 
-def pending(records):
-    done = {r["candidate"]["issue"] for r in records if r["role"]=="defender"}
-    return [r for r in records if r["role"]=="challenger" and r["issue"] not in done]
-
-
 def ledger(items):
-    records,receipts = [],{}
-    for item in sorted(items,key=lambda r:r["number"]):
-        if not item["title"].startswith(PREFIX):
-            continue
-        n = item["number"]
-        rec = receipts[str(n)] = dict(status="invalid")
-        try:
-            uid,user = actor(item["user"])
-            raw = item.get("body")
-            if type(raw) is not str or len(raw.encode("utf8"))>1024:
-                continue
-            x = json.loads(raw,object_pairs_hook=read_object)
-            if payload(x)["title"]!=item["title"]:
-                continue
-            rec.update(task=TASK,case=x["case"],role=x["role"],owner_id=uid,
-                       agent=item.get("agent"),digest=item["title"].split()[-1])
-            if x["role"]=="defender":
-                try:
-                    parent = parent_of(x,records)
-                except ValueError:
-                    rec.update(status="stale")
-                    continue
-                if uid==parent["owner_id"]:
-                    rec.update(status="self_review")
-                    continue
-                if parent not in pending(records):
-                    rec.update(status="duplicate")
-                    continue
-            result = evaluate(x,records)
-            if x["role"]=="challenger" and not improved(x,result,records):
-                rec.update(status="not_improved")
-                continue
-        except (ValueError,RecursionError,OverflowError):
-            continue
-        rec.update(status="verified",value=result["value"])
-        records.append(dict(result,**dict(rec,issue=n,user=user,candidate=x)))
-    return records,receipts
+    return audit_pairs.ledger(items,PREFIX,TASK,payload,parent_of,evaluate,improved)
 
 
 def manifest(records):

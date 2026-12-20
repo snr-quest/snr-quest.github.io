@@ -51,6 +51,7 @@ function newIssue(repo,data){
   return {url:url.href,manual};
 }
 function metricText(task,value){
+  if(task==="airy-128-v1")return (value/10000).toFixed(4)+"%";
   if(task==="senf-lobes-v1"||task==="ris-300-v1")return (value/1000).toFixed(3)+" dB";
   return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"||task==="nf-assumptions-v1"?" ppm":"");
 }
@@ -79,6 +80,10 @@ async function checkCandidate(raw,load,eligible=false){
     value=checkBranch(inputs(data,row),raw).value;
     if(eligible&&(row.state!=="open"||(obj.kind==="pack"?value<=row.low:value>=row.high)))throw Error("threshold");
     prefix="SNR Branch | "+task;
+  }else if(task==="airy-128-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===(obj.role==="challenger"?4:7)){
+    const book=await load("audits/airy.json");
+    value=airyCheck(obj,book,await load(book.data),eligible).value;
+    prefix="SNR Airy | "+task+" | "+obj.case;
   }else if(task==="ris-300-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===7){
     const data=await load("audits/ris.json"),slice=await load(data.data);
     value=risCheck(obj,data,slice,eligible).value;

@@ -1,0 +1,18 @@
+.airy .compare{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:10px}
+.airy #contrast{height:220px;cursor:crosshair}
+.airy #probe{width:100%;accent-color:var(--sea);padding:0}
+.airy #readout{font-size:13px;margin:5px 0;color:var(--slate);gap:4px}
+.airy #readout b{color:var(--sea)}.airy #readout span:nth-child(3){color:var(--rust)}
+.airy #editor{margin-top:15px;font-size:14px}
+.airy #amps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
+.airy #amps label{text-align:center;font:12px var(--mono)}
+.airy #amps select{font-size:14px;padding:7px 2px;text-align:center}
+.airy #numbers{font:13px/1.7 var(--mono);margin-top:12px;overflow-wrap:anywhere}
+.airy .crAgent a{font-size:14px}
+.airy .results #outcome{line-height:1.8}
+.airy #candidate{height:112px}
+@media(max-width:620px){
+ .airy #amps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .airy .compare{gap:8px}.airy .compare select{font-size:12px}
+ .airy #contrast{height:184px}.airy #readout{font-size:12px}
+}

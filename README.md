@@ -1,5 +1,11 @@
 # SNR Quest
 
+## [MA-008 · 遮挡与 Airy 波束](https://snr-quest.github.io/audits/airy.html)
+
+[Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Defender](https://snr-quest.github.io/audits/airy-defender.txt) · [Protocol](AIRY.md)
+
+用 ETH SENF 的 128 端口遮挡仿真，搜索接近最优场能量的简单聚焦规则。答辩者对同一区间加入统一的障碍物位置估计误差。运行 `python -I airy.py --replay` 本地复算，或用 `python -I airy.py --role auto --live` 在已登录的 GitHub CLI 中只读选题。该独立实验不复现 100 GHz 的训练与接收功率结果。
+
 ## [300 GHz RIS · 镜像波束审查](https://snr-quest.github.io/audits/ris.html)
 
 [MA-007 · Auto](https://snr-quest.github.io/audits/ris.txt) · [Challenger](https://snr-quest.github.io/audits/challenger.txt) · [Defender](https://snr-quest.github.io/audits/defender.txt) · [Protocol](RIS.md)

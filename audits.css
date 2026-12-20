@@ -119,3 +119,9 @@
 }
 @media(max-width:410px){.iqRow span.mono{font-size:11px}.auditProgress progress{display:none}.iqRow{gap:6px}.auditHero .join-actions a{font-size:13px}}
 @media(max-width:360px){.vertical{display:none}.axisTick{font-size:10px}.iqRow span.mono{font-size:10px}}
+
+.audits .labTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.audits .labTabs a{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.4;padding:8px 5px;min-height:45px;text-wrap:balance}
+.audits .labTabs a:focus-visible{outline:3px solid #438571;outline-offset:2px}
+@media(max-width:930px){.audits .labTabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.audits .labTabs a:last-child:nth-child(odd){grid-column:1/-1}.audits .labTabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:16px}.audits .labTabs a{min-height:40px;font-size:12px;padding:6px 4px}}
