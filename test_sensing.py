@@ -1,4 +1,4 @@
-"""No publication. Exercise the SP-001 quantization, replay, identity and paired submissions."""
+"""No publication. Exercise the SP-001 finite null directions, replay, identity and paired submissions."""
 from argparse import Namespace
 from pathlib import Path
 import sys
@@ -34,26 +34,45 @@ class SensingTest(unittest.TestCase):
         cls.y=lab.defense(cls.parent)
         cls.reply=issue(23,lab.payload(cls.y),3)
 
-
     def check_replay(self,x):
-        result=lab.challenge(x)
-        other=sensing_replay.replay(x)
-        self.assertEqual(result["codes"],other["codes"])
-        self.assertEqual(result["codes"],result["codes"][::-1])
-        self.assertEqual(other["splits"],lab.stress(x)["splits"])
-        self.assertGreaterEqual(other["half_rms"],result["lower"]/1e6)
-        self.assertLessEqual(other["rhs"],result["upper"]/1e6)
-        self.assertGreater(result["value"],0)
+        score=lab.challenge(x)
+        proof=sensing_replay.replay(x)
+        self.assertEqual(proof["probes"],lab.stress(x)["probes"])
+        self.assertGreaterEqual(proof["half_rms"],score["lower"]/1e6)
+        self.assertGreaterEqual(proof["half_l2"],score["continuous"]/1e6)
+        self.assertLessEqual(proof["rhs"],score["upper"]/1e6)
+        self.assertGreater(score["value"],0)
 
     def test_control(self):
         d=lab.manifest([])["demo"]
-        self.assertEqual((d["lower"],d["upper"],d["value"]),(264320,108501,155819))
-        self.assertEqual(d["codes"],[8,7,7]*20+[8])
-        self.assertEqual(d["stress"]["splits"],[0]*4+[40]*6+[-1,-1])
-        self.assertEqual(list(lab.FLOORS.values()),[155819,237194,0,0])
+        self.assertEqual((d["lower"],d["continuous"],d["upper"],d["value"]),(515837,24241127,206568,309269))
+        self.assertEqual(d["stress"]["checks"],[61,51791,2428919,20657])
+        self.assertEqual(d["stress"]["probes"],[1])
+        self.assertEqual(d["first"],31)
+        self.assertEqual(lab.reference()["shape"],lab.DEMO["shape"])
+        self.assertEqual(list(lab.FLOORS.values()),[86714,143782,102701,309269])
         self.assertEqual(replay([issue(1,lab.payload(lab.DEMO))])[1][1],"not_improved")
         self.check_replay(lab.DEMO)
-        self.check_replay(dict(lab.DEMO,case="B06",tones=[966,-1243,2,1000,288,98]))
+
+    def test_nullspace(self):
+        for case,k in lab.RADII.items():
+            for size in range(1,13):
+                n=k+size
+                for i in range(size):
+                    w=[int(i==j) for j in range(size)]
+                    b,signs=lab.proof_audit(k,n,w)
+                    self.assertEqual(signs,w)
+                    for m,row in enumerate(lab.sine_grid(n)):
+                        expected=(n if m==n else n/2) if m==k+i+1 else 0
+                        self.assertAlmostEqual(sum(a*z for a,z in zip(b,row)),expected,places=10)
+        self.check_replay(dict(lab.DEMO,shape=[33,1,125,0,8,-1]))
+        with self.assertRaises(ValueError):
+            lab.proof_audit(31,31,[1])
+        with self.assertRaises(ValueError):
+            lab.challenge(dict(lab.DEMO,shape=[32,1,125,1,-1]))
+        with patch.object(sensing_replay,"replay",return_value={"probes":[-1]}):
+            with self.assertRaises(ValueError):
+                lab.stress(lab.DEMO)
 
     def test_search(self):
         for k in lab.LIMITS:
@@ -62,20 +81,11 @@ class SensingTest(unittest.TestCase):
             self.assertTrue(lab.improved(x,lab.challenge(x),[]))
             self.assertIsNone(lab.search(k,512,1,[dict(role="challenger",case=k,candidate=x,value=1000000)]))
 
-    def test_edges(self):
-        self.assertEqual(lab.codes([-.059,.059,-.001,.001],4,60000),[0,15,7,8])
-        for v in (0.,1e-11,.0075,-.0075,-.06,.06,.06-1e-11,.061):
-            self.assertIsNone(lab.codes([v],4,60000))
-        for x in (dict(lab.DEMO,case="B09"),dict(lab.DEMO,tones=[1000,0,100]),
-                  dict(lab.DEMO,tones=[800,225,100])):
-            with self.assertRaises(ValueError):
-                lab.challenge(x)
-
     def test_pair(self):
         reg=issue(21,payload("agent",dict(name="Beam",model="local")))
         orig=dict(self.original,title="SNR Agent #21 | "+self.original["title"])
         proof=payload("verify",dict(issue=23,digest=self.reply["title"].split()[-1],
-                                    value=max(self.y["splits"])))
+                                    value=lab.stress(self.x)["value"]))
         items=[reg,orig,self.reply,issue(24,lab.payload(self.y),4),issue(25,lab.payload(self.x),5),
                issue(26,proof,4)]
         rows,status,results=replay(items[::-1])
@@ -84,26 +94,26 @@ class SensingTest(unittest.TestCase):
         self.assertEqual(rows[0]["agent"],21)
         self.assertEqual(lab.pending(rows),[])
         self.assertEqual(lab.manifest(rows)["points"],0)
-        self.assertEqual(rows[1]["codes"],rows[0]["codes"])
+        self.assertEqual(rows[1]["value"],rows[0]["first"])
         for record in results:
             self.assertEqual(account.reproduce(record,results)["value"],record["value"])
 
     def test_rejections(self):
-        for a in ([],[1000,225,100.0],[1000,0,True],[1000,10,99],[799,0,100],[1201,0,100],
-                  [1000,1801,100],[1000,-1800,100],[900,0,50,902,0,50],[900,0,0,910,0,100],
-                  [900,0,20]*5,[1000,0,20,900,0,80]):
+        for a in ([],[31,1,125,1.0],[31,1,125,True],[31,1,125,0],[31,0,125,1],
+                  [30,1,125,1],[31,1,125,1,2],[31,1,0,1],[31,21,150,1],[31,1,125,101],
+                  [43,1,125]+[1]*13):
             with self.assertRaises(ValueError):
-                lab.validate(dict(self.x,tones=a))
-        for candidate in (dict(self.x,extra=5),dict(self.x,case="B05"),dict(self.y,issue=True),
-                          dict(self.y,codes=[1]*60),dict(self.y,splits=[True]*12)):
+                lab.validate(dict(self.x,shape=a))
+        for candidate in (dict(self.x,task="error-sensing-v1"),dict(self.x,extra=5),dict(self.x,case="B05"),
+                          dict(self.y,issue=True),dict(self.y,checks=[1]*3),dict(self.y,probes=[True])):
             with self.assertRaises(ValueError):
                 lab.validate(candidate)
-        for msg,expected in [(dict(self.y,codes=[1]*61),"invalid"),(dict(self.y,splits=[-1]*12),"invalid"),
+        for msg,expected in [(dict(self.y,checks=[1]*4),"invalid"),(dict(self.y,probes=[0]),"invalid"),
                              (dict(self.y,digest="0"*20),"stale"),(dict(self.y,case="B04"),"stale")]:
             self.assertEqual(replay([self.original,issue(23,lab.payload(msg),3)])[1][23],expected)
         repeated=self.original["body"].replace("{",'{"case":"B08",')
         self.assertEqual(replay([dict(self.original,body=repeated)])[1][22],"invalid")
-        changed=issue(22,lab.payload(dict(self.x,tones=[1000,100,100])))
+        changed=issue(22,lab.payload(dict(self.x,shape=[31,1,40,1])))
         self.assertEqual(replay([changed,self.reply])[1][23],"stale")
         self.assertEqual(replay([dict(self.original,state="closed"),self.reply])[1][23],"stale")
         self.assertEqual(replay([self.original,dict(self.reply,user=self.original["user"])])[1][23],"self_review")

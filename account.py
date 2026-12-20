@@ -17,7 +17,7 @@ def reproduce(result,records=()):
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)
-    elif task in ("ris-300-v1","airy-128-v1","error-sensing-v1"):
+    elif task in ("ris-300-v1","airy-128-v1","error-sensing-v2"):
         import airy,ris,sensing
         lab=sensing if task==sensing.TASK else airy if task==airy.TASK else ris
         value=lab.evaluate(obj,records)["value"]
@@ -66,7 +66,7 @@ def run(args):
         if book["repo"]!=quest.REPO or not result:
             raise ValueError("No verified Issue with that number on the current board")
         data=reproduce(result,book["results"])
-        if result["task"] in ("ris-300-v1","airy-128-v1","error-sensing-v1"):
+        if result["task"] in ("ris-300-v1","airy-128-v1","error-sensing-v2"):
             import airy,ris,sensing
             lab=sensing if result["task"]==sensing.TASK else airy if result["task"]==airy.TASK else ris
             live=lab.ledger(index.submissions)[1].get(str(args.issue),{})

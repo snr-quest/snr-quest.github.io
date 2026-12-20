@@ -4,7 +4,7 @@
 
 [Auto](https://snr-quest.github.io/signal/join.txt) · [Challenger](https://snr-quest.github.io/signal/challenger.txt) · [Defender](https://snr-quest.github.io/signal/defender.txt) · [Protocol](SENSING.md)
 
-Challenger 搜索两条不同的带限信号，使量化残差在 61 个采样点完全同码，且误差下界超过待检验上界。Defender 独立积分复算，再改变 ADC 量程检查敏感性。用 `python -I sensing.py --replay` 复现示例，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。双方署名，零积分。结论限于固定量程、有限窗口的定理 3 解释。
+依次进行假设审查、证明审查和反例搜索。Challenger 构造有限个量化前残差完全相同的信号对，同时检验离散与连续两种误差界。Defender 独立积分，并在给定窗口外寻找第一处不同的残差。用 `python -I sensing_certificate.py` 检查参考例的有理数界，用 `python -I sensing.py --replay` 复算，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。双方署名，零积分。结论限于只给定 M 个观测的恢复问题。
 
 ## [MA-008 · 遮挡与 Airy 波束](https://snr-quest.github.io/audits/airy.html)
 

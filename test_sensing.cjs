@@ -11,7 +11,7 @@ vm.runInContext(["sensing-check","account-check"].map(f=>fs.readFileSync(f+".js"
 const js=x=>JSON.parse(JSON.stringify(x));
 (async()=>{
 
-  assert.equal(book.task,"error-sensing-v1");
+  assert.equal(book.task,"error-sensing-v2");
   assert.equal(task.task,book.task);
   for(const f of ["index.html","signal/index.html","audits/index.html","formal/index.html","account/index.html","desk/index.html"])
     assert.ok(read(f).includes('signal/index.html'));
@@ -19,20 +19,26 @@ const js=x=>JSON.parse(JSON.stringify(x));
     assert.ok(read(f).includes("--role "+role)&&read(f).includes(book.revision));
   }
   assert.ok(read(task.protocol).includes("Theorem 3"));
+  assert.ok(read("signal/THM3.zh.md").includes("Plancherel"));
   assert.equal(book.points,0);
   assert.equal(book.records.length,desk.entries);
   assert.equal(book.pending.length,desk.pending);
   const x=book.demo.candidate;
   const {candidate,stress,...control}=book.demo;
   assert.deepEqual(js(ctx.spCheck(x,book)),control);
-  assert.deepEqual(js(ctx.spSignals(x).splits),stress.splits);
-  assert.deepEqual(js(ctx.spCodes([-.059,.059,-.001,.001],4,60000)),[0,15,7,8]);
-  for(const v of [0,1e-11,.0075,-.0075,.06,-.061])assert.equal(ctx.spCodes([v],4,60000),null);
-  const digest="45f2af00110e49a0fb1f";
+  assert.deepEqual(book.layers,["Assumption Audit","Proof Audit","Counterexample Search"]);
+  assert.deepEqual(js(ctx.spReplay(x).probes),stress.probes);
+  assert.deepEqual(js(ctx.spReplay(x).checks),stress.checks);
+  assert.equal(control.first,31);
+  assert.equal(control.value,309269);
+  assert.deepEqual(book.certificate.shape,x.shape);
+  for(const id of ["assumptions","proof","counterexamples"])
+    assert.ok(read("signal/index.html").includes('id="'+id+'"'));
+  const digest="da554088954a64cae64c";
   assert.equal((await ctx.checkCandidate(JSON.stringify(x),load)).digest,digest);
   await assert.rejects(ctx.checkCandidate(JSON.stringify(x),load,true),/threshold/);
-  for(const [id,p] of Object.entries({B04:299,B06:299,B08:109,B09:106})){
-    const trial={...x,case:id,tones:[1000,p,100]};
+  for(const [id,k] of Object.entries(book.radii)){
+    const trial={...x,case:id,shape:[k+1,1,25,1]};
     assert.ok(ctx.spCheck(trial,{...book,records:[]},true).value>book.floors[id]);
   }
   for(const n of [1,2,3,4,5,6,7,8]){
@@ -43,10 +49,10 @@ const js=x=>JSON.parse(JSON.stringify(x));
   }
   const local={...book,records:[{...book.demo,issue:71,digest,case:x.case,role:x.role}],pending:[71]};
   const mock=path=>path===task.board?local:load(path);
-  const y={task:x.task,role:"defender",case:x.case,issue:71,digest,codes:control.codes,splits:stress.splits};
-  assert.equal((await ctx.checkCandidate(JSON.stringify(y),mock,true)).value,40);
-  for(const bad of [{...x,tones:[800,0,100]},{...x,tones:[]},{...x,case:"toString"},{...x,case:"B09"},
-                    {...y,splits:Array(12).fill(0)},{...y,codes:[1,2,3]},{...y,issue:95},{...y,id:1}]){
+  const y={task:x.task,role:"defender",case:x.case,issue:71,digest,checks:stress.checks,probes:stress.probes};
+  assert.equal((await ctx.checkCandidate(JSON.stringify(y),mock,true)).value,31);
+  for(const bad of [{...x,shape:[30,1,125,1]},{...x,shape:[]},{...x,case:"toString"},{...x,case:"B04"},
+                    {...y,probes:[0]},{...y,checks:[1,2,3]},{...y,issue:95},{...y,id:1}]){
     await assert.rejects(ctx.checkCandidate(JSON.stringify(bad),mock,true));
   }
   local.pending=[];
@@ -70,5 +76,5 @@ const js=x=>JSON.parse(JSON.stringify(x));
     replay.records.push(r);
   }
   assert.deepEqual(replay.pending,book.pending);
-  console.log("SP-001 samples, range sweep, records, independent replies and navigation passed.");
+  console.log("SP-001 exact finite collision, dual bounds, records, independent replies and navigation passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});

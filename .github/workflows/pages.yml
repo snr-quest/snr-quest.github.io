@@ -32,8 +32,10 @@ jobs:
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
       - run: python3 -I test_assumptions.py
-      - name: Check SP-001 samples, ADC boundaries and paired submissions
-        run: python3 -I test_sensing.py
+      - name: Check SP-001 rational bounds, finite collisions and paired submissions
+        run: |
+          python3 -I sensing_certificate.py
+          python3 -I test_sensing.py
       - name: Check MA-008 energy bounds, search and independent defenses
         run: python3 -I test_airy.py
       - name: Check MA-007 data, challenges and independent defenses
@@ -94,6 +96,7 @@ jobs:
       - name: Reintegrate SP-001 inputs and replay quantization independently
         run: |
           python3 -I sensing_replay.py
+          python3 -I sensing_precision.py
           node test_sensing.cjs
       - run: node test_branches.cjs site
       - run: node test_identity.cjs

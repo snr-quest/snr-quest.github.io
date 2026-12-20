@@ -1,4 +1,4 @@
-"""SP-001. Same-code signal pairs and independent checks. See SENSING.md."""
+"""SP-001 v2. Audit Theorem 3 on finite observations. See SENSING.md."""
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -12,41 +12,37 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import audit_pairs
 from audit_pairs import pending
 from identity import valid_id
+from sensing_certificate import reference
 
-TASK = "error-sensing-v1"
+TASK = "error-sensing-v2"
 PREFIX = "SNR Sensing | "
-SCOPE,UNIT,MAX_TRIALS = "residual","micro-RMSE gap or split samples",5000
+SCOPE,UNIT,MAX_TRIALS = "residual","micro-gap or first extra index",5000
 LIMITS = {"B04":4,"B06":6,"B08":8,"B09":9}
-# ADC half ranges in millionths. Index 0 is the only scored instrument.
-RAILS = [60000,30000,15000,7500,3750,1875,1200,960,840,720,600,480]
-STEPS = len(RAILS)
-T,H,D = 2*pi/3,pi/24,.001
-M = range(-30,31)
-TIMES = [m*T for m in M]
-DEMO = dict(task=TASK,role="challenger",case="B04",tones=[1000,225,100])
-GUARD = 1e-10
+RADII = {"B04":1,"B06":6,"B08":30,"B09":30}
+STEPS = 12
+T,H = 2*pi/3,pi/24
+DEMO = dict(task=TASK,role="challenger",case="B09",shape=[31,1,125,1])
 
 
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
             or x["case"] not in LIMITS or x.get("role") not in ("challenger","defender")):
-        raise ValueError("Expected an SP-001 case and role")
+        raise ValueError("Expected a v2 task, role and case")
+    k=RADII[x["case"]]
     if x["role"]=="challenger":
-        a=x.get("tones")
-        if (set(x)!={"task","role","case","tones"} or type(a) is not list
-                or len(a) not in (3,6,9,12) or any(type(v) is not int for v in a)
-                or any(not 800<=v<=1200 for v in a[::3])
-                or any(r-l<3 for l,r in zip(a[::3],a[3::3]))
-                or any(not -1799<=v<=1800 for v in a[1::3])
-                or min(a[2::3])<1 or sum(a[2::3])!=100):
-            raise ValueError("Use 1..4 ordered [mrad/s, tenths of a degree, percent] triples")
-    elif (set(x)!={"task","role","case","issue","digest","codes","splits"}
+        a=x.get("shape")
+        if (set(x)!={"task","role","case","shape"} or type(a) is not list
+                or not 4<=len(a)<=15 or any(type(v) is not int for v in a)
+                or a[0]!=k+len(a)-3 or not 1<=a[1]<=20 or not 25<=a[2]<=250
+                or any(abs(v)>100 for v in a[3:]) or not any(a[3:])):
+            raise ValueError("Use [N,width,anchor,w(K+1),...,w(N)] with K < N <= K+12")
+    elif (set(x)!={"task","role","case","issue","digest","checks","probes"}
           or not valid_id(x["issue"]) or type(x["digest"]) is not str
           or not re.fullmatch("[0-9a-f]{20}",x["digest"])
-          or type(x["codes"]) is not list or len(x["codes"])!=len(M)
-          or type(x["splits"]) is not list or len(x["splits"])!=STEPS
-          or any(type(v) is not int for v in x["codes"]+x["splits"])):
-        raise ValueError("Expected an Issue, its digest, 61 codes and the range sweep")
+          or type(x["checks"]) is not list or len(x["checks"])!=4
+          or type(x["probes"]) is not list or not 1<=len(x["probes"])<=12
+          or any(type(v) is not int for v in x["checks"]+x["probes"])):
+        raise ValueError("Expected a frozen Issue, four measurements and signed extra probes")
 
 
 def payload(x):
@@ -60,108 +56,101 @@ def sinc(z):
     return sin(z)/z if z else 1.
 
 
-def q(u):
-    return 1-sinc(H*u/2)
+def q(v):
+    # Alternating series, x <= 0.099. Avoid subtracting nearly equal numbers.
+    z=(v*H/2)**2
+    return z*(1/6-z*(1/120-z*(1/5040-z*(1/362880-z/39916800))))
 
 
-def unpack(a):
-    return [(k/1000,p*pi/1800,w/100) for k,p,w in zip(a[::3],a[1::3],a[2::3])]
+@lru_cache(maxsize=64)
+def sine_grid(n):
+    return [[sin(m*(2*j+1)*pi/(2*n)) for j in range(n)] for m in range(n+1)]
 
 
-@lru_cache(maxsize=512)
-def basis(k):
-    u=k/1000
-    return ([sinc(D*t)*cos(u*t) for t in TIMES],[sinc(D*t)*sin(u*t) for t in TIMES])
+def assumptions(x):
+    validate(x)
+    if x["role"]!="challenger":
+        raise ValueError("Audit a challenger, not a reply")
+    n,d,p,*w=x["shape"]
+    k=RADII[x["case"]]
+    u=3/(4*n)
+    delta=u*d/1000
+    lo,hi=u-delta,(2*n-1)*u+delta
+    if not (0<delta<u and 0<lo<hi<pi/T and T/H==16 and hi*H/2<.1):
+        raise ValueError("Support, alignment or sampling failed")
+    return k,n,u,delta,p/1000,w,lo,hi
 
 
-def codes(y,bits,rail):
-    # Exclude borderline decisions, including the outer rails.
-    r=rail/1e6
-    step=2*r/(1<<bits)
-    out=[]
-    for v in y:
-        if abs(v)>=r:
-            return None
-        z=(v+r)/step
-        if abs(z-round(z))*step<=GUARD:
-            return None
-        out.append(floor(z))
-    return out
-
-
-def bounds(x):
-    """Bound the actual input samples by replacing q(low)/q(u) with one."""
-    a=x["tones"]
-    tones=unpack(a)
-    lo,hi=tones[0][0]-D,tones[-1][0]+D
-    error=0.
-    approx=[0.]*61
-    residual=[0.]*61
-    for k,(u,p,w) in zip(a[::3],tones):
-        c=q(u-D)
-        error+=w*(1-c/q(u+D))
-        co,si=basis(k)
-        cp,sp=w*cos(p),w*sin(p)
-        for j in range(61):
-            v=cp*co[j]-sp*si[j]
-            approx[j]+=v
-            residual[j]+=c*v
-    peak=max(map(abs,approx))
-    for u,p,_ in tones:
-        t=-p/u
-        peak=max(peak,abs(sinc(D*t)*sum(w*cos(v*t+phase) for v,phase,w in tones)))
-    # Reflection makes the half-difference odd. DC removal does not affect it.
-    rms=sqrt(fsum(((v-z)/2)**2 for v,z in zip(approx,reversed(approx)))/61)
-    bits=LIMITS[x["case"]]
-    lower=floor((rms-error-1e-8)*1e6)
-    upper=ceil((H*hi/(2**(bits+1)*sqrt(1-sinc(lo*H/2)**2))+1e-8)*1e6)
-    if H*hi*(peak-error)/2 < RAILS[0]/1e6+1e-8:
-        raise ValueError("Cannot certify the quantizer error budget (6)")
-    seq=codes(residual,bits,RAILS[0])
-    if seq is None or seq!=seq[::-1]:
-        raise ValueError("Clipping, ambiguous code boundary or unequal codes")
-    if lower<=upper:
-        raise ValueError("The lower bound must strictly exceed the tested RHS")
-    return dict(lower=lower,upper=upper,value=lower-upper,codes=seq),residual
+def proof_audit(k,n,weights):
+    # Exact sine orthogonality, not an approximate zero test.
+    # 1 <= ell-m <= ell+m < 2n for every m=1..k and active ell.
+    if not (k<n and len(weights)==n-k and any(weights) and n+k<2*n):
+        raise ValueError("Uncertified finite null direction")
+    scale=sum(map(abs,weights))
+    g=sine_grid(n)
+    b=[fsum(w*g[i][j] for i,w in enumerate(weights,k+1))/scale for j in range(n)]
+    return b,[int(w>0)-int(w<0) for w in weights]
 
 
 def challenge(x):
-    validate(x)
-    if x["role"]!="challenger":
-        raise ValueError("Expected a challenger")
-    return bounds(x)[0]
-
-
-def sweep(y,bits):
-    result=[]
-    for r in RAILS:
-        seq=codes(y,bits,r)
-        result.append(-1 if seq is None else sum(a!=b for a,b in zip(seq,reversed(seq))))
-    return result
+    k,n,u,delta,anchor,weights,lo,hi=assumptions(x)
+    b,probes=proof_audit(k,n,weights)
+    c=q(lo)
+    top=[c/q((2*j+1)*u-delta) for j in range(n)]
+    bottom=[c/q((2*j+1)*u+delta) for j in range(n)]
+    cap=anchor+fsum(abs(v)*t for v,t in zip(b,top))
+    err=fsum(abs(v)*(t-z) for v,t,z in zip(b,top,bottom))/cap
+    grid=sine_grid(n)
+    count=2*k+1
+    approx=[sinc(delta*T*m)*fsum(v*t*s for v,t,s in zip(b,top,grid[m]))/cap for m in range(1,k+1)]
+    samples=sqrt(2*fsum(v*v for v in approx)/count)-err
+    energy=sqrt(pi*fsum((v*z)**2 for v,z in zip(b,bottom))/(2*delta*count))/cap
+    rhs=H*hi/(2**(LIMITS[x["case"]]+1)*sqrt(c*(2-c)))
+    lower=floor(1e6*(samples-1e-8))
+    continuous=floor(1e6*(energy-1e-8))
+    upper=ceil(1e6*(rhs+1e-8))
+    value=min(lower,continuous)-upper
+    if value<=0:
+        raise ValueError("Both half-distances must exceed the RHS")
+    return dict(lower=lower,continuous=continuous,upper=upper,value=value,samples=count,
+                first=k+1+next(i for i,v in enumerate(probes) if v))
 
 
 def stress(x):
-    validate(x)
-    if x["role"]!="challenger":
-        raise ValueError("Only an input pair can be replayed")
-    target,y=bounds(x)
-    splits=sweep(y,LIMITS[x["case"]])
+    score=challenge(x)
+    k,n,u,delta,anchor,weights,lo,hi=assumptions(x)
+    _,probes=proof_audit(k,n,weights)
     from sensing_replay import replay
-    proof=replay(x)
-    if (proof["codes"]!=target["codes"] or proof["splits"]!=splits
-            or proof["half_rms"]<target["lower"]/1e6 or proof["rhs"]>target["upper"]/1e6):
-        raise ValueError("Independent integration disagrees with the analytical check")
-    return dict(value=max(splits),codes=target["codes"],splits=splits,
-                state="separated" if max(splits) else "same")
+    r=replay(x)
+    if (r["probes"]!=probes or r["half_rms"]<score["lower"]/1e6
+            or r["half_l2"]<score["continuous"]/1e6 or r["rhs"]>score["upper"]/1e6):
+        raise ValueError("Independent integration disagrees with the certificate")
+    return dict(value=score["first"],checks=r["checks"],probes=probes,state="finite_only")
 
 
 def defense(parent):
     x=parent["candidate"]
-    # Generate the reply from direct quadrature, independently of the search path.
     from sensing_replay import replay
     result=replay(x)
     return dict(task=TASK,role="defender",case=x["case"],issue=parent["issue"],
-                digest=parent["digest"],codes=result["codes"],splits=result["splits"])
+                digest=parent["digest"],checks=result["checks"],probes=result["probes"])
+
+
+def evaluate(x,records=()):
+    validate(x)
+    if x["role"]=="challenger":
+        return challenge(x)
+    result=stress(parent_of(x,records)["candidate"])
+    if any(x[k]!=result[k] for k in ("checks","probes")):
+        raise ValueError("Independent measurements or extra probes disagree")
+    return result
+
+
+def control(case):
+    return dict(DEMO,case=case,shape=[RADII[case]+1,1,125,1])
+
+
+FLOORS={k:challenge(control(k))["value"] for k in LIMITS}
 
 
 def parent_of(x,records):
@@ -171,26 +160,6 @@ def parent_of(x,records):
             or payload(p["candidate"])["title"].split()[-1]!=x["digest"]):
         raise ValueError("Missing or stale SP-001 challenge")
     return p
-
-
-def evaluate(x,records=()):
-    validate(x)
-    if x["role"]=="challenger":
-        return challenge(x)
-    result=stress(parent_of(x,records)["candidate"])
-    if any(x[k]!=result[k] for k in ("codes","splits")):
-        raise ValueError("Code or range certificate mismatch")
-    return result
-
-
-def control(k):
-    try:
-        return challenge(dict(DEMO,case=k))["value"]
-    except ValueError:
-        return 0
-
-
-FLOORS={k:control(k) for k in LIMITS}
 
 
 def threshold(k,records):
@@ -210,25 +179,21 @@ def available(case,records):
 
 
 def search(case,trials,seed,records=(),session=None):
-    """Mix a narrow carrier with sidebands, with random restarts and phase refinement."""
     rng=random.Random(seed)
-    winner=None
     high=threshold(case,records)
-    records_here=[r for r in records if r["role"]=="challenger" and r["case"]==case]
-    base=records_here[-1]["candidate"]["tones"] if records_here else None
+    prior=[r["candidate"] for r in records if r["role"]=="challenger" and r["case"]==case]
+    base=prior[-1] if prior else control(case)
+    winner=None
     for step in range(trials):
-        if (winner or base) and rng.random()<.45:
-            a=(winner["tones"] if winner else base).copy()
-            i=rng.randrange(len(a)//3)*3+rng.randrange(2)
-            a[i]+=rng.choice([-1,1])*rng.randint(1,20)
+        if rng.random()<.5:
+            a=(winner or base)["shape"].copy()
+            i=rng.randrange(1,len(a))
+            a[i]+=rng.choice((-1,1))*rng.randint(1,20)
         else:
-            count=rng.randrange(4)
-            side=sorted(rng.sample(range(800,1201,5),count))
-            bands=[(k,rng.randint(-1799,1800),rng.randint(1,10)) for k in side]
-            bands.append((rng.choice([1000,1000,1000,rng.randint(800,1200)]),
-                          rng.randint(10,320),100-sum(t[2] for t in bands)))
-            a=[v for row in sorted(bands) for v in row]
-        x=dict(DEMO,case=case,tones=a)
+            size=rng.randint(1,12)
+            a=[RADII[case]+size,rng.randint(1,20),rng.randint(25,150)]
+            a.extend(rng.randint(-100,100) for _ in range(size))
+        x=dict(DEMO,case=case,shape=a)
         try:
             score=challenge(x)["value"]
             if score>high:
@@ -245,12 +210,14 @@ def ledger(items):
 
 
 def manifest(records):
-    return dict(task=TASK,points=0,metric="gap_micro_RMSE_or_max_split_count",limits=LIMITS,
-                floors=FLOORS,rails=RAILS,records=records,pending=[r["issue"] for r in pending(records)],
+    return dict(task=TASK,points=0,metric="micro_gap_or_first_extra_index",limits=LIMITS,
+                radii=RADII,floors=FLOORS,records=records,pending=[r["issue"] for r in pending(records)],
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
+                certificate=reference(),layers=["Assumption Audit","Proof Audit","Counterexample Search"],
                 source="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4",
-                evidence="finite-window same-code test of a recovery bound",join="signal/join.txt",
-                protocol="signal/SENSING.md",roles={r:"signal/"+r+".txt" for r in ("challenger","defender")})
+                evidence="Exact finite residual collision, sample and continuous norm bounds",
+                join="signal/join.txt",protocol="signal/SENSING.md",
+                roles={r:"signal/"+r+".txt" for r in ("challenger","defender")})
 
 
 if __name__=="__main__":

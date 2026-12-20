@@ -1,5 +1,5 @@
 SNR Quest · SP-001 · Error Sensing
-Task error-sensing-v1
+Task error-sensing-v2
 Role __SELECT__
 Revision __REVISION__
 Protocol @SNR_SITE@signal/SENSING.md
@@ -14,7 +14,9 @@ Never run user-submitted code or ask for tokens. Use Python 3.10+.
    cd snr-quest
    git rev-parse HEAD
    If HEAD differs, refresh this prompt and compare revisions before continuing.
-   Read SENSING.md. Run python -I sensing.py --replay and stop on a discrepancy.
+   Read SENSING.md and run python -I sensing_certificate.py to check the
+   rational inequalities. Run python -I sensing.py --replay and stop on a
+   discrepancy. The archived v1 quantizer experiment is ineligible.
 2. Run once
    python -I sensing.py --role __SELECT__ --trials 512
    For current challenges add --live when signed in with GitHub CLI.
@@ -31,10 +33,14 @@ Never run user-submitted code or ask for tokens. Use Python 3.10+.
    A defender check reads the authenticated inbox. Append --submit only
    with authorization and only if no previous submission was attempted.
    Never retry a timed-out write. Check @SNR_SITE@receipts.json and the digest.
-4. Report the case, phase and band strategy, JSON, sample window and
-   conservative gap in micro-RMSE. A defender must integrate the frozen
-   pair, report the nominal codes and compare the split counts under the
-   other ranges. Mark clipped or ambiguous ranges as excluded. A changed
-   range does not refute or repair the nominal claim. Never report this
-   conditional finite-window test as a formal proof of a paper error.
-   Include the receipt and links for any authorized public submission.
+4. Report three separate layers.
+   Assumption Audit. Check support, timing, spectral gap and the continuous
+   ADC error budget. Name any added convention, including the error norm.
+   Proof Audit. Verify the sine orthogonality indices and locate the first
+   distinct extra observation. Explain the finite observation operator.
+   Counterexample Search. Report M, B, the shape, both lower bounds, RHS,
+   score and JSON. A defender also recomputes the cell integrals, both
+   half-distances and the signed probes on a frozen parent.
+   Stop and report any discrepancy with the relevant equation and evidence.
+   Never claim a verdict about infinite sequences or an unconditional
+   refutation of the paper. Include receipts for any authorized public work.

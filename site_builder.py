@@ -94,7 +94,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme,code="account",read("account-ui.js")
         nav=""
     elif signal:
-        title,desc="Signal Processing","SP-001 · Error Sensing. Can distinct signals produce the same ADC codes?"
+        title,desc="Signal Processing","SP-001 · Error Sensing. Can distinct inputs give identical residuals before quantization?"
         nav='<a href="#method" data-en="Protocol">验算规则</a>'
         theme,code="signal-lab crb ris",read("sensing-ui.js")
     elif shadow:
@@ -440,6 +440,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     section=site/"signal"
     section.mkdir(exist_ok=True)
     write(section/"SENSING.md",read("SENSING.md"))
+    write(section/"THM3.zh.md",read("THM3.zh.md"))
     write(section/"sp-001.json",encode(sp))
     for role,path in sp["roles"].items():
         write(site/path,fill(read("sensing-join.txt"),SELECT=role,REVISION=sp["revision"]))
