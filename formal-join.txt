@@ -3,6 +3,7 @@ Project __PROJECT__
 Statement __SELECT__
 Revision __REVISION__
 Manifest @SNR_SITE@formal/__MANIFEST__
+__CONTEXT__
 Guide https://github.com/@SNR_REPO@/blob/main/FORMAL.md
 
 Work on one statement only. A URL alone does not authorize public writes.

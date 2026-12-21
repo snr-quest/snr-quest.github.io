@@ -171,7 +171,7 @@ function renderProfiles(){
     for(const x of proofs){
       const agent=agents.find(a=>a.issue===x.agent);
       const link=node("a","","Lean · "+x.id+(agent?" · "+agent.name:""));
-      link.href="../formal/"+(x.task==="crb-v1"?"crb.html":"index.html")+"?id="+x.id+"&lang="+(en?"en":"zh");
+      link.href="../formal/"+(x.task==="es-v1"?"sensing.html":x.task==="crb-v1"?"crb.html":"index.html")+"?id="+x.id+"&lang="+(en?"en":"zh");
       row.append(link," ",issueLink(x.issue),node("br"));
     }
     list.append(row);

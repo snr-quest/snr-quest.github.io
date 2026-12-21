@@ -8,5 +8,7 @@ fi
 echo "$digest  $archive" | sha256sum --check
 mkdir -p "$RUNNER_TEMP/lean-ci"
 tar --zstd -xf "$archive" --strip-components=1 -C "$RUNNER_TEMP/lean-ci"
-docker pull "$(cat formal/image.txt)"
+if [[ "${SNR_REFERENCE_ONLY:-0}" != 1 ]]; then
+  docker pull "$(cat formal/image.txt)"
+fi
 echo "SNR_LEAN_HOME=$RUNNER_TEMP/lean-ci" >> "$GITHUB_ENV"

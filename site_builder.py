@@ -245,8 +245,9 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     from proof_projects import PROJECTS
     module=PROJECTS[project]
     cr=project=="crb-v1"
-    prefix="crb" if cr else "mw"
-    example="S01Fisher.lean" if cr else "WeakReflection.lean"
+    es=project=="es-v1"
+    prefix="es" if es else "crb" if cr else "mw"
+    example="SensingReference.lean" if es else "S01Fisher.lean" if cr else "WeakReflection.lean"
     folder=site/"formal"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     (folder/"proofs").mkdir(exist_ok=True)
@@ -256,8 +257,10 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     revision=os.environ.get("GITHUB_SHA","local preview")
     run=os.environ.get("GITHUB_RUN_ID","")
     def prompt(key):
-        defs=("WirelessMathlib/" if cr else "")+module.DEFS
+        defs=("WirelessMathlib/" if cr or es else "")+module.DEFS
         return fill(read("formal-join.txt"),REVISION=revision,SELECT=key,DEFS=defs,
+                    CONTEXT=(f"SP-001 · {SITE}signal/THM3.zh.md\n"
+                             "These independent Std lemmas do not require the separate Mathlib reference proof." if es else ""),
                     TITLE=module.TITLE,MANIFEST=module.MANIFEST,PROJECT=project)
     write(folder/module.JOIN,prompt("auto"))
     tasks,contributions=[],[]
@@ -276,19 +279,22 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         write(folder/row["starter"],module.source(key,"skip"))
         write(folder/row["prompt"],prompt(key))
         write(folder/"tasks"/(key+".json"),encode(dict(row,project=project,lean=mw_tasks.VERSION)))
-    report["crb_lab" if cr else "formal"]=dict(task=project,page=module.PAGE,
-        title=["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
+    report["es_lab" if es else "crb_lab" if cr else "formal"]=dict(task=project,page=module.PAGE,
+        title=["误差感知 · Lean","Error Sensing · Lean"] if es else ["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
         entries=len(contributions),total=len(tasks))
     data=dict(project=project,title=module.TITLE,repo=repo,lean=mw_tasks.VERSION,revision=revision,
               run=run if run.isdigit() else None,tasks=tasks,groups=module.GROUPS,contributions=contributions,
               definitions=module.DEFS,example=example,guide="GUIDE.md",page=module.PAGE,
               join=module.JOIN,comments_url=report["comments_url"],hub=report["hub"],
               ttl=report["ttl"],snapshot=report["snapshot"])
+    if es:
+        data.update(audit="../signal/sp-001.json",protocol="../signal/THM3.zh.md",
+                    reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/CRB.md")
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
-    body=fill(read("formal.html"),CR=active if cr else "",MW="" if cr else active,
+    body=fill(read("formal.html"),CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
               HERO=read(prefix+"-hero.html"),SCOPE=read(prefix+"-scope.html"),
               CITATIONS=read(prefix+"-citations.html"))
     render(folder,body,dict(data,base=module.BASE),formal=True)
@@ -346,7 +352,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
         accounts=Registry([]).finish({})
     formal=publish_formal(site,repo,report,proofs or {})
     cr_lab=publish_formal(site,repo,report,proofs or {},"crb-v1")
-    contributions=formal["contributions"]+cr_lab["contributions"]
+    es_lab=publish_formal(site,repo,report,proofs or {},"es-v1")
+    contributions=formal["contributions"]+cr_lab["contributions"]+es_lab["contributions"]
     import crb
     audit_crb=dict(crb.manifest(reversals or []),repo=repo,revision=cr_lab["revision"])
     report["array_audit"]=dict(task=crb.TASK,title=["近场阵列","Near-field arrays"],
@@ -378,6 +385,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     report["total"]+=len(shadow["records"])
     import sensing
     sp=dict(sensing.manifest(signals or []),repo=repo,revision=cr_lab["revision"])
+    sp["formalization"]="formal/sensing.json"
     report["signal"]=dict(task=sensing.TASK,title=["SP-001 · 误差感知","SP-001 · Error Sensing"],
                           entries=len(sp["records"]),pending=len(sp["pending"]),
                           challenges=sum(r["role"]=="challenger" for r in sp["records"]))
@@ -482,7 +490,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                                            roles=sp["roles"],entries=len(sp["records"]),points=0)],
                                          formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
                                                             manifest="formal/project.json",join="formal/join.txt"))))
-    home = fill(read("home.html"), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
+    home = fill(read("home.html"), ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                 REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),
                 SENF=str(report["senf"]["tracks"]),RIS=str(report["ris"]["pending"]),AIRY=str(report["airy"]["pending"]),

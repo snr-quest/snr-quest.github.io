@@ -130,6 +130,7 @@ def ci_checks():
             lines.append(signature.replace("theorem ","def goal_",1)+") : Prop :="+statement)
         sample=("theorem smoke (q : S) : power q.ll = q.ll*q.ll := by"
                 if module.PROJECT==PROJECT else
+                "theorem smoke (x : Rat) : sq x = x*x := by" if module.PROJECT=="es-v1" else
                 "theorem smoke (a b c : Rat) : gram a c b = a*b-c*c := by")
         lines.extend([sample,"  rfl","#print axioms "+ns+".smoke","end "+ns])
         checked=mw_check.run_lean("\n".join(lines),[ns+".smoke"],diagnostic=True)
@@ -142,8 +143,10 @@ def ci_checks():
         raise RuntimeError(f"CRB reference failed: {ref}")
     print("S01 algebra checked:",ref,flush=True)
     print("Lean",VERSION,"checked",len(TASKS),"task signatures and a complete sample.")
-    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12")):
+    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12","ES16")):
         raise RuntimeError("Expected an invalid proof to fail")
+    if mw_check.verify("ES01","rw [ht]\ngrind")["status"]!="verified":
+        raise RuntimeError("SP-001 positive control failed")
     print("Negative proof test rejected as expected.")
 
 

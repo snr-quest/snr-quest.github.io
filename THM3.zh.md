@@ -62,6 +62,19 @@
 
 故对这两种解读，各自都不存在对全部输入满足该上界的有限观测解码器。这个结论不依赖特定恢复算法。上述两种范数下达到较大误差的输入未必是同一条。
 
+## 4　Lean 复核范围
+
+[FL-003 的 16 条社区命题](https://snr-quest.github.io/formal/sensing.html) · [实数参考证明](https://snr-quest.github.io/formal/SensingReference.lean) · [参考证明的 Actions 记录](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
+
+参考文件将频带坐标、投影单元坐标都换元到 [−1,1]。频率为 vⱼ + δr，单元内时刻为 t + sh/2。这里的 `cell` 只用来计算位于单元中心的采样残差。不能将任意 t 处的滑动平均当作原文的分段常值投影。
+
+- `sampling` 和 `support` 核查采样间距、网格对齐与频带范围。`normalized` 给出幅度上界 1，`reversal` 给出时间反转，`denominator_min` 核查分母最小值所在的频带边缘。
+- `cell_trig`、`cell_input` 与 `residual_difference` 从积分定义求出残差之差。`identical` 对全部 61 个位置证明等式，`extra` 证明 m = 31 时不相等。这两个结论没有浮点容差。
+- `budget` 采用较宽松的平方误差预算 61 × (factor × 1.37/A)²，其中 factor 是去掉信号峰值的定理右端系数。`envelope` 证明 1.37/A 覆盖两个峰值。`scale_budget` 证明乘以 A² 后单个预算小于 5.1。
+- `joint` 证明 16T ≤ |t| ≤ 30T 时，两个输入对同一重建值的平方误差之和乘以 A² 至少为 0.41。取 30 个采样位置得到 12.3，或只积分 [16T,30T] 得到大于 11.48，均超过两个预算之和的上界 10.2。因此 `no_sample_decoder` 和 `no_continuous_decoder` 可分别排除统一保证。连续情形显式要求误差平方可积，避免将不可积函数的 Lean 积分默认值当成有效误差。
+
+此处独立使用了较松的下界，未将上文更紧的 RMS 与 Plancherel 数值作为公理。仍需同行审查从显式频带积分到论文信号空间的对应关系、连续量程的 Bernstein 论证及定理的有限数据解读。社区任务把其中若干代数和逻辑步骤写成独立的条件命题，任务状态与参考证明分开统计。
+
 ## 复核
 
 在仓库根目录运行 python -I sensing_certificate.py，用有理数检查上述参考构造的标量不等式。运行 python -I sensing.py --replay 可检查更紧的估计和独立数值积分。一般搜索协议见 [SENSING.md](https://snr-quest.github.io/signal/SENSING.md)。[独立高精度复算](https://github.com/snr-quest/snr-quest.github.io/blob/main/sensing_precision.py) 使用 64 位十进制有效数字和两种阶数的 Gauss–Legendre 求积。采样半距离约为 0.517913，连续半距离约为 24.289188，定理右端的统一上界约为 0.206568，m = 31 的两残差之差约为 0.0000191496。前 61 点的精确相等来自正交恒等式。

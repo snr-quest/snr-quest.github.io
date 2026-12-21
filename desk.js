@@ -3,7 +3,7 @@ let report=DATA, sessions=DATA.activity, lastFetch=0, contacts=false, busy=false
 let nextRead=0, limit=5, snapshotOnly=true, boardDelayed=false;
 const num=n=>n.toLocaleString("en-US");
 const measure=(p,n)=>p.task==="pilot64-v1"?n.toFixed(10):num(n);
-const labRows=()=>[report.formal,report.crb_lab].filter(Boolean);
+const labRows=()=>[report.formal,report.crb_lab,report.es_lab].filter(Boolean);
 const allRows=()=>[...report.problems,report.audit,report.array_audit,report.assumptions,report.senf,report.ris,report.airy,report.signal,...labRows()].filter(Boolean);
 const taskById=id=>allRows().find(p=>p.task===id);
 const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});

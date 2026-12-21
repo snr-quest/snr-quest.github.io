@@ -27,7 +27,7 @@ WORDS = TACTICS | set("""by at with from using only this as fun let False True A
     id congrArg congrFun absurd False.elim of x y z all_goals skip
     Ports Coupled RoundTrip Transmits Passive Lossless Reciprocal S waves loop det direct
     residual power Vec Mat act feedback minor ll lr rl rr L M R Rat
-    Jet prod phase slope val gram info""".split())
+    Jet prod phase slope val gram info Int inside same readout error center weight sq close fit property""".split())
 NAMES = re.compile(r"[a-z][0-9']{0,4}|h[a-z0-9_']{0,16}|[a-z][a-z]'?|[a-z]_[a-z0-9_]{1,10}|_")
 TOKEN = re.compile(r"[A-Za-z_][a-zA-Z0-9_']*|[0-9]+|[ .,:=+*/^()<>≤≥≠¬∧∨→↔←⟨⟩\[\]{}?·-]")
 

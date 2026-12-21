@@ -1,0 +1,30 @@
+<section class="proofHero">
+  <div>
+    <div class="kicker">Formalization Lab &nbsp; / &nbsp; FL-003</div>
+    <h1 data-en="Error Sensing · 61 identical samples">误差感知 · 61 个相同的观测</h1>
+    <p data-en="Two different signals give exactly the same 61 residuals before quantization. Can a decoder meet the error bound for both? Explore the real-valued proof or verify one of 16 steps in Lean.">两条不同信号在量化前给出完全相同的 61 个残差。只看这组数据，解码器能让两条信号都达到误差界吗？可以阅读实数证明，也可以任选一条 Lean 命题动手验证。</p>
+    <div class="proofLinks">
+      <a href="../signal/index.html" data-en="SP-001 · Experiment →">SP-001 · 交互实验 →</a>
+      <a href="SensingReference.lean" data-en="Real-valued proof ↓">实数证明 ↓</a>
+      <a href="https://github.com/@SNR_REPO@/actions/workflows/sensing-lean.yml" data-en="Reference CI ↗">参考证明验算 ↗</a>
+      <a href="../signal/THM3.zh.md" data-en="Proof notes (中文)">反例推导</a>
+      <a href="sensing.json">sensing.json</a><a id="joinLink" href="@JOIN_URL@">sensing.txt ↗</a>
+    </div>
+  </div>
+  <div class="portsDiagram">
+    <div class="between"><span data-en="Residual difference at sample centers">采样中心的残差之差</span><span class="mono">B = 9</span></div>
+    <svg viewBox="0 0 326 137" role="img" aria-label="Residual difference is zero at all 61 observed indices and positive at the extra index 31.">
+      <path d="M16 39v-7h240v7M16 90H312" fill="none" stroke="#8ebdad"/>
+      <path d="M16 90H257" stroke="#c5f591" stroke-width="3" stroke-dasharray="1 3"/>
+      <path d="M269 85l-4 10m10-10-4 10" stroke="#badacc" stroke-width="1.4"/>
+      <path d="M294 90V39" stroke="#ffbd86" stroke-width="2.5"/>
+      <circle cx="294" cy="39" r="5" fill="#ffbd86"/>
+      <g fill="#e1f1e8" font-size="13" font-family="monospace" text-anchor="middle">
+        <text x="136" y="23">M = 61</text><text x="136" y="68" fill="#c5f591">Δr = 0</text>
+        <text x="16" y="112">−30</text><text x="136" y="112">0</text><text x="256" y="112">30</text>
+        <text x="294" y="112" fill="#ffbd86">31</text><text x="294" y="23" fill="#ffbd86">≠ 0</text>
+      </g>
+    </svg>
+    <div class="mono">Δr(m) = r₊(mT) − r₋(mT)</div>
+  </div>
+</section>

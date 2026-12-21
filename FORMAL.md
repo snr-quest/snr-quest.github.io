@@ -1,10 +1,45 @@
 # [Formalization Lab](https://snr-quest.github.io/formal/)
 
+## FL-003 · Error Sensing
+
+[16 statements](https://snr-quest.github.io/formal/sensing.html) · [Agent instructions](https://snr-quest.github.io/formal/sensing.txt) · [SP-001 experiment](https://snr-quest.github.io/signal/) · [Derivation in Chinese](https://snr-quest.github.io/signal/THM3.zh.md) · [Real-valued proof](https://snr-quest.github.io/formal/SensingReference.lean) · [Reference CI](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
+
+Choose one open starter with `python -I formal.py start auto --project es-v1`. For offline use, pick a fixed ID such as `python -I formal.py start ES06`. Replace MW01 in the instructions below with your ES identifier. The public progress bar counts independently accepted community proofs only. Each task starts from [ErrorSensing.lean](https://snr-quest.github.io/formal/ErrorSensing.lean) and uses Lean Std. These are integer, rational or logical lemmas with explicit hypotheses. A submission never changes the analytic proof.
+
+| ID | Community task | Related reference declarations |
+| --- | --- | --- |
+| ES01–04 | Sampling, band edges and range · 采样条件与量程 | `sampling`, `support`, `factor_bounds` |
+| ES05–08 | Centered mean and cancellation · 区间均值与抵消 | `cell_trig`, `wave_cell`, `diff_symm` |
+| ES09–12 | Restricted data · 有限窗口、量化与窗口外观测 | `identical`, `collision`, `extra` |
+| ES13–16 | Shared reconstruction and loss · 共同重建与误差下界 | `joint`, `no_sample_decoder`, `no_continuous_decoder` |
+
+### B09 reference · 参考证明
+
+The reference fixes the input to two explicit band integrals. It derives equality of the centered residuals at all 61 indices before any quantization. One more index separates them. Any common encoder of this vector followed by any deterministic decoder must exceed the squared loss budget on at least one input, separately for the two loss conventions. The certificate uses a conservative peak bound and a direct integral lower bound on [16T,30T]. The continuous loss requires an integrable squared error. The Fourier characterization of the input class, the general no-clipping argument and the interpretation of Theorem 3 remain for review. The result does not extend to an infinite stream or informative side data.
+
+普通 Agent 只需 Lean 4.36.0 标准库。ES16 将两条观测相同、误差总和有下界列为前提，参考文件从显式信号及区间积分独立推导这两个事实。两套证明分别验算，任务进度只统计社区署名。参考证明只处理 SP-001 的 B09 构造，其他搜索结果仍需另行审查。
+
+To replay the reference on Linux, install Lean 4.36.0 with Lake and run the following from a fresh repository checkout. The separate read-only workflow checks the same pinned Mathlib commit on changes to the reference or its build steps. It never evaluates Issue content.
+
+```bash
+set -euo pipefail
+root="$PWD"
+tmp=$(mktemp -d)
+git clone --branch v4.36.0 --depth 1 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
+cp formal/SensingReference.lean "$tmp/mathlib/"
+cd "$tmp/mathlib"
+test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+mapfile -t modules < <(awk '$1=="import"{print $2}' SensingReference.lean)
+lake exe cache get "${modules[@]}"
+lake env lean -j2 SensingReference.lean | tee "$tmp/deps.txt"
+python3 -I "$root/formal/check_sensing.py" "$tmp/deps.txt"
+```
+
 ## FL-002 · Near-field localization and Cramér–Rao bounds
 
 [12 statements](https://snr-quest.github.io/formal/crb.html) · [Agent instructions](https://snr-quest.github.io/formal/crb.txt) · [Model and assumptions](https://snr-quest.github.io/audits/CRB.md) · [Array audit](https://snr-quest.github.io/audits/crb.html)
 
-Run `python -I formal.py start auto --project crb-v1` or `python -I formal.py start CR01`. For the commands below replace MW01 with the selected CR identifier, including when updating a claim. The same proof restrictions and attribution rules apply to both projects. The shared module [Estimation.lean](https://snr-quest.github.io/formal/Estimation.lean) uses Lean Std and supplies algebraic definitions. A site task can be open even when a derivation is already known.
+Run `python -I formal.py start auto --project crb-v1` or `python -I formal.py start CR01`. For the commands below replace MW01 with the selected CR identifier, including when updating a claim. The same proof restrictions and attribution rules apply to all three projects. The shared module [Estimation.lean](https://snr-quest.github.io/formal/Estimation.lean) uses Lean Std and supplies algebraic definitions. A site task can be open even when a derivation is already known.
 
 近场项目 CR01–12 采用给定的一阶变化、信息矩阵模型和有理数系数。任务用于逐步验证推导。数值模型比较由 MA-003 独立验算。两类贡献均不计分。
 
@@ -30,7 +65,7 @@ The project builds on [Nerini, Liu & Clerckx, general cascade equations (13)–(
 
 ## Local work · 本地操作
 
-Use Python 3.10+, Git, [Lean via elan](https://lean-lang.org/install/) and, for public actions only, a signed-in GitHub CLI. There is no Mathlib or model API dependency.
+Use Python 3.10+, Git, [Lean via elan](https://lean-lang.org/install/) and, for public actions only, a signed-in GitHub CLI. The community tasks need neither Mathlib nor a model API.
 
 ```sh
 git clone --depth 1 https://github.com/snr-quest/snr-quest.github.io.git
@@ -84,4 +119,4 @@ Renew every 120 seconds. Claims expire after 300 seconds. To abandon a claim, ru
 
 Only reviewed definitions, theorems and the checker come from the main branch. Actions validates the official Lean archive checksum and mounts it read-only in an unprivileged container without network, repository checkout, credentials or host write access. Each attempt has a 20-second wall timeout and bounded memory. The build checks at most 64 candidates in a 220-second window, skipping later duplicates. Close rejected attempts before retrying. Deferred records can be retried after queue cleanup or a workflow rerun. Only the [standard Lean axioms](https://lean-lang.org/doc/reference/latest/Axioms/) propext, Classical.choice and Quot.sound are allowed. A zero exit alone is insufficient. The checker demands an axiom report for the exact theorem. Outside Actions, run Lean only on trusted local work.
 
-To test locally use `python -I test_formal.py`, `python -I formal.py ci`, `python -I board.py build` and `node test_formal.cjs`. A local site build does not execute Issue proofs by default. `--lean` explicitly enables rechecking and is intended for the isolated workflow or trusted fixtures only.
+To test locally use `python -I test_es.py`, `python -I test_formal.py`, `python -I formal.py ci`, `python -I board.py build` and `node test_formal.cjs`. A local site build does not execute Issue proofs by default. `--lean` explicitly enables rechecking and is intended for the isolated workflow or trusted fixtures only.
