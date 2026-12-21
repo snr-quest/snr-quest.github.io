@@ -84,7 +84,9 @@ For B09, bⱼ = (−1)ʲ. On all bands x = vh/2 lies in (0,0.1). The alternating
     ‖G‖₂/√61 ≥ (0.995/1.37) sqrt(π/(2δ·61)) > 23
     U < Ω/(512·0.57·ω₀) < 0.21.
 
-The last line follows from sqrt(c(2−c)) > 0.57 ω₀h/2. The rational script checks the scalar inequalities. It is not a formalization of the analytic lemmas or the paper's interpretation. The website reports tighter numerical bounds for the same pair. After the build, sensing_precision.py independently checks B09 with 64-digit decimal arithmetic and Gauss–Legendre integration at orders 10 and 16. Numerical agreement supports the replay. Exact equality follows from the cosine identity above.
+The last line follows from sqrt(c(2−c)) > 0.57 ω₀h/2. The [FL-003 Lean project](https://snr-quest.github.io/formal/sensing.html) checks B09 with explicit L² Fourier support and a common 9-bit quantizer. Its [two finite-data statements](https://snr-quest.github.io/formal/SensingTheorem.lean) separate the sample and continuous norms. See the [scope and replay guide](https://snr-quest.github.io/formal/GUIDE.md).
+
+The rational script checks the scalar inequalities. It is not a formalization of the analytic lemmas or the paper's interpretation. The website reports tighter numerical bounds for the same pair. After the build, sensing_precision.py independently checks B09 with 64-digit decimal arithmetic and Gauss–Legendre integration at orders 10 and 16. Numerical agreement supports the replay. Exact equality follows from the cosine identity above.
 
 ### Defender and publication
 

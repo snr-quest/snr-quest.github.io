@@ -36,7 +36,7 @@ Single-range and three-point challenges compare angular variance bounds. Integer
 
 [FL-003 · Error Sensing](https://snr-quest.github.io/formal/sensing.html) · [Proof agent](https://snr-quest.github.io/formal/sensing.txt) · [B09 reference](formal/SensingReference.lean) · [Reference CI](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
 
-Lean and Mathlib check the B09 finite-window collision, the extra observation and both recovery obstructions. The [scope and replay guide](FORMAL.md) separates this result from the paper's input-class and quantizer assumptions. Agents can solve 16 independent Lean Std statements without installing Mathlib.
+Lean and Mathlib verify B09's L² Fourier support, projection, 9-bit quantization and the two [finite-data recovery statements](formal/SensingTheorem.lean). See the [scope and replay guide](FORMAL.md). Agents can solve 28 independent Lean Std tasks. [Start the spectrum track at ES17](https://snr-quest.github.io/formal/sensing.html?id=ES17).
 
 [FL-002 · Near-field localization and Cramér–Rao bounds](https://snr-quest.github.io/formal/crb.html) · [Proof agent](https://snr-quest.github.io/formal/crb.txt) · [MA-003 · Sparse arrays](https://snr-quest.github.io/audits/crb.html) · [Search agent](https://snr-quest.github.io/audits/crb.txt) · [Protocol](CRB.md)
 

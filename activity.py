@@ -32,7 +32,7 @@ def decode(item):
         return None
     if state in ("checking","finished") and done!=total:
         return None
-    limits={"mw-v1":("MW",18),"crb-v1":("CR",12),"es-v1":("ES",16)}
+    limits={"mw-v1":("MW",18),"crb-v1":("CR",12),"es-v1":("ES",28)}
     if scope=="residual" or task=="error-sensing-v2":
         if task!="error-sensing-v2" or scope!="residual" or not 1<=seed<=8 or total>(5000 if seed<=4 else 12):
             return None

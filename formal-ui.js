@@ -85,6 +85,11 @@ function drawTask(){
     a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();$("proofFilter").value="all";switchTask(tasks.find(r=>r.id===k))};
     $("relatedTasks").append(a);
   }
+  if(x.reference){
+    const a=node("a","mono","↗ "+x.reference.theorem);
+    a.href=x.reference.url;a.target="_blank";a.rel="noreferrer";
+    $("relatedTasks").append(t("实数证明","Analytic proof"),a);
+  }
   $("starter").href=x.starter;
   $("taskData").href="tasks/"+id+".json";
   const link="@SNR_SITE@formal/"+x.prompt;
@@ -130,6 +135,9 @@ $("nextProof").onclick=()=>{
   switchTask(rows[(rows.indexOf(selected)+1)%rows.length]);
 };
 render();sync();
+if(initialTask===selected.id&&matchMedia("(max-width:735px)").matches){
+  requestAnimationFrame(()=>$("theorem").scrollIntoView({block:"start"}));
+}
 if(online){
   setInterval(sync,90000);
   setInterval(()=>{if(!document.hidden&&lastContact)updateClaims()},15000);

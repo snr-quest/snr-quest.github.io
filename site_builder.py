@@ -252,15 +252,32 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     (folder/"proofs").mkdir(exist_ok=True)
     write(folder/module.DEFS,module.BASE)
-    write(folder/example,read("formal/"+example))
+    if es:
+        for filename in module.REFERENCES:
+            write(folder/filename,read("formal/"+filename))
+    else:
+        write(folder/example,read("formal/"+example))
     write(folder/"GUIDE.md",read("FORMAL.md"))
     revision=os.environ.get("GITHUB_SHA","local preview")
     run=os.environ.get("GITHUB_RUN_ID","")
+    def reference(key):
+        ref = module.TASKS[key]["reference"]
+        name = ref["file"]
+        lines = read("formal/"+name).splitlines()
+        line = next(i for i,s in enumerate(lines,1) if s.startswith("theorem "+ref["theorem"]+" "))
+        commit = revision if re.fullmatch("[0-9a-f]{40}",revision) else "main"
+        return dict(ref,line=line,url=f"https://github.com/{repo}/blob/{commit}/formal/{name}#L{line}")
     def prompt(key):
+        context = ""
+        if es:
+            context = (f"SP-001 · {SITE}signal/THM3.zh.md\n"
+                       "Solve the fixed Std statement only. The Mathlib modules provide context.")
+            if key != "auto":
+                ref = reference(key)
+                context += f"\nRelated analytic theorem · {ref['theorem']} · {ref['url']}"
         defs=("WirelessMathlib/" if cr or es else "")+module.DEFS
         return fill(read("formal-join.txt"),REVISION=revision,SELECT=key,DEFS=defs,
-                    CONTEXT=(f"SP-001 · {SITE}signal/THM3.zh.md\n"
-                             "These independent Std lemmas do not require the separate Mathlib reference proof." if es else ""),
+                    CONTEXT=context,
                     TITLE=module.TITLE,MANIFEST=module.MANIFEST,PROJECT=project)
     write(folder/module.JOIN,prompt("auto"))
     tasks,contributions=[],[]
@@ -275,6 +292,8 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         elif solution.exists():
             solution.unlink()
         row=dict(task,result=result,starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
+        if es:
+            row["reference"]=reference(key)
         tasks.append(row)
         write(folder/row["starter"],module.source(key,"skip"))
         write(folder/row["prompt"],prompt(key))
@@ -289,7 +308,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
               ttl=report["ttl"],snapshot=report["snapshot"])
     if es:
         data.update(audit="../signal/sp-001.json",protocol="../signal/THM3.zh.md",
-                    reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
+                    reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/CRB.md")
     write(folder/module.MANIFEST,encode(data))

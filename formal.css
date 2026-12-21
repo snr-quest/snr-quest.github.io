@@ -59,3 +59,12 @@
  .proofScope{padding:18px}.proofChoice{gap:10px;padding:12px}
 }
 @media(max-height:760px){.theoremView{position:static}}
+
+.esTrail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.esTrail a{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 12px;background:#eff5ee;border:1px solid #dbe7dd;border-radius:10px;padding:12px 14px;font-size:15px;text-decoration:none;font-weight:600}
+.esTrail a:hover,.esTrail a:focus-visible{background:#e0f0df;border-color:#91b5a6}
+.esTrail .mono{grid-row:span 2;color:#56766a;font-weight:400;font-size:13px}
+.esTrail small{font:12px var(--mono);color:#48665d;overflow-wrap:anywhere}
+#relatedTasks a{overflow-wrap:anywhere}
+@media(max-width:970px){.esTrail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.esTrail a{display:block;font-size:14px;padding:10px}.esTrail small{display:none}.esTrail .mono{margin-right:6px;font-size:11px}}

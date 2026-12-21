@@ -3,7 +3,8 @@ name: Verify SP-001 in Lean
   push:
     branches: [main]
     paths:
-      - formal/SensingReference.lean
+      - 'formal/Sensing*.lean'
+      - formal/replay_sensing.sh
       - formal/toolchain.sh
       - formal/check_sensing.py
       - .github/workflows/sensing-lean.yml
@@ -26,22 +27,8 @@ jobs:
           key: lean-linux-4.36.0-2b7ab1ed8b92
       - name: Install pinned Lean
         run: SNR_REFERENCE_ONLY=1 bash formal/toolchain.sh
-      - name: Fetch the Mathlib modules used by the proof
+      - name: Verify the spectrum, quantizer and two finite-data statements
         shell: bash
         run: |
-          set -euo pipefail
           export PATH="$SNR_LEAN_HOME/bin:$PATH"
-          git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
-          cd "$RUNNER_TEMP/mathlib"
-          test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-          mapfile -t modules < <(awk '$1=="import"{print $2}' "$GITHUB_WORKSPACE/formal/SensingReference.lean")
-          test "${#modules[@]}" -gt 0
-          lake exe cache get "${modules[@]}"
-      - name: Check the real-valued witness and its axiom dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          export PATH="$SNR_LEAN_HOME/bin:$PATH"
-          cp formal/SensingReference.lean "$RUNNER_TEMP/mathlib/"
-          (cd "$RUNNER_TEMP/mathlib" && lake env lean -j2 SensingReference.lean) | tee "$RUNNER_TEMP/deps.txt"
-          python3 -I formal/check_sensing.py "$RUNNER_TEMP/deps.txt"
+          bash formal/replay_sensing.sh

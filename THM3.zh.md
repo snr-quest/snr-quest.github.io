@@ -64,7 +64,7 @@
 
 ## 4　Lean 复核范围
 
-[FL-003 的 16 条社区命题](https://snr-quest.github.io/formal/sensing.html) · [实数参考证明](https://snr-quest.github.io/formal/SensingReference.lean) · [参考证明的 Actions 记录](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
+[FL-003 的 28 条社区命题](https://snr-quest.github.io/formal/sensing.html) · [实数参考证明](https://snr-quest.github.io/formal/SensingReference.lean) · [参考证明的 Actions 记录](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
 
 参考文件将频带坐标、投影单元坐标都换元到 [−1,1]。频率为 vⱼ + δr，单元内时刻为 t + sh/2。这里的 `cell` 只用来计算位于单元中心的采样残差。不能将任意 t 处的滑动平均当作原文的分段常值投影。
 
@@ -73,10 +73,43 @@
 - `budget` 采用较宽松的平方误差预算 61 × (factor × 1.37/A)²，其中 factor 是去掉信号峰值的定理右端系数。`envelope` 证明 1.37/A 覆盖两个峰值。`scale_budget` 证明乘以 A² 后单个预算小于 5.1。
 - `joint` 证明 16T ≤ |t| ≤ 30T 时，两个输入对同一重建值的平方误差之和乘以 A² 至少为 0.41。取 30 个采样位置得到 12.3，或只积分 [16T,30T] 得到大于 11.48，均超过两个预算之和的上界 10.2。因此 `no_sample_decoder` 和 `no_continuous_decoder` 可分别排除统一保证。连续情形显式要求误差平方可积，避免将不可积函数的 Lean 积分默认值当成有效误差。
 
-此处独立使用了较松的下界，未将上文更紧的 RMS 与 Plancherel 数值作为公理。仍需同行审查从显式频带积分到论文信号空间的对应关系、连续量程的 Bernstein 论证及定理的有限数据解读。社区任务把其中若干代数和逻辑步骤写成独立的条件命题，任务状态与参考证明分开统计。
+### 定义 1　信号空间归属
+
+[SensingSpace.lean](https://snr-quest.github.io/formal/SensingSpace.lean) 使用 Mathlib 的 L² 傅里叶变换。论文使用角频率 ω，Mathlib 使用周频率 ξ。令 ω = 2πξ、D = δ/(2π)、kⱼ = vⱼ/(2π)。取正频带 (kⱼ−D,kⱼ+D]，以 r = (ξ−kⱼ)/D 表示带内坐标。对于 b = ±1，在第 j 条正频带上的复振幅为
+
+    [c/q(vⱼ+δr)] × [1{j=0}/8 − i b (−1)ʲ] / (4 D A).
+
+再加上负频共轭镜像。区间端点的选择不影响积分或 L² 等价类。证明依次核对以下条件。
+
+- `spectrum_mem` 与 `spectrum_zero` 保证频谱可积、平方可积，在 |ω| < ω₀ 或 |ω| > Ω 的每一点取零。
+- `synth_input` 用换元和共轭对称性逐点恢复原先的 f₊、f₋，因此可以对具体采样值推理。
+- `inverse_ae` 将显式逆变换的积分与 Mathlib 的酉逆变换联系起来，借助 Schwartz 测试函数、分布和几乎处处相等的判据。没有为时域输入另加绝对可积假设。
+- `finite_energy`、`membership`、`away` 得到有限能量、PWΩ 归属以及远离直流的频谱条件。L² 傅里叶变换按几乎处处相等理解，给出的显式版本在带外逐点为零。
+
+### 式 (2)–(6)　投影与量化
+
+[SensingQuantizer.lean](https://snr-quest.github.io/formal/SensingQuantizer.lean) 采用 n(t) = ⌊t/h + 1/2⌋，在包含 t 的左闭右开单元上积分。`cell_index`、`projected_mean` 与 `at_sample` 证明了单元边界、换元和采样中心对齐。
+
+对这两条输入可直接证明 |f(x)−f(y)| ≤ 0.15 |x−y|/A 和 ‖f‖∞ ≥ 0.45/A。于是对整个实轴，单元平均导致的误差不超过 0.15h/A，小于公共半量程 R = hΩ‖f‖∞/2。此处不依赖一般的 Bernstein 不等式。`peak_essential` 证明连续信号的点态上确界与本质上确界相同。
+
+量化器把 [−R,R] 等分为 512 箱，输出 Fin 512 中的索引。最右端 R 归入第 511 箱，箱中点误差不超过 R/512。`eq_six` 对每个实数时刻证明原文量化界。`exact_min` 取原文闭频带上的下确界，`factor_eq` 与 `within_budget` 将定理右端和原始归一化误差换成上文较宽松的平方预算。
+
+### 第 VII 节　有限数据命题与原文解读
+
+[SensingTheorem.lean](https://snr-quest.github.io/formal/SensingTheorem.lean) 明确区分数学命题和作者意图。对任意只使用 61 个 9 位码字的确定性恢复规则 D，公共参数固定，存在满足 `Valid` 的信号 f，使恢复误差超出原文上界。两条命题的失败输入可以不同。
+
+| Lean 命题 | 误差的定义 |
+| --- | --- |
+| `finite_sample_failure` | 61 个采样位置的误差平方和开根，再除以 √61 |
+| `finite_continuous_failure` | 整条实轴的积分平方误差开根，再除以 √61。要求误差平方可积 |
+| `infinite_data_separates` | 对这对输入，完整无噪残差序列并不相同 |
+
+定理 3 写出 M 个样本，证明最后也使用有限样本误差界。第 III 节同时讨论整数全序列。上面的量词检验仅凭这 M 个观测能否保证恢复，Lean 无法判定作者的主观意图。若另给无限个样本或可区分输入的侧信息，则解码器的定义域已变。第 VIII 节另行假设有限傅里叶级数，本文没有据此否定其数值实验，也不否定定理 2。
+
+社区任务独立检查整数、有理数与逻辑步骤。完整验证参见 [复现指南](https://snr-quest.github.io/formal/GUIDE.md)。每个新搜索结果都需要自己的证书。
 
 ## 复核
 
 在仓库根目录运行 python -I sensing_certificate.py，用有理数检查上述参考构造的标量不等式。运行 python -I sensing.py --replay 可检查更紧的估计和独立数值积分。一般搜索协议见 [SENSING.md](https://snr-quest.github.io/signal/SENSING.md)。[独立高精度复算](https://github.com/snr-quest/snr-quest.github.io/blob/main/sensing_precision.py) 使用 64 位十进制有效数字和两种阶数的 Gauss–Legendre 求积。采样半距离约为 0.517913，连续半距离约为 24.289188，定理右端的统一上界约为 0.206568，m = 31 的两残差之差约为 0.0000191496。前 61 点的精确相等来自正交恒等式。
 
-有理数脚本没有形式化证明 Bernstein 不等式、Plancherel 等式或对原文的解读，这些步骤保留给同行审查。
+上面的数值下界用于独立复算。Lean 直接证明足以推翻有限数据保证的保守下界，不以数值积分结果为前提。

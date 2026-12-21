@@ -21,7 +21,16 @@ class ErrorSensingLab(unittest.TestCase):
     def test_reference(self):
         ref = sensing_certificate.reference()
         self.assertEqual((ref["case"], ref["samples"], ref["shape"]), ("B09", 61, [31,1,125,1]))
-        source = (ROOT/"formal"/"SensingReference.lean").read_text(encoding="utf8")
+        source = "\n".join((ROOT/"formal"/file).read_text(encoding="utf8") for file in es.REFERENCES)
+        self.assertEqual(len(check_sensing.REQUIRED), 40)
+        self.assertIn("def PW (Ω : ℝ)", source)
+        self.assertIn("def code (R x : ℝ) : Fin 512", source)
+        self.assertIn("∃ f, Valid f ∧ ¬ ContinuousBound f (D (readings f))", source)
+        self.assertIn("∃ f, Valid f ∧ ¬ SampleBound f (D (readings f))", source)
+        for row in es.TASKS.values():
+            anchor = row["reference"]
+            module = (ROOT/"formal"/anchor["file"]).read_text(encoding="utf8")
+            self.assertIn("theorem "+anchor["theorem"]+" ", module)
         self.assertNotRegex(source, r"\b(sorry|admit|axiom|unsafe|native_decide|sorryAx)\b")
         for part in ["def u : ℝ := 3 / 124", "def d : ℝ := u / 1000", "def h : ℝ := π / 24",
                      "def T : ℝ := 2 * π / 3", "Finset.Icc (-30 : ℤ) 30", "1024 * √(c*(2-c))"]:
@@ -38,7 +47,7 @@ class ErrorSensingLab(unittest.TestCase):
                 check_sensing.check(invalid)
 
     def test_routes(self):
-        self.assertEqual(list(es.TASKS), [f"ES{i:02}" for i in range(1,17)])
+        self.assertEqual(list(es.TASKS), [f"ES{i:02}" for i in range(1,29)])
         for key, row in es.TASKS.items():
             self.assertIn("#print axioms Sensing."+key, es.source(key, "skip"))
             self.assertTrue(all(k in es.TASKS and k < key for k in row["related"]))
@@ -50,7 +59,7 @@ class ErrorSensingLab(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mw_check.payload("ES01", bad)
         with self.assertRaises(ValueError):
-            mw_check.payload("ES17", "rfl")
+            mw_check.payload("ES29", "rfl")
 
     def test_attribution(self):
         item = issue(5, 43, mw_check.payload("ES16","grind"))
@@ -65,14 +74,14 @@ class ErrorSensingLab(unittest.TestCase):
 
     def test_claims(self):
         self.assertEqual(formal.choose({"ES01"}, {(es.PROJECT,"ES02"):1}, es.PROJECT), "ES05")
-        claim = formal.ProofClaim("ES16")
+        claim = formal.ProofClaim("ES28")
         data = dict(claim.payload("running"), id=101, user={"login":"henry"},
                     issue_url="https://api.github.com/"+activity.THREAD,
                     updated_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
         parsed = activity.decode(data)
         self.assertEqual((parsed["task"],parsed["seed"]), claim.key())
-        for bad in ["lemma 0", "lemma 17", "seed 16", "case 16"]:
-            self.assertIsNone(activity.decode(dict(data, body=data["body"].replace("lemma 16",bad))))
+        for bad in ["lemma 0", "lemma 29", "seed 28", "case 28"]:
+            self.assertIsNone(activity.decode(dict(data, body=data["body"].replace("lemma 28",bad))))
 
 
 if __name__ == "__main__":

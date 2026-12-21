@@ -9,6 +9,14 @@ REQUIRED = (
     "sampling", "support", "denominator_min", "normalized", "reversal",
     "envelope", "factor_bounds", "identical", "extra",
     "no_sample_decoder", "no_continuous_decoder",
+    "inverse_ae", "spectrum_mem", "spectrum_zero", "synth_input",
+    "time_ae", "transform_ae", "away", "membership",
+    "finite_energy", "peak_bounds", "shared_peak", "cell_index",
+    "projected_mean", "at_sample", "no_clipping", "bin_error",
+    "eq_six", "measured_equal", "exact_min", "factor_eq",
+    "within_budget", "parameters", "valid_input", "data_collision",
+    "finite_sample_failure", "finite_continuous_failure", "peak_essential", "observed_indices",
+    "infinite_data_separates",
 )
 
 

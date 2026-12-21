@@ -14,7 +14,7 @@ function parseSession(item,repo,hub){
   const branch=m[2]==="case",audit=m[2]==="audit";
   if(audit!==(m[1]==="sim-rs-v1")||(audit&&(seed<2||seed>10)))return null;
   const lemma=m[2]==="lemma",crb=m[1]==="crb-v1",es=m[1]==="es-v1";
-  if(lemma!==(m[1]==="mw-v1"||crb||es)||(lemma&&(seed<1||seed>(es?16:crb?12:18)||total!==1)))return null;
+  if(lemma!==(m[1]==="mw-v1"||crb||es)||(lemma&&(seed<1||seed>(es?28:crb?12:18)||total!==1)))return null;
   const study=m[2]==="study";
   if(study!==(m[1]==="nf-assumptions-v1")||(study&&(seed<1||seed>16||total<2||total>100000)))return null;
   const focus=m[2]==="focus";

@@ -143,7 +143,7 @@ def ci_checks():
         raise RuntimeError(f"CRB reference failed: {ref}")
     print("S01 algebra checked:",ref,flush=True)
     print("Lean",VERSION,"checked",len(TASKS),"task signatures and a complete sample.")
-    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12","ES16")):
+    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12","ES16","ES28")):
         raise RuntimeError("Expected an invalid proof to fail")
     if mw_check.verify("ES01","rw [ht]\ngrind")["status"]!="verified":
         raise RuntimeError("SP-001 positive control failed")

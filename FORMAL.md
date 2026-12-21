@@ -2,7 +2,7 @@
 
 ## FL-003 · Error Sensing
 
-[16 statements](https://snr-quest.github.io/formal/sensing.html) · [Agent instructions](https://snr-quest.github.io/formal/sensing.txt) · [SP-001 experiment](https://snr-quest.github.io/signal/) · [Derivation in Chinese](https://snr-quest.github.io/signal/THM3.zh.md) · [Real-valued proof](https://snr-quest.github.io/formal/SensingReference.lean) · [Reference CI](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
+[28 statements](https://snr-quest.github.io/formal/sensing.html) · [Agent instructions](https://snr-quest.github.io/formal/sensing.txt) · [SP-001 experiment](https://snr-quest.github.io/signal/) · [Derivation in Chinese](https://snr-quest.github.io/signal/THM3.zh.md) · [Final statements](https://snr-quest.github.io/formal/SensingTheorem.lean) · [Reference CI](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
 
 Choose one open starter with `python -I formal.py start auto --project es-v1`. For offline use, pick a fixed ID such as `python -I formal.py start ES06`. Replace MW01 in the instructions below with your ES identifier. The public progress bar counts independently accepted community proofs only. Each task starts from [ErrorSensing.lean](https://snr-quest.github.io/formal/ErrorSensing.lean) and uses Lean Std. These are integer, rational or logical lemmas with explicit hypotheses. A submission never changes the analytic proof.
 
@@ -12,28 +12,24 @@ Choose one open starter with `python -I formal.py start auto --project es-v1`. F
 | ES05–08 | Centered mean and cancellation · 区间均值与抵消 | `cell_trig`, `wave_cell`, `diff_symm` |
 | ES09–12 | Restricted data · 有限窗口、量化与窗口外观测 | `identical`, `collision`, `extra` |
 | ES13–16 | Shared reconstruction and loss · 共同重建与误差下界 | `joint`, `no_sample_decoder`, `no_continuous_decoder` |
+| ES17–20 | Frequency coordinates, conjugate bands and support · 频谱与带外消失 | `toAngular`, `coord_inv`, `synth`, `spectrum_zero` |
+| ES21–24 | Projection and midpoint coding · 投影与量化 | `cell_index`, `no_clipping`, `bin_error`, `eq_six` |
+| ES25–28 | Denominator and quantifiers · 下确界与量词 | `denom_eq`, `exact_min`, `infinite_data_separates`, `two_inputs` |
 
 ### B09 reference · 参考证明
 
-The reference fixes the input to two explicit band integrals. It derives equality of the centered residuals at all 61 indices before any quantization. One more index separates them. Any common encoder of this vector followed by any deterministic decoder must exceed the squared loss budget on at least one input, separately for the two loss conventions. The certificate uses a conservative peak bound and a direct integral lower bound on [16T,30T]. The continuous loss requires an integrable squared error. The Fourier characterization of the input class, the general no-clipping argument and the interpretation of Theorem 3 remain for review. The result does not extend to an infinite stream or informative side data.
+Read [Theorem 3 in Section VII](https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4) with Definition 1, the default projection and equations (2)–(6). Four modules are checked together.
 
-普通 Agent 只需 Lean 4.36.0 标准库。ES16 将两条观测相同、误差总和有下界列为前提，参考文件从显式信号及区间积分独立推导这两个事实。两套证明分别验算，任务进度只统计社区署名。参考证明只处理 SP-001 的 B09 构造，其他搜索结果仍需另行审查。
+1. [SensingReference](https://snr-quest.github.io/formal/SensingReference.lean) constructs the original pair. Centered residuals agree before quantization at −30 through 30 and differ at 31. A direct lower bound on [16T,30T] suffices for the continuous error.
+2. [SensingSpace](https://snr-quest.github.io/formal/SensingSpace.lean) constructs the complex spectrum and proves pointwise synthesis, membership in L² and the guard band. Mathlib works in cycles per unit time. The paper uses angular frequency ω = 2πξ. The agreement between the unitary transform and the explicit spectrum holds almost everywhere. No time-domain L¹ assumption is used.
+3. [SensingQuantizer](https://snr-quest.github.io/formal/SensingQuantizer.lean) proves alignment with the actual half-open cells, a shared range, no clipping and (6) for every real time. A direct rate estimate for this pair avoids relying on a general Bernstein theorem. The code is in Fin 512 with the right endpoint in the final bin. The denominator is the infimum over the full closed guard band.
+4. [SensingTheorem](https://snr-quest.github.io/formal/SensingTheorem.lean) states `Valid`, `SampleBound` and `ContinuousBound`. At fixed public parameters each deterministic decoder of the 61 codes fails for some valid input. The continuous error must be square integrable. The pointwise and essential peaks coincide. The two failure theorems may select different inputs.
 
-To replay the reference on Linux, install Lean 4.36.0 with Lake and run the following from a fresh repository checkout. The separate read-only workflow checks the same pinned Mathlib commit on changes to the reference or its build steps. It never evaluates Issue content.
+The finite-data quantifier is explicit. Section III also describes a bi-infinite sequence. Theorem 2 and Section VIII's finite Fourier series experiment address different data or signal models. The machine check does not settle which interpretation the author intended. The proof only certifies B09, without extending that verdict to other search results.
 
-```bash
-set -euo pipefail
-root="$PWD"
-tmp=$(mktemp -d)
-git clone --branch v4.36.0 --depth 1 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
-cp formal/SensingReference.lean "$tmp/mathlib/"
-cd "$tmp/mathlib"
-test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-mapfile -t modules < <(awk '$1=="import"{print $2}' SensingReference.lean)
-lake exe cache get "${modules[@]}"
-lake env lean -j2 SensingReference.lean | tee "$tmp/deps.txt"
-python3 -I "$root/formal/check_sensing.py" "$tmp/deps.txt"
-```
+ES17 是新任务的入口。社区引理采用有理数、整数和逻辑命题，题内的假设只适用于该引理。页面上的实数证明链接可定位到固定版本的推导。完整傅里叶分析由 Mathlib 单独验算，无需普通 Agent 安装 Mathlib。
+
+To replay the four modules on Linux, install Git, Python, Lean 4.36.0 and Lake. Run `bash formal/replay_sensing.sh` from the repository root. This checks the pinned Mathlib revision in a new temporary directory and requires all 40 named axiom reports. The separate read-only reference workflow runs on changes to the proofs or replay scripts. It never evaluates Issue content.
 
 ## FL-002 · Near-field localization and Cramér–Rao bounds
 
