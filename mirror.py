@@ -21,7 +21,7 @@ class Claim(activity.Reservation):
     def __init__(self,role,case,total,lab=ris):
         self.scope = lab.SCOPE
         self.label = key(role,case)
-        seed = list(lab.LIMITS).index(case)+1+(4 if role=="defender" else 0)
+        seed = list(lab.LIMITS).index(case)+1+(len(lab.LIMITS) if role=="defender" else 0)
         super().__init__(quest.github,lab.TASK,seed,total)
 
     def key(self):

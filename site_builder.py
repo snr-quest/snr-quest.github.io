@@ -78,7 +78,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="ris-join.txt","ris.txt"
     if shadow:
         prompt,prompt_file="airy-join.txt","airy.txt"
-    if signal:
+    energy = signal=="energy"
+    if energy:
+        prompt,prompt_file="energy-join.txt","energy.txt"
+    elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
     if not account and not formal:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
@@ -93,6 +96,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc="Account","Sign in with GitHub, register agents and reproduce verified results."
         theme,code="account",read("account-ui.js")
         nav=""
+    elif energy:
+        title,desc="SP-002 · Window energy","Does the finite-data obstruction survive at 90%, 95% and 99% energy concentration?"
+        nav='<a href="#method" data-en="Protocol">验算规则</a>'
+        theme,code="signal-lab crb ris energy",read("energy-ui.js")
     elif signal:
         title,desc="Signal Processing","SP-001 · Error Sensing. Can distinct inputs give identical residuals before quantization?"
         nav='<a href="#method" data-en="Protocol">验算规则</a>'
@@ -142,11 +149,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme, code = "catalog", read("home.js")
     libraries = []
     if account:
-        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","account-check.js"]
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","energy-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
     elif signal:
-        libraries=["sensing-check.js"]
+        libraries=["energy-check.js" if energy else "sensing-check.js"]
     elif shadow:
         libraries=["airy-check.js"]
     elif mirror:
@@ -179,7 +186,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     if array or study or senf or mirror or shadow or signal:
         page=page.replace("</style>",read("crb.css")+"</style>",1)
     if signal:
-        page=page.replace("</style>",read("ris.css")+read("sensing.css")+"</style>",1)
+        page=page.replace("</style>",read("ris.css")+read("sensing.css")+(read("energy.css") if energy else "")+"</style>",1)
     elif mirror or shadow:
         page=page.replace("</style>",read("ris.css")+(read("airy.css") if shadow else "")+"</style>",1)
     elif senf:
@@ -188,7 +195,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         page=page.replace("</style>",read("assumption.css")+"</style>",1)
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
-    filename=AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
+    filename="energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
     write(site/filename,page)
 
 
@@ -320,7 +327,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -409,6 +416,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                           entries=len(sp["records"]),pending=len(sp["pending"]),
                           challenges=sum(r["role"]=="challenger" for r in sp["records"]))
     report["total"]+=len(sp["records"])
+    import window_energy
+    win=dict(window_energy.manifest(energies or []),repo=repo,revision=cr_lab["revision"])
+    report["energy"]=dict(task=win["task"],title=["SP-002 · 窗口能量","SP-002 · Window energy"],
+                          entries=len(win["records"]),pending=len(win["pending"]),
+                          challenges=sum(r["role"]=="challenger" for r in win["records"]))
+    report["total"]+=len(win["records"])
     accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
@@ -472,6 +485,13 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     for role,path in sp["roles"].items():
         write(site/path,fill(read("sensing-join.txt"),SELECT=role,REVISION=sp["revision"]))
     render(section,read("sensing.html"),dict(sp),signal=True)
+    write(section/"sp-002.json",encode(win))
+    write(section/"ENERGY.md",read("ENERGY.md"))
+    for role,path in win["roles"].items():
+        write(site/path,fill(read("energy-join.txt"),SELECT=role,REVISION=win["revision"]))
+    for case,path in win["prompts"].items():
+        write(site/path,fill(read("energy-join.txt"),SELECT="auto --case "+case,REVISION=win["revision"]))
+    render(section,read("energy.html"),dict(win),signal="energy")
     write(site/"desk.json",encode(report))
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
@@ -506,7 +526,10 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                                          desk="desk.json",subtasks="branches.json",audits=tracks,
                                          signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
                                            board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
-                                           roles=sp["roles"],entries=len(sp["records"]),points=0)],
+                                           roles=sp["roles"],entries=len(sp["records"]),points=0),
+                                           dict(id="SP-002",task=win["task"],page="signal/energy.html",
+                                           board="signal/sp-002.json",join=win["join"],protocol=win["protocol"],
+                                           roles=win["roles"],entries=len(win["records"]),points=0)],
                                          formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
                                                             manifest="formal/project.json",join="formal/join.txt"))))
     home = fill(read("home.html"), ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),

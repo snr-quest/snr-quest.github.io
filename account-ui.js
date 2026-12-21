@@ -267,7 +267,7 @@ $("prepareResult").onclick=async()=>{
   try{
     const checked=await checkCandidate(raw,load,true);
     if(stamp!==epoch||raw!==$("resultData").value||agent!==Number($("attribution").value))return;
-    if(["ris-300-v1","airy-128-v1","error-sensing-v2"].includes(checked.task)){
+    if(["ris-300-v1","airy-128-v1","error-sensing-v2","window-energy-v1"].includes(checked.task)){
       const obj=JSON.parse(checked.body);
       if(obj.role==="defender"&&book.results.some(r=>r.issue===obj.issue&&owned(r)))throw Error("self");
     }

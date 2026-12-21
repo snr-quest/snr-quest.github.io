@@ -1,0 +1,76 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const {webcrypto}=require("node:crypto");
+const {parseSession}=require("./sessions.js");
+const read=f=>fs.readFileSync("_site/"+f,"utf8"),load=f=>JSON.parse(read(f));
+const catalog=load("problems.json"),task=catalog.signal_processing.find(a=>a.id==="SP-002");
+const book=load(task.board),desk=load("desk.json").energy;
+const account=load("accounts.json"),receipts=load("receipts.json");
+const ctx=vm.createContext({crypto:webcrypto,TextEncoder});
+vm.runInContext(["energy-check","account-check"].map(f=>fs.readFileSync(f+".js","utf8")).join("\n"),ctx);
+const js=x=>JSON.parse(JSON.stringify(x));
+(async()=>{
+
+  assert.equal(book.task,"window-energy-v1");
+  assert.equal(task.task,book.task);
+  assert.equal(book.points,0);
+  assert.equal(book.records.length,desk.entries);
+  assert.equal(book.pending.length,desk.pending);
+  assert.equal(book.envelope_ppm.length,231);
+  assert.ok(read(task.protocol).includes("Theorem 3"));
+  for(const f of ["index.html","signal/index.html","desk/index.html"])
+    assert.ok(read(f).includes("energy.html"));
+  for(const [role,f] of Object.entries({auto:book.join,...book.roles}))
+    assert.ok(read(f).includes("--role "+role)&&read(f).includes(book.revision));
+  assert.equal(book.cases.length,6);
+  const ids=["E90Q","E95Q","E99Q","E90R","E95R","E99R"];
+  for(const {candidate:x,stress,...control} of book.cases){
+    assert.deepEqual(js(ctx.energyCheck(x,book)),control);
+    assert.deepEqual(js(ctx.energyReplay(x)),stress);
+    assert.equal(control.value,book.floors[x.case]);
+    if(x.case.endsWith("R")){
+      const witness=book.witnesses[x.shape.join()];
+      assert.ok(witness.max_difference<1e-10&&witness.min_share>=control.energy/1e6);
+    }
+    assert.ok(read(book.prompts[x.case]).includes("--role auto --case "+x.case));
+    await assert.rejects(ctx.checkCandidate(JSON.stringify(x),load,true),/threshold/);
+  }
+  for(let n=1;n<=12;n++){
+    const item={id:4,user:{login:"test"},updated_at:"2026-02-01T00:00:00Z",
+      issue_url:"https://api.github.com/repos/"+book.repo+"/issues/3",
+      body:"SNRQ1 | "+task.task+" | energy "+n+" | 0/3 | running"};
+    assert.equal(parseSession(item,book.repo,3).seed,(n<=6?"C":"D")+ids[(n-1)%6].slice(1));
+  }
+  const x=book.demo.candidate,{digest}=await ctx.checkCandidate(JSON.stringify(x),load);
+  const local={...book,records:[{...book.demo,issue:71,digest,case:x.case,role:x.role}],pending:[71]};
+  const mock=path=>path===task.board?local:load(path);
+  const y={task:x.task,role:"defender",case:x.case,issue:71,digest,checks:book.demo.stress.checks};
+  assert.equal((await ctx.checkCandidate(JSON.stringify(y),mock,true)).value,996244);
+  assert.ok((await ctx.checkCandidate(JSON.stringify({...x,shape:[27325,364,0]}),mock,true)).value>330887);
+  for(const bad of [{...x,shape:[21100,240,0]},{...x,shape:[]},{...x,case:"toString"},{...x,case:"E99R"},
+                    {...y,digest:"0".repeat(20)},{...y,checks:[1,2,3]},{...y,issue:95},{...y,id:1}]){
+    await assert.rejects(ctx.checkCandidate(JSON.stringify(bad),mock,true));
+  }
+  local.pending=[];
+  await assert.rejects(ctx.checkCandidate(JSON.stringify(y),mock,true),/duplicate/);
+  const replay={...book,records:[],pending:[]};
+  for(const r of book.records){
+    const result=js(ctx.energyCheck(r.candidate,replay,true));
+    for(const [k,v] of Object.entries(result))assert.deepEqual(r[k],v);
+    assert.equal(receipts[r.issue].status,"verified");
+    assert.equal(receipts[r.issue].digest,r.digest);
+    assert.ok(account.results.some(a=>a.issue===r.issue&&a.owner_id===r.owner_id));
+    const proof=await ctx.checkCandidate(JSON.stringify(r.candidate),load);
+    assert.equal(proof.digest,r.digest);
+    assert.equal(proof.value,r.value);
+    if(r.role==="challenger")replay.pending.push(r.issue);
+    else{
+      const p=replay.records.find(a=>a.issue===r.candidate.issue);
+      assert.notEqual(p.owner_id,r.owner_id);
+      replay.pending.splice(replay.pending.indexOf(p.issue),1);
+    }
+    replay.records.push(r);
+  }
+  assert.deepEqual(replay.pending,book.pending);
+  console.log("SP-002 window concentration, probability and raw pairs, records, independent replies and navigation passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});

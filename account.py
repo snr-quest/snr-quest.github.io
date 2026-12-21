@@ -17,9 +17,9 @@ def reproduce(result,records=()):
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)
-    elif task in ("ris-300-v1","airy-128-v1","error-sensing-v2"):
-        import airy,ris,sensing
-        lab=sensing if task==sensing.TASK else airy if task==airy.TASK else ris
+    elif task in ("ris-300-v1","airy-128-v1","error-sensing-v2","window-energy-v1"):
+        import airy,ris,sensing,window_energy
+        lab=window_energy if task==window_energy.TASK else sensing if task==sensing.TASK else airy if task==airy.TASK else ris
         value=lab.evaluate(obj,records)["value"]
         data=lab.payload(obj)
     elif task=="senf-lobes-v1":
@@ -66,9 +66,9 @@ def run(args):
         if book["repo"]!=quest.REPO or not result:
             raise ValueError("No verified Issue with that number on the current board")
         data=reproduce(result,book["results"])
-        if result["task"] in ("ris-300-v1","airy-128-v1","error-sensing-v2"):
-            import airy,ris,sensing
-            lab=sensing if result["task"]==sensing.TASK else airy if result["task"]==airy.TASK else ris
+        if result["task"] in ("ris-300-v1","airy-128-v1","error-sensing-v2","window-energy-v1"):
+            import airy,ris,sensing,window_energy
+            lab=window_energy if result["task"]==window_energy.TASK else sensing if result["task"]==sensing.TASK else airy if result["task"]==airy.TASK else ris
             live=lab.ledger(index.submissions)[1].get(str(args.issue),{})
             if live.get("status")!="verified" or live.get("digest")!=data["digest"]:
                 raise ValueError("Challenge or reply changed. Wait for a fresh build.")

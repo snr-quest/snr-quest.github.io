@@ -4,7 +4,7 @@ let nextRead=0, limit=5, snapshotOnly=true, boardDelayed=false;
 const num=n=>n.toLocaleString("en-US");
 const measure=(p,n)=>p.task==="pilot64-v1"?n.toFixed(10):num(n);
 const labRows=()=>[report.formal,report.crb_lab,report.es_lab].filter(Boolean);
-const allRows=()=>[...report.problems,report.audit,report.array_audit,report.assumptions,report.senf,report.ris,report.airy,report.signal,...labRows()].filter(Boolean);
+const allRows=()=>[...report.problems,report.audit,report.array_audit,report.assumptions,report.senf,report.ris,report.airy,report.signal,report.energy,...labRows()].filter(Boolean);
 const taskById=id=>allRows().find(p=>p.task===id);
 const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const here=()=>Math.floor(Date.now()/1000);
@@ -99,15 +99,15 @@ function showTasks(){
       labeled(t("增大低估量","Increase gap"),t("目标","Target")),open);
     $("auditRow").append(line);
   }
-  if(report.signal){
-    const r=report.signal,line=node("div","taskline taskrow teal");
-    const page=node("a","taskname");page.href="../signal/index.html?lang="+t("zh","en");
+  for(const r of [report.signal,report.energy].filter(Boolean)){
+    const energy=r===report.energy,line=node("div","taskline taskrow teal");
+    const page=node("a","taskname");page.href="../signal/"+(energy?"energy.html":"index.html")+"?lang="+t("zh","en");
     page.append(node("strong","",t(...r.title)),node("small","",t("信号处理 · 不计分","Signal Processing · Unscored")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+r.task;
-    const open=node("a","btn",t("审查定理","Audit theorem"));open.href=page.href;
+    const open=node("a","btn",energy?t("检验能量","Test energy"):t("审查定理","Audit theorem"));open.href=page.href;
     line.append(page,live,labeled(num(r.challenges),t("挑战","Challenges")),
       labeled(num(r.challenges-r.pending),t("答辩","Replies")),labeled(num(r.pending),t("待答辩","Pending"),"best"),
-      labeled("3 / 13 / 61",t("采样点","Samples")),open);
+      labeled(energy?"61":"3 / 13 / 61",t("采样点","Samples")),open);
     $("auditRow").append(line);
   }
   for(const r of [report.airy,report.ris].filter(Boolean)){
@@ -203,7 +203,7 @@ function showActivity(){
     const task=taskById(r.task);
     if(!task)continue;
     const isProof=labRows().includes(task);
-    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"||r.task==="nf-assumptions-v1"||r.task==="senf-lobes-v1"||r.task==="ris-300-v1"||r.task==="airy-128-v1"||r.task==="error-sensing-v2"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"||r.task==="nf-assumptions-v1"||r.task==="senf-lobes-v1"||r.task==="ris-300-v1"||r.task==="airy-128-v1"||r.task==="error-sensing-v2"||r.task==="window-energy-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
     const amount=node("div","between runmetric");
     amount.append(node("span","",(isProof?t("证明 ","Proof "):t("迭代 ","Trials "))+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
     const meter=node("progress");meter.max=r.total;meter.value=r.done;
