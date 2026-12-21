@@ -80,18 +80,9 @@ function spFloor(x,book){
 }
 function spCheck(x,book,eligible=false){
   if(x?.task!=="error-sensing-v2"||typeof x.case!=="string"||!Object.hasOwn(spBits,x.case))throw Error("format");
-  if(x.role==="challenger"){
-    const score=spSignals(x);
-    if(score.value<=0||eligible&&score.value<=spFloor(x,book))throw Error("threshold");
-    spReplay(x);
-    return score;
-  }
-  if(x.role!=="defender"||Object.keys(x).sort().join()!=="case,checks,digest,issue,probes,role,task")throw Error("format");
-  const parent=book.records.find(r=>r.issue===x.issue&&r.digest===x.digest&&r.case===x.case&&r.role==="challenger");
-  if(!parent)throw Error("target");
-  if(eligible&&!book.pending.includes(x.issue))throw Error("duplicate");
-  const {first:value}=spSignals(parent.candidate),{checks,probes}=spReplay(parent.candidate);
-  const eq=(a,b)=>Array.isArray(a)&&a.length===b.length&&b.every((v,i)=>v===a[i]);
-  if(!eq(x.checks,checks)||!eq(x.probes,probes))throw Error("certificate");
-  return {value,checks,probes,state:"finite_only"};
+  if(x?.role!=="challenger")throw Error("format");
+  const score=spSignals(x);
+  if(score.value<=0||eligible&&score.value<=spFloor(x,book))throw Error("threshold");
+  spReplay(x);
+  return score;
 }

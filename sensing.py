@@ -5,44 +5,32 @@ import json
 from math import ceil,cos,floor,fsum,pi,sin,sqrt
 from pathlib import Path
 import random
-import re
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import audit_pairs
-from audit_pairs import pending
-from identity import valid_id
+import challenge_ledger
 from sensing_certificate import reference
 
 TASK = "error-sensing-v2"
 PREFIX = "SNR Sensing | "
-SCOPE,UNIT,MAX_TRIALS = "residual","micro-gap or first extra index",5000
+SCOPE,UNIT,MAX_TRIALS = "residual","micro-gap",5000
 LIMITS = {"B04":4,"B06":6,"B08":8,"B09":9}
 RADII = {"B04":1,"B06":6,"B08":30,"B09":30}
-STEPS = 12
 T,H = 2*pi/3,pi/24
 DEMO = dict(task=TASK,role="challenger",case="B09",shape=[31,1,125,1])
 
 
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
-            or x["case"] not in LIMITS or x.get("role") not in ("challenger","defender")):
+            or x["case"] not in LIMITS or x.get("role")!="challenger"):
         raise ValueError("Expected a v2 task, role and case")
     k=RADII[x["case"]]
-    if x["role"]=="challenger":
-        a=x.get("shape")
-        if (set(x)!={"task","role","case","shape"} or type(a) is not list
-                or not 4<=len(a)<=15 or any(type(v) is not int for v in a)
-                or a[0]!=k+len(a)-3 or not 1<=a[1]<=20 or not 25<=a[2]<=250
-                or any(abs(v)>100 for v in a[3:]) or not any(a[3:])):
-            raise ValueError("Use [N,width,anchor,w(K+1),...,w(N)] with K < N <= K+12")
-    elif (set(x)!={"task","role","case","issue","digest","checks","probes"}
-          or not valid_id(x["issue"]) or type(x["digest"]) is not str
-          or not re.fullmatch("[0-9a-f]{20}",x["digest"])
-          or type(x["checks"]) is not list or len(x["checks"])!=4
-          or type(x["probes"]) is not list or not 1<=len(x["probes"])<=12
-          or any(type(v) is not int for v in x["checks"]+x["probes"])):
-        raise ValueError("Expected a frozen Issue, four measurements and signed extra probes")
+    a=x.get("shape")
+    if (set(x)!={"task","role","case","shape"} or type(a) is not list
+            or not 4<=len(a)<=15 or any(type(v) is not int for v in a)
+            or a[0]!=k+len(a)-3 or not 1<=a[1]<=20 or not 25<=a[2]<=250
+            or any(abs(v)>100 for v in a[3:]) or not any(a[3:])):
+        raise ValueError("Use [N,width,anchor,w(K+1),...,w(N)] with K < N <= K+12")
 
 
 def payload(x):
@@ -69,8 +57,6 @@ def sine_grid(n):
 
 def assumptions(x):
     validate(x)
-    if x["role"]!="challenger":
-        raise ValueError("Audit a challenger, not a reply")
     n,d,p,*w=x["shape"]
     k=RADII[x["case"]]
     u=3/(4*n)
@@ -128,38 +114,11 @@ def stress(x):
     return dict(value=score["first"],checks=r["checks"],probes=probes,state="finite_only")
 
 
-def defense(parent):
-    x=parent["candidate"]
-    from sensing_replay import replay
-    result=replay(x)
-    return dict(task=TASK,role="defender",case=x["case"],issue=parent["issue"],
-                digest=parent["digest"],checks=result["checks"],probes=result["probes"])
-
-
-def evaluate(x,records=()):
-    validate(x)
-    if x["role"]=="challenger":
-        return challenge(x)
-    result=stress(parent_of(x,records)["candidate"])
-    if any(x[k]!=result[k] for k in ("checks","probes")):
-        raise ValueError("Independent measurements or extra probes disagree")
-    return result
-
-
 def control(case):
     return dict(DEMO,case=case,shape=[RADII[case]+1,1,125,1])
 
 
 FLOORS={k:challenge(control(k))["value"] for k in LIMITS}
-
-
-def parent_of(x,records):
-    p=next((r for r in records if r["issue"]==x["issue"]),None)
-    if (not p or p["task"]!=TASK or p["candidate"]["role"]!="challenger"
-            or p["candidate"]["case"]!=x["case"] or p["digest"]!=x["digest"]
-            or payload(p["candidate"])["title"].split()[-1]!=x["digest"]):
-        raise ValueError("Missing or stale SP-001 challenge")
-    return p
 
 
 def threshold(k,records):
@@ -206,18 +165,18 @@ def search(case,trials,seed,records=(),session=None):
 
 
 def ledger(items):
-    return audit_pairs.ledger(items,PREFIX,TASK,payload,parent_of,evaluate,improved)
+    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved)
 
 
 def manifest(records):
-    return dict(task=TASK,points=0,metric="micro_gap_or_first_extra_index",limits=LIMITS,
-                radii=RADII,floors=FLOORS,records=records,pending=[r["issue"] for r in pending(records)],
+    return dict(task=TASK,points=0,metric="micro_gap",limits=LIMITS,
+                radii=RADII,floors=FLOORS,records=records,
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
                 certificate=reference(),layers=["Assumption Audit","Proof Audit","Counterexample Search"],
                 source="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4",
                 evidence="Exact finite residual collision, sample and continuous norm bounds",
                 join="signal/join.txt",protocol="signal/SENSING.md",
-                roles={r:"signal/"+r+".txt" for r in ("challenger","defender")})
+                roles={"challenger":"signal/challenger.txt"})
 
 
 if __name__=="__main__":

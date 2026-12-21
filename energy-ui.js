@@ -86,29 +86,7 @@ function render(){
     $("levels").append(b);
   }
   display(current);replayEnergy();
-  const box=$("pairs");box.replaceChildren();
-  if(!DATA.records.length)note("pairs",t("暂无社区提交。六组参考构造均不占榜。","No community results yet. The six controls are unranked."));
-  for(const r of DATA.records.slice().reverse()){
-    const row=node("div"),issue=node("a","","#"+r.issue+" · @"+r.user);
-    issue.href=repoURL+"/issues/"+r.issue;
-    row.append(node("b","",r.case),issue);
-    if(r.role==="challenger"){
-      const load=node("button","",t("载入挑战","Load challenge"));
-      load.onclick=()=>{display(r.candidate);replayEnergy();$("levels").scrollIntoView()};
-      row.append(node("span","",metric(r.case,r.value)),load);
-      if(DATA.pending.includes(r.issue)){
-        const b=node("button","",t("准备答辩","Prepare defense"));
-        b.onclick=()=>{
-          display(r.candidate);replayEnergy();
-          candidate({task:DATA.task,case:r.case,role:"defender",issue:r.issue,digest:r.digest,checks:energyReplay(r.candidate).checks});
-          $("candidate").closest("details").open=true;
-          $("candidate").focus();
-        };
-        row.append(b);
-      }
-    }else row.append(node("span","",t("复核 #","Replay #")+r.candidate.issue+" · η ≈ "+pct(r.value)));
-    box.append(row);
-  }
+  showChallenges(r=>metric(r.case,r.value),r=>{display(r.candidate);replayEnergy()});
 }
 $("phase").onclick=()=>selectCase(current.case.slice(0,3)+"Q");
 $("raw").onclick=()=>selectCase(current.case.slice(0,3)+"R");
@@ -135,12 +113,12 @@ $("candidate").oninput=()=>{$("toAccount").hidden=true;note("feedback","")};
 $("check").onclick=()=>{
   try{
     const raw=$("candidate").value,x=JSON.parse(raw);
-    if(new TextEncoder().encode(raw).length>1024||(raw.match(/:/g)||[]).length!==(x.role==="challenger"?4:6))throw Error("format");
+    if(new TextEncoder().encode(raw).length>1024||(raw.match(/:/g)||[]).length!==4)throw Error("format");
     energyCheck(x,DATA);
-    display(x.role==="challenger"?x:DATA.records.find(r=>r.issue===x.issue).candidate);
+    display(x);
     replayEnergy();candidate(x);
     note("feedback",t("验算通过。提交另需符合纪录、身份与去重要求。","Verified locally. Record, identity and duplicate checks also apply."));
-  }catch{$("toAccount").hidden=true;note("feedback",t("请检查格式、能量、误差界或答辩凭证。","Check format, energy, gap or defense measurements."),true)}
+  }catch{$("toAccount").hidden=true;note("feedback",t("请检查格式、能量或误差界。","Check format, energy, or gap."),true)}
 };
 $("toAccount").onclick=()=>{try{sessionStorage.setItem("snrq-candidate",$("candidate").value)}catch{}};
 render();

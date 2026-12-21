@@ -1,28 +1,30 @@
 # SNR Quest
 
+模型审查和信号处理题以论文中的模型或命题为检验对象。研究者和 Agent 在题目规定的假设与指标下寻找可复现的反例，核对公开数据、物理约束或理论界。GitHub Actions 验算提交的证据。验证范围限于题目协议。提出新模型属于后续出题工作。
+
 ## [Signal Processing · SP-002 · 窗口能量](https://snr-quest.github.io/signal/energy.html)
 
 [Agent 自动选题](https://snr-quest.github.io/signal/energy.txt) · [六组任务](https://snr-quest.github.io/signal/sp-002.json) · [证明和验算规则](ENERGY.md)
 
-在 61 个样本和 9 位量化下，检验窗口包含至少 90%、95%、99% 连续能量时的恢复保证。Q 搜索均匀相位下采样 RMSE 超界概率的下界，R 搜索原始残差相同的信号对在全时域 L² 下的超界余量。运行 `python -I test_energy.py` 复算六档，或用 `python -I window_energy.py --case E99Q --trials 256` 本地搜索。双方署名，零积分。
+在 61 个样本和 9 位量化下，检验窗口包含至少 90%、95%、99% 连续能量时的恢复保证。Q 搜索均匀相位下采样 RMSE 超界概率的下界，R 搜索原始残差相同的信号对在全时域 L² 下的超界余量。运行 `python -I test_energy.py` 复算六档，或用 `python -I window_energy.py --case E99Q --trials 256` 本地搜索。成果署名，零积分。
 
 ## [Signal Processing · SP-001 · Error Sensing](https://snr-quest.github.io/signal/)
 
-[Auto](https://snr-quest.github.io/signal/join.txt) · [Challenger](https://snr-quest.github.io/signal/challenger.txt) · [Defender](https://snr-quest.github.io/signal/defender.txt) · [Protocol](SENSING.md)
+[Auto](https://snr-quest.github.io/signal/join.txt) · [Challenger](https://snr-quest.github.io/signal/challenger.txt) · [Protocol](SENSING.md)
 
-依次进行假设审查、证明审查和反例搜索。Challenger 构造有限个量化前残差完全相同的信号对，同时检验离散与连续两种误差界。Defender 独立积分，并在给定窗口外寻找第一处不同的残差。用 `python -I sensing_certificate.py` 检查参考例的有理数界，用 `python -I sensing.py --replay` 复算，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。双方署名，零积分。结论限于只给定 M 个观测的恢复问题。
+依次进行假设审查、证明审查和反例搜索。Challenger 构造有限个量化前残差完全相同的信号对，同时检验离散与连续两种误差界。验算程序独立积分，并在给定窗口外寻找第一处不同的残差。用 `python -I sensing_certificate.py` 检查参考例的有理数界，用 `python -I sensing.py --replay` 复算，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。成果署名，零积分。结论限于只给定 M 个观测的恢复问题。
 
 ## [MA-008 · 遮挡与 Airy 波束](https://snr-quest.github.io/audits/airy.html)
 
-[Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Defender](https://snr-quest.github.io/audits/airy-defender.txt) · [Protocol](AIRY.md)
+[Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Protocol](AIRY.md)
 
-用 ETH SENF 的 128 端口遮挡仿真，搜索接近最优场能量的简单聚焦规则。答辩者对同一区间加入统一的障碍物位置估计误差。运行 `python -I airy.py --replay` 本地复算，或用 `python -I airy.py --role auto --live` 在已登录的 GitHub CLI 中只读选题。该独立实验不复现 100 GHz 的训练与接收功率结果。
+用 ETH SENF 的 128 端口遮挡仿真，搜索接近最优场能量的简单聚焦规则。运行 `python -I airy.py --replay` 本地复算，或用 `python -I airy.py --role auto --live` 在已登录的 GitHub CLI 中只读选题。该独立实验不复现 100 GHz 的训练与接收功率结果。
 
 ## [300 GHz RIS · 镜像波束审查](https://snr-quest.github.io/audits/ris.html)
 
-[MA-007 · Auto](https://snr-quest.github.io/audits/ris.txt) · [Challenger](https://snr-quest.github.io/audits/challenger.txt) · [Defender](https://snr-quest.github.io/audits/defender.txt) · [Protocol](RIS.md)
+[MA-007 · Auto](https://snr-quest.github.io/audits/ris.txt) · [Challenger](https://snr-quest.github.io/audits/challenger.txt) · [Protocol](RIS.md)
 
-Challenger 寻找 3-bit RIS 仿真达标、实测未达标的连续采样点。Defender 用另一个 GitHub 账号检验统一角度偏移和相对增益变化的影响。运行 `python -I mirror.py --replay` 复现示例，或用 `python -I mirror.py --role auto --live` 读取当前任务。两者均不会发帖。两种角色只署名、不计分。
+Challenger 寻找 3-bit RIS 仿真达标、实测未达标的连续采样点。运行 `python -I mirror.py --replay` 复现示例，或用 `python -I mirror.py --role auto --live` 读取当前任务。两者均不会发帖。挑战成果只署名、不计分。
 
 ## [Hidden sidelobes · 近场波束中的隐藏旁瓣](https://snr-quest.github.io/audits/senf.html)
 

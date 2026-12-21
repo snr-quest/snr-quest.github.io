@@ -3,14 +3,11 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
-import re
 
-import audit_pairs
-from audit_pairs import pending
-from identity import valid_id
+import challenge_ledger
 
 TASK = "ris-300-v1"
-SCOPE,UNIT,STEPS,MAX_TRIALS = "mirror","mdB",21,961
+SCOPE,UNIT,MAX_TRIALS = "mirror","mdB",961
 PREFIX = "SNR RIS | "
 LIMITS = {"T08":8000,"T10":10000,"T12":12000,"T15":15000}
 SLICE = Path(__file__).with_name("ris-slice.json")
@@ -25,20 +22,13 @@ DEMO = dict(task=TASK,role="challenger",case="T10",start=298,end=306,left=-350,r
 
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
-            or x["case"] not in LIMITS or x.get("role") not in ("challenger","defender")):
+            or x["case"] not in LIMITS or x.get("role")!="challenger"):
         raise ValueError("Expected an MA-007 case and role")
-    if x["role"]=="challenger":
-        if (set(x)!={"task","role","case","start","end","left","right"}
-                or any(type(x[k]) is not int for k in ("start","end","left","right"))
-                or x["start"] not in GRID or x["end"] not in GRID or x["end"]-x["start"]<4
-                or not -360<=x["left"]<=-330 or not -270<=x["right"]<=-240):
-            raise ValueError("Use 3+ adjacent samples and allowed mirror windows")
-    elif (set(x)!={"task","role","case","issue","digest","shift","corrected"}
-          or not valid_id(x["issue"]) or type(x["digest"]) is not str
-          or not re.fullmatch("[0-9a-f]{20}",x["digest"]) or type(x["shift"]) is not int
-          or not -10<=x["shift"]<=10 or type(x["corrected"]) is not list
-          or not 3<=len(x["corrected"])<=25 or any(type(v) is not int for v in x["corrected"])):
-        raise ValueError("Expected Issue, digest, common shift and measured mdB vector")
+    if (set(x)!={"task","role","case","start","end","left","right"}
+            or any(type(x[k]) is not int for k in ("start","end","left","right"))
+            or x["start"] not in GRID or x["end"] not in GRID or x["end"]-x["start"]<4
+            or not -360<=x["left"]<=-330 or not -270<=x["right"]<=-240):
+        raise ValueError("Use 3+ adjacent samples and allowed mirror windows")
 
 
 def payload(x):
@@ -67,8 +57,6 @@ def band(x):
 
 def challenge(x):
     validate(x)
-    if x["role"]!="challenger":
-        raise ValueError("Expected a challenge")
     t = LIMITS[x["case"]]
     s,m = [contrast(k,x["left"],x["right"])[band(x)] for k in ("sim","meas")]
     value = min(min(s)-t,t-max(m))
@@ -87,32 +75,6 @@ def stress(x):
     (rescued,minimum,_,neg),values = max(trial(k) for k in range(-10,11))
     state = "cleared" if rescued==len(values) else "narrowed" if rescued else "robust"
     return dict(shift=-neg,corrected=values,rescued=rescued,count=len(values),value=minimum,state=state)
-
-
-def defense(parent):
-    x = parent["candidate"]
-    s = stress(x)
-    return dict(task=TASK,role="defender",case=x["case"],issue=parent["issue"],
-                digest=parent["digest"],shift=s["shift"],corrected=s["corrected"])
-
-
-def parent_of(x,records):
-    parent = next((r for r in records if r["issue"]==x["issue"]),None)
-    if (not parent or parent["candidate"].get("role")!="challenger"
-            or parent["candidate"].get("case")!=x["case"] or parent["digest"]!=x["digest"]
-            or payload(parent["candidate"])["title"].split()[-1]!=x["digest"]):
-        raise ValueError("Missing or stale challenge")
-    return parent
-
-
-def evaluate(x,records=()):
-    validate(x)
-    if x["role"]=="challenger":
-        return challenge(x)
-    result = stress(parent_of(x,records)["candidate"])
-    if any(x[key]!=result[key] for key in ("shift","corrected")):
-        raise ValueError("Stress certificate mismatch")
-    return result
 
 
 def improved(x,result,records):
@@ -152,15 +114,15 @@ def available(case,records):
 
 
 def ledger(items):
-    return audit_pairs.ledger(items,PREFIX,TASK,payload,parent_of,evaluate,improved)
+    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved)
 
 
 def manifest(records):
-    return dict(task=TASK,points=0,metric="margin_or_corrected_min_mdB",limits=LIMITS,
+    return dict(task=TASK,points=0,metric="margin_mdB",limits=LIMITS,
                 available=[k for k in LIMITS if available(k,records)],
-                records=records,pending=[r["issue"] for r in pending(records)],
+                records=records,
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
                 source=DATA["source"],credit=DATA["credit"],license=DATA["license"],
                 sha256=SHA,data="audits/ris-slice.json",evidence="3-bit simulation and measured S21",
                 join="audits/ris.txt",protocol="audits/RIS.md",
-                roles={r:"audits/"+r+".txt" for r in ("challenger","defender")})
+                roles={"challenger":"audits/challenger.txt"})

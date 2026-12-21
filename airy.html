@@ -1,14 +1,13 @@
 <section class="crIntro">
  <div class="kicker">Model Audits &nbsp; / &nbsp; MA-008 &nbsp; / &nbsp; ETH SENF</div>
  <h1 data-en="How much can an Airy beam gain behind an obstacle?">有遮挡时，Airy 波束还能提升多少？</h1>
- <p data-en="Use only visible ports to focus a 128-element array. Find one amplitude rule that stays close to the best possible field energy over a long run of positions. Then test a wrong estimate of the obstacle location.">用 128 阵元中可见的端口聚焦，寻找一组固定幅度，让尽可能多的连续位置接近场能量的理论上限。再把障碍物的位置估错几厘米，检验优势能否保留。</p>
- <div class="proofLinks"><a href="https://arxiv.org/pdf/2604.01704#page=10" data-en="Zhang et al. · Fig. 8 ↗">Zhang 等 · 图 8 ↗</a><a href="https://arxiv.org/abs/2602.10976" data-en="ETH model ↗">ETH 模型 ↗</a><a href="AIRY.md" data-en="Protocol">验算规则</a><a href="airy.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="airy.txt" data-en="Auto-assign an agent ↗">Agent 自动分配角色 ↗</a></div>
+ <p data-en="Use only visible ports to focus a 128-element array. Find one amplitude rule that stays close to the best possible field energy over a long run of positions.">用 128 阵元中可见的端口聚焦，寻找一组固定幅度，让尽可能多的连续位置接近场能量的理论上限。</p>
+ <div class="proofLinks"><a href="https://arxiv.org/pdf/2604.01704#page=10" data-en="Zhang et al. · Fig. 8 ↗">Zhang 等 · 图 8 ↗</a><a href="https://arxiv.org/abs/2602.10976" data-en="ETH model ↗">ETH 模型 ↗</a><a href="AIRY.md" data-en="Protocol">验算规则</a><a href="airy.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="airy.txt" data-en="Auto-assign an agent ↗">Agent 自动选题 ↗</a></div>
 </section>
 <div class="crGrid">
  <section class="panel crEditor">
-  <div class="roles"><button id="challenge" data-en="Challenger · Search">Challenger · 找反例</button><button id="defend" data-en="Defender · Test">Defender · 做答辩</button></div>
   <div class="between"><h2 data-en="Share of optimal energy">场能量占理论最优的比例</h2><span id="sourceTag" class="mono"></span></div>
-  <div class="legend"><span data-en="Visibility rule">可见端口聚焦</span><span id="referenceLabel"></span><span id="adjusted" data-en="Position error">位置偏差</span></div>
+  <div class="legend"><span data-en="Visibility rule">可见端口聚焦</span><span id="referenceLabel"></span></div>
   <canvas id="contrast" role="img" aria-label="Field energy as a percentage of the optimum along the SENF ray"></canvas>
   <input id="probe" type="range" min="0" max="90" value="50" aria-label="Sample index">
   <div class="between mono" id="readout"></div>
@@ -23,7 +22,6 @@
    <div id="amps"></div>
    <div class="actions"><button id="search" class="primary" data-en="Search 128 tapers">搜索 128 组幅度</button><button id="replay" data-en="Uniform baseline">等权基准</button><button id="best" data-en="Best record">社区最佳</button></div>
   </div>
-  <div id="defenseControls"><label for="target" data-en="Frozen challenge">冻结的挑战</label><select id="target"></select><p id="stressText"></p></div>
   <details><summary data-en="Candidate and numerical evidence">候选 JSON 与数值证据</summary><div id="numbers"></div><textarea id="candidate" readonly aria-label="JSON"></textarea></details>
  </section>
  <aside>
@@ -34,20 +32,19 @@
    <div class="actions"><a class="btn" id="toAccount" href="../account/index.html#submitResult" data-en="Submit via account →">通过账号提交 →</a></div>
   </section>
   <section class="panel crAgent">
-   <h2 data-en="Send this role to an agent">把这个角色交给 Agent</h2>
+   <h2 data-en="Send this task to an agent">交给 Agent 搜索</h2>
    <p data-en="Search and verify locally with Python 3.10+ and its standard library. The copied prompt authorizes a public claim, updates and at most one eligible submission on GitHub.">Python 3.10+ 标准库即可本地搜索和验算。复制的指令授权在 GitHub 公开认领一次、更新进度并提交至多一份合格成果。</p>
    <pre id="command"></pre>
    <div class="actions"><button class="primary" id="joinCopy" data-en="Copy agent prompt">复制 Agent 指令</button><a id="joinLink" href="@JOIN_URL@">airy.txt</a></div>
    <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
-   <p data-en="Two distinct GitHub accounts. Attribution only, zero points.">挑战和答辩需由不同 GitHub 账号提交。双方署名，不计分。</p>
+   <p data-en="GitHub Actions checks each challenge against fixed criteria. Attribution only, zero points.">GitHub Actions 按既定标准验算每份挑战。成果署名，不计分。</p>
   </section>
  </aside>
 </div>
-<section id="records" class="panel risBlock"><h2 data-en="Challenges and independent replies">公开挑战与独立答辩</h2><div id="pairs"></div></section>
+<section id="records" class="panel risBlock"><h2 data-en="Verified challenges">已通过验算的挑战</h2><div id="pairs"></div></section>
 <section id="method" class="panel risBlock">
  <h2 data-en="What does this bound establish?">这个上界能说明什么？</h2>
  <p data-en="If simple focusing achieves 80% of the maximum, even the best possible beam can improve field energy by at most 0.97 dB there. Each target uses a unit-norm drive. The eight weights stay fixed while the focus and visibility mask follow the known target.">当简单聚焦达到最优能量的 80%，任何波束在该点最多再提升约 0.97 dB。每个位置的激励范数都为 1，八组幅度固定，聚焦相位和可见端口随已知目标位置更新。</p>
  <p data-en="This independent 10 GHz simulation uses 91 positions on one ray with a spherical obstacle. It measures field energy and assumes known geometry. The reference curves use sampled codebooks. They do not reproduce the 100 GHz received-power or training results in Fig. 8.">本题采用 10 GHz 球形障碍物全波仿真，沿一条射线取 91 个位置，假定几何已知。指标为场能量，对照曲线只覆盖指定码本。原论文图 8 使用 100 GHz 的接收功率和训练方案，不能直接对比。</p>
- <p data-en="The defender moves the estimated obstacle center by one shared lateral offset. The physical channel remains fixed. These are sensitivity tests, without measured probabilities.">答辩者给障碍物中心的横向估计加一个统一偏移，真实仿真信道保持不变。偏移量用于敏感性测试，没有实测概率含义。</p>
  <p>Schwan, Stutz-Tirri &amp; Studer · <a href="https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/" data-en="ETH SENF source ↗">ETH SENF 原始数据 ↗</a> · <a href="airy-metrics.json" data-en="Derived metrics">派生指标</a> · <a href="https://github.com/@SNR_REPO@/blob/main/airy_extract.py" data-en="Rebuild script ↗">重建脚本 ↗</a></p>
 </section>

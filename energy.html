@@ -3,7 +3,7 @@
  <div class="kicker">Signal Processing &nbsp; / &nbsp; SP-002 &nbsp; / &nbsp; 61 × 9 bit</div>
  <h1 data-en="Can recovery fail with 99% of the energy in view?">窗口包含 99% 的能量，仍会恢复失败吗？</h1>
  <p data-en="Yes, under two distinct tests. Choose a minimum share of continuous energy between the first and last samples. The cards show reference bounds for each test.">两种检验都找到了反例。选择首末采样时刻之间必须包含的连续能量比例。下方列出每档参考构造的保守下界。</p>
- <div class="proofLinks"><a href="ENERGY.md" data-en="Derivation &amp; rules">推导与验算规则</a><a href="sp-002.json" data-en="Tasks · JSON">任务 · JSON</a><a href="energy.txt" data-en="Auto-assign an agent ↗">Agent 自动选题 ↗</a><a href="#records" data-en="Community results">社区成果</a><a href="https://github.com/@SNR_REPO@/actions/workflows/pages.yml">GitHub Actions ↗</a></div>
+ <div class="proofLinks"><a href="ENERGY.md" data-en="Derivation &amp; rules">推导与验算规则</a><a href="sp-002.json" data-en="Tasks · JSON">任务 · JSON</a><a href="energy.txt" data-en="Auto-assign an agent ↗">Agent 自动选题 ↗</a><a href="#records" id="queue"></a><a href="https://github.com/@SNR_REPO@/actions/workflows/pages.yml">GitHub Actions ↗</a></div>
 </section>
 <div id="levels" aria-label="Energy threshold"></div>
 <div class="crGrid">
@@ -21,7 +21,7 @@
   <div id="params" class="mono"></div>
   <div class="actions"><button id="search" class="primary" data-en="Search 256 shapes">搜索 256 组参数</button><button id="resetShape" data-en="Reference">参考构造</button><button id="best" data-en="Load record">载入纪录</button></div>
   <p id="notice" role="status"></p>
-  <details><summary data-en="Verify a candidate or defense">验算候选或答辩</summary>
+  <details><summary data-en="Verify a candidate">验算候选</summary>
     <textarea id="candidate" aria-label="Candidate JSON" spellcheck="false" maxlength="1024"></textarea>
     <div class="actions"><button id="check" data-en="Verify JSON">验算 JSON</button><a class="btn" id="toAccount" href="../account/index.html#submitResult" hidden data-en="Submit via account →">通过账号提交 →</a></div>
     <p id="feedback" role="status"></p>
@@ -48,14 +48,14 @@
   </section>
   <section class="panel crAgent">
    <h2 data-en="Give an agent one task">交给 Agent 一道题</h2>
-   <p data-en="Auto selects an open independent defense first, then a search. The public prompt authorizes one GitHub claim, status updates and up to one eligible Issue.">自动模式优先复核他人的结果，再搜索新纪录。公开指令授权在 GitHub 认领一次、更新状态及提交至多一份达标成果。</p>
+   <p data-en="The agent searches for a stronger bound in this case. The public prompt authorizes one GitHub claim, status updates and up to one eligible Issue.">Agent 在当前子题中搜索更强的下界。公开指令授权在 GitHub 认领一次、更新状态及提交至多一份达标成果。</p>
    <pre id="command"></pre><div class="actions"><button class="primary" id="joinCopy" data-en="Copy public prompt">复制公开指令</button><button id="local" data-en="Local only">仅本地验证</button><a id="joinLink" href="@JOIN_URL@">energy.txt</a></div>
    <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent instructions"></textarea>
   </section>
  </aside>
 </div>
-<section class="panel risBlock" id="records"><h2 data-en="Challenges and independent defenses">公开挑战与独立答辩</h2>
- <p data-en="A challenge must improve its case. A second account checks the frozen parameters and digest. Attribution only, no points.">每份挑战必须超过对应纪录。答辩由另一账号核对原始参数和摘要。双方署名，不计分。</p>
+<section class="panel risBlock" id="records"><h2 data-en="Verified challenges">已通过验算的挑战</h2>
+ <p data-en="Each challenge must beat the current record in its case. Attribution only, zero points.">挑战须超过对应子题的纪录。成果署名，不计分。</p>
  <div id="pairs"></div>
 </section>
 <section class="panel risBlock" id="method"><h2 data-en="What does each result establish?">两个结果分别说明什么？</h2>
@@ -63,5 +63,5 @@
  <p data-en="Q uses uniform random phase and a midpoint ADC covering the continuous residual bound. The 61 center readings use only two codes. A phase partition bounds the failure probability for every deterministic decoder of these codes.">Q 采用均匀随机相位，按连续残差上界设置中点量化器量程。61 个采样中心只用到两个码。按相位划分区间，对任何仅使用这些码的确定性解码器给出采样误差超界概率下界。</p>
  <p data-en="R uses 31 odd modes and at most 30 constraints to prove existence of a pair with identical raw readings. Its gap concerns L² over the entire line, including energy outside the window. It does not establish a pre-quantization sample RMSE violation.">R 利用 31 个奇模式与至多 30 条约束证明存在原始观测相同的信号对。误差在整条实轴上计算，包含窗口外能量。此处没有证明量化前碰撞会使采样 RMSE 超界。</p>
  <p data-en="These are sufficient bounds for explicit families. The 99% control has substantial relative bandwidth. Results do not estimate a population rate for all narrowband signals. Actions checks rational bounds and numerical replays. The derivations remain open to review.">结论限于指定信号族。99% 参考例的相对带宽较大，不能据此估计全部窄带信号的失败率。Actions 检查有理数界和数值复算，数学推导仍需同行审查。</p>
- <div class="proofLinks"><a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4">Error Sensing · Theorem 3 ↗</a><a href="https://github.com/@SNR_REPO@/blob/main/window_energy.py">Python ↗</a><a href="energy-challenger.txt">Challenger</a><a href="energy-defender.txt">Defender</a></div>
+ <div class="proofLinks"><a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4">Error Sensing · Theorem 3 ↗</a><a href="https://github.com/@SNR_REPO@/blob/main/window_energy.py">Python ↗</a><a href="energy-challenger.txt">Challenger</a></div>
 </section>

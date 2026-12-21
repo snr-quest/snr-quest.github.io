@@ -20,7 +20,7 @@ def reproduce(result,records=()):
     elif task in ("ris-300-v1","airy-128-v1","error-sensing-v2","window-energy-v1"):
         import airy,ris,sensing,window_energy
         lab=window_energy if task==window_energy.TASK else sensing if task==sensing.TASK else airy if task==airy.TASK else ris
-        value=lab.evaluate(obj,records)["value"]
+        value=lab.challenge(obj)["value"]
         data=lab.payload(obj)
     elif task=="senf-lobes-v1":
         import senf_data, sidelobes
@@ -71,7 +71,7 @@ def run(args):
             lab=window_energy if result["task"]==window_energy.TASK else sensing if result["task"]==sensing.TASK else airy if result["task"]==airy.TASK else ris
             live=lab.ledger(index.submissions)[1].get(str(args.issue),{})
             if live.get("status")!="verified" or live.get("digest")!=data["digest"]:
-                raise ValueError("Challenge or reply changed. Wait for a fresh build.")
+                raise ValueError("Challenge changed. Wait for a fresh build.")
         target=next((x for x in index.submissions if x["number"]==args.issue),None)
         if (not target or actor(target["user"])[0]!=result["owner_id"]
                 or target["title"].split()[-1]!=data["digest"]

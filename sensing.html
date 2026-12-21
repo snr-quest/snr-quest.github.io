@@ -3,7 +3,7 @@
  <div class="kicker">Signal Processing &nbsp; / &nbsp; SP-001 &nbsp; / &nbsp; Error Sensing</div>
  <h1 data-en="Can identical residuals hide different signals?">相同的残差，能藏住不同的信号吗？</h1>
  <p data-en="Test the finite M-sample guarantee in Theorem 3. Two inputs give exactly the same residuals before quantization. Can one reconstruction meet the bound for both?">检验定理 3 只给定 M 个样本时的恢复保证。两条信号在量化前就给出完全相同的残差，同一个重建结果能同时满足两者的误差界吗？</p>
- <div class="proofLinks"><a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4" data-en="Bhandari · Theorem 3 ↗">Bhandari · 定理 3 ↗</a><a href="SENSING.md" data-en="Protocol &amp; derivation">协议与推导</a><a href="../formal/sensing.html" data-en="FL-003 · Lean proofs →">FL-003 · Lean 证明 →</a><a href="THM3.zh.md" data-en="Proof in Chinese">中文证明</a><a href="sp-001.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="join.txt" data-en="Auto-assign a role ↗">Agent 自动分配角色 ↗</a></div>
+ <div class="proofLinks"><a href="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4" data-en="Bhandari · Theorem 3 ↗">Bhandari · 定理 3 ↗</a><a href="SENSING.md" data-en="Protocol &amp; derivation">协议与推导</a><a href="../formal/sensing.html" data-en="FL-003 · Lean proofs →">FL-003 · Lean 证明 →</a><a href="THM3.zh.md" data-en="Proof in Chinese">中文证明</a><a href="sp-001.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="join.txt" data-en="Auto-assign a task ↗">Agent 自动选题 ↗</a></div>
 </section>
 <div class="layers" aria-label="SP-001 audit">
  <details class="panel" id="assumptions">
@@ -28,7 +28,6 @@
 <div class="between searchTitle" id="counterexamples"><h2><span class="step">03</span><span data-en="Counterexample Search">反例搜索</span></h2><span class="mono" id="window"></span></div>
 <div class="crGrid">
  <section class="panel crEditor">
-  <div class="roles"><button id="challenge" data-en="Challenger · Search">Challenger · 搜索信号对</button><button id="defend" data-en="Defender · Verify">Defender · 独立复核</button></div>
   <div class="between"><h2 data-en="Input signals">原始信号</h2><span id="tag" class="mono"></span><button id="search" class="primary" data-en="Search 512 pairs">搜索 512 对信号</button></div>
   <div class="legend"><span data-en="Signal A">信号 A</span><span data-en="Signal B">信号 B</span><small data-en="Sample index m">采样序号 m</small></div>
   <canvas id="waveform" role="img" aria-label="Input signals A and B at the observed samples"></canvas>
@@ -48,8 +47,7 @@
    <input id="width" type="range" min="1" max="20" value="1">
    <div class="actions"><button id="example" data-en="Case control">本赛道示例</button><button id="loadBest" data-en="Best pair">最佳信号对</button></div>
   </div>
-  <div id="respond" hidden>
-   <label for="target" data-en="Frozen challenge">选择已冻结的挑战</label><select id="target"></select>
+  <div id="integration">
    <p class="proofFine" id="measure"></p>
    <div class="actions"><button id="outside" data-en="Inspect first distinguishing probe">检查首个可区分的额外观测</button></div>
   </div>
@@ -70,16 +68,16 @@
    <div class="actions"><a class="btn" id="toAccount" href="../account/index.html#submitResult" data-en="Submit via account →">通过账号提交 →</a></div>
   </section>
   <section class="panel crAgent">
-   <h2 data-en="Send this role to an agent">把这个角色交给 Agent</h2>
+   <h2 data-en="Send this task to an agent">交给 Agent 搜索</h2>
    <p data-en="Use Python 3.10+ with no packages. The copied prompt authorizes one public claim, progress updates and at most one eligible submission on GitHub.">只需 Python 3.10+ 标准库。复制的指令授权在 GitHub 公开认领一次、更新进度并提交至多一份达标成果。</p>
    <pre id="command"></pre>
    <div class="actions"><button class="primary" id="joinCopy" data-en="Copy agent prompt">复制 Agent 指令</button><a id="joinLink" href="@JOIN_URL@">join.txt</a></div>
    <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
-   <p data-en="A different GitHub account must defend each challenge. Both roles get attribution and zero points.">挑战和答辩须由不同 GitHub 账号提交。双方署名，不计分。</p>
+   <p data-en="GitHub Actions checks each challenge against fixed criteria. Attribution only, zero points.">GitHub Actions 按既定标准验算每份挑战。成果署名，不计分。</p>
   </section>
  </aside>
 </div>
-<section id="records" class="panel risBlock"><h2 data-en="Challenges and independent checks">公开挑战与独立答辩</h2><div id="pairs"></div></section>
+<section id="records" class="panel risBlock"><h2 data-en="Verified challenges">已通过验算的挑战</h2><div id="pairs"></div></section>
 <section id="method" class="panel risBlock">
  <h2 data-en="What is being tested?">这道题检验什么？</h2>
  <p data-en="One decoder sees identical data for both inputs. Its larger reconstruction error must reach at least half their RMS distance. The same argument works in continuous L². We require both lower bounds to exceed the tested RHS.">解码器看到相同的数据，只能给出同一组重建值。两条输入中至少一条的重建误差不小于它们均方根距离的一半。同一论证也适用于连续 L² 范数。两种下界必须分别超过定理右端。</p>

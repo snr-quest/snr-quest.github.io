@@ -1,20 +1,17 @@
-"""MA-008. Search visibility tapers or audit a frozen rule under obstacle-location error."""
+"""MA-008. Search visibility tapers against a point energy bound."""
 from hashlib import sha256
 import json
 from math import gcd
 from pathlib import Path
 import random
-import re
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import audit_pairs
-from audit_pairs import pending
-from identity import valid_id
+import challenge_ledger
 
 TASK = "airy-128-v1"
 PREFIX = "SNR Airy | "
-SCOPE,UNIT,STEPS,MAX_TRIALS = "shadow","ppm",5,5000
+SCOPE,UNIT,MAX_TRIALS = "shadow","ppm",5000
 LIMITS = {"H70":700000,"H75":750000,"H80":800000,"H83":830000}
 SHA = "a301b74f3d3e7f6655edfe6a2077454d1170c2d909edb4f88aecbac6eee612c9"
 raw = Path(__file__).with_name("airy-metrics.json").read_bytes()
@@ -29,19 +26,12 @@ DEMO = dict(task=TASK,role="challenger",case="H80",amps=[1]*8)
 
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
-            or x["case"] not in LIMITS or x.get("role") not in ("challenger","defender")):
+            or x["case"] not in LIMITS or x.get("role")!="challenger"):
         raise ValueError("Expected an MA-008 case and role")
-    if x["role"]=="challenger":
-        if (set(x)!={"task","role","case","amps"} or type(x["amps"]) is not list
-                or len(x["amps"])!=8 or any(type(v) is not int or not 1<=v<=16 for v in x["amps"])
-                or gcd(*x["amps"])!=1):
-            raise ValueError("Use eight integer amplitudes in 1..16 with gcd 1")
-    elif (set(x)!={"task","role","case","issue","digest","shift","corrected"}
-          or not valid_id(x["issue"]) or type(x["digest"]) is not str
-          or not re.fullmatch("[0-9a-f]{20}",x["digest"]) or type(x["shift"]) is not int
-          or x["shift"] not in OFFSETS or type(x["corrected"]) is not list
-          or not 5<=len(x["corrected"])<=len(ROWS) or any(type(v) is not int for v in x["corrected"])):
-        raise ValueError("Expected a challenge, shared offset in mm and full efficiency vector in ppm")
+    if (set(x)!={"task","role","case","amps"} or type(x["amps"]) is not list
+            or len(x["amps"])!=8 or any(type(v) is not int or not 1<=v<=16 for v in x["amps"])
+            or gcd(*x["amps"])!=1):
+        raise ValueError("Use eight integer amplitudes in 1..16 with gcd 1")
 
 
 def payload(x):
@@ -83,8 +73,6 @@ def longest(values,limit,base=0):
 
 def challenge(x):
     validate(x)
-    if x["role"]!="challenger":
-        raise ValueError("Expected a challenge")
     result=longest(profile(x["amps"]),LIMITS[x["case"]])
     if result["count"]<5:
         raise ValueError("At least five consecutive samples must qualify")
@@ -101,32 +89,6 @@ def stress(x):
     (count,value,_,shift),values=min(trial(k) for k in OFFSETS)
     state="robust" if count==r["count"] else "narrowed" if count>=5 else "broken"
     return dict(value=value,count=count,shift=shift,corrected=values,state=state)
-
-
-def defense(parent):
-    x=parent["candidate"]
-    s=stress(x)
-    return dict(task=TASK,role="defender",case=x["case"],issue=parent["issue"],
-                digest=parent["digest"],shift=s["shift"],corrected=s["corrected"])
-
-
-def parent_of(x,records):
-    p=next((r for r in records if r["issue"]==x["issue"]),None)
-    if (not p or p["task"]!=TASK or p["candidate"]["role"]!="challenger"
-            or p["candidate"]["case"]!=x["case"] or p["digest"]!=x["digest"]
-            or payload(p["candidate"])["title"].split()[-1]!=x["digest"]):
-        raise ValueError("Missing or stale challenge")
-    return p
-
-
-def evaluate(x,records=()):
-    validate(x)
-    if x["role"]=="challenger":
-        return challenge(x)
-    result=stress(parent_of(x,records)["candidate"])
-    if any(x[k]!=result[k] for k in ("shift","corrected")):
-        raise ValueError("Wrong worst-case shift or efficiency vector")
-    return result
 
 
 CONTROLS={k:longest(profile(DEMO["amps"]),t) for k,t in LIMITS.items()}
@@ -174,17 +136,17 @@ def search(case,trials,seed,records=(),session=None):
 
 
 def ledger(items):
-    return audit_pairs.ledger(items,PREFIX,TASK,payload,parent_of,evaluate,improved)
+    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved)
 
 
 def manifest(records):
     return dict(task=TASK,points=0,metric="min_efficiency_ppm",limits=LIMITS,controls=CONTROLS,
-                records=records,pending=[r["issue"] for r in pending(records)],
+                records=records,
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
                 source=DATA["source"],sha256=SHA,data="audits/airy-metrics.json",
                 evidence="ETH SENF 10 GHz obstacle simulation",min_upper_milli=MIN_UPPER,
                 join="audits/airy.txt",protocol="audits/AIRY.md",
-                roles={r:"audits/airy-"+r+".txt" for r in ("challenger","defender")})
+                roles={"challenger":"audits/airy-challenger.txt"})
 
 
 if __name__=="__main__":

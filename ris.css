@@ -1,16 +1,12 @@
 .ris [hidden]{display:none!important}
 .ris .crIntro p{max-width:875px}
 .ris .crEditor,.ris aside{min-width:0}
-.ris .roles{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#edf3ed;padding:5px;border-radius:10px;margin-bottom:20px}
-.ris .roles button{border:0;background:none;color:var(--slate);padding:9px 4px}
-.ris .roles button[aria-pressed=true]{background:#12453f;color:#fff}
 .ris .legend{margin-top:9px}
-.ris #adjusted:before{background:#6756b2}
 #contrast{width:100%;height:245px;display:block;margin:10px 0 0}
-#axes,.ris label,.ris .proofFine,#stressText{font-size:13px;color:var(--slate)}
+#axes,.ris label,.ris .proofFine{font-size:13px;color:var(--slate)}
 #controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:14px}
 .ris select{display:block;max-width:100%;width:100%;background:#fff;font:14px var(--mono);color:var(--ink);border:1px solid #bfd1ca;padding:8px 4px;border-radius:6px;margin-top:4px}
-.ris .actions,.ris .proofFine,.ris .crAgent p,#defenseControls,#stressText{margin-top:12px}
+.ris .actions,.ris .proofFine,.ris .crAgent p{margin-top:12px}
 .ris .results,.risBlock,.ris details{font-size:14px}
 .ris .results .actions{margin:0}
 .ris #toAccount{margin-top:13px;background:var(--mint);text-decoration:none;color:var(--ink);border:none}
@@ -26,7 +22,6 @@
 @media(max-width:600px){
  #controls{grid-template-columns:repeat(3,minmax(0,1fr))}
  #contrast{height:207px}
- .ris .roles button{font-size:12px;white-space:normal}
  .risBlock{padding:15px}
  .ris .legend{gap:8px;font-size:11px}
  .ris #axes{font-size:12px}

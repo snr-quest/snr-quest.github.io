@@ -1,4 +1,4 @@
-"""No publication. Exercise the SP-001 finite null directions, replay, identity and paired submissions."""
+"""No publication. Exercise the SP-001 finite null directions, replay, identity and challenge submissions."""
 from argparse import Namespace
 from pathlib import Path
 import sys
@@ -30,9 +30,6 @@ class SensingTest(unittest.TestCase):
     def setUpClass(cls):
         cls.x=lab.search("B08",512,1)
         cls.original=issue(22,lab.payload(cls.x))
-        cls.parent=replay([cls.original])[0][0]
-        cls.y=lab.defense(cls.parent)
-        cls.reply=issue(23,lab.payload(cls.y),3)
 
     def check_replay(self,x):
         score=lab.challenge(x)
@@ -81,23 +78,6 @@ class SensingTest(unittest.TestCase):
             self.assertTrue(lab.improved(x,lab.challenge(x),[]))
             self.assertIsNone(lab.search(k,512,1,[dict(role="challenger",case=k,candidate=x,value=1000000)]))
 
-    def test_pair(self):
-        reg=issue(21,payload("agent",dict(name="Beam",model="local")))
-        orig=dict(self.original,title="SNR Agent #21 | "+self.original["title"])
-        proof=payload("verify",dict(issue=23,digest=self.reply["title"].split()[-1],
-                                    value=lab.stress(self.x)["value"]))
-        items=[reg,orig,self.reply,issue(24,lab.payload(self.y),4),issue(25,lab.payload(self.x),5),
-               issue(26,proof,4)]
-        rows,status,results=replay(items[::-1])
-        self.assertEqual(status,{21:"registered",22:"verified",23:"verified",24:"duplicate",
-                                 25:"not_improved",26:"reproduced"})
-        self.assertEqual(rows[0]["agent"],21)
-        self.assertEqual(lab.pending(rows),[])
-        self.assertEqual(lab.manifest(rows)["points"],0)
-        self.assertEqual(rows[1]["value"],rows[0]["first"])
-        for record in results:
-            self.assertEqual(account.reproduce(record,results)["value"],record["value"])
-
     def test_rejections(self):
         for a in ([],[31,1,125,1.0],[31,1,125,True],[31,1,125,0],[31,0,125,1],
                   [30,1,125,1],[31,1,125,1,2],[31,1,0,1],[31,21,150,1],[31,1,125,101],
@@ -105,34 +85,42 @@ class SensingTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lab.validate(dict(self.x,shape=a))
         for candidate in (dict(self.x,task="error-sensing-v1"),dict(self.x,extra=5),dict(self.x,case="B05"),
-                          dict(self.y,issue=True),dict(self.y,checks=[1]*3),dict(self.y,probes=[True])):
+                          dict(self.x,role="defender")):
             with self.assertRaises(ValueError):
                 lab.validate(candidate)
-        for msg,expected in [(dict(self.y,checks=[1]*4),"invalid"),(dict(self.y,probes=[0]),"invalid"),
-                             (dict(self.y,digest="0"*20),"stale"),(dict(self.y,case="B04"),"stale")]:
-            self.assertEqual(replay([self.original,issue(23,lab.payload(msg),3)])[1][23],expected)
-        repeated=self.original["body"].replace("{",'{"case":"B08",')
-        self.assertEqual(replay([dict(self.original,body=repeated)])[1][22],"invalid")
-        changed=issue(22,lab.payload(dict(self.x,shape=[31,1,40,1])))
-        self.assertEqual(replay([changed,self.reply])[1][23],"stale")
-        self.assertEqual(replay([dict(self.original,state="closed"),self.reply])[1][23],"stale")
-        self.assertEqual(replay([self.original,dict(self.reply,user=self.original["user"])])[1][23],"self_review")
-        self.assertEqual(replay([self.original,dict(self.reply,body=" "*1025)])[1][23],"invalid")
+
+    def test_challenge(self):
+        reg=issue(21,payload("agent",dict(name="Beam",model="local")))
+        orig=dict(self.original,title="SNR Agent #21 | "+self.original["title"])
+        proof=payload("verify",dict(issue=22,digest=orig["title"].split()[-1],value=lab.challenge(self.x)["value"]))
+        rows,status,results=replay([issue(25,proof,4),issue(24,lab.payload(self.x),3),
+                                    dict(orig,number=23,user=issue(23,{},3)["user"]),orig,reg])
+        self.assertEqual(status,{21:"registered",22:"verified",23:"invalid",24:"not_improved",25:"reproduced"})
+        self.assertEqual(rows[0]["agent"],21)
+        self.assertEqual(lab.manifest(rows)["points"],0)
+        self.assertEqual(account.reproduce(results[0],results)["value"],rows[0]["value"])
+        for body in (None,"[]","{}"," "*1025,'{"case":"bad",'+orig["body"][1:],
+                     orig["body"].replace('"challenger"','"defender"')):
+            self.assertEqual(replay([dict(self.original,body=body)])[1][22],"invalid")
 
     def test_client(self):
-        args=Namespace(role="auto",issue=None,seed=8,case=None)
-        self.assertEqual(mirror.choose(args,[self.parent],3,{},lab)[0],"defender")
-        self.assertEqual(mirror.choose(args,[self.parent],2,{},lab)[0],"challenger")
+        rows=replay([self.original])[0]
+        args=Namespace(seed=8,case=None)
+        self.assertNotEqual(mirror.choose(args,rows,{},lab),self.x["case"])
+        args.case=self.x["case"]
+        self.assertEqual(mirror.choose(args,rows,{},lab),args.case)
+        self.assertIsNone(mirror.choose(args,rows,{(lab.TASK,mirror.key(args.case)):1},lab))
         with patch.object(mirror.quest,"inbox",return_value=[self.original]), \
                 patch.object(mirror.quest,"github",return_value=self.original["user"]) as api:
-            self.assertEqual(mirror.submit(self.y,None,0,None,lab)["status"],"self_review")
+            self.assertEqual(mirror.submit(self.x,None,0,None,lab)["status"],"not_improved")
             api.assert_called_once_with("user")
-        for role in ("challenger","defender"):
-            for k in lab.LIMITS:
-                c=mirror.Claim(role,k,5,lab)
-                item=dict(c.payload("running"),id=10,user=dict(login="test"),
-                          issue_url="https://api.github.com/"+activity.THREAD,updated_at="2026-01-01T12:00:00Z")
-                self.assertEqual(activity.decode(item)["seed"],c.key()[1])
+        for i,k in enumerate(lab.LIMITS,1):
+            c=mirror.Claim(k,3,lab)
+            item=dict(c.payload("running"),id=10,user=dict(login="test"),
+                      issue_url="https://api.github.com/"+activity.THREAD,updated_at="2026-01-01T12:00:00Z")
+            self.assertEqual(activity.decode(item)["seed"],c.key()[1])
+            item["body"]=item["body"].replace(f"{lab.SCOPE} {i} ",f"{lab.SCOPE} {i+len(lab.LIMITS)} ")
+            self.assertIsNone(activity.decode(item))
 
 
 if __name__=="__main__":

@@ -42,19 +42,11 @@ function energyReplay(x){
 function energyCheck(x,book,eligible=false){
   if(x?.task!=="window-energy-v1"||typeof x.case!=="string"||!Object.hasOwn(book.limits,x.case))throw Error("format");
   const keys=Object.keys(x).sort().join();
-  if(x.role==="challenger"){
-    if(keys!=="case,role,shape,task"||!Array.isArray(x.shape)||x.shape.length!==3||!x.shape.every(Number.isSafeInteger))throw Error("format");
-    const [w,d,a]=x.shape;
-    if(w<18000||w>29000||d<240||d>470||a<0||a>90000||(a===0)!==x.case.endsWith("Q"))throw Error("format");
-    const r=energyScore(x,book);
-    if(r.energy<book.limits[x.case]*10000||r.value<=0||eligible&&r.value<=energyFloor(x,book))throw Error("threshold");
-    return r;
-  }
-  if(keys!=="case,checks,digest,issue,role,task"||x.role!=="defender")throw Error("format");
-  const parent=book.records.find(r=>r.issue===x.issue&&r.digest===x.digest&&r.case===x.case&&r.role==="challenger");
-  if(!parent)throw Error("target");
-  if(eligible&&!book.pending.includes(x.issue))throw Error("duplicate");
-  const result=energyReplay(parent.candidate);
-  if(JSON.stringify(result.checks)!==JSON.stringify(x.checks))throw Error("certificate");
-  return result;
+  if(x?.role!=="challenger")throw Error("format");
+  if(keys!=="case,role,shape,task"||!Array.isArray(x.shape)||x.shape.length!==3||!x.shape.every(Number.isSafeInteger))throw Error("format");
+  const [w,d,a]=x.shape;
+  if(w<18000||w>29000||d<240||d>470||a<0||a>90000||(a===0)!==x.case.endsWith("Q"))throw Error("format");
+  const r=energyScore(x,book);
+  if(r.energy<book.limits[x.case]*10000||r.value<=0||eligible&&r.value<=energyFloor(x,book))throw Error("threshold");
+  return r;
 }

@@ -1,4 +1,4 @@
-"""MA-007 client. Local by default. Only --track and --submit write to GitHub."""
+"""Challenge client. Local by default. Only --track and --submit write to GitHub."""
 import argparse
 import json
 from pathlib import Path
@@ -13,16 +13,15 @@ import ris
 from score import read_object
 
 
-def key(role,case):
-    return role[0].upper()+case[1:]
+def key(case):
+    return "C"+case[1:]
 
 
 class Claim(activity.Reservation):
-    def __init__(self,role,case,total,lab=ris):
+    def __init__(self,case,total,lab=ris):
         self.scope = lab.SCOPE
-        self.label = key(role,case)
-        seed = list(lab.LIMITS).index(case)+1+(len(lab.LIMITS) if role=="defender" else 0)
-        super().__init__(quest.github,lab.TASK,seed,total)
+        self.label = key(case)
+        super().__init__(quest.github,lab.TASK,list(lab.LIMITS).index(case)+1,total)
 
     def key(self):
         return self.task,self.label
@@ -46,23 +45,12 @@ def search(case,trials,seed,records=(),session=None):
     return best[1] if best else None
 
 
-def choose(args,records,uid,claims,lab=ris):
-    def free(role,case):
-        return (not args.case or args.case==case) and (lab.TASK,key(role,case)) not in claims
-    if args.role!="challenger":
-        for row in lab.pending(records):
-            if (row["owner_id"]!=uid and free("defender",row["case"])
-                    and (not args.issue or row["issue"]==args.issue)):
-                return "defender",row["case"],row
-        if args.role=="defender" or args.issue:
-            return None
-    options = [c for c in lab.LIMITS if free("challenger",c)]
+def choose(args,records,claims,lab=ris):
+    options = [c for c in lab.LIMITS if (not args.case or args.case==c)
+               and (lab.TASK,key(c)) not in claims]
     random.Random(args.seed).shuffle(options)
-    options.sort(key=lambda c:sum(r["case"]==c and r["role"]=="challenger" for r in records))
-    for case in options:
-        if lab.available(case,records):
-            return "challenger",case,None
-    return None
+    options.sort(key=lambda c:sum(r["case"]==c for r in records))
+    return next((c for c in options if lab.available(c,records)),None)
 
 
 def submit(x,agent,wait,session,lab=ris):
@@ -88,9 +76,8 @@ def submit(x,agent,wait,session,lab=ris):
 
 def main(lab=ris,searcher=search):
     cli = argparse.ArgumentParser(description=lab.__doc__)
-    cli.add_argument("--role",choices=["auto","challenger","defender"],default="auto")
+    cli.add_argument("--role",choices=["auto","challenger"],default="auto")
     cli.add_argument("--case",choices=list(lab.LIMITS))
-    cli.add_argument("--issue",type=int,help="Defend a specific open challenge")
     cli.add_argument("--live",action="store_true",help="Read the current GitHub inbox via gh")
     cli.add_argument("--check",type=Path,help="Check a JSON submission")
     cli.add_argument("--replay",action="store_true",help="Local reference pair only")
@@ -105,11 +92,9 @@ def main(lab=ris,searcher=search):
         cli.error(f"Use 1..{lab.MAX_TRIALS} trials, uint32 seed and 0..600 seconds")
     if args.agent is not None and not args.submit:
         cli.error("--agent requires --submit")
-    if args.issue is not None and (args.issue<1 or args.role=="challenger" or args.check):
-        cli.error("--issue requires a positive challenge ID in defender or auto mode")
     if args.replay:
-        if args.track or args.submit or args.check or args.issue or args.live:
-            cli.error("Reference pair is local only")
+        if args.track or args.submit or args.check or args.live:
+            cli.error("Reference replay is local only")
         print(json.dumps(lab.manifest([])["demo"]))
         return
     if args.check:
@@ -123,37 +108,27 @@ def main(lab=ris,searcher=search):
         lab.validate(x)
         if args.role not in ("auto",x["role"]) or args.case and args.case!=x["case"]:
             cli.error("Candidate does not match selected role or case")
-    live = args.live or args.track or args.submit or args.issue or (args.check and x["role"]=="defender")
+    live = args.live or args.track or args.submit
     records = lab.ledger(quest.inbox())[0] if live else []
     session = None
     ok = False
     try:
         if not args.check:
-            uid = actor(quest.github("user"))[0] if live else None
             claims = activity.active(quest.github) if args.track else {}
-            job = choose(args,records,uid,claims,lab)
-            if not job:
+            case = choose(args,records,claims,lab)
+            if not case:
                 print(json.dumps(dict(status="no_eligible_target",submitted=False)))
-                if args.role=="defender" and not args.issue:
-                    print(json.dumps(dict(local_demo_only=lab.stress(lab.DEMO))))
                 return
-            role,case,parent = job
-            total = lab.STEPS if parent else args.trials
-            print(json.dumps(dict(role=role,case=case,seed=args.seed,trials=total)),flush=True)
+            print(json.dumps(dict(role="challenger",case=case,seed=args.seed,trials=args.trials)),flush=True)
             if args.track:
-                session = Claim(role,case,total,lab)
+                session = Claim(case,args.trials,lab)
                 session.acquire()
-            if parent:
-                x = lab.defense(parent)
-                if session:
-                    session.progress(total)
-            else:
-                x = searcher(case,total,args.seed,records,session)
-                if not x:
-                    print(json.dumps(dict(status="not_improved",submitted=False)))
-                    ok = True
-                    return
-        result = lab.evaluate(x,records)
+            x = searcher(case,args.trials,args.seed,records,session)
+            if not x:
+                print(json.dumps(dict(status="not_improved",submitted=False)))
+                ok = True
+                return
+        result = lab.challenge(x)
         print(json.dumps(x,separators=(",",":")))
         print(json.dumps(dict(result,unit=lab.UNIT)))
         if args.submit:

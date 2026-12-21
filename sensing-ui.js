@@ -1,10 +1,8 @@
 "use strict";
 const example=DATA.demo.candidate;
 const challenges=DATA.records.filter(r=>r.role==="challenger");
-const replies=new Map(DATA.records.filter(r=>r.role==="defender").map(r=>[r.candidate.issue,r]));
-const asIssue=n=>challenges.find(r=>r.issue===n);
 const fixed=v=>(v/1e6).toFixed(6);
-let x=example,parentRow=null,defending=false,local=x,result,proof,model,miss=false,submission=null;
+let x=example,result,proof,model,miss=false,submission=null;
 for(const [k,v] of Object.entries(spBits))$("bits").add(new Option(v+" bit · M = "+(2*spK[k]+1),k));
 const control=k=>({...example,case:k,shape:[spK[k]+1,1,125,1]});
 
@@ -63,77 +61,44 @@ function layers(){
     t("首次区分两条信号的正序号","First distinguishing positive index")+"  m = "+result.first
   ].map(v=>node("div","",v)));
 }
-function records(){
-  note("queue",DATA.pending.length+t(" 项待答辩 ↓"," awaiting defense ↓"));
-  const list=$("pairs");list.replaceChildren();
-  if(!challenges.length)note("pairs",t("暂无公开挑战。可先用示例演练答辩。","No public challenges yet. Try defending the example locally."));
-  for(const r of [...challenges].reverse()){
-    const d=replies.get(r.issue),row=node("div","pair"),box=node("div");
-    for(const item of [r,d].filter(Boolean)){
-      const a=node("a","",item.role+" #"+item.issue+" · @"+item.user+(item.agent?" · Agent #"+item.agent:""));
-      a.href=repoURL+"/issues/"+item.issue;box.append(a);
-    }
-    const button=node("button","",d?t("回放答辩","Replay"):t("答辩","Defend"));
-    button.onclick=()=>{openDefense(r);$("defend").scrollIntoView({block:"center"})};
-    row.append(box,node("span","mono",r.case+" · Δ "+fixed(r.value)),node("span","",d?
-      t("额外观测 ","Extra probe ")+"m = "+d.value:t("待答辩","Open")),button);
-    list.append(row);
-  }
-}
 function render(){
   translate();
-  const role=defending?"defender":"challenger",floor=spFloor(x,DATA);
+  const floor=spFloor(x,DATA);
   model=spModel(x);result=spSignals(x);proof=spReplay(x);
   const {lower,continuous,upper,value,first}=result;
-  const valid=value>0,answered=parentRow&&replies.has(parentRow.issue);
+  const valid=value>0;
   layers();
-  $("challenge").setAttribute("aria-pressed",!defending);$("defend").setAttribute("aria-pressed",defending);
-  $("bits").value=x.case;$("bits").disabled=defending;
-  $("explore").hidden=$("search").hidden=defending;$("respond").hidden=!defending;
+  $("bits").value=x.case;
   $("loadBest").disabled=!challenges.some(r=>r.case===x.case);
-  $("target").replaceChildren(new Option(t("本地演练","Local rehearsal"),0),
-    ...challenges.map(r=>new Option("#"+r.issue+" · "+r.case+" · @"+r.user,r.issue)));
-  $("target").value=parentRow?.issue||0;
-  note("tag",(parentRow?"#"+parentRow.issue+" · ":"")+x.case);
+  const loaded=challenges.find(r=>r.candidate===x);
+  note("tag",(loaded?"#"+loaded.issue+" · ":"")+x.case);
   note("setting",model.bits+" bit · M = "+result.samples);
   note("lower",fixed(Math.max(0,lower)));note("continuous",fixed(continuous));
   note("upper",fixed(upper));note("gap",fixed(value));
   $("anchor").value=x.shape[2];note("amount",model.anchor.toFixed(3));
   $("width").value=x.shape[1];note("bandwidth",(x.shape[1]/10).toFixed(1)+"%");
   note("params","N = "+model.n+" · w = ["+model.w.join(", ")+"]");
-  let candidate=x;
-  if(defending){
-    const {checks,probes}=proof;
-    note("status",t("独立积分一致","Replay agrees"));
-    note("measure",t("直接积分得到两种半距离 ","Integrated half-distances ")+checks[1]/1e5+" · "+checks[2]/1e5+
-      t("。第一个不同的额外残差出现在 ",". First distinct extra residual at ")+"m = "+first);
-    note("bestMark",answered?t("已答辩，仅供回放。","Answered. Replay only."):parentRow?
-      t("须由另一账号提交答辩。","A different account must reply."):t("本地演练。公开答辩须引用已验算的挑战。","Local rehearsal. A published reply needs a verified challenge."));
-    candidate=parentRow?{task:x.task,role,case:x.case,issue:parentRow.issue,digest:parentRow.digest,checks,probes}:{local_only:true,challenge:x,checks,probes};
-  }else{
-    note("status",valid?t("两种下界均超界","Both exceed RHS"):t("下界不足","Insufficient gap"));
-    note("bestMark",(miss?t("本轮没有找到改进。","No improvement this run. "):"")+
-      (valid&&value>floor?t("超过当前纪录","Beats the record"):t("收录需严格超过","To qualify, beat"))+" · "+fixed(floor));
-  }
-  submission=(defending?parentRow&&!answered:valid&&value>floor)?candidate:null;
-  $("candidate").value=JSON.stringify(candidate);$("toAccount").hidden=!submission;
+  const {checks}=proof;
+  note("measure",t("直接积分得到两种半距离 ","Integrated half-distances ")+checks[1]/1e5+" · "+checks[2]/1e5+
+    t("。第一个不同的额外残差出现在 ",". First distinct extra residual at ")+"m = "+first);
+  note("status",valid?t("两种下界均超界","Both exceed RHS"):t("下界不足","Insufficient gap"));
+  note("bestMark",(miss?t("本轮没有找到改进。","No improvement this run. "):"")+
+    (valid&&value>floor?t("超过当前纪录","Beats the record"):t("收录需严格超过","To qualify, beat"))+" · "+fixed(floor));
+  submission=valid&&value>floor?x:null;
+  $("candidate").value=JSON.stringify(x);$("toAccount").hidden=!submission;
   note("checkFeedback","");
-  const opt=defending?(parentRow&&!answered?" --issue "+parentRow.issue:""):" --case "+x.case;
-  note("command","python -I sensing.py --role "+role+opt+(defending?" --live":" --trials 512"));
-  const file=role+".txt";joinLink.href=new URL(file,DATA.join).href;joinLink.textContent=file;
-  $("joinCopy").onclick=()=>copyClaim(joinLink.href,"",joinPrompt(joinLink.href)+(opt?t(" 在命令中加上 "," Add to the command ")+opt.trim():""));
-  $("joinManual").hidden=true;note("joinFeedback","");records();inspect();
+  const opt="--case "+x.case;
+  note("command","python -I sensing.py "+opt+" --trials 512");
+  const file="challenger.txt";
+  joinLink.href=new URL(file,DATA.join).href;joinLink.textContent=file;
+  $("joinCopy").onclick=()=>copyClaim(joinLink.href,"",joinPrompt(joinLink.href)+t(" 在命令中加上 "," Add to the command ")+opt);
+  $("joinManual").hidden=true;note("joinFeedback","");
+  showChallenges(r=>"Δ "+fixed(r.value)+" · m = "+r.first,r=>edit(r.candidate));
+  inspect();
 }
 function edit(next,failed=false){
-  defending=false;parentRow=null;x=next;miss=failed;$("extent").value="inside";render();
+  x=next;miss=failed;$("extent").value="inside";render();
 }
-function openDefense(r){
-  if(!defending)local=result.value>0?x:control(x.case);
-  defending=true;parentRow=r;x=r?.candidate||local;$("extent").value="inside";render();
-}
-$("target").onchange=()=>openDefense(asIssue(+$("target").value));
-$("defend").onclick=()=>{if(!defending)openDefense(asIssue(DATA.pending[0]))};
-$("challenge").onclick=()=>edit(x);
 $("bits").onchange=()=>edit(control($("bits").value));
 for(const [id,i] of [["anchor",2],["width",1]]){
   $(id).oninput=()=>{const shape=x.shape.slice();shape[i]=+$(id).value;edit({...x,shape})};
@@ -174,11 +139,11 @@ $("candidate").oninput=()=>{$("toAccount").hidden=true;note("checkFeedback","")}
 $("check").onclick=()=>{
   try{
     const raw=$("candidate").value,item=JSON.parse(raw);
-    if(new TextEncoder().encode(raw).length>1024||(raw.match(/:/g)||[]).length!==(item.role==="challenger"?4:7))throw Error("format");
+    if(new TextEncoder().encode(raw).length>1024||(raw.match(/:/g)||[]).length!==4)throw Error("format");
     spCheck(item,DATA);
-    if(item.role==="challenger")edit(item);else openDefense(asIssue(item.issue));
+    edit(item);
     note("checkFeedback",t("数值验算通过。提交还需满足纪录、身份和去重要求。","Numerical check passed. Records, identity and duplicates are checked separately."));
-  }catch{note("checkFeedback",t("验算失败。检查格式、频带、误差界或答辩凭证。","Check the format, band limits, error bound or defense certificate."),true)}
+  }catch{note("checkFeedback",t("验算失败。检查格式、频带或误差界。","Check the format, band limits, or error bound."),true)}
 };
 $("toAccount").onclick=()=>{if(submission)try{sessionStorage.setItem("snrq-candidate",JSON.stringify(submission))}catch{}};
 window.addEventListener("resize",plot);

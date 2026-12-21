@@ -45,17 +45,8 @@ function risImproves(x,result,data){
     r.candidate.case===x.case&&r.count>=result.count&&r.value>=result.value);
 }
 function risCheck(x,data,slice,eligible=false){
-  if(x?.role==="challenger"){
-    const r=risBand(x,slice);
-    if(r.value<=0||(eligible&&!risImproves(x,r,data)))throw Error("threshold");
-    return r;
-  }
-  risKeys(x,"case,corrected,digest,issue,role,shift,task");
-  const p=data.records.find(r=>r.issue===x.issue&&r.digest===x.digest&&r.role==="challenger");
-  if(x.role!=="defender"||!p||p.case!==x.case||risBand(p.candidate,slice).value<=0)throw Error("target");
-  if(eligible&&!data.pending.includes(x.issue))throw Error("duplicate");
-  const s=risStress(p.candidate,slice);
-  if(s.shift!==x.shift||!Array.isArray(x.corrected)||x.corrected.length!==s.count||
-     !s.corrected.every((v,i)=>x.corrected[i]===v))throw Error("certificate");
-  return s;
+  if(x?.role!=="challenger")throw Error("format");
+  const r=risBand(x,slice);
+  if(r.value<=0||(eligible&&!risImproves(x,r,data)))throw Error("threshold");
+  return r;
 }

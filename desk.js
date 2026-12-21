@@ -99,14 +99,22 @@ function showTasks(){
       labeled(t("增大低估量","Increase gap"),t("目标","Target")),open);
     $("auditRow").append(line);
   }
+  function sectionHeader(labels){
+    const heading=node("div","taskline headings");
+    heading.setAttribute("aria-hidden","true");
+    for(const label of labels)heading.append(node("span","",label));
+    $("auditRow").append(heading);
+  }
+  sectionHeader([t("挑战","Challenges"),t("在线","Online"),t("已验算","Verified"),t("贡献者","Authors"),
+    t("有成果的子题","Cases covered"),t("实验设置","Setup"),t("任务","Task")]);
   for(const r of [report.signal,report.energy].filter(Boolean)){
     const energy=r===report.energy,line=node("div","taskline taskrow teal");
     const page=node("a","taskname");page.href="../signal/"+(energy?"energy.html":"index.html")+"?lang="+t("zh","en");
     page.append(node("strong","",t(...r.title)),node("small","",t("信号处理 · 不计分","Signal Processing · Unscored")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+r.task;
     const open=node("a","btn",energy?t("检验能量","Test energy"):t("审查定理","Audit theorem"));open.href=page.href;
-    line.append(page,live,labeled(num(r.challenges),t("挑战","Challenges")),
-      labeled(num(r.challenges-r.pending),t("答辩","Replies")),labeled(num(r.pending),t("待答辩","Pending"),"best"),
+    line.append(page,live,labeled(num(r.entries),t("已验算","Verified")),
+      labeled(num(r.contributors),t("贡献者","Authors")),labeled(r.tracks+" / "+r.cases,t("有成果的子题","Cases covered"),"best"),
       labeled(energy?"61":"3 / 13 / 61",t("采样点","Samples")),open);
     $("auditRow").append(line);
   }
@@ -116,11 +124,13 @@ function showTasks(){
     page.append(node("strong","",t(...r.title)),node("small","",shadow?t("全波仿真 · 不计分","Full-wave · Unscored"):t("实测与仿真 · 不计分","Measured and simulated · Unscored")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+r.task;
     const open=node("a","btn",t("查看挑战","Challenges"));open.href=page.href;
-    line.append(page,live,labeled(num(r.challenges),t("挑战","Challenges")),
-      labeled(num(r.challenges-r.pending),t("答辩","Replies")),labeled(num(r.pending),t("待答辩","Pending"),"best"),
+    line.append(page,live,labeled(num(r.entries),t("已验算","Verified")),
+      labeled(num(r.contributors),t("贡献者","Authors")),labeled(r.tracks+" / "+r.cases,t("有成果的子题","Cases covered"),"best"),
       shadow?labeled("10 GHz",t("频率","Frequency")):labeled("3-bit RIS",t("样板","Panel")),open);
     $("auditRow").append(line);
   }
+  sectionHeader([t("形式化实验室","Formalization Lab"),t("在线","Online"),t("证明","Proofs"),t("工具","Tool"),
+    t("进度","Progress"),t("待证明","Open"),t("任务","Task")]);
   for(const lab of labRows()){
     const formalRow=node("div","taskline taskrow teal");
     const page=node("a","taskname");page.href="../formal/"+(lab.page||"index.html")+"?lang="+t("zh","en");

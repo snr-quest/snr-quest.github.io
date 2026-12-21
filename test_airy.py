@@ -29,9 +29,6 @@ class AiryTest(unittest.TestCase):
     def setUpClass(cls):
         cls.x=lab.search("H80",128,5)
         cls.original=issue(22,lab.payload(cls.x))
-        cls.parent=replay([cls.original])[0][0]
-        cls.y=lab.defense(cls.parent)
-        cls.reply=issue(23,lab.payload(cls.y),3)
 
     def test_data(self):
         self.assertEqual(len(lab.ROWS),91)
@@ -60,49 +57,44 @@ class AiryTest(unittest.TestCase):
         self.assertEqual(lab.longest([1,1,0,2,3,0,2,2],1),dict(count=2,first=3,last=4,value=2))
         self.assertEqual(lab.longest([3,2,1,1],4)["count"],0)
 
-    def test_pair(self):
-        reg=issue(21,payload("agent",dict(name="Beam",model="local")))
-        orig=dict(self.original,title="SNR Agent #21 | "+self.original["title"])
-        proof=payload("verify",dict(issue=23,digest=self.reply["title"].split()[-1],
-                                    value=min(self.y["corrected"])))
-        items=[reg,orig,self.reply,issue(24,lab.payload(self.y),4),issue(25,lab.payload(self.x),5),
-               issue(26,proof,4)]
-        rows,status,results=replay(items[::-1])
-        self.assertEqual(status,{21:"registered",22:"verified",23:"verified",24:"duplicate",
-                                 25:"not_improved",26:"reproduced"})
-        self.assertEqual(rows[0]["agent"],21)
-        self.assertEqual(lab.pending(rows),[])
-        self.assertEqual(lab.manifest(rows)["points"],0)
-        self.assertEqual(len(rows[1]["corrected"]),rows[0]["count"])
-        for record in results:
-            self.assertEqual(account.reproduce(record,results)["value"],record["value"])
-
     def test_rejections(self):
         for candidate in (dict(self.x,amps=[2]*8),dict(self.x,amps=[1]*7+[True]),dict(self.x,extra=5),
-                          dict(self.x,amps=[1]*7+[17]),dict(self.y,shift=1),dict(self.y,issue=True)):
+                          dict(self.x,amps=[1]*7+[17]),dict(self.x,role="defender")):
             with self.assertRaises(ValueError):
                 lab.validate(candidate)
-        for msg,expected in [(dict(self.y,corrected=[1]*5),"invalid"),(dict(self.y,digest="0"*20),"stale"),
-                             (dict(self.y,case="H83"),"stale")]:
-            self.assertEqual(replay([self.original,issue(23,lab.payload(msg),3)])[1][23],expected)
-        self.assertEqual(replay([dict(self.original,state="closed"),self.reply])[1][23],"stale")
-        self.assertEqual(replay([self.original,dict(self.reply,user=self.original["user"])])[1][23],"self_review")
-        self.assertEqual(replay([self.original,dict(self.reply,body=" "*1025)])[1][23],"invalid")
+
+    def test_challenge(self):
+        reg=issue(21,payload("agent",dict(name="Beam",model="local")))
+        orig=dict(self.original,title="SNR Agent #21 | "+self.original["title"])
+        proof=payload("verify",dict(issue=22,digest=orig["title"].split()[-1],value=lab.challenge(self.x)["value"]))
+        rows,status,results=replay([issue(25,proof,4),issue(24,lab.payload(self.x),3),
+                                    dict(orig,number=23,user=issue(23,{},3)["user"]),orig,reg])
+        self.assertEqual(status,{21:"registered",22:"verified",23:"invalid",24:"not_improved",25:"reproduced"})
+        self.assertEqual(rows[0]["agent"],21)
+        self.assertEqual(lab.manifest(rows)["points"],0)
+        self.assertEqual(account.reproduce(results[0],results)["value"],rows[0]["value"])
+        for body in (None,"[]","{}"," "*1025,'{"case":"bad",'+orig["body"][1:],
+                     orig["body"].replace('"challenger"','"defender"')):
+            self.assertEqual(replay([dict(self.original,body=body)])[1][22],"invalid")
 
     def test_client(self):
-        args=Namespace(role="auto",issue=None,seed=8,case=None)
-        self.assertEqual(mirror.choose(args,[self.parent],3,{},lab)[0],"defender")
-        self.assertEqual(mirror.choose(args,[self.parent],2,{},lab)[0],"challenger")
+        rows=replay([self.original])[0]
+        args=Namespace(seed=8,case=None)
+        self.assertNotEqual(mirror.choose(args,rows,{},lab),self.x["case"])
+        args.case=self.x["case"]
+        self.assertEqual(mirror.choose(args,rows,{},lab),args.case)
+        self.assertIsNone(mirror.choose(args,rows,{(lab.TASK,mirror.key(args.case)):1},lab))
         with patch.object(mirror.quest,"inbox",return_value=[self.original]), \
                 patch.object(mirror.quest,"github",return_value=self.original["user"]) as api:
-            self.assertEqual(mirror.submit(self.y,None,0,None,lab)["status"],"self_review")
+            self.assertEqual(mirror.submit(self.x,None,0,None,lab)["status"],"not_improved")
             api.assert_called_once_with("user")
-        for role in ("challenger","defender"):
-            for k in lab.LIMITS:
-                c=mirror.Claim(role,k,5,lab)
-                item=dict(c.payload("running"),id=10,user=dict(login="test"),
-                          issue_url="https://api.github.com/"+activity.THREAD,updated_at="2026-01-01T12:00:00Z")
-                self.assertEqual(activity.decode(item)["seed"],c.key()[1])
+        for i,k in enumerate(lab.LIMITS,1):
+            c=mirror.Claim(k,3,lab)
+            item=dict(c.payload("running"),id=10,user=dict(login="test"),
+                      issue_url="https://api.github.com/"+activity.THREAD,updated_at="2026-01-01T12:00:00Z")
+            self.assertEqual(activity.decode(item)["seed"],c.key()[1])
+            item["body"]=item["body"].replace(f"{lab.SCOPE} {i} ",f"{lab.SCOPE} {i+len(lab.LIMITS)} ")
+            self.assertIsNone(activity.decode(item))
 
 
 if __name__=="__main__":

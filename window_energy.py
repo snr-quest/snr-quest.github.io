@@ -9,11 +9,10 @@ import random
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import audit_pairs
-from audit_pairs import pending
+import challenge_ledger
 
 TASK,PREFIX,SCOPE = "window-energy-v1","SNR Window | ","energy"
-UNIT,MAX_TRIALS,STEPS = "Q: failure ppm, R: micro-gap, defense: energy ppm",2000,3
+UNIT,MAX_TRIALS = "Q: failure ppm, R: micro-gap",2000
 LIMITS = {f"E{level}{lane}":level for lane in "QR" for level in (90,95,99)}
 S = 10**6
 PL,PU = F("3.14159"),F("3.14160")
@@ -50,22 +49,14 @@ def root(x,scale=S):
 
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
-            or x["case"] not in LIMITS or x.get("role") not in ("challenger","defender")):
+            or x["case"] not in LIMITS or x.get("role")!="challenger"):
         raise ValueError("Expected SP-002 case and role")
-    if x["role"]=="challenger":
-        a=x.get("shape")
-        if (set(x)!={"task","case","role","shape"} or type(a) is not list or len(a)!=3
-                or any(type(i) is not int for i in a) or not 18000<=a[0]<=29000
-                or not 240<=a[1]<=470 or not 0<=a[2]<=90000
-                or (a[2]==0)!=x["case"].endswith("Q")):
-            raise ValueError("Invalid [carrier, envelope width, odd energy ppm]")
-    elif (set(x)!={"task","case","role","issue","digest","checks"}
-          or type(x["issue"]) is not int or not 0<x["issue"]<2**53
-          or type(x["digest"]) is not str or len(x["digest"])!=20
-          or any(i not in "0123456789abcdef" for i in x["digest"])
-          or type(x["checks"]) is not list or len(x["checks"])!=3
-          or any(type(i) is not int or not 0<=i<=S for i in x["checks"])):
-        raise ValueError("Invalid defense")
+    a=x.get("shape")
+    if (set(x)!={"task","case","role","shape"} or type(a) is not list or len(a)!=3
+            or any(type(i) is not int for i in a) or not 18000<=a[0]<=29000
+            or not 240<=a[1]<=470 or not 0<=a[2]<=90000
+            or (a[2]==0)!=x["case"].endswith("Q")):
+        raise ValueError("Invalid [carrier, envelope width, odd energy ppm]")
 
 
 def challenge(x):
@@ -125,15 +116,6 @@ def payload(x):
     return dict(title=PREFIX+TASK+" | "+x["case"]+" | "+sha256(body.encode()).hexdigest()[:20],body=body)
 
 
-def parent_of(x,records):
-    p=next((r for r in records if r["issue"]==x["issue"]),None)
-    if (not p or p["task"]!=TASK or p["candidate"]["role"]!="challenger"
-            or p["candidate"]["case"]!=x["case"] or p["digest"]!=x["digest"]
-            or payload(p["candidate"])["title"].split()[-1]!=x["digest"]):
-        raise ValueError("Missing or stale challenge")
-    return p
-
-
 def stress(x):
     from window_replay import replay,audit
     score=challenge(x)
@@ -143,22 +125,6 @@ def stress(x):
     if value<score["energy"] or checks[2]>score["rhs"]:
         raise ValueError("Independent integration disagrees")
     return dict(checks=checks,value=value)
-
-
-def defense(parent):
-    x=parent["candidate"]
-    return dict(task=TASK,role="defender",case=x["case"],issue=parent["issue"],
-                digest=parent["digest"],checks=stress(x)["checks"])
-
-
-def evaluate(x,records=()):
-    validate(x)
-    if x["role"]=="challenger":
-        return challenge(x)
-    result=stress(parent_of(x,records)["candidate"])
-    if result["checks"]!=x["checks"]:
-        raise ValueError("Incorrect measurements")
-    return result
 
 
 def threshold(case,records):
@@ -200,7 +166,7 @@ def search(case,trials,seed,records=(),session=None):
 
 
 def ledger(items):
-    return audit_pairs.ledger(items,PREFIX,TASK,payload,parent_of,evaluate,improved)
+    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved)
 
 
 def manifest(records):
@@ -213,10 +179,10 @@ def manifest(records):
             diff,share=raw_witness(tuple(x["shape"]))
             raw[",".join(map(str,x["shape"]))]=dict(max_difference=diff,min_share=share)
     return dict(task=TASK,points=0,limits=LIMITS,floors=FLOORS,records=records,witnesses=raw,
-                pending=[r["issue"] for r in pending(records)],demo=cases[2],cases=cases,
+                demo=cases[2],cases=cases,
                 envelope_ppm=[concentration(i) for i in range(240,471)],
                 window=[-30,30],samples=61,bits=9,join="signal/energy.txt",protocol="signal/ENERGY.md",
-                roles={r:"signal/energy-"+r+".txt" for r in ("challenger","defender")},
+                roles={"challenger":"signal/energy-challenger.txt"},
                 prompts={c:"signal/"+c+".txt" for c in LIMITS},
                 source="https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4")
 

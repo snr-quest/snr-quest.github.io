@@ -57,19 +57,12 @@ def replay(x):
 
 if __name__=="__main__":
     board=json.loads((Path(__file__).parent/"_site"/"signal"/"sp-001.json").read_bytes())
-    paired={}
     for r in [board["demo"],*board["records"]]:
         x=r["candidate"]
-        if x["role"]=="challenger":
-            proof=replay(x)
-            if not (proof["half_rms"]>=r["lower"]/1e6 and proof["half_l2"]>=r["continuous"]/1e6
-                    and proof["rhs"]<=r["upper"]/1e6 and min(r["lower"],r["continuous"])>r["upper"]
-                    and proof["checks"][0]==r["samples"]
-                    and r["first"]==(r["samples"]+1)//2+next(i for i,v in enumerate(proof["probes"]) if v)):
-                raise SystemExit("Independent replay failed")
-            paired[r.get("issue",0)]=proof
-        else:
-            proof=paired[x["issue"]]
-            if any(x[k]!=proof[k] for k in ("checks","probes")):
-                raise SystemExit("Independent defense replay failed")
-    print("SP-001 verified both norms and extra probes for",len(paired),"pairs including the control")
+        proof=replay(x)
+        if not (proof["half_rms"]>=r["lower"]/1e6 and proof["half_l2"]>=r["continuous"]/1e6
+                and proof["rhs"]<=r["upper"]/1e6 and min(r["lower"],r["continuous"])>r["upper"]
+                and proof["checks"][0]==r["samples"]
+                and r["first"]==(r["samples"]+1)//2+next(i for i,v in enumerate(proof["probes"]) if v)):
+            raise SystemExit("Independent replay failed")
+    print("SP-001 verified both norms and extra probes for",len(board["records"])+1,"pairs including the control")

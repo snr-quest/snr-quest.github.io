@@ -170,6 +170,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         libraries=["sessions.js","hunt-check.js" if audit else "branch-check.js"]
     elif desk or formal:
         libraries=["sessions.js"]
+    if mirror or shadow or signal:
+        libraries.append("challenge-ui.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
                 THEME=theme, ROOT="../" if task or desk or pool or audit or account or formal or signal else "", NAV=nav,
@@ -400,27 +402,27 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     import ris
     mirror=dict(ris.manifest(mirrors or []),repo=repo,revision=cr_lab["revision"])
     report["ris"]=dict(task=ris.TASK,title=["300 GHz 镜像波束","300 GHz mirror beam"],
-                       entries=len(mirror["records"]),pending=len(mirror["pending"]),
-                       challenges=sum(r["role"]=="challenger" for r in mirror["records"]))
+                       entries=len(mirror["records"]),tracks=len({r["case"] for r in mirror["records"]}),
+                       cases=len(mirror["limits"]),contributors=len({r["owner_id"] for r in mirror["records"]}))
     report["total"]+=len(mirror["records"])
     import airy
     shadow=dict(airy.manifest(shadows or []),repo=repo,revision=cr_lab["revision"])
     report["airy"]=dict(task=airy.TASK,title=["遮挡与 Airy 波束","Airy beams under blockage"],
-                        entries=len(shadow["records"]),pending=len(shadow["pending"]),
-                        challenges=sum(r["role"]=="challenger" for r in shadow["records"]))
+                        entries=len(shadow["records"]),tracks=len({r["case"] for r in shadow["records"]}),
+                        cases=len(shadow["limits"]),contributors=len({r["owner_id"] for r in shadow["records"]}))
     report["total"]+=len(shadow["records"])
     import sensing
     sp=dict(sensing.manifest(signals or []),repo=repo,revision=cr_lab["revision"])
     sp["formalization"]="formal/sensing.json"
     report["signal"]=dict(task=sensing.TASK,title=["SP-001 · 误差感知","SP-001 · Error Sensing"],
-                          entries=len(sp["records"]),pending=len(sp["pending"]),
-                          challenges=sum(r["role"]=="challenger" for r in sp["records"]))
+                          entries=len(sp["records"]),tracks=len({r["case"] for r in sp["records"]}),
+                          cases=len(sp["limits"]),contributors=len({r["owner_id"] for r in sp["records"]}))
     report["total"]+=len(sp["records"])
     import window_energy
     win=dict(window_energy.manifest(energies or []),repo=repo,revision=cr_lab["revision"])
     report["energy"]=dict(task=win["task"],title=["SP-002 · 窗口能量","SP-002 · Window energy"],
-                          entries=len(win["records"]),pending=len(win["pending"]),
-                          challenges=sum(r["role"]=="challenger" for r in win["records"]))
+                          entries=len(win["records"]),tracks=len({r["case"] for r in win["records"]}),
+                          cases=len(win["limits"]),contributors=len({r["owner_id"] for r in win["records"]}))
     report["total"]+=len(win["records"])
     accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
     by_id={u["id"]:u for u in accounts["users"]}
@@ -535,8 +537,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     home = fill(read("home.html"), ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                 REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),
-                SENF=str(report["senf"]["tracks"]),RIS=str(report["ris"]["pending"]),AIRY=str(report["airy"]["pending"]),
-                SIGNAL=str(report["signal"]["pending"]),
+                SENF=str(report["senf"]["tracks"]),RIS=str(report["ris"]["entries"]),AIRY=str(report["airy"]["entries"]),
+                SIGNAL=str(report["signal"]["entries"]),
                 FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     render(site,home,dict(repo=repo))

@@ -1,17 +1,13 @@
 <section class="crIntro">
  <div class="kicker">Model Audits &nbsp; / &nbsp; MA-007 &nbsp; / &nbsp; 3-bit RIS</div>
  <h1 data-en="Can a mirror beam pass in simulation and fail in the lab?">镜像波束仿真过关，实测呢？</h1>
- <p data-en="Compare peak contrast near +30° and −30° at 25 frequencies. Find three or more consecutive samples where the simulation passes a limit and the measurement falls short. Then test whether a shared bias changes the decision.">对照 25 个频点上 +30° 和 −30° 附近的峰值差。找出至少 3 个相邻采样点，让仿真达标、实测未达标。再检验统一的测量偏差能否改变判断。</p>
- <div class="proofLinks"><a href="https://zenodo.org/records/19847860" data-en="Zenodo data ↗">Zenodo 数据 ↗</a><a href="RIS.md" data-en="Protocol">验算规则</a><a href="ris.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="ris.txt" data-en="Auto-assign an agent ↗">Agent 自动分配角色 ↗</a></div>
+ <p data-en="Compare peak contrast near +30° and −30° at 25 frequencies. Find three or more consecutive samples where the simulation passes a limit and the measurement falls short.">对照 25 个频点上 +30° 和 −30° 附近的峰值差。找出至少 3 个相邻采样点，让仿真达标、实测未达标。</p>
+ <div class="proofLinks"><a href="https://zenodo.org/records/19847860" data-en="Zenodo data ↗">Zenodo 数据 ↗</a><a href="RIS.md" data-en="Protocol">验算规则</a><a href="ris.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="ris.txt" data-en="Auto-assign an agent ↗">Agent 自动选题 ↗</a></div>
 </section>
 <div class="crGrid">
  <section class="panel crEditor">
-  <div class="roles">
-   <button id="challenge" data-en="Challenger · Find">Challenger · 找反例</button>
-   <button id="defend" data-en="Defender · Test">Defender · 做答辩</button>
-  </div>
   <div class="between"><h2 data-en="Main peak − mirror peak (dB)">主瓣峰值 − 镜像峰值 (dB)</h2><span id="sourceTag" class="mono"></span></div>
-  <div class="legend"><span data-en="Simulation">仿真方向图</span><span data-en="Measured S21">实测 S21</span><span id="adjusted" data-en="Stress test">压力测试</span></div>
+  <div class="legend"><span data-en="Simulation">仿真方向图</span><span data-en="Measured S21">实测 S21</span></div>
   <canvas id="contrast" role="img" aria-label="Contrast in dB by frequency in GHz"></canvas>
   <div id="axes" class="between"><span data-en="Shading marks the selected samples.">阴影标出所选采样点。</span><span id="rule"></span></div>
   <div id="controls">
@@ -23,10 +19,6 @@
   </div>
   <div class="actions" id="findActions"><button class="primary" id="search" data-en="Search 32 sectors">搜索 32 个角区</button><button id="replay" data-en="Restore example">恢复示例</button></div>
   <p id="strategy" class="proofFine"></p>
-  <div id="defenseControls">
-   <label for="target" data-en="Choose a fixed challenge">选择冻结的挑战</label>
-   <select id="target"></select><p id="stressText"></p>
-  </div>
   <details id="samples"><summary data-en="Sample values and candidate JSON">逐点数据与候选 JSON</summary>
    <table><thead id="head"></thead><tbody id="rows"></tbody></table>
    <textarea id="candidate" readonly aria-label="JSON"></textarea>
@@ -40,23 +32,22 @@
    <div class="actions"><a class="btn" id="toAccount" href="../account/index.html#submitResult" data-en="Submit via account →">通过账号提交 →</a></div>
   </section>
   <section class="panel crAgent">
-   <h2 data-en="Send this role to an agent">把这个角色交给 Agent</h2>
+   <h2 data-en="Send this task to an agent">交给 Agent 搜索</h2>
    <p data-en="Python 3.10+ · Standard library only. Local runs are anonymous. The prompt authorizes one public claim, updates and at most one eligible Issue via GitHub.">Python 3.10+ 标准库即可匿名运行。复制的指令授权在 GitHub 公开认领一次、更新进度并提交至多一份合格成果。</p>
    <pre id="command"></pre>
    <div class="actions"><button class="primary" id="joinCopy" data-en="Copy agent prompt">复制 Agent 指令</button><a id="joinLink" href="@JOIN_URL@">ris.txt</a></div>
    <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
-   <p data-en="Both roles receive attribution only. A different GitHub account must defend each challenge.">两种角色都只署名、不计分。同一 GitHub 账号不能为自己的挑战答辩。</p>
+   <p data-en="GitHub Actions checks each challenge against fixed criteria. Attribution only, zero points.">GitHub Actions 按既定标准验算每份挑战。成果署名，不计分。</p>
   </section>
  </aside>
 </div>
 <section id="records" class="panel risBlock">
- <h2 data-en="Challenges and independent replies">公开挑战与独立答辩</h2>
+ <h2 data-en="Verified challenges">已通过验算的挑战</h2>
  <div id="pairs"></div>
 </section>
 <section id="method" class="panel risBlock">
  <h2 data-en="What the evidence covers">证据的适用范围</h2>
  <p data-en="The 3-bit panel has 25 shared samples from 280 to 328 GHz. On each native angular grid, subtract the peak in the selected mirror window from the peak at +25° to +35°. The curves connect samples for readability. No claim is made between them.">3-bit 样板在 280–328 GHz 有 25 个共同采样点。在各自原始角度网格上，用 +25° 至 +35° 的最大值减去所选镜像角窗的最大值。曲线连线仅辅助阅读，不外推采样点之间的表现。</p>
  <p data-en="These limits are exploratory engineering choices. The simulation pattern, measured S21 and fixed-angle design RCS in Table I are different quantities. Unknown alignment, antenna patterns and calibration limit interpretation. A verified mismatch alone cannot establish a paper error.">门槛由本站为探索性检验设定。仿真方向图、实测 S21 和论文表 I 的定角设计 RCS 是不同的量。对准、天线方向图与校准仍需核对，验算通过不能据此断言论文有误。</p>
- <p data-en="All 21 common angular offsets from −1° to +1° shift both measurement windows. The same +1 dB is added to the contrast at every frequency. These are hypothetical sensitivity bounds, not measured uncertainties.">答辩将两个实测角窗一起移动，在 ±1° 内尝试 21 个统一偏移，再给所有频点的峰值差统一加 1 dB。取值用于敏感性分析，仪器的不确定度仍待确认。</p>
  <p>Luis Pessoa, Sergio Matos, Tung Phan · <a href="https://doi.org/10.5281/zenodo.19847860">Zenodo v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="ris-slice.json" data-en="3-bit subset · S21 converted to dB and rounded">3-bit 数据子集 · S21 转 dB 后取整至毫分贝</a> · <a href="https://arxiv.org/pdf/2412.07359#page=3" data-en="Related paper · Table I ↗">相关论文 · 表 I ↗</a></p>
 </section>

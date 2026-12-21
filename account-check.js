@@ -50,9 +50,9 @@ function newIssue(repo,data){
   if(manual)url.searchParams.delete("body");
   return {url:url.href,manual};
 }
-function metricText(task,value,role){
-  if(task==="window-energy-v1")return role==="defender"?"η ≥ "+(value/1e4).toFixed(4)+"%":value+" µ";
-  if(task==="error-sensing-v2")return role==="defender"?"m = "+value:"Δ "+(value/1e6).toFixed(6);
+function metricText(task,value,caseId){
+  if(task==="window-energy-v1")return caseId?.endsWith("Q")?"≥ "+(value/1e4).toFixed(4)+"%":"Δ "+(value/1e6).toFixed(6);
+  if(task==="error-sensing-v2")return "Δ "+(value/1e6).toFixed(6);
   if(task==="airy-128-v1")return (value/10000).toFixed(4)+"%";
   if(task==="senf-lobes-v1"||task==="ris-300-v1")return (value/1000).toFixed(3)+" dB";
   return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"||task==="nf-assumptions-v1"?" ppm":"");
@@ -82,14 +82,14 @@ async function checkCandidate(raw,load,eligible=false){
     value=checkBranch(inputs(data,row),raw).value;
     if(eligible&&(row.state!=="open"||(obj.kind==="pack"?value<=row.low:value>=row.high)))throw Error("threshold");
     prefix="SNR Branch | "+task;
-  }else if(task==="window-energy-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===(obj.role==="challenger"?4:6)){
+  }else if(task==="window-energy-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
     value=energyCheck(obj,await load("signal/sp-002.json"),eligible).value;
     prefix="SNR Window | "+task+" | "+obj.case;
-  }else if(task==="error-sensing-v2"&&size<=1024&&(raw.match(/:/g)||[]).length===(obj.role==="challenger"?4:7)){
+  }else if(task==="error-sensing-v2"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
     const book=await load("signal/sp-001.json");
     value=spCheck(obj,book,eligible).value;
     prefix="SNR Sensing | "+task+" | "+obj.case;
-  }else if(task==="airy-128-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===(obj.role==="challenger"?4:7)){
+  }else if(task==="airy-128-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
     const book=await load("audits/airy.json");
     value=airyCheck(obj,book,await load(book.data),eligible).value;
     prefix="SNR Airy | "+task+" | "+obj.case;

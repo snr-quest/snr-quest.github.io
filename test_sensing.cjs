@@ -22,7 +22,13 @@ const js=x=>JSON.parse(JSON.stringify(x));
   assert.ok(read("signal/THM3.zh.md").includes("Plancherel"));
   assert.equal(book.points,0);
   assert.equal(book.records.length,desk.entries);
-  assert.equal(book.pending.length,desk.pending);
+  assert.deepEqual(Object.keys(book.roles),["challenger"]);
+  assert.equal("pending" in book||"pending" in desk,false);
+  assert.equal(desk.tracks,new Set(book.records.map(r=>r.case)).size);
+  assert.equal(desk.cases,Object.keys(book.limits).length);
+  assert.equal(desk.contributors,new Set(book.records.map(r=>r.owner_id)).size);
+  for(const file of [task.page.endsWith("/")?task.page+"index.html":task.page,task.join,task.protocol,...Object.values(book.roles)])
+    assert.doesNotMatch(read(file),/defend|defense|答辩/i);
   const x=book.demo.candidate;
   const {candidate,stress,...control}=book.demo;
   assert.deepEqual(js(ctx.spCheck(x,book)),control);
@@ -45,19 +51,19 @@ const js=x=>JSON.parse(JSON.stringify(x));
     const item={id:4,user:{login:"test"},updated_at:"2026-02-01T00:00:00Z",
       issue_url:"https://api.github.com/repos/"+book.repo+"/issues/3",
       body:"SNRQ1 | "+task.task+" | residual "+n+" | 0/12 | running"};
-    assert.equal(parseSession(item,book.repo,3).seed,(n<5?"C":"D")+["04","06","08","09"][(n-1)%4]);
+    if(n>4){assert.equal(parseSession(item,book.repo,3),null);continue}
+    assert.equal(parseSession(item,book.repo,3).seed,"C"+["04","06","08","09"][(n-1)%4]);
   }
-  const local={...book,records:[{...book.demo,issue:71,digest,case:x.case,role:x.role}],pending:[71]};
+  const local={...book,records:[{...book.demo,issue:71,digest,case:x.case,role:x.role}]};
   const mock=path=>path===task.board?local:load(path);
   const y={task:x.task,role:"defender",case:x.case,issue:71,digest,checks:stress.checks,probes:stress.probes};
-  assert.equal((await ctx.checkCandidate(JSON.stringify(y),mock,true)).value,31);
+  await assert.rejects(ctx.checkCandidate(JSON.stringify(y),mock,true));
+  await assert.rejects(ctx.checkCandidate(JSON.stringify({...x,role:"defender"}),mock));
   for(const bad of [{...x,shape:[30,1,125,1]},{...x,shape:[]},{...x,case:"toString"},{...x,case:"B04"},
                     {...y,probes:[0]},{...y,checks:[1,2,3]},{...y,issue:95},{...y,id:1}]){
     await assert.rejects(ctx.checkCandidate(JSON.stringify(bad),mock,true));
   }
-  local.pending=[];
-  await assert.rejects(ctx.checkCandidate(JSON.stringify(y),mock,true),/duplicate/);
-  const replay={...book,records:[],pending:[]};
+  const replay={...book,records:[]};
   for(const r of book.records){
     const result=js(ctx.spCheck(r.candidate,replay,true));
     for(const [k,v] of Object.entries(result))assert.deepEqual(r[k],v);
@@ -67,14 +73,8 @@ const js=x=>JSON.parse(JSON.stringify(x));
     const proof=await ctx.checkCandidate(JSON.stringify(r.candidate),load);
     assert.equal(proof.digest,r.digest);
     assert.equal(proof.value,r.value);
-    if(r.role==="challenger")replay.pending.push(r.issue);
-    else{
-      const p=replay.records.find(a=>a.issue===r.candidate.issue);
-      assert.notEqual(p.owner_id,r.owner_id);
-      replay.pending.splice(replay.pending.indexOf(p.issue),1);
-    }
+    assert.equal(r.role,"challenger");
     replay.records.push(r);
   }
-  assert.deepEqual(replay.pending,book.pending);
-  console.log("SP-001 exact finite collision, dual bounds, records, independent replies and navigation passed.");
+  console.log("SP-001 exact finite collision, dual bounds, records, challenge validation and navigation passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});

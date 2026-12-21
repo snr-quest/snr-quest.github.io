@@ -34,21 +34,21 @@ def decode(item):
         return None
     limits={"mw-v1":("MW",18),"crb-v1":("CR",12),"es-v1":("ES",28)}
     if scope=="energy" or task=="window-energy-v1":
-        if task!="window-energy-v1" or scope!="energy" or not 1<=seed<=12 or total>(2000 if seed<=6 else 3):
+        if task!="window-energy-v1" or scope!="energy" or not 1<=seed<=6 or total>2000:
             return None
-        seed=("C" if seed<=6 else "D")+("90","95","99")[(seed-1)%3]+("Q" if (seed-1)%6<3 else "R")
+        seed="C"+("90","95","99")[(seed-1)%3]+("Q" if (seed-1)%6<3 else "R")
     elif scope=="residual" or task=="error-sensing-v2":
-        if task!="error-sensing-v2" or scope!="residual" or not 1<=seed<=8 or total>(5000 if seed<=4 else 12):
+        if task!="error-sensing-v2" or scope!="residual" or not 1<=seed<=4 or total>5000:
             return None
-        seed=("C04","C06","C08","C09","D04","D06","D08","D09")[seed-1]
+        seed=("C04","C06","C08","C09")[seed-1]
     elif scope=="shadow" or task=="airy-128-v1":
-        if task!="airy-128-v1" or scope!="shadow" or not 1<=seed<=8 or total>(5000 if seed<=4 else 5):
+        if task!="airy-128-v1" or scope!="shadow" or not 1<=seed<=4 or total>5000:
             return None
-        seed=("C70","C75","C80","C83","D70","D75","D80","D83")[seed-1]
+        seed=("C70","C75","C80","C83")[seed-1]
     elif scope=="mirror" or task=="ris-300-v1":
-        if task!="ris-300-v1" or scope!="mirror" or not 1<=seed<=8 or total>(961 if seed<=4 else 21):
+        if task!="ris-300-v1" or scope!="mirror" or not 1<=seed<=4 or total>961:
             return None
-        seed=("C08","C10","C12","C15","D08","D10","D12","D15")[seed-1]
+        seed=("C08","C10","C12","C15")[seed-1]
     elif scope=="focus" or task=="senf-lobes-v1":
         if task!="senf-lobes-v1" or scope!="focus" or not 1<=seed<=4 or total>20000:
             return None

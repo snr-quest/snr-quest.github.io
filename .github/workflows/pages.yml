@@ -37,11 +37,11 @@ jobs:
         run: |
           python3 -I sensing_certificate.py
           python3 -I test_sensing.py
-      - name: Check SP-002 rational certificates, ownership and replies
+      - name: Check SP-002 rational certificates, ownership and search
         run: python3 -I test_energy.py
-      - name: Check MA-008 energy bounds, search and independent defenses
+      - name: Check MA-008 energy bounds, search and replay
         run: python3 -I test_airy.py
-      - name: Check MA-007 data, challenges and independent defenses
+      - name: Check MA-007 data, challenges and replay
         run: python3 -I test_ris.py
       - name: Cache pinned ETH SENF port responses
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5

@@ -48,19 +48,10 @@ function airyFloor(x,book){
 function airyCheck(x,book,data,eligible=false){
   if(x?.task!=="airy-128-v1"||typeof x.case!=="string"||!Object.hasOwn(airyLimits,x.case))throw Error("format");
   const keys=Object.keys(x).sort().join();
-  if(x.role==="challenger"){
-    if(keys!=="amps,case,role,task"||!Array.isArray(x.amps)||x.amps.length!==8||
-       x.amps.some(v=>!Number.isInteger(v)||v<1||v>16)||x.amps.reduce(airyGcd)!==1)throw Error("format");
-    const r=airyBest(airyProfile(x.amps,data),airyLimits[x.case],data);
-    if(r.count<5||eligible&&!airyBetter(r,airyFloor(x,book)))throw Error("threshold");
-    return r;
-  }
-  if(x.role!=="defender"||keys!=="case,corrected,digest,issue,role,shift,task")throw Error("format");
-  const parent=book.records.find(r=>r.issue===x.issue&&r.role==="challenger"&&r.case===x.case&&r.digest===x.digest);
-  if(!parent)throw Error("target");
-  if(eligible&&!book.pending.includes(x.issue))throw Error("duplicate");
-  const r=airyStress(parent.candidate,data);
-  if(x.shift!==r.shift||!Array.isArray(x.corrected)||x.corrected.length!==r.corrected.length||
-     r.corrected.some((v,i)=>x.corrected[i]!==v))throw Error("certificate");
+  if(x?.role!=="challenger")throw Error("format");
+  if(keys!=="amps,case,role,task"||!Array.isArray(x.amps)||x.amps.length!==8||
+     x.amps.some(v=>!Number.isInteger(v)||v<1||v>16)||x.amps.reduce(airyGcd)!==1)throw Error("format");
+  const r=airyBest(airyProfile(x.amps,data),airyLimits[x.case],data);
+  if(r.count<5||eligible&&!airyBetter(r,airyFloor(x,book)))throw Error("threshold");
   return r;
 }

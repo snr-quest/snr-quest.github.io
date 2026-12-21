@@ -13,10 +13,16 @@ const js=x=>JSON.parse(JSON.stringify(x));
   assert.equal(createHash("sha256").update(read(book.data)).digest("hex"),book.sha256);
   assert.ok(read(task.page).includes("MA-007")&&read("index.html").includes(task.page));
   assert.ok(read("audits/index.html").includes("ris.html")&&read(task.join).includes("--role auto"));
-  for(const role of ["defender","challenger"])assert.ok(read(task.roles[role]).includes("--role "+role));
+  for(const role of ["challenger"])assert.ok(read(task.roles[role]).includes("--role "+role));
   assert.equal(book.points,0);
   assert.equal(book.records.length,desk.entries);
-  assert.equal(book.pending.length,desk.pending);
+  assert.deepEqual(Object.keys(book.roles),["challenger"]);
+  assert.equal("pending" in book||"pending" in desk,false);
+  assert.equal(desk.tracks,new Set(book.records.map(r=>r.case)).size);
+  assert.equal(desk.cases,Object.keys(book.limits).length);
+  assert.equal(desk.contributors,new Set(book.records.map(r=>r.owner_id)).size);
+  for(const file of [task.page.endsWith("/")?task.page+"index.html":task.page,task.join,task.protocol,...Object.values(book.roles)])
+    assert.doesNotMatch(read(file),/defend|defense|答辩/i);
   const demo=book.demo;
   assert.deepEqual(js(ctx.risBand(demo.candidate,data)),{sim:demo.sim,meas:demo.meas,count:5,value:177});
   assert.deepEqual(js(ctx.risStress(demo.candidate,data)),demo.stress);
@@ -25,31 +31,28 @@ const js=x=>JSON.parse(JSON.stringify(x));
     const item={id:4,user:{login:"test"},updated_at:"2026-02-01T00:00:00Z",
       issue_url:"https://api.github.com/repos/"+book.repo+"/issues/3",
       body:"SNRQ1 | "+task.task+" | mirror "+n+" | 0/21 | running"};
-    assert.equal(parseSession(item,book.repo,3).seed,(n<5?"C":"D")+["08","10","12","15"][(n-1)%4]);
+    if(n>4){assert.equal(parseSession(item,book.repo,3),null);continue}
+    assert.equal(parseSession(item,book.repo,3).seed,"C"+["08","10","12","15"][(n-1)%4]);
   }
   const x={...demo.candidate,case:"T12",left:-360,right:-241,start:302,end:320};
-  const local={...book,records:[],pending:[]};
+  const local={...book,records:[]};
   const mock=path=>path===task.board?local:load(path);
   const challenge=await ctx.checkCandidate(JSON.stringify(x),mock,true);
   assert.equal(challenge.digest,"89e314cea5ea49a99045");
   assert.equal(challenge.value,893);
   local.records.push({issue:502,digest:challenge.digest,candidate:x,case:x.case,role:x.role,count:10,value:893});
-  local.pending.push(502);
   await assert.rejects(ctx.checkCandidate(JSON.stringify(x),mock,true),/threshold/);
   const stress=ctx.risStress(x,data);
   const y={task:x.task,role:"defender",case:x.case,issue:502,digest:challenge.digest,
            shift:stress.shift,corrected:stress.corrected};
-  const reply=await ctx.checkCandidate(JSON.stringify(y),mock,true);
-  assert.equal(reply.digest,"9f2633928abd86ccc6dc");
-  assert.equal(reply.value,5592);
+  await assert.rejects(ctx.checkCandidate(JSON.stringify(y),mock,true));
+  await assert.rejects(ctx.checkCandidate(JSON.stringify({...x,role:"defender"}),mock));
   assert.equal(stress.rescued,2);
   for(const bad of [{...x,case:"toString"},{...x,left:-999},{...x,end:304},
                     {...y,shift:0},{...y,digest:"0".repeat(20)},{...y,corrected:[]},{...y,owner_id:8}]){
     await assert.rejects(ctx.checkCandidate(JSON.stringify(bad),mock,true));
   }
-  local.pending=[];
-  await assert.rejects(ctx.checkCandidate(JSON.stringify(y),mock,true),/duplicate/);
-  const replay={...book,records:[],pending:[]};
+  const replay={...book,records:[]};
   for(const r of book.records){
     const result=js(ctx.risCheck(r.candidate,replay,data,true));
     for(const [k,v] of Object.entries(result))assert.deepEqual(r[k],v);
@@ -59,14 +62,8 @@ const js=x=>JSON.parse(JSON.stringify(x));
     const proof=await ctx.checkCandidate(JSON.stringify(r.candidate),load);
     assert.equal(proof.digest,r.digest);
     assert.equal(proof.value,r.value);
-    if(r.role==="challenger")replay.pending.push(r.issue);
-    else{
-      const p=replay.records.find(a=>a.issue===r.candidate.issue);
-      assert.notEqual(p.owner_id,r.owner_id);
-      replay.pending.splice(replay.pending.indexOf(p.issue),1);
-    }
+    assert.equal(r.role,"challenger");
     replay.records.push(r);
   }
-  assert.deepEqual(replay.pending,book.pending);
-  console.log("MA-007 checked simulation, measured S21, independent replies, accounts and activity.");
+  console.log("MA-007 checked simulation, measured S21, challenge validation, accounts and activity.");
 })().catch(err=>{console.error(err);process.exitCode=1});
