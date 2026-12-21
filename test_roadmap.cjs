@@ -11,6 +11,27 @@ const registered=[...catalog.problems,...catalog.audits,...catalog.signal_proces
 assert.deepEqual([...ids].sort(),[...registered.map(r=>r.task||r.project),"del16-w68-v1"].sort());
 assert.equal(new Set(ids).size,ids.length);
 assert.match(read("index.html"),/class="btn primary rmHome" href="roadmap\/index.html"/);
+// The homepage must reflect the same catalog and verified Issues as the detailed roadmap.
+const home=read("index.html");
+const {atlas}=JSON.parse(home.match(/<script>const DATA=(.*?);<\/script>/)[1]);
+const receipts=json("receipts.json");
+const verified=Object.keys(receipts).filter(id=>receipts[id].status==="verified");
+assert.deepEqual(atlas.map(p=>p.id),book.paths.map(p=>p.id));
+assert.deepEqual(atlas.flatMap(p=>p.projects.map(r=>r.id)),ids);
+let total=0;
+for(const path of atlas){
+  for(const project of path.projects){
+    const target=book.projects.find(p=>p.id===project.id);
+    assert.equal(target.path,path.id);
+    assert.equal(target.page,project.page);
+    assert.deepEqual(target.title,project.title);
+    const issues=verified.filter(n=>receipts[n].task===project.id).map(Number).sort((a,b)=>b-a);
+    assert.equal(project.verified,issues.length);
+    assert.deepEqual(project.recent,issues.slice(0,4));
+    total+=project.verified;
+  }
+}
+assert.equal(total,verified.length);
 assert.equal((overview.match(/class="rmOpen"/g)||[]).length,ids.length);
 assert.ok(overview.includes('href="../roadmap.json"'));
 function bilingual(row,keys){

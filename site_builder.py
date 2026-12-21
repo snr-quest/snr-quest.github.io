@@ -190,6 +190,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
+    if theme=="catalog":
+        page=page.replace("</style>",read("home-map.css")+"</style>",1)
     if formal or audit or signal:
         page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
@@ -344,7 +346,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -567,4 +569,4 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                 SIGNAL=str(report["signal"]["entries"]),
                 FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
-    render(site,home,dict(repo=repo))
+    render(site,home,dict(repo=repo,atlas=roadmap.home_map(routes,receipts or {})))

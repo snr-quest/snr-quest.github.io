@@ -1,0 +1,115 @@
+.catalog .intro{grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:28px;position:relative;padding:30px 0;min-height:0;isolation:isolate}
+.catalog .intro h1{font-size:clamp(34px,3.1vw,44px);line-height:1.09;letter-spacing:-.04em;margin:9px 0 12px}
+.catalog .intro h1 br{display:none}
+:lang(en) .intro h1 br{display:block}
+.catalog .intro-copy p{font-size:15px;max-width:34em}
+.catalog .intro .signal{position:absolute;display:block;width:34%;left:42%;top:50%;transform:translate(-50%,-50%);margin:0;opacity:.26;z-index:-1;mask-image:linear-gradient(90deg,transparent 5%,black 72%,transparent)}
+.mapJoin{min-width:0;justify-self:end;max-width:455px}
+.catalog .mapJoin .join-actions{margin:0}
+.catalog .mapJoin .join-note{margin:9px 0 3px;font-size:12px}
+.mapJoin .deskShortcut{margin:0}
+#atlas{background:#092727;color:#f1fcf6;border-radius:19px;overflow:hidden;margin-bottom:32px;box-shadow:0 10px 26px #083c3110;--edge:#b6edd026}
+.atlasHead,.atlasCounts,.mapBreadcrumb,.mapGo,.mapKey,.mapKey>span{display:flex;align-items:center}
+.atlasHead{padding:15px 22px;gap:20px;border-bottom:1px solid var(--edge)}
+.atlasHead h2{font-size:20px;letter-spacing:-.03em;line-height:1.3}
+.mapHint{font-size:12px;color:#b1cac6}
+#mapEvidence:not(:empty){font:12px/1.6 var(--mono);display:flex;gap:8px;flex-wrap:wrap;color:#b8d5ce;margin:-4px 0 20px}
+#atlas #mapEvidence a{color:var(--active);text-decoration:underline;text-underline-offset:3px}
+.atlasCounts{gap:21px;margin-left:auto;color:#c0d7d4;font-size:13px;line-height:1.4}
+.atlasCounts b{font:600 17px var(--mono);color:var(--mint)}
+#atlas a{color:inherit;text-decoration:none}
+#atlas a:hover{text-decoration:underline}
+#mapMotion{background:none;border:1px solid #92c1b159;color:#d5efea;width:32px;height:30px;padding:0;line-height:1}
+#mapMotion:hover{background:#ffffff1a}
+.atlasBody{display:grid;grid-template-columns:minmax(0,1fr) 31%}
+.mapField{display:grid;align-content:center;min-width:0;background:radial-gradient(ellipse at 48% 50%,#1d63563b,transparent 60%),radial-gradient(#c5fff91c .7px,transparent .9px) center/16px 16px,#082424}
+.mapPlot{position:relative;aspect-ratio:820/470;width:100%;container-type:inline-size}
+.mapEdges{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.mapCore{filter:drop-shadow(0 0 12px #86ffab6e)}
+.mapPulse{stroke-dasharray:4 96;animation:travel 4.5s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-100}}
+.isPaused .mapPulse{animation-play-state:paused}
+.mapCluster button{position:absolute;transform:translate(-50%,-50%);color:var(--route);line-height:1.2}
+.mapCluster .mapGroup{background:#123231;padding:6px 12px;font-size:clamp(12px,1.8cqw,14px);border-radius:16px;border:1px solid color-mix(in srgb,var(--route) 48%,transparent)}
+.mapCluster.currentRoute .mapGroup,.mapCluster .mapGroup:hover{color:#092626;background:var(--route)}
+.mapProject,.mapProject:hover{width:10%;height:14%;padding:0;border:none;background:none;font:600 clamp(11px,1.6cqw,13px) var(--mono)}
+.mapPoint,.mapName,.mapPoint:after{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%}
+.mapName{top:91%;padding:1px 4px;background:#092726;border-radius:4px;color:#e0f0ef;letter-spacing:.015em}
+.mapPoint{height:4cqw;width:4cqw;border-radius:50%;background:#102f2c;border:1px solid var(--route);box-shadow:0 0 14px color-mix(in srgb,var(--route) 16%,transparent);transition:box-shadow .2s}
+.mapPoint:after{content:"";width:38%;height:38%;border:1.8px solid currentColor;border-radius:50%}
+.hasReceipt .mapPoint:after{background:var(--route);box-shadow:0 0 13px var(--route)}
+.mapProject:is(:hover,[aria-pressed=true]) .mapPoint{box-shadow:0 0 0 3px #123831,0 0 0 5px var(--route),0 0 30px var(--route)}
+.mapProject:is(:hover,[aria-pressed=true]) .mapName{color:var(--route)}
+.mapKey{justify-content:center;gap:23px;color:#c0d8d5;font-size:12px;padding:6px 8px 16px}
+.mapKey i{border:1.5px solid #c3f5df;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.mapKey>span:first-child i{background:#c3f5df}
+.mapDetail{padding:clamp(18px,2vw,29px);display:flex;flex-direction:column;border-left:1px solid var(--edge);background:linear-gradient(150deg,#16423c66,#0d302e)}
+.mapBreadcrumb{gap:8px;justify-content:space-between;flex-wrap:wrap;color:#c7dcd7;font-size:12px}
+#mapCode{font:600 14px var(--mono);color:var(--active);letter-spacing:.025em}
+#mapQuestion{margin:21px 0 12px;font-size:clamp(21px,1.86vw,26px);letter-spacing:-.022em;line-height:1.29;text-wrap:pretty}
+#mapWhy{font-size:14px;line-height:1.65;color:#cee3df;text-wrap:pretty;margin-bottom:21px}
+.mapGo{gap:9px;margin-top:auto;flex-wrap:wrap}
+.mapGo[hidden]{display:none}
+.mapGo a{border-radius:7px;padding:7px 10px;font-size:13px;text-align:center;border:1px solid #b9ede566;font-weight:650;flex:1;white-space:nowrap}
+#atlas #mapHuman{background:var(--active);color:#0a2928;border-color:transparent}
+#atlas #mapPath{margin-top:19px;border-top:1px solid var(--edge);padding-top:14px;color:var(--active);font-weight:550;font-size:13px}
+#atlas :focus-visible{outline-color:white}
+@media(max-width:1050px){
+ .catalog .intro .signal{opacity:.13}
+ .atlasBody{grid-template-columns:minmax(0,1fr) 32%}
+ .mapGo a{font-size:12px;padding:7px}
+}
+@media(max-width:960px){
+ .atlasBody{display:block}
+ #mapEvidence:not(:empty){grid-column:1;margin:12px 0 0}
+ .mapHint{display:none}
+ .mapDetail{border:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr auto;column-gap:18px}
+ #mapQuestion,#mapWhy,.mapBreadcrumb{grid-column:1}
+ #mapQuestion{margin:9px 0;font-size:20px}
+ #mapWhy{margin:0}
+ .mapGo{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+ #atlas #mapPath{margin:0}
+ .mapBreadcrumb{justify-content:flex-start;gap:17px}
+ .catalog .intro{gap:14px}
+ .catalog .mapJoin .join-actions{gap:6px}
+ .mapJoin .btn,.mapJoin #joinCopy{font-size:12px;padding:8px 10px}
+}
+@media(max-width:740px){
+ .catalog .intro{display:block;overflow:clip;padding:19px 0}
+ .catalog .intro h1{font-size:clamp(25px,6.8vw,34px)}
+ .catalog .intro .signal{left:86%;top:22%;width:53%;opacity:.25}
+ .catalog .intro-copy p{font-size:14px}
+ .mapJoin{justify-self:start;max-width:none;margin-top:14px}
+ .mapJoin #joinLink{font-size:12px}
+ .mapJoin .deskShortcut{font-size:13px}
+ .atlasHead{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px 16px}
+ .atlasCounts{grid-column:1/-1;gap:12px;font-size:12px;margin:0;flex-wrap:wrap}
+ .atlasCounts b{font-size:15px}
+ #mapMotion{grid-column:2;grid-row:1}
+ .mapDetail{display:block}
+ .mapGo{margin-top:14px}
+ #atlas #mapPath{display:block;margin-top:12px;padding-top:10px}
+ .mapKey{font-size:11px;gap:12px;flex-wrap:wrap}
+}
+@media(max-width:620px){
+ .mapEdges{display:none}
+ .mapPlot{aspect-ratio:auto;padding:12px 10px}
+ .mapCluster{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 0;position:relative;justify-content:center}
+ .mapCluster button{position:relative;transform:none;left:auto!important;top:auto!important}
+ .mapCluster .mapGroup{width:100%;background:none;border:none;padding:5px 0;display:flex;gap:10px;align-items:center;font-size:13px}
+ .mapGroup:before,.mapGroup:after{content:"";flex:1;height:1px;background:currentColor;opacity:.45}
+ .mapCluster.currentRoute .mapGroup,.mapCluster .mapGroup:hover{color:var(--route);background:none}
+ .mapCluster.currentRoute .mapGroup:before,.mapCluster.currentRoute .mapGroup:after{opacity:1;box-shadow:0 0 6px currentColor}
+ .mapProject,.mapProject:hover{flex:1;padding:5px 0;height:43px;display:grid;place-items:center;gap:6px}
+ .mapPoint,.mapName{position:relative;transform:none;left:auto;top:auto}
+ .mapPoint{width:15px;height:15px}
+ .mapName{font-size:11px;padding:0}
+ .mapCluster.currentRoute .mapGroup:before,.mapCluster.currentRoute .mapGroup:after{
+  background:linear-gradient(to right,transparent 30%,currentColor 50%,transparent 70%) 0/200% 100%,color-mix(in srgb,currentColor 35%,transparent);
+  animation:mapSweep 2.6s linear infinite
+ }
+ .mapCluster.currentRoute .mapGroup:before{animation-direction:reverse}
+ .isPaused .mapCluster.currentRoute .mapGroup:before,.isPaused .mapCluster.currentRoute .mapGroup:after{animation-play-state:paused}
+ @keyframes mapSweep{to{background-position:200% 0}}
+ .atlasCounts{gap:5px 10px}
+}

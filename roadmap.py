@@ -159,3 +159,24 @@ def attach(folder, index, example, site):
         if source.count(marker)!=1:
             raise ValueError("Missing brief slot: "+row["id"])
         dest.write_text(source.replace(marker,briefing(row,index,example,site)),encoding="utf-8",newline="\n")
+
+
+def home_map(index,receipts):
+    """Only a verified Issue is counted. The map shows contributions, not completion."""
+    issues={key:[] for key in index}
+    for number,record in receipts.items():
+        if record.get("status")=="verified":
+            issues[record["task"]].append(int(number))
+    result=[]
+    for slug,(name,question,goal,_) in PATHS.items():
+        projects=[]
+        for key,row in index.items():
+            if row["path"]!=slug:
+                continue
+            code=row["code"].split(" · ")[-1]
+            projects.append(dict(id=key,code=code,page=row["page"],title=row["title"],
+                                 why=row["background"],verified=len(issues[key]),
+                                 recent=sorted(issues[key],reverse=True)[:4],
+                                 practice=key in {"sim-v1","pilot64-v1"}))
+        result.append(dict(id=slug,name=name,question=question,goal=goal,projects=projects))
+    return result

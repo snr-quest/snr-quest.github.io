@@ -236,7 +236,7 @@ def build(inbox=None, comments=None, lean=False):
     import mw_check
     proofs,proof_receipts=mw_check.ledger(issues,enabled=lean)
     receipts.update(proof_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows,signals,energies)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows,signals,energies,receipts=receipts)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")
