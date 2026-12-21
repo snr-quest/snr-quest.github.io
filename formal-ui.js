@@ -76,6 +76,12 @@ function drawTask(){
   const x=selected,id=x.id;
   note("taskCode",id+" · "+level(x.level));
   note("taskTitle",t(...x.title));note("taskHint",t(...x.hint));
+  note("rmLemma",id+" · "+t(...x.title)+" ↓");
+  const purpose=t(...DATA.proofSteps[x.group]);
+  note("rmPurpose",purpose);
+  note("taskPurpose",t(...DATA.groups[x.group])+" · "+purpose);
+  note("rmSelected",id+" · "+t("指定引理指令","Selected lemma")+" ↗");
+  $("rmSelected").href=x.prompt;
   note("taskLean",x.statement+"\n  -- "+t("在这里写证明","Proof goes here"));
   note("baseLean",DATA.base);
   $("relatedTasks").replaceChildren();

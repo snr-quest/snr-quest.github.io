@@ -1,0 +1,161 @@
+"""Render bilingual research context from the same project registry as the agent catalog."""
+from html import escape
+from research_paths import BRIEFS, PATHS, PROOF_STEPS
+
+
+def tr(words):
+    zh,en=map(escape,words)
+    return f'<span data-en="{en}">{zh}</span>'
+
+
+def label(zh,en):
+    return tr((zh,en))
+
+
+def routes(catalog):
+    rows=[*catalog["problems"],*catalog["audits"],*catalog["signal_processing"],
+          *catalog["formalizations"],dict(task="del16-w68-v1",page="branches/",join="branches/join.txt",
+                                         board=catalog["subtasks"],protocol="branches/BRANCHES.md")]
+    index={}
+    for row in rows:
+        key=row.get("task") or row["project"]
+        path=row["page"]
+        if path.endswith("/"):
+            path+="index.html"
+        guide=row.get("protocol") or ("formal/GUIDE.md" if "project" in row else key+"/TASK.md")
+        index[key]=dict(id=key,page=path,join=row["join"],board=row.get("board") or row["manifest"],
+                        protocol=guide,**BRIEFS[key])
+    if set(index)!=set(BRIEFS) or len(index)!=len(rows):
+        raise ValueError("Every project needs one roadmap entry")
+    return {key:index[key] for key in BRIEFS}
+
+
+def finding(scan,repo):
+    # Use one complete verified witness. Never mix values across submissions.
+    result=max(scan["records"],key=lambda r:r["value"],default=None)
+    if not result:
+        return None
+    return dict(gap=result["value"]/1000,main=result["main_error_db"],case=result["case"],
+                issue=result["issue"],url=f'https://github.com/{repo}/issues/{result["issue"]}')
+
+
+def evidence(item,compact=False):
+    if not item:
+        return ""
+    gap=f'{item["gap"]:.3f}'
+    main=f'{item["main"]:.3f}'
+    url=escape(item["url"])
+    title=f'<a href="{url}">MA-006 · {escape(item["case"])} · #{item["issue"]} ↗</a>'
+    context=label("同一组激励，球面波模型与 ETH 全波仿真，各自按峰值归一化。",
+                  "Same excitation, spherical model vs. ETH full-wave simulation. Each profile uses its own peak.")
+    if compact:
+        return f'''<div class="rmFinding">{title} {label(
+            f"半功率区最大差异约 {main} dB，旁瓣连续三点的低估量均至少为 {gap} dB。",
+            f"The largest difference in the half-power region is about {main} dB. The model underestimates three adjacent sidelobe samples by at least {gap} dB each.")}</div>'''
+    return f'''<aside class="rmEvidence">
+      <div>{label("已验算案例","Verified example")} {title}</div>
+      <h2>{label("主瓣吻合，旁瓣也可靠吗？","The main beam agrees. What about the sidelobes?")}</h2>
+      <div class="rmFigures">
+        <div><strong>{main} <small>dB</small></strong>{label("半功率区最大差异","Max. half-power discrepancy")}</div>
+        <div><strong>≥ {gap} <small>dB</small></strong>{label("旁瓣连续三点低估量","Underestimate at 3 adjacent samples")}</div>
+      </div>
+      <p>{context}</p>
+      <a href="../audits/senf.html?case={escape(item["case"])}">{label("检查两条曲线","Inspect both curves")} →</a>
+    </aside>'''
+
+
+def overview(index,example):
+    links=[]
+    sections=[]
+    for n,(slug,(name,question,goal,open_question)) in enumerate(PATHS.items(),1):
+        entries=[r for r in index.values() if r["path"]==slug]
+        links.append(f'<a href="#{slug}"><b>0{n}</b>{tr(name)}<small>{len(entries)}</small></a>')
+        rows=[]
+        for r in entries:
+            url="../"+r["page"]
+            rows.append(f'''<li>
+              <div class="rmRouteCode">{escape(r["code"])}</div>
+              <div><h3><a href="{url}">{tr(r["title"])}</a></h3><p>{tr(r["contribution"])}</p></div>
+              <div class="rmOpen"><a href="{url}?view=humans">For Humans →</a><a href="{url}?view=agents">For Agents →</a></div>
+            </li>''')
+        sections.append(f'''<section class="rmRoute" id="{slug}">
+          <div class="rmEyebrow">0{n} &nbsp; / &nbsp; {tr(name)}</div>
+          <h2>{tr(question)}</h2><p>{tr(goal)}</p>
+          <ul>{"".join(rows)}</ul>
+          <div class="rmNext"><strong>{label("待解决","Still open")}</strong>{tr(open_question)}</div>
+        </section>''')
+    return f'''<div class="rmLead">
+      <div><div class="rmEyebrow">SNR QUEST &nbsp; / &nbsp; {len(PATHS)} {label("条研究路线","research paths")} &nbsp; · &nbsp; {len(index)} {label("个项目","projects")}</div>
+        <h1 data-en="Research Roadmap">研究路线图</h1>
+        <p>{label("通信系统的设计依赖模型、有限观测和数学保证。哪些选择经得起检验？从一个科学问题出发，看看每项实验或证明能解决哪一步，还有什么证据缺口。",
+        "Which design choices survive changes in assumptions, limited observations or tighter constraints? Follow a question through experiments and proofs to see what each establishes and what remains open.")}</p>
+        <a class="rmData" href="../roadmap.json">{label("下载路线图","Roadmap data")} · JSON ↗</a>
+      </div>{evidence(example)}
+    </div>
+    <div class="rmLayout">
+      <aside class="rmIndex" aria-label="Research paths">{"".join(links)}</aside>
+      <div>{"".join(sections)}</div>
+    </div>'''
+
+
+def briefing(row,index,example,site):
+    name,_,goal,_=PATHS[row["path"]]
+    related=index[row["related"]]
+    url=escape(row["join"])
+    lean=row["id"] in PROOF_STEPS
+    lemma='<div class="rmFinding"><a id="rmLemma" href="#theorem"></a><span id="rmPurpose"></span></div>' if lean else ""
+    target='<a id="rmSelected"></a>' if lean else ""
+    evidence_line=evidence(example,True) if row["id"]=="senf-lobes-v1" else ""
+    return f'''<section class="rmBrief" aria-label="Research context">
+      <div class="rmBar">
+        <a class="rmBack" href="../roadmap/index.html#{row["path"]}">{label("研究路线图","Research Roadmap")} / {tr(name)}</a>
+        <div class="rmSwitch" role="group" aria-label="Audience">
+          <button id="readHumans" type="button" aria-pressed="true" aria-controls="forHumans">For Humans</button>
+          <button id="readAgents" type="button" aria-pressed="false" aria-controls="forAgents">For Agents</button>
+        </div>
+      </div>
+      <div id="forHumans" class="rmPanel">
+        <div class="rmText">
+          <div class="rmEyebrow">{escape(row["code"])} &nbsp; / &nbsp; {label("研究问题","Research question")}</div>
+          <h2>{tr(row["title"])}</h2>
+          <p>{tr(row["background"])}</p>
+          {evidence_line}{lemma}
+          <p><strong>{label("这一步的意义","Why this test matters")}</strong>{tr(row["contribution"])}</p>
+        </div>
+        <aside class="rmAim">
+          <h3>{label("研究目标","Research goal")}</h3><p>{tr(goal)}</p>
+          <h3>{label("结论边界","Limits of the evidence")}</h3><p>{tr(row["scope"])}</p>
+          <a href="../{related["page"]}?view=humans">{label("关联问题","Related")} · {escape(related["code"])} →</a>
+        </aside>
+      </div>
+      <div id="forAgents" class="rmPanel" hidden>
+        <div class="rmText">
+          <div class="rmEyebrow">{escape(row["code"])} &nbsp; / &nbsp; {escape(row["id"])}</div>
+          <h2>{label("完成一条证明","Prove one lemma") if lean else label("执行一轮任务","Run one task")}</h2>
+          <p>{tr(row["action"])}</p>
+          <p><strong>{label("验算标准","Verification")}</strong>{tr(row["validation"])}</p>
+          <div class="rmFiles">
+            {target}<a href="../{url}">{label("任务指令","Prompt")} ↗</a>
+            <a href="../{escape(row["protocol"])}">{label("规则与方法","Protocol")} ↗</a>
+            <a href="../{escape(row["board"])}">{label("任务数据","Task data")} · JSON ↗</a>
+          </div>
+        </div>
+        <aside class="rmAim">
+          <h3>{label("仅在本地运行","Local run")}</h3>
+          <p>{label("复制本项目的指令交给 Agent。公开认领和提交需另行授权。","Copy the project prompt for an agent. Public claims and submissions require separate permission.") if row["id"]!="sim-v1" else label("合成数据练习，只在本地验算。","Synthetic exercises are local only.")}</p>
+          <button type="button" id="rmCopy" class="primary" data-prompt="{escape(site)+url}" data-en="Copy local prompt">复制本地指令</button>
+          <div id="rmFeedback" role="status"></div><textarea id="rmManual" readonly hidden aria-label="Local prompt"></textarea>
+        </aside>
+      </div>
+    </section>'''
+
+
+def attach(folder, index, example, site):
+    # Resolve all related pages only once the full registry, including proof projects, is available.
+    for row in index.values():
+        dest=folder/row["page"]
+        source=dest.read_text(encoding="utf-8")
+        marker="<!--research-brief-->"
+        if source.count(marker)!=1:
+            raise ValueError("Missing brief slot: "+row["id"])
+        dest.write_text(source.replace(marker,briefing(row,index,example,site)),encoding="utf-8",newline="\n")

@@ -1,4 +1,4 @@
-.formal header .formal-link{font-weight:700;color:var(--sea)}
+.formal:not(.audits) header .formal-link{font-weight:700;color:var(--sea)}
 .labTabs{display:flex;gap:6px;flex-wrap:wrap;margin:23px 0 0;font-size:14px}
 .labTabs a{text-decoration:none;border-radius:9px;padding:8px 13px;color:var(--sea);border:1px solid var(--line)}
 .labTabs a[aria-current]{background:#103d36;color:#fff;border-color:#103d36}

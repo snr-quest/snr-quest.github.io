@@ -7,6 +7,7 @@ import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import art
+import roadmap
 from activity import REPO, SITE
 from catalog import CATALOG
 from research import TASKS
@@ -57,7 +58,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -83,12 +84,20 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="energy-join.txt","energy.txt"
     elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
-    if not account and not formal:
+    if not account and not formal and not overview:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
-    if formal:
+    project=bool(task or pool or audit or formal or signal)
+    if project:
+        pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
+        body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
+    if overview:
+        title,desc="Research Roadmap","Explore research questions, evidence and open problems in communications and signal processing."
+        theme,code="roadmap",read("roadmap.js")
+        nav=""
+    elif formal:
         title,desc="Formalization Lab",data["title"]+" in Lean 4."
         theme,code="formal",read("formal-ui.js")
         nav=""
@@ -172,12 +181,14 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         libraries=["sessions.js"]
     if mirror or shadow or signal:
         libraries.append("challenge-ui.js")
+    if project:
+        code+="\n"+read("brief.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if task or desk or pool or audit or account or formal or signal else "", NAV=nav,
+                THEME=theme, ROOT="../" if project or desk or account or overview else "", NAV=nav,
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account else ""),
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
     if formal or audit or signal:
         page=page.replace("</style>",read("formal.css")+"</style>",1)
@@ -197,6 +208,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         page=page.replace("</style>",read("assumption.css")+"</style>",1)
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
+    page=page.replace("</style>",read("roadmap.css")+"</style>",1)
     filename="energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
     write(site/filename,page)
 
@@ -325,7 +337,10 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     body=fill(read("formal.html"),CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
               HERO=read(prefix+"-hero.html"),SCOPE=read(prefix+"-scope.html"),
               CITATIONS=read(prefix+"-citations.html"))
-    render(folder,body,dict(data,base=module.BASE),formal=True)
+    steps=roadmap.PROOF_STEPS[data["project"]]
+    if len(steps)!=len(data["groups"]):
+        raise ValueError("Missing proof group context for "+data["project"])
+    render(folder,body,dict(data,base=module.BASE,proofSteps=steps),formal=True)
     return data
 
 
@@ -341,6 +356,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
         board = boards[task]
         write(folder/"board.json", encode(board))
         kit(site, task, board)
+        write(folder/"TASK.md",read("TASK.md" if task==PILOT else Path("problems")/task/"TASK.md"))
         field = meta["field"]
         baseline = board["baseline"]
         picture = art.figure(field,baseline[field])
@@ -498,6 +514,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     (site/"desk").mkdir(exist_ok=True)
     render(site/"desk",read("desk.html"),report,desk=True)
     (site/"branches").mkdir(exist_ok=True)
+    write(site/"branches"/"BRANCHES.md",read("BRANCHES.md").replace(
+        "](problems/del16-v1/reference.json)",f"](https://github.com/{repo}/blob/main/problems/del16-v1/reference.json)"))
     graph=branches.region()
     manifest=dict(region,repo=repo,words=graph.pool,frozen=graph.frozen,snapshot=report["snapshot"],
                   comments_url=report["comments_url"],hub=report["hub"],ttl=report["ttl"],join="branches/join.txt")
@@ -524,16 +542,24 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    write(site/"problems.json",encode(dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",
-                                         desk="desk.json",subtasks="branches.json",audits=tracks,
-                                         signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
-                                           board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
-                                           roles=sp["roles"],entries=len(sp["records"]),points=0),
-                                           dict(id="SP-002",task=win["task"],page="signal/energy.html",
-                                           board="signal/sp-002.json",join=win["join"],protocol=win["protocol"],
-                                           roles=win["roles"],entries=len(win["records"]),points=0)],
-                                         formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
-                                                            manifest="formal/project.json",join="formal/join.txt"))))
+    catalog=dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",roadmap="roadmap.json",
+                 desk="desk.json",subtasks="branches.json",audits=tracks,
+                 signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
+                   board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
+                   roles=sp["roles"],entries=len(sp["records"]),points=0),
+                   dict(id="SP-002",task=win["task"],page="signal/energy.html",
+                   board="signal/sp-002.json",join=win["join"],protocol=win["protocol"],
+                   roles=win["roles"],entries=len(win["records"]),points=0)],
+                 formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
+                                    manifest="formal/project.json",join="formal/join.txt"))
+    write(site/"problems.json",encode(catalog))
+    routes=roadmap.routes(catalog)
+    example=roadmap.finding(scan,repo)
+    roadmap.attach(site,routes,example,SITE)
+    (site/"roadmap").mkdir(exist_ok=True)
+    paths=[dict(id=k,name=n,question=q,goal=g,open_question=o) for k,(n,q,g,o) in roadmap.PATHS.items()]
+    write(site/"roadmap.json",encode(dict(paths=paths,projects=list(routes.values()),example=example)))
+    render(site/"roadmap",roadmap.overview(routes,example),dict(repo=repo),overview=True)
     home = fill(read("home.html"), ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
                 CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                 REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),

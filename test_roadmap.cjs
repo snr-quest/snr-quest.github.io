@@ -1,0 +1,63 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const read=f=>fs.readFileSync("_site/"+f,"utf8");
+const json=f=>JSON.parse(read(f));
+const catalog=json("problems.json");
+const book=json(catalog.roadmap);
+const overview=read("roadmap/index.html");
+const ids=book.projects.map(x=>x.id);
+const registered=[...catalog.problems,...catalog.audits,...catalog.signal_processing,...catalog.formalizations];
+assert.deepEqual([...ids].sort(),[...registered.map(r=>r.task||r.project),"del16-w68-v1"].sort());
+assert.equal(new Set(ids).size,ids.length);
+assert.match(read("index.html"),/class="btn primary rmHome" href="roadmap\/index.html"/);
+assert.equal((overview.match(/class="rmOpen"/g)||[]).length,ids.length);
+assert.ok(overview.includes('href="../roadmap.json"'));
+function bilingual(row,keys){
+  for(const key of keys){
+    assert.equal(row[key].length,2,key);
+    assert.match(row[key][0],/\p{Script=Han}/u,key);
+    assert.match(row[key][1],/[A-Za-z]/,key);
+  }
+}
+for(const path of book.paths){
+  bilingual(path,["name","question","goal","open_question"]);
+  assert.ok(book.projects.some(r=>r.path===path.id));
+  assert.ok(overview.includes('id="'+path.id+'"'));
+}
+for(const r of book.projects){
+  bilingual(r,["title","background","contribution","scope","action","validation"]);
+  assert.ok(book.paths.some(p=>r.path===p.id),r.id);
+  assert.ok(ids.includes(r.related)&&r.related!==r.id,r.id);
+  const html=read(r.page);
+  assert.doesNotMatch(html,/<!--research-brief-->/);
+  assert.ok(html.includes('href="../roadmap/index.html#'+r.path+'"'));
+  for(const audience of ["Humans","Agents"]){
+    assert.ok(overview.includes('href="../'+r.page+'?view='+audience.toLowerCase()+'"'));
+    assert.ok(html.includes('aria-controls="for'+audience+'"'));
+    assert.equal(html.split('id="for'+audience+'"').length,2,r.id);
+  }
+  for(const f of [r.board,r.protocol,r.join]){
+    assert.ok(html.includes('href="../'+f+'"'),f);
+    assert.ok(read(f).trim(),f);
+  }
+  const data=json(r.board);
+  if(catalog.formalizations.some(p=>p.project===r.id)){
+    assert.ok(html.includes('id="rmLemma"')&&html.includes('id="rmSelected"'));
+    for(const task of data.tasks){
+      assert.ok(data.groups[task.group]);
+      assert.ok(read("formal/"+task.prompt).includes(task.id));
+    }
+  }
+}
+const scan=json("audits/senf.json").records;
+if(scan.length){
+  const {gap,main,issue,url}=book.example;
+  assert.ok(scan.some(x=>x.issue===issue&&x.case===book.example.case&&x.value/1000===gap&&x.main_error_db===main));
+  assert.equal(gap,Math.max(...scan.map(x=>x.value))/1000);
+  assert.ok(overview.includes(url)&&overview.includes(gap.toFixed(3))&&overview.includes(main.toFixed(3)));
+}else{
+  assert.equal(book.example,null);
+  assert.ok(!overview.includes('class="rmEvidence"'));
+}
+console.log("Roadmap:",book.paths.length,"paths,",ids.length,"bilingual projects and all local resources checked.");

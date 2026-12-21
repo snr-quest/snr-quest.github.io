@@ -87,6 +87,8 @@ jobs:
         run: python3 -I formal.py ci
       - name: Verify submissions and render all boards
         run: python3 -I board.py build --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json" --lean
+      - name: Check research paths, audience links and verified example
+        run: node test_roadmap.cjs
       - run: node test_formal.cjs
       - run: node test_crb.cjs
       - run: node test_es.cjs

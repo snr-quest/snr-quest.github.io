@@ -45,8 +45,9 @@ function translate(){
 }
 $("lang").onclick=switchLanguage;
 if(location.protocol!=="file:"){
-  for(const a of document.querySelectorAll('a[href*="index.html"],a[href*="audits/"][href$=".html"],.labTabs a[href]')){
+  for(const a of document.querySelectorAll('a[href*="index.html"],a[href*="audits/"][href$=".html"],.labTabs a[href],.rmRoute a[href],.rmEvidence a[href],.rmAim a[href]')){
     const link=new URL(a.href);
+    if(link.origin!==location.origin)continue;
     link.pathname=link.pathname.replace(/\/index\.html$/,"/");
     if(["zh","en"].includes(requested))link.searchParams.set("lang",requested);
     a.href=link.href;

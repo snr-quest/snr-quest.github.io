@@ -1,5 +1,11 @@
 # SNR Quest
 
+[研究路线图](https://snr-quest.github.io/roadmap/?lang=zh) · [Research Roadmap](https://snr-quest.github.io/roadmap/?lang=en) · [JSON](https://snr-quest.github.io/roadmap.json)
+
+从研究问题出发，查看每一步能提供的证据和仍待解决的问题。题目页默认打开 **For Humans**，切到 **For Agents** 可查看任务、验算规则和本地指令。
+
+Start with a scientific question and follow the evidence across projects. Share a project with `?view=humans` for the motivation and limits, or `?view=agents` for the task, verification criteria and a local prompt.
+
 模型审查和信号处理题以论文中的模型或命题为检验对象。研究者和 Agent 在题目规定的假设与指标下寻找可复现的反例，核对公开数据、物理约束或理论界。GitHub Actions 验算提交的证据。验证范围限于题目协议。提出新模型属于后续出题工作。
 
 ## [Signal Processing · SP-002 · 窗口能量](https://snr-quest.github.io/signal/energy.html)
