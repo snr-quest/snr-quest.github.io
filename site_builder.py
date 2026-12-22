@@ -58,7 +58,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False, workshop=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -84,7 +84,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="energy-join.txt","energy.txt"
     elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
-    if not account and not formal and not overview:
+    if not account and not formal and not overview and not workshop:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     segment="signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
@@ -93,7 +93,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     if project:
         pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
-    if overview:
+    if workshop:
+        title,desc="Problem Workshop","Suggest, draft, review and publish research questions."
+        theme,code="workshop",read("workshop.js")
+        nav=""
+    elif overview:
         title,desc="Research Roadmap","Explore research questions, evidence and open problems in communications and signal processing."
         theme,code="roadmap",read("roadmap.js")
         nav=""
@@ -157,7 +161,9 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         nav = '<a href="#guideHome" data-en="How it works">如何参与</a>'
         theme, code = "catalog", read("home.js")
     libraries = []
-    if account:
+    if workshop:
+        libraries=["account-check.js"]
+    elif account:
         libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","design-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","energy-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
@@ -183,11 +189,13 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code+="\n"+read("brief.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if project or desk or account or overview else "", NAV=nav,
-                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal else "",
+                THEME=theme, ROOT="../" if project or desk or account or overview or workshop else "", NAV=nav,
+                CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal or workshop else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview else ""),
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
+    if workshop:
+        page=page.replace("</style>",read("workshop.css")+"</style>",1)
     if theme=="catalog":
         page=page.replace("</style>",read("home-map.css")+"</style>",1)
     if formal or audit or signal:
@@ -451,6 +459,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
             info.update(points=person["points"],rank=person["rank"])
             person.update(role=info["role"],user=info["user"])
     accounts["users"]=list(by_id.values())
+    editorial=accounts.pop("workshop",dict(suggestions=[],threads=[]))
     write(site/"accounts.json",encode(accounts))
     (site/"account").mkdir(exist_ok=True)
     render(site/"account",read("account.html"),dict(accounts),account=True)
@@ -548,7 +557,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    catalog=dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",roadmap="roadmap.json",
+    catalog=dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
                    board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
@@ -560,6 +569,13 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                                     manifest="formal/project.json",join="formal/join.txt"))
     write(site/"problems.json",encode(catalog))
     routes=roadmap.routes(catalog)
+    import workshop
+    projects=[{k:r[k] for k in ("id","code","title","page","contribution","validation","protocol","scope")} for r in routes.values()]
+    write(site/"workshop.json",encode(dict(editorial,repo=repo,projects=projects,limits=workshop.LIMITS)))
+    (site/"workshop").mkdir(exist_ok=True)
+    access={k:accounts[k] for k in ("repo","users","devices","permissions","role_admins","invites")}
+    render(site/"workshop",read("workshop.html"),
+           dict(editorial,**access,projects=projects,limits=workshop.LIMITS),workshop=True)
     example=roadmap.finding(scan,repo)
     roadmap.attach(site,routes,example,SITE)
     (site/"roadmap").mkdir(exist_ok=True)

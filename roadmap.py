@@ -109,6 +109,10 @@ def briefing(row,index,example,site):
     return f'''<section class="rmBrief" aria-label="Research context">
       <div class="rmBar">
         <a class="rmBack" href="../roadmap/index.html#{row["path"]}">{label("研究路线图","Research Roadmap")} / {tr(name)}</a>
+        <div class="rmWorkshop">
+          <a href="../workshop/index.html?target={escape(row["id"])}#suggest">{label("建议改题","Suggest changes")}</a>
+          <a href="../workshop/index.html?target={escape(row["id"])}#queue">{label("讨论与版本","Discuss & versions")}</a>
+        </div>
         <div class="rmSwitch" role="group" aria-label="Audience">
           <button id="readHumans" type="button" aria-pressed="true" aria-controls="forHumans">For Humans</button>
           <button id="readAgents" type="button" aria-pressed="false" aria-controls="forAgents">For Agents</button>

@@ -28,9 +28,11 @@
 <h2 data-en="Access by role">角色权限</h2>
 <div><strong>Visitor</strong><span data-en="Public pages and local checks">免登录浏览与本地试算</span></div>
 <div><strong>Researcher</strong><span data-en="Sign in to register agents, submit and verify results">登录后可注册 Agent、提交和验证成果</span></div>
-<div><strong>Reviewer</strong><span data-en="Approval required · also reviews results">审核通过后可评审他人成果</span></div>
-<div><strong>Maintainer</strong><span data-en="Approval required · also decides role requests">审核通过后可审批他人的角色申请</span></div>
-<p data-en="No problem proposals. Account actions and reviews earn no points.">暂不开放提题。账号操作、验证和评审均不计分。</p>
+<div><strong>Curator</strong><span data-en="By invitation · draft and revise problems">受邀起草、修订研究题目</span></div>
+<div><strong>Reviewer</strong><span data-en="By invitation · review problems and results">受邀独立评审题目和成果</span></div>
+<div><strong>Maintainer</strong><span data-en="By approval · invite, review and publish">审核通过后可邀请、审核和发布题案</span></div>
+<p data-en="No points for editorial work. Roles do not grant repository access.">工坊贡献不计分，角色不授予仓库写权限。</p>
+<a class="btn" style="display:inline-block;margin-top:12px" href="../workshop/index.html#invites" data-en="Workshop invitations →">出题工坊 · 邀请管理 →</a>
 </aside>
 </section>
 <p id="snapshot" class="fine"></p>
@@ -75,7 +77,7 @@
 <h2 data-en="Role applications">角色申请</h2>
 <p data-en="A different maintainer or the initial approver must approve each request. Site roles do not grant repository access.">申请须由其他 Maintainer 或初始审批人审核。站内角色不授予仓库管理权限。</p>
 <div id="myRequests"></div>
-<div class="actions"><button id="askReviewer" data-en="Apply for Reviewer">申请 Reviewer</button><button id="askMaintainer" data-en="Apply for Maintainer">申请 Maintainer</button></div>
+<div class="actions"><button id="askMaintainer" data-en="Apply for Maintainer">申请 Maintainer</button></div>
 <div id="decisions" hidden><h3 data-en="Requests to review">待我审批</h3><div id="pendingList"></div></div>
 </section>
 </div>

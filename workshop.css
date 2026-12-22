@@ -1,0 +1,54 @@
+.workshop .wsIntro{display:grid;grid-template-columns:1.4fr 1fr;gap:5%;align-items:center;padding:46px 0 32px}
+.workshop .wsIntro p{max-width:580px}
+.wsIntro aside{border-radius:16px;background:#113d37;color:white;padding:22px 26px}
+.wsIntro aside h2{font-size:17px}
+.wsIntro ol{list-style:none;padding:0;margin:12px 0 0}
+.wsIntro li{border-top:1px solid #ffffff29;padding:9px 0;display:grid;grid-template-columns:108px 1fr;gap:5px;font-size:14px}
+.workshop .wsIntro aside li span{color:#e0eee8}
+.workshop .btn.primary,.workshop button.primary{color:white}
+.wsIntro b{font:600 14px/1.6 var(--mono);color:var(--mint)}
+.wsActions,.wsHead,.wsMeta,.workshop #inviteForm{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wsActions{margin:14px 0 0;font-size:14px}
+.wsIntro .wsActions{margin-top:24px;gap:16px}
+.workshop .btn{text-decoration:none;display:inline-flex}
+.workshop .btn.primary:hover{background:#03493f}
+.workshop [hidden]{display:none!important}
+.wsMeta,.wsHead{justify-content:space-between}
+.wsMeta,.wsFine{font-size:14px;margin:12px 0}
+.wsPanel{padding:26px 30px;margin:0 0 20px;scroll-margin-top:14px}
+.wsPanel h2{margin:6px 0}
+.wsPanel p,.workshop dialog p{font-size:15px;max-width:82ch;overflow-wrap:anywhere}
+.workshop select,.workshop textarea,.workshop input{display:block;background:#f8faf7;width:100%;max-width:100%;min-width:0;line-height:1.5;font-family:inherit;font-size:15px;font-weight:400;color:var(--ink);border:1px solid #c5d6ce;border-radius:7px;padding:10px;margin:6px 0}
+.workshop textarea{resize:vertical;min-height:92px}
+.workshop #target{width:min(420px,100%)}
+.workshop form{max-width:850px}
+.workshop label{font-size:14px;font-weight:620;display:block;margin:16px 0;min-width:0}
+.workshop #inviteForm{align-items:flex-end}
+#inviteForm label{flex:1 1 185px;margin-bottom:0}
+#inviteForm button{margin-bottom:6px}
+#inviteList{margin-top:14px}
+.wsFocus{background:#e8f5e0;padding:10px;border-radius:6px}
+#filters{gap:7px;margin-bottom:20px}
+#filters button{font-size:13px;border-radius:20px;padding:7px 14px;border-color:var(--line);color:var(--slate)}
+#filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.wsBadge{font-size:13px;background:#dcf3e6;padding:3px 9px;border-radius:6px;color:var(--sea)}
+.wsEmpty,.wsRecord{border-top:1px solid var(--line);padding:18px 0 0}
+.wsEmpty{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}
+.wsRecord{padding-bottom:22px;overflow-wrap:anywhere}
+.wsRecord details{border-left:3px solid #d2e7d6;padding:8px 18px;margin-top:16px}
+.wsRecord summary{cursor:pointer;font-size:18px;font-weight:650}
+.wsRecord h3,.wsRecord p{margin-top:12px}
+.wsText{white-space:pre-wrap}
+.workshop dialog{width:min(580px,94%);border:none;padding:26px;border-radius:16px;color:var(--ink)}
+.workshop dialog::backdrop{background:#102e2e77}
+.workshop dialog textarea{font:14px/1.5 var(--mono);margin-top:16px}
+.workshop .bad{color:var(--rust)}
+@media(max-width:850px){
+ .workshop .wsIntro{grid-template-columns:1fr;gap:22px;padding:26px 0 12px}
+ .wsPanel,.wsIntro aside{padding:18px}
+ .wsIntro .wsActions{gap:10px}
+ .workshop #target{width:100%}
+ .wsIntro li{grid-template-columns:94px 1fr;font-size:13px}
+ .wsIntro b{font-size:13px}
+ .wsRecord details{padding:6px 10px}
+}

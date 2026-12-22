@@ -1,7 +1,7 @@
 "use strict";
 const api="https://api.github.com", issues=api+"/repos/"+DATA.repo+"/issues";
 let book=DATA,me=null,link=null,epoch=0;
-const label=role=>role[0].toUpperCase()+role.slice(1);
+const label=role=>role==="curator_reviewer"?"Curator + Reviewer":role[0].toUpperCase()+role.slice(1);
 const person=id=>book.users.find(u=>u.id===id);
 const allowed=action=>!!me&&(book.permissions[me.role].includes(action)||
   (action==="decide_role"&&book.role_admins.includes(me.id)));
@@ -188,9 +188,9 @@ function renderRoles(){
     if(req.decision)row.append(" → ",issueLink(req.decision));
     $("myRequests").append(row);
   }
-  for(const role of ["reviewer","maintainer"]){
+  for(const role of ["maintainer"]){
     const button=$("ask"+label(role));
-    button.hidden=allowed("review")&&role==="reviewer"||me.role==="maintainer"||pending.some(r=>r.role===role);
+    button.hidden=me.role==="maintainer"||pending.some(r=>r.role===role);
     button.onclick=()=>preview(accountPayload("request",{role}));
   }
   $("decisions").hidden=!allowed("decide_role");

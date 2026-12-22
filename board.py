@@ -189,12 +189,12 @@ def check_pr(proposed):
     print("Validated data:", json.dumps(candidate, ensure_ascii=True))
 
 
-def build(inbox=None, comments=None, lean=False):
+def build(inbox=None, comments=None, lean=False, archive=None):
     issues = []
     if inbox:
         pages = json.loads(inbox.read_bytes())
         issues = [item for page in pages for item in page]
-    registry=Registry(issues)
+    registry=Registry(issues,json.loads(archive.read_bytes()) if archive else ())
     issues=registry.submissions
     entries, receipts = with_issues(accepted(), issues)
     repo = os.environ.get("GITHUB_REPOSITORY", "")
@@ -257,6 +257,7 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(dest="command", required=True)
     generate = commands.add_parser("build")
     generate.add_argument("--issues", type=Path)
+    generate.add_argument("--archive", type=Path)
     generate.add_argument("--comments", type=Path)
     generate.add_argument("--lean", action="store_true", help="Recheck Lean Issues in the trusted CI sandbox")
     commands.add_parser("check").add_argument("proposed", type=Path)
@@ -265,6 +266,6 @@ if __name__ == "__main__":
         if args.command == "check":
             check_pr(args.proposed)
         else:
-            build(args.issues,args.comments,args.lean)
+            build(args.issues,args.comments,args.lean,args.archive)
     except (OSError, ValueError, RecursionError, subprocess.CalledProcessError) as error:
         raise SystemExit("Check failed: " + str(error)) from None

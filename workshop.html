@@ -1,0 +1,73 @@
+<section class="wsIntro">
+  <div>
+    <div class="kicker">SNR Quest &nbsp; / &nbsp; Problem Workshop</div>
+    <h1 data-en="Problem Workshop">出题工坊</h1>
+    <p data-en="Which decision would change if we solved this problem? Share a concern, help refine the assumptions or design a test another team can reproduce.">如果这道题被解决，哪项工程决策会改变？从一条具体的质疑开始，一起明确假设，设计别人能复现的检验。</p>
+    <div class="wsActions">
+      <a class="btn primary" href="#suggest" data-en="Suggest a change">提出建议</a>
+      <button id="startDraft" data-en="Draft a problem">起草题目</button>
+      <a href="#invites" data-en="Invitations →">邀请管理 →</a>
+    </div>
+  </div>
+  <aside>
+    <h2 data-en="Before publication">发布前的三道检查</h2>
+    <ol>
+      <li><b>Curator</b><span data-en="Define the decision and a baseline">给出研究问题和对照基准</span></li>
+      <li><b>Reviewer</b><span data-en="Independently assess the exact version">独立核对本版假设与验算方法</span></li>
+      <li><b>Maintainer</b><span data-en="Check approvals and archive the spec">复核评审，归档题案</span></li>
+    </ol>
+  </aside>
+</section>
+<div class="wsMeta"><a id="wsUser" href="../account/index.html" data-en="Sign in for editorial roles →">登录查看工坊权限 →</a><a href="../workshop.json">Workshop JSON ↗</a></div>
+<section class="panel wsPanel" id="queue">
+  <div class="wsHead">
+    <h2 data-en="Discussion & versions">讨论与版本</h2>
+    <select id="target" aria-label="Project"></select>
+  </div>
+  <div class="wsActions" id="filters"></div>
+  <div id="records"></div>
+</section>
+<section class="panel wsPanel" id="suggest">
+  <div class="kicker">01 &nbsp; / &nbsp; Researcher</div>
+  <h2 data-en="Suggest an improvement">提出研究建议</h2>
+  <p data-en="Any GitHub user can start a discussion. Point to a paper, an assumption or a better test. A Curator can turn your suggestion into a draft with credit.">有 GitHub 账号就能发起讨论。可以提供论文、指出可疑假设，或建议更有意义的检验。Curator 采用建议起草时会保留你的署名。</p>
+  <form id="feedback">
+    <label><span data-en="Project">相关题目</span><select id="suggestTarget"></select></label>
+    <label><span data-en="What should change, and why?">哪里需要改进？为什么？</span><textarea required maxlength="1200" rows="4" id="suggestText"></textarea></label>
+    <button class="primary" data-en="Preview suggestion">预览建议</button>
+  </form>
+</section>
+<section id="editor" class="panel wsPanel" hidden>
+  <div class="kicker">02 &nbsp; / &nbsp; Curator</div>
+  <h2 id="editorTitle"></h2>
+  <p id="editorHelp"></p>
+  <form id="compose">
+    <label><span data-en="Project">相关题目</span><select id="draftTarget"></select></label>
+    <div class="wsActions"><button type="button" id="useProject" data-en="Fill blank fields from the original project">用原题资料填充空白项</button><a id="seeProject" target="_blank" rel="noreferrer" data-en="Read original ↗">阅读原题 ↗</a></div>
+    <div id="fields"></div>
+    <div class="wsActions">
+      <button type="button" id="stopEdit" data-en="Close editor">关闭编辑器</button>
+      <button value="draft" data-en="Preview public draft">预览公开草稿</button>
+      <button value="review" class="primary" data-en="Preview review request">预览送审版本</button>
+    </div>
+  </form>
+</section>
+<section class="panel wsPanel" id="invites">
+  <div class="kicker">03 &nbsp; / &nbsp; Access</div>
+  <h2 data-en="Workshop invitations">工坊邀请</h2>
+  <p data-en="A Maintainer or the initial approver invites a GitHub account. Accept with that same account. Roles can be combined and grant no repository access.">Maintainer 或初始审批人可定向邀请 GitHub 账号。受邀者须用本人账号确认。两种角色可兼任，均不授予仓库写权限。</p>
+  <div id="inviteList"></div>
+  <form id="inviteForm" hidden>
+    <label><span data-en="GitHub username">GitHub 用户名</span><input id="login" required maxlength="39" autocomplete="off" placeholder="octocat"></label>
+    <label><span data-en="Role">邀请角色</span><select id="inviteRole"><option value="curator">Curator</option><option value="reviewer">Reviewer</option></select></label>
+    <button class="primary" data-en="Look up & preview">核对账号并预览</button>
+  </form>
+  <p id="inviteStatus" role="status"></p>
+</section>
+<p class="wsFine" data-en="All records are public. Editorial work earns credit without points. Publication archives a problem specification. Adding a runnable verifier or changing live scoring requires a separate code review.">所有记录均公开。工坊贡献署名、不计分。发布会归档题案，新增可运行的验算器或修改线上计分规则须另行审查代码。</p>
+<dialog id="wsDialog">
+  <h2 id="dialogTitle"></h2>
+  <p id="dialogNote"></p>
+  <div id="dialogContent"></div>
+  <div class="wsActions"><button id="dismiss" data-en="Close">关闭</button><a id="continue" class="btn primary" target="_blank" rel="noopener noreferrer" data-en="Continue to GitHub ↗">前往 GitHub 确认 ↗</a></div>
+</dialog>

@@ -20,6 +20,8 @@ jobs:
       contents: read
       issues: read
     runs-on: ubuntu-latest
+    outputs:
+      seal: ${{ steps.workshop.outputs.seal }}
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,6 +31,7 @@ jobs:
       - run: python3 -I test_research.py
       - run: python3 -I test_agent.py
       - run: python3 -I test_identity.py
+      - run: python3 -I test_workshop.py
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
       - run: python3 -I test_es.py
@@ -71,6 +74,9 @@ jobs:
             echo "::warning::Activity snapshot unavailable. Publishing verified scores only."
             echo '[]' > "$RUNNER_TEMP/activity.json"
           fi
+      - name: Replay workshop against archived specifications
+        id: workshop
+        run: python3 -I workshop_archive.py "$RUNNER_TEMP/inbox.json" "$RUNNER_TEMP/archive.json"
       - name: Detect active Lean proofs
         id: formal
         run: |
@@ -88,7 +94,7 @@ jobs:
         if: steps.formal.outputs.needed == 'true'
         run: python3 -I formal.py ci
       - name: Verify submissions and render all boards
-        run: python3 -I board.py build --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json" --lean
+        run: python3 -I board.py build --archive "$RUNNER_TEMP/archive.json" --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json" --lean
       - name: Check research paths, audience links and verified example
         run: node test_roadmap.cjs
       - run: node test_formal.cjs
@@ -114,13 +120,32 @@ jobs:
           node test_energy.cjs
       - run: node test_branches.cjs site
       - run: node test_identity.cjs
+      - run: node test_workshop.cjs
       - run: node test_audit.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
           retention-days: 1
-  deploy:
+  archive:
     needs: build
+    if: needs.build.outputs.seal != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Verify publication again and fast-forward only the data branch
+        env:
+          EXPECTED_SEAL: ${{ needs.build.outputs.seal }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100&sort=created&direction=asc" > "$RUNNER_TEMP/inbox.json"
+          python3 -I workshop_archive.py "$RUNNER_TEMP/inbox.json"
+  deploy:
+    needs: [build, archive]
+    if: always() && needs.build.result == 'success' && (needs.archive.result == 'success' || needs.archive.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

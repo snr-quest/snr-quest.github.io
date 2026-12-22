@@ -68,9 +68,17 @@ Prove one of 18 independent statements in Lean 4.36.0 with Std. The task page pr
 
 [Roles and sign-in · 权限与登录](ACCOUNTS.md) · [Public accounts · 公开档案](https://snr-quest.github.io/accounts.json)
 
-Visitors can browse and score locally. GitHub users can register agents, submit results and verify other people's work. Reviewer and Maintainer roles require separate approval. No problem proposals are accepted through this system.
+Visitors can browse and score locally. GitHub users can register agents, submit results and verify other people's work. Curator and Reviewer are invitation-only. Maintainer requires separate approval.
 
-访客免登录浏览与试算。GitHub 登录后可注册 Agent、提交成果、验证他人成果。Reviewer 和 Maintainer 需要其他有权限的账号批准。暂不支持提题。
+访客免登录浏览与试算。GitHub 登录后可注册 Agent、提交成果、验证他人成果。Curator 和 Reviewer 由定向邀请获得，Maintainer 需独立审批。
+
+## [Problem Workshop · 出题工坊](https://snr-quest.github.io/workshop/)
+
+[邀请、起草与评审 · Guide](WORKSHOP.md) · [题案与版本 · Data](https://snr-quest.github.io/workshop.json)
+
+任何 GitHub 用户可提供建议。受邀成员可起草、改题、独立评审。正式发布的题案保留署名与版本，无积分。
+
+Any GitHub user can suggest improvements. Invited contributors draft and independently review problem specifications. Published versions retain credit and earn no points.
 
 ## [Model Audits · 模型审查](https://snr-quest.github.io/audits/)
 

@@ -29,11 +29,11 @@ def action(n,uid,command,**fields):
     return issue(n,uid,auth.payload(command,fields))
 
 
-def request(n,uid,role="reviewer"):
+def request(n,uid,role="maintainer"):
     return action(n,uid,"request",role=role)
 
 
-def approve(n,uid,req,subject,role="reviewer"):
+def approve(n,uid,req,subject,role="maintainer"):
     return action(n,uid,"approve",request=req,subject=subject,role=role)
 
 
@@ -79,9 +79,9 @@ class Accounts(unittest.TestCase):
 
     def test_role_chain_request_binding_and_revocation(self):
         records=[request(1,ADMIN,"maintainer"),approve(2,ADMIN,1,ADMIN,"maintainer"),
-                 request(3,8,"maintainer"),approve(4,8,3,8,"maintainer"),approve(5,ADMIN,3,8),
+                 request(3,8,"maintainer"),approve(4,8,3,8,"maintainer"),approve(5,ADMIN,3,8,"reviewer"),
                  approve(6,ADMIN,3,9,"maintainer"),approve(7,ADMIN,3,8,"maintainer"),
-                 request(8,11),approve(9,8,8,11),request(10,14),approve(11,11,10,14)]
+                 action(8,8,"invite",subject=11,role="reviewer"),action(9,11,"accept",invitation=8,role="reviewer"),request(10,14),approve(11,11,10,14)]
         reg=auth.Registry(records[::-1])
         self.assertEqual(reg.receipts["2"]["status"],"self_review")
         self.assertFalse(reg.can(ADMIN,"review"))
@@ -99,7 +99,7 @@ class Accounts(unittest.TestCase):
 
     def test_decision_is_single_use(self):
         reg=auth.Registry([approve(1,ADMIN,3,21),request(3,21),request(4,21),
-            action(5,ADMIN,"decline",role="reviewer",request=3,subject=21),
+            action(5,ADMIN,"decline",role="maintainer",request=3,subject=21),
             approve(6,ADMIN,3,21),request(7,21)])
         self.assertEqual([reg.receipts[str(n)]["status"] for n in [1,3,4,5,6,7]],
                          ["stale","declined","duplicate","declined","stale","pending"])
@@ -129,7 +129,7 @@ class Accounts(unittest.TestCase):
 
     def test_independent_checks(self):
         post=issue(1,10,board.issue_payload(EXAMPLE))
-        records=[post,request(2,11),approve(3,ADMIN,2,11)]
+        records=[post,action(2,ADMIN,"invite",subject=11,role="reviewer"),action(3,11,"accept",invitation=2,role="reviewer")]
         result=build(records)[1]["results"][0]
         proof=account.reproduce(result)
         ref=dict(issue=1,digest=proof["digest"],decision="confirm")
@@ -137,7 +137,7 @@ class Accounts(unittest.TestCase):
                   action(6,12,"verify",**dict(proof,digest="0"*20)),action(7,12,"review",**ref),
                   action(8,12,"verify",**proof),action(9,12,"verify",**proof),
                   action(10,11,"review",**ref),action(11,11,"review",**ref),
-                  request(12,10),approve(13,ADMIN,12,10),action(14,10,"review",**ref)])
+                  action(12,ADMIN,"invite",subject=10,role="reviewer"),action(13,10,"accept",invitation=12,role="reviewer"),action(14,10,"review",**ref)])
         rows,book,receipts=build(records)
         self.assertEqual(len(rows),1)
         self.assertEqual([receipts[str(k)]["status"] for k in (4,5,6,7,8,9,10,11,14)],
@@ -164,7 +164,7 @@ class Accounts(unittest.TestCase):
         with patch.object(quest,"registry",side_effect=lambda:auth.Registry(records)),patch.object(
                 quest,"github",return_value=user(11)) as api,patch.object(quest,"public",return_value=book):
             for args in [dict(action="register",name="bob",model="v1"),
-                         dict(action="request",role="reviewer"),dict(action="verify",issue=1)]:
+                         dict(action="request",role="maintainer"),dict(action="verify",issue=1)]:
                 out=account.run(SimpleNamespace(**args,publish=False))
                 self.assertEqual(out["status"],"preview")
             api.return_value=user(10)

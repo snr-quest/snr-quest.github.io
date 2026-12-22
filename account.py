@@ -65,6 +65,7 @@ def run(args):
     if args.action=="whoami":
         return dict(info,permissions=PERMISSIONS[role],can_decide_roles=index.can(uid,"decide_role"),
                     agents=[x for x in index.agents.values() if x["owner_id"]==uid],
+                    invites=[x for x in index.invites.values() if x["subject"]==uid],
                     requests=[x for x in index.requests.values() if x["owner_id"]==uid])
     if args.action=="verify":
         book=quest.public("accounts.json")
@@ -113,7 +114,7 @@ def main():
     add.add_argument("--name",required=True)
     add.add_argument("--model",required=True)
     request=cmds.add_parser("request")
-    request.add_argument("role",choices=["reviewer","maintainer"])
+    request.add_argument("role",choices=["maintainer"])
     check=cmds.add_parser("verify")
     check.add_argument("issue",type=int)
     for cmd in (add,request,check):

@@ -1,22 +1,27 @@
 """Rebuild public identities and permissions from GitHub-authenticated Issue authors."""
 import json
 import re
+import workshop
 
 from score import read_object
 
-# This organization owner's only bootstrap capability is reviewing others' role requests.
+# The bootstrap account may invite others and decide maintainer requests.
 # This does not grant a site role, repository permissions or an exception to self-review.
 ROLE_ADMINS = (85719815,)
 PREFIX = "SNR Account | "
 AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|Design|CRB|Assumption|SENF|RIS|Airy|Sensing|Window) \| .+)$")
-ROLES = ("researcher", "reviewer", "maintainer")
-BASE = ("register_agent","submit","verify","request_role")
+INVITED = ("curator", "reviewer")
+BASE = ("register_agent","submit","verify","request_role","suggest")
 PERMISSIONS = {"visitor":(), "researcher":BASE,
+               "curator":BASE+("propose",),
                "reviewer":BASE+("review",),
-               "maintainer":BASE+("review","decide_role")}
+               "curator_reviewer":BASE+("propose","review"),
+               "maintainer":BASE+("review","propose","decide_role","publish")}
 ACTIONS = {
     "device":{"key"},
     "agent":{"name","model"},
+    "invite":{"subject","role"},
+    "accept":{"invitation","role"},
     "request":{"role"},
     "approve":{"request","subject","role"},
     "decline":{"request","subject","role"},
@@ -62,7 +67,9 @@ def with_agent(data,agent,uid,registry):
 
 
 class Registry:
-    def __init__(self,issues):
+    def __init__(self,issues,archive=()):
+        self.workshop=workshop.Workshop(archive)
+        self.invites={}
         self.users={}
         self.devices=[]
         self.agents={}
@@ -79,7 +86,10 @@ class Registry:
             n=item["number"]
             title=item["title"]
             if not title.startswith(("SNR Quest | ","SNR Branch | ","SNR Diffraction | ",
-                                     "SNR Lean | ", "SNR Design | ", "SNR CRB | ", "SNR Assumption | ", "SNR SENF | ", "SNR RIS | ", "SNR Airy | ", "SNR Sensing | ", "SNR Window | ", "SNR Agent #", PREFIX)):
+                                     "SNR Lean | ", "SNR Design | ", "SNR CRB | ", "SNR Assumption | ", "SNR SENF | ", "SNR RIS | ", "SNR Airy | ", "SNR Sensing | ", "SNR Window | ", "SNR Agent #", PREFIX, workshop.PREFIX)):
+                continue
+            if n in self.workshop.locked:
+                self.receipts[str(n)]=dict(action="workshop",status=self.workshop.locked[n])
                 continue
             if n in self.by_number:
                 continue
@@ -87,7 +97,10 @@ class Registry:
                 uid,user=actor(item.get("user"))
                 self.by_number[n]=item
                 self.users.setdefault(uid,dict(id=uid,role="researcher"))["user"]=user
-                if title.startswith(PREFIX):
+                if title.startswith(workshop.PREFIX):
+                    status=self.workshop.apply(n,uid,user,item,self.can)
+                    self.receipts[str(n)]=dict(action="workshop",status=status,owner_id=uid)
+                elif title.startswith(PREFIX):
                     action=title[len(PREFIX):]
                     body=parse(item,action)
                     status=self.apply(n,uid,action,body)
@@ -127,11 +140,41 @@ class Registry:
             self.agent_names.add(key)
             self.agents[n]=dict(issue=n,owner_id=uid,name=name,model=model)
             return "registered"
+        if action=="invite":
+            if not self.can(uid,"decide_role"):
+                return "forbidden"
+            role,subject=data["role"],data["subject"]
+            if role not in INVITED or not valid_id(subject):
+                raise ValueError("Expected Curator or Reviewer and a GitHub ID")
+            if subject==uid:
+                return "self_review"
+            if self.can(subject,"review" if role=="reviewer" else "propose"):
+                return "already_granted"
+            if any(x["subject"]==subject and x["role"]==role for x in self.invites.values()):
+                return "duplicate"
+            self.invites[n]=dict(issue=n,issuer=uid,subject=subject,role=role,status="invited")
+            return "invited"
+        if action=="accept":
+            if not valid_id(data["invitation"]):
+                raise ValueError("Invalid invitation number")
+            invitation=self.invites.get(data["invitation"])
+            if not invitation or invitation["role"]!=data["role"]:
+                return "stale"
+            if uid!=invitation["subject"]:
+                return "forbidden"
+            if invitation["status"]!="invited":
+                return "duplicate"
+            role=self.users[uid]["role"]
+            if role!="maintainer":
+                self.users[uid]["role"]=invitation["role"] if role=="researcher" else "curator_reviewer"
+            invitation.update(status="accepted",acceptance=n)
+            self.receipts[str(invitation["issue"])]["status"]="accepted"
+            return "accepted"
         if action=="request":
             role=data["role"]
-            if role not in ("reviewer","maintainer"):
+            if role!="maintainer":
                 raise ValueError("Unknown role")
-            if ROLES.index(role)<=ROLES.index(self.users[uid]["role"]):
+            if self.users[uid]["role"]=="maintainer":
                 return "already_granted"
             if any(r["owner_id"]==uid and r["role"]==role and r["status"]=="pending"
                    for r in self.requests.values()):
@@ -154,8 +197,7 @@ class Registry:
             self.receipts[str(req["issue"])]["status"]=status
             if status=="approved":
                 person=self.users[req["owner_id"]]
-                if ROLES.index(req["role"])>ROLES.index(person["role"]):
-                    person["role"]=req["role"]
+                person["role"]="maintainer"
             return status
         if action in ("verify","review"):
             if not self.can(uid,action):
@@ -209,5 +251,6 @@ class Registry:
             self.receipts[str(n)]["status"]=status
         receipts.update(self.receipts)
         return dict(users=list(self.users.values()),agents=list(self.agents.values()),devices=self.devices,
+                    invites=list(self.invites.values()),workshop=self.workshop.export(),
                     requests=list(self.requests.values()),results=list(results.values()),
                     permissions=PERMISSIONS,role_admins=ROLE_ADMINS)

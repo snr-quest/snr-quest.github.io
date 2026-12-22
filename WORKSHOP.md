@@ -1,0 +1,26 @@
+# [Problem Workshop · 出题工坊](https://snr-quest.github.io/workshop/)
+
+## 邀请与参与
+
+1. 在[账号页](https://snr-quest.github.io/account/)绑定 GitHub。等 Actions 发布设备记录后，刷新[工坊邀请区](https://snr-quest.github.io/workshop/#invites)。初始审批人或 Maintainer 输入对方 GitHub 用户名，选择 Curator 或 Reviewer。确认预览中的账号和数字 ID 后，原样发布公开 Issue。
+2. 网站重建后，在邀请列表复制相应的邀请链接发给本人。邀请链接公开，只有目标 GitHub 数字 ID 能通过自己的 Issue 接受。可分别邀请同一人兼任两种角色。邀请不提供组织成员资格或仓库权限，也不会自动发私信。邀请不依赖对方已有站内账号。
+3. 受邀者在工坊确认接受，随后登录账号页并等待重建。关闭邀请或接受 Issue 可撤销对应授权。关闭相关记录可能使尚未归档的后续操作失效。Maintainer 仍由另一位 Maintainer 或初始审批人批准，任何人都不能自批。初始审批人本身没有自动获得发布权限。
+4. 任何 GitHub 用户都可在项目页点击“建议改题”，或在工坊选择“新问题”提供线索。每条建议和题案都有自己的 GitHub Issue，在原 Issue 下回复讨论。不要发送未公开论文、受限数据或个人联系信息。
+5. Curator 可从建议起草并保留建议人署名，也可直接起草。选择现有项目后可以载入原题资料。请单独核对原始假设并写清科学意义、对照、指标、检验和改动理由。草稿和送审版本均公开。每次改动请发新版，保留旧 Issue。
+6. Reviewer 检查是否偷换假设、基准是否公平、验算能否复现以及工程决策是否受影响。每人每版一票，必须说明依据。只要有要求修改的意见，该版就不能发布。建议人和历次起草人不能评审或发布。至少一名独立评审同意后，由另一名未参与本版评审的 Maintainer 确认发布。有其他利益冲突时请主动回避。
+7. 正式发布的版本及署名写入独立 Git 分支。新版本需重新评审。工坊发布只冻结研究题案，不执行用户代码、不改变线上题面或积分。上线可运行项目时，维护者另提代码 PR，说明对应题案版本，审查验算器、正负例、作者利益冲突及历史结果迁移。工坊本身没有积分。
+
+## Participation
+
+Any GitHub user may start a suggestion or discuss a problem in its linked Issue. Sign in on the account page and wait for Pages to rebuild before using editorial controls. Maintainers and the initial approver can invite a GitHub user by login in the invitations section. Check the numeric GitHub ID in the preview. Submit the prefilled Issue unchanged and share its Workshop invitation link after deployment. Only the target account can accept. Curator and Reviewer invitations are separate. Neither grants repository access. Maintainer applications require another approver.
+
+Curators draft new questions or revise existing ones. Adopt a suggestion to credit its author. Choose a public draft or a review request. Document the exact claim, significance, original assumptions, baseline, reproducible check, sources and rationale. Post each revision as a new Issue. Reviewers must explain their decision. Suggestion and version authors cannot review or publish their thread. At least one approval and no requests for changes are required. A separate Maintainer confirms publication. Disclose conflicts and recuse yourself when appropriate. Different accounts do not prove different people.
+
+## Records and operations
+
+- [Workshop JSON](https://snr-quest.github.io/workshop.json) exposes projects, field limits, suggestions, version histories and credits. The [accounts snapshot](https://snr-quest.github.io/accounts.json) includes invitations. Look up each Issue number in [receipts](https://snr-quest.github.io/receipts.json). A signed-in GitHub user creates each public record. Do not put secrets, unpublished material or executable verification code in Issues.
+- Account actions use `SNR Account | invite` and `SNR Account | accept`. Workshop actions use `SNR Workshop | suggest`, `draft`, `revise`, `review` or `publish`. The web forms generate exact JSON. The schemas are in [identity.py](identity.py) and [workshop.py](workshop.py). Discussion comments never grant authority or count as reviews.
+- Actions replays open Issues by number, using GitHub author IDs. Each revision binds its parent digest, text, author, stage and target. A review must match the latest version. Publication binds the exact set of reviews. A stale operation must be retried against the current snapshot. Closing a grant or editing a live Issue can invalidate dependent operations. Keep active Issues open.
+- Published specifications are stored in `releases.json` on the data-only branch `workshop-archive`, created on first publication. A separate job with repository write access runs only when the release snapshot changes. It replays current Issues against the prior archive, checks the expected digest, writes one JSON blob with a fast-forward Git push and gates deployment. A change during the build may require rerunning Pages. Archived versions survive ordinary Issue edits, closure and revocation. The repository, workflow and users with repository write access are trusted.
+- Published specifications are unscored and cannot change executable protocols or past scores. A runnable challenge requires a separate reviewed code change. Workshop status does not certify scientific correctness.
+- Local checks use `python -I test_identity.py`, `python -I test_workshop.py`, `python -I board.py build` and `node test_workshop.cjs`. To replay published history locally, supply `--archive PATH` with the archived JSON and `--issues PATH` with GitHub Issue API pages.
