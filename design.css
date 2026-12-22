@@ -1,0 +1,35 @@
+.crIntro p{margin-top:8px}
+#designCases,.designInputs,.lossSide,.lossSummary,.lossRun,#designRecords{display:grid;gap:12px}
+#designCases{grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}
+#designCases button{padding:8px 4px}
+#designCases [aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+.designInputs{grid-template-columns:1fr 1fr;margin:16px 0 10px}
+.designInputs label{font-weight:600;font-size:14px}
+.designInputs input{width:100%;margin-top:5px}
+#domain{color:var(--slate)}
+#pointError{color:var(--rust)}
+#designOutput,.lossRecords h3,#archive{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+#layouts>div{margin:15px 0;color:var(--ink);font-size:14px}
+#layouts b{font:600 15px var(--mono);color:var(--tone)}
+.layoutSites{display:grid;grid-template-columns:repeat(33,1fr);gap:2px;margin:12px 0}
+.layoutSites i{aspect-ratio:1;border-radius:50%;border:1px solid #b3c6bf}
+.layoutSites .on{background:var(--tone);border-color:var(--tone)}
+.layoutMeter{background:#eaf0ed;height:5px;border-radius:3px;overflow:hidden}
+.layoutMeter i{display:block;height:100%;background:var(--tone)}
+.lossSummary,.lossRun,.lossRecords{padding:22px}
+.lossSummary{background:#103c38;border-radius:15px;color:white;font-size:14px}
+.lossSummary p{color:#dceee9;font-size:13px}
+.lossSummary p:last-child{border-top:1px solid #ffffff38;padding-top:12px}
+#loss{font:600 clamp(32px,3.6vw,46px) var(--mono);color:var(--mint)}
+.lossSide{min-width:0}
+.lossRun{grid-template-columns:minmax(0,1fr)}
+.lossRun .proofLinks,.lossRun .actions{margin:0}
+.lossRun p,.lossRecords p{font-size:14px}
+#designJSON{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:0 0 10px;background:#f0f5f1;color:var(--ink)}
+.lossRecords{margin:22px 0 40px}
+#designRecords{margin-top:14px;grid-template-columns:repeat(3,1fr)}
+#designRecords button{width:100%;white-space:normal;text-align:left;background:#f5faf6}
+#designRecords button:hover{border-color:var(--sea)}
+#designRecords b{display:block;color:var(--sea);font:600 19px var(--mono);margin:4px 0}
+#designRecords a{font-size:13px}
+@media(max-width:680px){.lossSummary,.lossRun,.lossRecords{padding:15px}#designRecords{grid-template-columns:1fr 1fr}.layoutSites{gap:1px}#designCases button{font-size:13px}.designInputs input{min-width:0}.crEditor{min-width:0}}

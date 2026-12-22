@@ -1,3 +1,5 @@
+> **Archive · v1 排序任务已停止收件。** [Current design-loss protocol](DESIGN.md). Only local replay and verification of historical submissions remain active.
+
 # Near-field localization · FL-002 and MA-003
 
 [Proofs](https://snr-quest.github.io/formal/crb.html) · [Array comparison](https://snr-quest.github.io/audits/crb.html) · [Search prompt](https://snr-quest.github.io/audits/crb.txt) · [Proof prompt](https://snr-quest.github.io/formal/crb.txt)

@@ -33,6 +33,8 @@ jobs:
       - run: python3 -I test_crb.py
       - run: python3 -I test_es.py
       - run: python3 -I test_assumptions.py
+      - name: Certify design optimization against exhaustive small arrays and independent gradients
+        run: python3 -I test_design.py
       - name: Check SP-001 rational bounds, finite collisions and paired submissions
         run: |
           python3 -I sensing_certificate.py
@@ -93,6 +95,8 @@ jobs:
       - run: node test_crb.cjs
       - run: node test_es.cjs
       - run: node test_assumptions.cjs
+      - name: Replay v2 array decisions and information loss with BigInt
+        run: node test_design.cjs
       - name: Independently recompute MA-006 from the raw fields
         run: node test_senf.cjs
       - name: Replay MA-007 decisions and all 21 common shifts in JavaScript

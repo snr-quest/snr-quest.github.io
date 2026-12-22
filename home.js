@@ -93,7 +93,7 @@ function selectItem(item){
   const count=project?project.verified:totalVerified(path.projects);
   note("mapCode",project?project.code:t(...path.name));
   const practice=project?.practice?t("练习 · ","Practice · "):"";
-  note("mapCount",practice+t(count+" 份已验算提交",count+" verified"));
+  note("mapCount",practice+t(count+" 份已验算提交",count+" verified")+((project?.includes_history||(!project&&path.id==="location"))?t("（含历史）"," incl. archive"):""));
   note("mapQuestion",t(...(project?project.title:path.question)));
   note("mapWhy",t(...(project?project.why:path.goal)));
   const evidence=$("mapEvidence");

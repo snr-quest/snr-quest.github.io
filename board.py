@@ -211,11 +211,21 @@ def build(inbox=None, comments=None, lean=False):
     import diffraction
     results,audit_receipts=diffraction.ledger(issues)
     receipts.update(audit_receipts)
-    import crb
-    reversals,crb_receipts=crb.ledger(issues)
+    import crb, assumptions, design_loss
+    designs,design_receipts=design_loss.ledger(issues)
+    receipts.update(design_receipts)
+    archived=json.loads(Path(__file__).with_name("array-v1-archive.json").read_bytes())
+    legacy=[]
+    for item in issues:
+        if item["title"].startswith((crb.PREFIX,assumptions.PREFIX)):
+            number=str(item["number"])
+            if archived.get(number)==item["title"].split()[-1]:
+                legacy.append(item)
+            else:
+                receipts[number]={"status":"retired"}
+    reversals,crb_receipts=crb.ledger(legacy)
     receipts.update(crb_receipts)
-    import assumptions
-    studies,study_receipts=assumptions.ledger(issues)
+    studies,study_receipts=assumptions.ledger(legacy)
     receipts.update(study_receipts)
     import sidelobes
     scans,scan_receipts=sidelobes.ledger(issues)
@@ -236,7 +246,7 @@ def build(inbox=None, comments=None, lean=False):
     import mw_check
     proofs,proof_receipts=mw_check.ledger(issues,enabled=lean)
     receipts.update(proof_receipts)
-    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows,signals,energies,receipts=receipts)
+    build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows,signals,energies,receipts=receipts,designs=designs)
     (ROOT / "_site" / "receipts.json").write_text(
         json.dumps(receipts, separators=(",", ":"))+"\n", encoding="ascii", newline="\n")
     print("Built", len(boards), "labs and", len(entries), "accepted entries.")

@@ -126,13 +126,13 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         nav='<a href="#method" data-en="Method">验算方法</a>'
         theme,code="audits formal crb senf",read("senf-ui.js")
     elif study:
-        title,desc="Assumption Audit","Change one assumption and check when near-field array rankings reverse."
+        title,desc="Assumption Audit","Measure the cost of ignoring amplitude or approximating phase."
         nav='<a href="#evidence" data-en="Evidence">证据</a>'
-        theme,code="audits formal crb study",read("assumption-ui.js")
+        theme,code="audits formal crb study",read("design-ui.js")
     elif array:
-        title,desc="Near-field array audit","Search for reversals in CRB rankings between wavefront models."
+        title,desc="Near-field array audit","Measure the information lost by designing with quadratic phase."
         nav='<a href="#method" data-en="Method">模型与方法</a>'
-        theme,code="audits formal crb",read("crb-ui.js")
+        theme,code="audits formal crb",read("design-ui.js")
     elif audit:
         title,desc=("SIM practice","Local exercises on a two-mode network.") if practice else ("Model Audits","Search for stronger ranking reversals under source-cell subdivision in SIM diffraction.")
         nav='<a href="#method" data-en="Method">模型与方法</a>'
@@ -158,7 +158,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme, code = "catalog", read("home.js")
     libraries = []
     if account:
-        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","energy-check.js","account-check.js"]
+        libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","design-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","energy-check.js","account-check.js"]
     elif task:
         libraries=[metrics]
     elif signal:
@@ -169,10 +169,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         libraries=["ris-check.js"]
     elif senf:
         libraries=["senf-check.js"]
-    elif study:
-        libraries=["sessions.js","assumption-check.js","array-editor.js"]
-    elif array:
-        libraries=["crb-check.js","array-editor.js"]
+    elif array or study:
+        libraries=["design-check.js"]
     elif practice:
         libraries=["audit-check.js"]
     elif audit or pool:
@@ -206,8 +204,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         page=page.replace("</style>",read("ris.css")+(read("airy.css") if shadow else "")+"</style>",1)
     elif senf:
         page=page.replace("</style>",read("senf.css")+"</style>",1)
-    elif study:
-        page=page.replace("</style>",read("assumption.css")+"</style>",1)
+    elif study or array:
+        page=page.replace("</style>",read("design.css")+"</style>",1)
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     page=page.replace("</style>",read("roadmap.css")+"</style>",1)
@@ -333,7 +331,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         data.update(audit="../signal/sp-001.json",protocol="../signal/THM3.zh.md",
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
-        data.update(audit="../audits/crb.json",protocol="../audits/CRB.md")
+        data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
     body=fill(read("formal.html"),CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
@@ -346,7 +344,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None,designs=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -400,17 +398,19 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     cr_lab=publish_formal(site,repo,report,proofs or {},"crb-v1")
     es_lab=publish_formal(site,repo,report,proofs or {},"es-v1")
     contributions=formal["contributions"]+cr_lab["contributions"]+es_lab["contributions"]
-    import crb
-    audit_crb=dict(crb.manifest(reversals or []),repo=repo,revision=cr_lab["revision"])
-    report["array_audit"]=dict(task=crb.TASK,title=["近场阵列","Near-field arrays"],
-                                entries=len(audit_crb["records"]),tracks=sum(bool(x["best"]) for x in audit_crb["tracks"]))
-    import assumptions
-    study=dict(assumptions.manifest(studies or []),repo=repo,revision=cr_lab["revision"],
-               comments_url=report["comments_url"],hub=report["hub"],ttl=report["ttl"])
-    report["assumptions"]=dict(task=assumptions.TASK,title=["假设审查","Assumption Audit"],
+    import crb,assumptions,design_loss
+    old_crb=dict(crb.manifest(reversals or []),archived=True)
+    old_study=dict(assumptions.manifest(studies or []),archived=True)
+    def design_board(task,history):
+        return dict(design_loss.manifest(task,designs or [],history or []),repo=repo,revision=cr_lab["revision"])
+    audit_crb=design_board("crb-design-v2",reversals)
+    report["array_audit"]=dict(task=audit_crb["task"],title=["波前设计损失","Wavefront design loss"],
+                                entries=len(audit_crb["records"]),archived=len(old_crb["records"]),tracks=sum(bool(x["best"]) for x in audit_crb["cases"]))
+    study=design_board("nf-design-v2",studies)
+    report["assumptions"]=dict(task=study["task"],archived=len(old_study["records"]),title=["近场简化损失","Approximation loss"],
                                 entries=len(study["records"]),total=len(study["cases"]),
                                 tracks=sum(bool(row["best"]) for row in study["cases"]))
-    report["total"]+=len(contributions)+report["array_audit"]["entries"]+len(study["records"])
+    report["total"]+=sum(len(b["records"]) for b in (old_crb,old_study,audit_crb,study))+len(contributions)
     import sidelobes
     scan=dict(sidelobes.manifest(scans or []),repo=repo,revision=cr_lab["revision"])
     report["senf"]=dict(task=scan["task"],title=["隐藏旁瓣","Hidden sidelobes"],
@@ -468,17 +468,21 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     write(folder/"rs.json",encode(hunt))
     write(folder/"RS.md",read("RS.md"))
     render(folder,read("hunt.html"),hunt,audit="hunt")
-    write(folder/"CRB.md",read("CRB.md"))
-    write(folder/"crb.json",encode(audit_crb))
-    render(folder,read("crb.html"),dict(audit_crb),audit="crb")
-    write(folder/"ASSUMPTIONS.md",read("ASSUMPTIONS.md"))
-    write(folder/"assumptions.json",encode(study))
+    for filename in ("CRB.md","ASSUMPTIONS.md","DESIGN.md"):
+        write(folder/filename,read(filename))
+    write(folder/"crb-v1.json",encode(old_crb))
+    write(folder/"assumptions-v1.json",encode(old_study))
     (folder/"assumptions").mkdir(exist_ok=True)
-    for row in study["cases"]:
-        write(site/row["spec"],encode(dict(row,task=study["task"],conditions=study["groups"][row["group"]],
-                                           revision=study["revision"],protocol=study["protocol"])))
-        write(site/row["prompt"],fill(read("assumption-join.txt"),SELECT=row["id"],REVISION=study["revision"]))
-    render(folder,read("assumption.html"),dict(study),audit="assumptions")
+    for row in old_study["cases"]:
+        write(site/row["spec"],encode(dict(row,archived=True,task=old_study["task"])))
+        write(site/row["prompt"],"Archived. Do not post. Read "+SITE+"audits/assumptions.txt for v2 at https://github.com/"+REPO+".git")
+    (folder/"design").mkdir(exist_ok=True)
+    for key,book,agent in (("crb",audit_crb,"crb-join.txt"),("assumptions",study,"assumption-join.txt")):
+        write(folder/(key+".json"),encode(book))
+        for row in book["cases"]:
+            write(site/row["spec"],encode(dict(row,task=book["task"],protocol=book["protocol"],revision=book["revision"])))
+            write(site/row["prompt"],fill(read(agent),SELECT=row["id"],REVISION=book["revision"]))
+        render(folder,read("design.html"),dict(book),audit=key)
     write(folder/"SENF.md",read("SENF.md"))
     write(folder/"senf.json",encode(scan))
     (folder/"senf").mkdir(exist_ok=True)
@@ -527,8 +531,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                  join="audits/join.txt",protocol="audits/RS.md",paper=diffraction.PAPER,entries=hunt["entries"]),
             dict(task=sim.TASK,kind="practice",page="audits/practice.html",board="audits/sim.json",
                  join="audits/practice.txt",protocol="audits/SIM.md",evidence="synthetic",total=len(sim.IDS))]
-    tracks.append(dict(task=crb.TASK,kind="open",page="audits/crb.html",board="audits/crb.json",
-                       join="audits/crb.txt",protocol="audits/CRB.md",entries=len(audit_crb["records"])))
+    tracks.append(dict(task=audit_crb["task"],kind="open",page="audits/crb.html",board="audits/crb.json",
+                       join="audits/crb.txt",protocol=audit_crb["protocol"],entries=len(audit_crb["records"]),total=3,evidence=audit_crb["evidence"]))
     tracks.append(dict(task=study["task"],kind="open",page="audits/assumptions.html",
                        board="audits/assumptions.json",join=study["join"],protocol=study["protocol"],
                        total=len(study["cases"]),entries=len(study["records"]),evidence=study["evidence"]))

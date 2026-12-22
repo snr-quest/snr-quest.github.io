@@ -13,7 +13,7 @@ THREAD = f"{ISSUES}/{HUB}"
 TTL = 300
 INTERVAL = 60
 PROTOCOL = re.compile(
-    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|es-v1|crb-array-v1|nf-assumptions-v1|senf-lobes-v1|ris-300-v1|airy-128-v1|error-sensing-v2|window-energy-v1) \| (seed|case|audit|lemma|study|focus|mirror|shadow|residual|energy) ([0-9]{1,10})"
+    r"SNRQ1 \| (array27-v1|labs451-v1|del16-v1|pilot64-v1|sim-rs-v1|mw-v1|crb-v1|es-v1|crb-array-v1|nf-assumptions-v1|crb-design-v2|nf-design-v2|senf-lobes-v1|ris-300-v1|airy-128-v1|error-sensing-v2|window-energy-v1) \| (seed|case|audit|lemma|study|design|focus|mirror|shadow|residual|energy) ([0-9]{1,10})"
     r" \| ([0-9]{1,6})/([0-9]{1,6}) \| (running|checking|finished|released)"
 )
 
@@ -33,7 +33,12 @@ def decode(item):
     if state in ("checking","finished") and done!=total:
         return None
     limits={"mw-v1":("MW",18),"crb-v1":("CR",12),"es-v1":("ES",28)}
-    if scope=="energy" or task=="window-energy-v1":
+    if scope=="design" or task in ("crb-design-v2","nf-design-v2"):
+        from design_loss import TASKS,cases
+        if task not in TASKS or scope!="design" or not 1<=seed<=len(cases(task)) or total>2000:
+            return None
+        seed=cases(task)[seed-1]
+    elif scope=="energy" or task=="window-energy-v1":
         if task!="window-energy-v1" or scope!="energy" or not 1<=seed<=6 or total>2000:
             return None
         seed="C"+("90","95","99")[(seed-1)%3]+("Q" if (seed-1)%6<3 else "R")
@@ -131,7 +136,7 @@ class Reservation:
         holder = active(self.api).get(key)
         if holder and holder["id"]<self.ident:
             raise ValueError("Earlier reservation won. Choose another seed or branch.")
-        field = "case" if self.task in ("nf-assumptions-v1","senf-lobes-v1","ris-300-v1","airy-128-v1","error-sensing-v2","window-energy-v1") else "lemma" if self.task in ("mw-v1","crb-v1","es-v1") else "audit" if self.task=="sim-rs-v1" else "branch" if isinstance(key[1],str) else "seed"
+        field = "case" if self.task in ("crb-design-v2","nf-design-v2","nf-assumptions-v1","senf-lobes-v1","ris-300-v1","airy-128-v1","error-sensing-v2","window-energy-v1") else "lemma" if self.task in ("mw-v1","crb-v1","es-v1") else "audit" if self.task=="sim-rs-v1" else "branch" if isinstance(key[1],str) else "seed"
         print(json.dumps({"status":"claimed","task":self.task,field:key[1],
                           "activity":self.link,"comment_id":self.ident,"expires_after_seconds":TTL}),flush=True)
 

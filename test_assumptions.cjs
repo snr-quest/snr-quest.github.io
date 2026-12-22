@@ -6,8 +6,8 @@ const {parseSession}=require("./sessions.js");
 const read=path=>fs.readFileSync("_site/"+path,"utf8");
 const data=path=>JSON.parse(read(path));
 const catalog=data("problems.json");
-const link=catalog.audits.find(row=>row.task==="nf-assumptions-v1");
-const book=data(link.board),desk=data("desk.json"),receipts=data("receipts.json");
+const link=catalog.audits.find(row=>row.task==="nf-design-v2");
+const book=data("audits/assumptions-v1.json"),desk=data("desk.json"),receipts=data("receipts.json");
 const account=data("accounts.json");
 assert.equal(book.cases.length,16);
 assert.equal(fs.readdirSync("_site/audits/assumptions").filter(f=>f.endsWith(".json")).length,16);
@@ -15,8 +15,8 @@ assert.equal(fs.readdirSync("_site/audits/tasks").filter(f=>f.endsWith(".json"))
 assert.notEqual(data("audits/tasks/A32.json").task,book.task);
 assert.equal(data("audits/assumptions/A32.json").task,book.task);
 assert.equal(book.points,0);
-assert.equal(desk.assumptions.entries,book.records.length);
-assert.equal(desk.assumptions.tracks,book.cases.filter(c=>c.best).length);
+assert.equal(desk.assumptions.archived,book.records.length);
+assert.ok(book.archived);
 assert.ok(read(link.page).includes("Assumption Audit"));
 assert.ok(read(link.join).includes("--case auto"));
 const item={user:{login:"alice"},id:17,updated_at:"2026-12-19T00:00:00Z",
@@ -26,7 +26,7 @@ for(const row of book.cases){
   const id=row.id,obj=row.reference;
   assert.equal(session("study "+row.claim).seed,id);
   assert.equal(data(row.spec).id,id);
-  assert.ok(read(row.prompt).includes("--case "+id+" --trials"));
+  assert.ok(read(row.prompt).includes("Archived."));
   const result=assumptionCheck(obj);
   assert.equal(result.ppm,row.floor);
   assert.equal(result.rows.length,2*row.distances.length);

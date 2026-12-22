@@ -13,7 +13,13 @@ from identity import actor, payload, PERMISSIONS
 def reproduce(result,records=()):
     obj=result["candidate"]
     task=obj["task"]
-    if task=="del16-w68-v1":
+    if task in ("crb-design-v2","nf-design-v2"):
+        import design_loss
+        result_v2=design_loss.evaluate(obj)
+        design_loss.cross_check(obj,result_v2)
+        value=result_v2["value"]
+        data=design_loss.payload(obj)
+    elif task=="del16-w68-v1":
         import branches
         value=branches.region().check(obj)
         data=branches.payload(obj)

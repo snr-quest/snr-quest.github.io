@@ -67,11 +67,11 @@ function showTasks(){
   if(cr){
     const line=node("div","taskline taskrow teal");
     const page=node("a","taskname");page.href="../audits/crb.html?lang="+t("zh","en");
-    page.append(node("strong","",t(...cr.title)),node("small","",t("模型审查 · 排序反例","Model Audits · Reversals")));
+    page.append(node("strong","",t(...cr.title)),node("small","",t("设计损失 · 历史 "+cr.archived,"Design loss · "+cr.archived+" archived")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+cr.task;
     const open=node("a","btn",t("比较阵列","Compare arrays"));open.href=page.href;
     line.append(page,live,labeled(num(cr.entries),t("成果","Results")),
-      labeled(t("3 组距离","3 ranges"),t("参考值","Reference")),labeled(cr.tracks+"/3 "+t("已改进","improved"),t("进度","Progress"),"best"),
+      labeled(t("3 个距离段","3 range bands"),t("参考值","Reference")),labeled(cr.tracks+"/3 "+t("已改进","improved"),t("进度","Progress"),"best"),
       labeled(t("提高下界","Raise bound"),t("目标","Target")),open);
     $("auditRow").append(line);
   }
@@ -79,12 +79,12 @@ function showTasks(){
   if(study){
     const line=node("div","taskline taskrow teal");
     const page=node("a","taskname");page.href="../audits/assumptions.html?lang="+t("zh","en");
-    page.append(node("strong","",t(...study.title)),node("small","",t("近场定位 · 不计分","Near-field · Unscored")));
+    page.append(node("strong","",t(...study.title)),node("small","",t("近场定位 · 历史 "+study.archived,"Near-field · "+study.archived+" archived")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+study.task;
     const open=node("a","btn",t("选择任务","Pick a case"));open.href=page.href;
     line.append(page,live,labeled(num(study.entries),t("成果","Results")),
-      labeled(t("4 项假设","4 factors"),t("范围","Scope")),labeled(study.tracks+"/"+study.total,t("已改进","Improved"),"best"),
-      labeled(t("加大反转幅度","Increase gap"),t("目标","Target")),open);
+      labeled(t("2 种简化","2 approximations"),t("范围","Scope")),labeled(study.tracks+"/"+study.total,t("已改进","Improved"),"best"),
+      labeled(t("信息损失","Information loss"),t("目标","Target")),open);
     $("auditRow").append(line);
   }
   const senf=report.senf;
@@ -213,7 +213,7 @@ function showActivity(){
     const task=taskById(r.task);
     if(!task)continue;
     const isProof=labRows().includes(task);
-    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"||r.task==="nf-assumptions-v1"||r.task==="senf-lobes-v1"||r.task==="ris-300-v1"||r.task==="airy-128-v1"||r.task==="error-sensing-v2"||r.task==="window-energy-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
+    const desc=node("div","sessionTitle",t(...task.title)+" · "+(isProof||r.task==="sim-rs-v1"||r.task==="crb-design-v2"||r.task==="nf-design-v2"||r.task==="nf-assumptions-v1"||r.task==="senf-lobes-v1"||r.task==="ris-300-v1"||r.task==="airy-128-v1"||r.task==="error-sensing-v2"||r.task==="window-energy-v1"?"":typeof r.seed==="string"?t("分支 ","Branch "):t("种子 ","Seed "))+r.seed);
     const amount=node("div","between runmetric");
     amount.append(node("span","",(isProof?t("证明 ","Proof "):t("迭代 ","Trials "))+num(r.done)+" / "+num(r.total)),node("b","",Math.floor(100*r.done/r.total)+"%"));
     const meter=node("progress");meter.max=r.total;meter.value=r.done;

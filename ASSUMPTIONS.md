@@ -1,3 +1,5 @@
+> **Archive · v1 排序任务已停止收件。** [Current design-loss protocol](DESIGN.md). Only local replay and verification of historical submissions remain active.
+
 # MA-004 · Assumption Audit · Near-field localization
 
 [Interactive audit](https://snr-quest.github.io/audits/assumptions.html) · [Agent prompt](https://snr-quest.github.io/audits/assumptions.txt) · [Manifest](https://snr-quest.github.io/audits/assumptions.json) · [Receipts](https://snr-quest.github.io/receipts.json)

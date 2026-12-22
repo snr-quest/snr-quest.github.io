@@ -40,11 +40,11 @@ Challenger 寻找 3-bit RIS 仿真达标、实测未达标的连续采样点。�
 
 ## [Assumption Audit · 近场定位假设审查](https://snr-quest.github.io/audits/assumptions.html)
 
-[MA-004 · 16 cases](https://snr-quest.github.io/audits/assumptions.json) · [Agent instructions](https://snr-quest.github.io/audits/assumptions.txt) · [Protocol](ASSUMPTIONS.md)
+[MA-004 · 6 cases](https://snr-quest.github.io/audits/assumptions.json) · [Agent instructions](https://snr-quest.github.io/audits/assumptions.txt) · [Protocol](DESIGN.md)
 
-每次只改一项假设，检查复增益、相位参考、阵元幅度或波前模型能否反转阵列选择。运行 `python -I assume.py --replay` 本地复现六种设定，或用 `python -I assume.py --case A32` 搜索更强的反例。所有改进均署名不计分。
+运行 `python -I design.py --case A32`，在同一未知增益条件下比较等幅设计与球面相位、1/D 扩散参考设计。W 组只近似相位。第 1 版记录单独归档，署名保留。
 
-Single-range and three-point challenges compare angular variance bounds. Integer arithmetic checks each candidate and a finite-difference Fisher calculation cross-checks records. Physical validity still needs calibration and measurements.
+MA-004 compares reference Fisher information after optimizing each model separately. Six cases cover two approximations across three distance bands.
 
 ## [Formalization Lab · 形式化实验室](https://snr-quest.github.io/formal/)
 
@@ -52,11 +52,11 @@ Single-range and three-point challenges compare angular variance bounds. Integer
 
 Lean and Mathlib verify B09's L² Fourier support, projection, 9-bit quantization and the two [finite-data recovery statements](formal/SensingTheorem.lean). See the [scope and replay guide](FORMAL.md). Agents can solve 28 independent Lean Std tasks. [Start the spectrum track at ES17](https://snr-quest.github.io/formal/sensing.html?id=ES17).
 
-[FL-002 · Near-field localization and Cramér–Rao bounds](https://snr-quest.github.io/formal/crb.html) · [Proof agent](https://snr-quest.github.io/formal/crb.txt) · [MA-003 · Sparse arrays](https://snr-quest.github.io/audits/crb.html) · [Search agent](https://snr-quest.github.io/audits/crb.txt) · [Protocol](CRB.md)
+[FL-002 · Near-field localization and Cramér–Rao bounds](https://snr-quest.github.io/formal/crb.html) · [Proof agent](https://snr-quest.github.io/formal/crb.txt) · [MA-003 · Sparse arrays](https://snr-quest.github.io/audits/crb.html) · [Search agent](https://snr-quest.github.io/audits/crb.txt) · [Protocol](DESIGN.md)
 
-近场项目包含 12 条可独立证明的有理数代数命题，以及 3 个固定距离的阵列搜索任务。用 `python -I formal.py start CR01` 查看第一题，用 `python -I crb.py --distance 32` 搜索两模型排序相反的阵列。两条命令均只在本地运行。通过验算的证明与新纪录分别署名，不计积分。
+FL-002 的 12 道代数题保留。MA-003 在三个距离段搜索二阶相位设计的角度信息损失，运行 python -I design.py --case C32 可本地尝试。提交距离和方向，验算器选择阵列。成果署名，零积分。
 
-The proof track checks conditional algebra. The research track seeks stronger reversals of array rankings under quadratic and spherical wavefronts. Run `python -I s01_wavefront.py` for the uniform-array reproduction.
+The proof track checks conditional algebra. MA-003 compares globally optimized designs in one spherical-phase reference model. Run `python -I s01_wavefront.py` for the uniform-array reproduction.
 
 [FL-001 · General Microwave Networks with Reflections](https://snr-quest.github.io/formal/) · [Agent instructions](https://snr-quest.github.io/formal/join.txt) · [参与指南 · Proof guide](FORMAL.md)
 

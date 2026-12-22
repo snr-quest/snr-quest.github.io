@@ -66,7 +66,9 @@ def main():
     cli.add_argument("--submit",action="store_true",help="Open one Issue for a strict improvement")
     cli.add_argument("--agent",type=int,help="Owned registration Issue")
     cli.add_argument("--wait",type=int,default=180)
-    args = cli.parse_args()
+    args=cli.parse_args()
+    if args.track or args.submit:
+        cli.error("Archive only. Use python -I design.py --task nf-design-v2 for active research.")
     if not 2<=args.trials<=100000 or not 0<=args.wait<=600:
         cli.error("Use 2..100000 trials and 0..600 seconds")
     if args.seed is not None and not 0<=args.seed<2**32:

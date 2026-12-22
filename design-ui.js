@@ -1,0 +1,120 @@
+"use strict";
+const pct=x=>(x/10000).toFixed(4)+"%";
+const args=new URLSearchParams(location.search);
+let row=DATA.cases.find(c=>c.id===args.get("case"))||DATA.cases[0];
+const isArray=DATA.task==="crb-design-v2";
+function strip(label,sites,loss,tone){
+  const box=node("div"),head=node("div","between"),dots=node("div","layoutSites");
+  box.style.setProperty("--tone",tone);
+  head.append(node("strong","",label),node("b","",pct(1000000-loss)));
+  dots.setAttribute("role","img");
+  dots.setAttribute("aria-label",sites.join(", "));
+  dots.title=sites.join(", ");
+  for(let i=0;i<33;i++)dots.append(node("i",sites.includes(i)?"on":""));
+  const bar=node("div","layoutMeter"),fill=node("i");
+  fill.style.width=(1000000-loss)/10000+"%";
+  bar.append(fill);
+  box.append(head,dots,bar,node("span","mono",sites.join(" ")));
+  return box;
+}
+function preview(){
+  const x={task:DATA.task,case:row.id,range100:Math.round($("range").valueAsNumber*100),sin10000:Math.round($("sine").valueAsNumber*10000)};
+  const valid=$("range").checkValidity()&&$("sine").checkValidity();
+  $("designOutput").hidden=$("exportPoint").hidden=!valid;
+  note("pointError",valid?"":t("请检查范围和小数位数。","Check the bounds and decimal places."));
+  if(!valid){
+    note("threshold","—");
+    for(const id of ["point","loss","penalty","comparison"])note(id,"—");
+    return;
+  }
+  const res=designCheck(x),angle=Math.asin(x.sin10000/10000)*180/Math.PI;
+  note("point",(x.range100/100)+"λ · "+angle.toFixed(2)+"°");
+  note("loss",pct(res.value));
+  note("penalty","+"+pct(res.penalty));
+  note("designJSON",JSON.stringify(x));
+  const key=row.id[0],flat=key==="A";
+  $("layouts").replaceChildren(
+    strip(flat?t("等幅设计","Flat amplitude"):t("二阶相位设计","Quadratic phase"),res.simple,res.value,"#a14e1d"),
+    strip(t("参考最优","Reference optimum"),res.optimal,0,"#006458"),
+    strip(t("近均匀对照","Even spacing control"),DATA.uniform,res.uniform_loss,"#4a6489"));
+  if(isArray){
+    note("comparison",res.simple.join()===res.optimal.join()?t("两种模型选出了同一副阵列。","Both models chose the same array."):
+      t("两种设计都用球面波参考模型评估。","Both layouts are evaluated under spherical phase."));
+  }else{
+    const peer=designCheck({...x,case:(flat?"W":"A")+row.id.slice(1)});
+    note("comparison",t("同一点的另一项简化","Other shortcut at this point")+" · "+
+      (flat?t("二阶相位","Quadratic phase"):t("等幅","Flat amplitude"))+" "+pct(peer.value));
+  }
+  const limit=row.best?.value??row.floor;
+  note("threshold",row.id+" · "+t("需超过 ","Beat ")+pct(limit)+" · "+
+    (res.value>limit?t("超过当前页面纪录","Above this snapshot"):t("未超过纪录","No improvement")));
+}
+function choose(r,x){
+  row=r;
+  $("range").min=r.band[0]/100;$("range").max=r.band[1]/100;
+  $("range").value=x.range100/100;$("sine").value=x.sin10000/10000;
+  if(location.protocol!=="file:"){
+    const u=new URL(location.href);
+    u.searchParams.set("case",r.id);
+    history.replaceState(null,"",u);
+  }
+  note("joinFeedback","");$("joinManual").hidden=true;
+  render();
+}
+function render(){
+  translate();
+  note("designCode",isArray?"MA-003 / V2":"MA-004 / V2");
+  $("designData").href=isArray?"crb.json":"assumptions.json";
+  $("joinLink").href="@SNR_SITE@"+row.prompt;
+  $("designCases").replaceChildren();
+  $("designRecords").replaceChildren();
+  for(const c of DATA.cases){
+    const btn=node("button","",c.id);
+    btn.setAttribute("aria-pressed",String(c===row));
+    btn.onclick=()=>choose(c,c.reference);
+    $("designCases").append(btn);
+    const result=c.best||c.baseline,x=c.best?.candidate||c.reference;
+    const card=node("div"),replay=node("button","",c.id+" · "+(c.best?t("纪录","Record"):t("基准","Control")));
+    replay.append(node("b","",pct(result.value)),node("span","mono",x.range100/100+"λ · sin θ "+x.sin10000/10000));
+    replay.onclick=()=>{choose(c,x);$("designCases").scrollIntoView({block:"start"})};
+    card.append(replay);
+    for(const r of DATA.records.filter(r=>r.case===c.id)){
+      const a=node("a","","#"+r.issue+" @"+r.user+" · "+pct(r.value));
+      a.href=repoURL+"/issues/"+r.issue;
+      card.append(node("br"),a);
+    }
+    $("designRecords").append(card);
+  }
+  note("modelPair",isArray?t("增益已知，等幅。用二阶相位选阵列，再用球面相位评估。","Known gain and flat amplitude. Design for quadratic phase and evaluate under spherical phase."):
+    (row.id[0]==="A"?t("A 组只忽略幅度变化。","A ignores only amplitude variation. "):t("W 组只近似相位。","W approximates only phase. "))+
+    t("复增益未知。参考模型为球面相位与 1/D 扩散。","Gain is unknown. The reference uses spherical phase and 1/D spreading."));
+  note("domain",row.band.map(n=>n/100).join("–")+"λ · |sin θ| ≤ 0.75");
+  note("oldCount",t("v1 排名翻转 · 历史成果 ","v1 ranking reversals · archived results ")+DATA.history.length);
+  $("oldData").href="../"+DATA.archive;
+  $("pastRecords").replaceChildren();
+  for(const item of DATA.history){
+    const a=node("a","","#"+item.issue+" @"+item.user+" · "+pct(item.value));
+    a.href=repoURL+"/issues/"+item.issue;
+    $("pastRecords").append(a);
+  }
+  preview();
+}
+$("resetDesign").onclick=()=>choose(row,row.reference);
+$("compute").onclick=preview;
+for(const id of ["range","sine"])$(id).oninput=()=>{
+  $("exportPoint").hidden=$("designOutput").hidden=true;
+  for(const name of ["point","loss","penalty","comparison","threshold"])note(name,"—");
+  note("pointError",t("输入已修改，请重新计算。","Inputs changed. Recompute both designs."));
+};
+$("saveDesign").onclick=()=>{
+  const link=node("a");
+  link.download=row.id+".json";
+  link.href=URL.createObjectURL(new Blob([$("designJSON").textContent],{type:"application/json"}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$("localCase").onclick=()=>{
+  const link=$("joinLink").href;
+  copyClaim(link,"",t("请按 "+link+" 在本地搜索一个设计点，返回候选 JSON、信息损失与 CRB 增幅。不要公开认领或提交。",
+    "Follow "+link+" locally. Return candidate JSON, information loss and CRB increase. No claims or public writes."));
+};
+choose(row,row.reference);

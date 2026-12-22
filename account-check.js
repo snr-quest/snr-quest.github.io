@@ -54,6 +54,7 @@ function metricText(task,value,caseId){
   if(task==="window-energy-v1")return caseId?.endsWith("Q")?"≥ "+(value/1e4).toFixed(4)+"%":"Δ "+(value/1e6).toFixed(6);
   if(task==="error-sensing-v2")return "Δ "+(value/1e6).toFixed(6);
   if(task==="airy-128-v1")return (value/10000).toFixed(4)+"%";
+  if(task==="crb-design-v2"||task==="nf-design-v2")return (value/10000).toFixed(4)+"%";
   if(task==="senf-lobes-v1"||task==="ris-300-v1")return (value/1000).toFixed(3)+" dB";
   return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"||task==="nf-assumptions-v1"?" ppm":"");
 }
@@ -104,21 +105,21 @@ async function checkCandidate(raw,load,eligible=false){
     const row=data.cases.find(x=>x.id===obj.case);
     if(value<=(eligible?row.best?.value??row.floor:row.floor))throw Error("threshold");
     prefix="SNR SENF | "+task+" | "+obj.case;
-  }else if(task==="nf-assumptions-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
-    value=assumptionCheck(obj).ppm;
-    if(value<=0)throw Error("threshold");
+  }else if((task==="crb-design-v2"||task==="nf-design-v2")&&size<=512&&(raw.match(/:/g)||[]).length===4){
+    value=designCheck(obj).value;
     if(eligible){
-      const row=(await load("audits/assumptions.json")).cases.find(x=>x.id===obj.case);
+      const book=await load(task==="crb-design-v2"?"audits/crb.json":"audits/assumptions.json");
+      const row=book.cases.find(c=>c.id===obj.case);
       if(value<=(row.best?.value??row.floor))throw Error("threshold");
     }
+    prefix="SNR Design | "+task+" | "+obj.case;
+  }else if(task==="nf-assumptions-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
+    value=assumptionCheck(obj).ppm;
+    if(value<=0||eligible)throw Error("threshold");
     prefix="SNR Assumption | "+task+" | "+obj.case;
   }else if(task==="crb-array-v1"&&size<=1024&&(raw.match(/:/g)||[]).length===4){
     value=crbCheck(obj).ppm;
-    if(value<=0)throw Error("threshold");
-    if(eligible){
-      const row=(await load("audits/crb.json")).tracks.find(x=>x.distance===obj.distance);
-      if(value<=(row.best?.value??row.floor))throw Error("threshold");
-    }
+    if(value<=0||eligible)throw Error("threshold");
     prefix="SNR CRB | "+task+" | "+obj.distance;
   }else if(task==="sim-rs-v1"&&Object.keys(obj).length===3&&(raw.match(/:/g)||[]).length===3){
     const data=await load("audits/rs.json"),result=checkWitness(data,obj.layer,obj.mask);

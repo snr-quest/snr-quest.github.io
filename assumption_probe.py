@@ -3,7 +3,7 @@ from cmath import exp
 from math import cos, fsum, hypot, isclose, pi, sin
 
 
-def full_bound(sites, distance, model):
+def full_bound(sites, distance, model, angle=pi/6):
     """Differentiate complex means by central differences. Solve F v = e_1."""
     sphere,unknown,absolute,decay = model
 
@@ -19,7 +19,7 @@ def full_bound(sites, distance, model):
     n = 4 if unknown else 2
     jac = []
     for i,h in enumerate((1e-6,1e-5*distance,1e-5,1e-5)[:n]):
-        p = [pi/6,distance,1.,0.]
+        p = [angle,distance,1.,0.]
         q = p.copy()
         p[i] += h
         q[i] -= h

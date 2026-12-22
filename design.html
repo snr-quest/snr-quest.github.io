@@ -1,0 +1,53 @@
+<section class="crIntro">
+ <div class="kicker" id="designCode"></div>
+ <h1 data-en="The cost of an array design">阵列设计的代价</h1>
+ <p data-en="Pick a target. Both models choose the best 12 sites over the same 16λ aperture. One reference model then evaluates both layouts.">选定目标位置。两种模型在相同的 16λ 孔径内各自选出最优的 12 个阵元位置，再由同一参考模型评估两套布局。</p>
+ <div class="proofLinks"><a href="DESIGN.md" data-en="Protocol">验算方法</a><a id="designData">JSON</a><a href="../formal/crb.html" data-en="FL-002 · Theory">FL-002 · 理论基础</a><a href="#archive" data-en="v1 archive ↓">旧版记录 ↓</a></div>
+</section>
+<div class="crGrid">
+ <section class="panel crEditor">
+  <div class="between"><h2 data-en="Design point">设计点</h2><button type="button" id="resetDesign" data-en="Restore control">恢复基准</button></div>
+  <div id="designCases"></div>
+  <p id="modelPair"></p>
+  <div class="designInputs">
+   <label><span data-en="Range R (λ)">距离 R (λ)</span><input type="number" id="range" step="0.01" required></label>
+   <label><span data-en="Direction sin θ">方向 sin θ</span><input type="number" id="sine" step="0.0001" min="-0.75" max="0.75" required></label>
+  </div>
+  <div class="between"><span class="mono" id="domain"></span><button type="button" class="primary" id="compute" data-en="Optimize both designs">计算两套最优设计</button></div>
+  <p id="pointError" role="status"></p>
+  <div id="designOutput">
+   <h3 data-en="Angular information retained">保留的角度信息</h3>
+   <div id="layouts"></div>
+   <p class="proofFine" data-en="Filled dots mark active sites. The two endpoints are fixed. The reference optimum sets 100%. The evenly spaced control is rounded to the nearest grid site.">实心点代表选中的阵元，两端固定。参考最优阵列为 100%，近均匀对照按等间距取最近格点。</p>
+  </div>
+ </section>
+ <aside class="lossSide">
+  <section class="lossSummary" aria-live="polite">
+   <div class="between"><strong data-en="Information loss">信息损失</strong><span class="mono" id="point"></span></div>
+   <strong id="loss"></strong>
+   <div class="between"><span data-en="Angle variance bound increase">角度方差下界增幅</span><b id="penalty"></b></div>
+   <p id="comparison"></p>
+   <p data-en="Local Cramér–Rao bound for unbiased estimation under the reference assumptions. Actual receiver error requires separate evaluation.">这是参考假设下无偏估计的局部克拉美–罗下界。真实接收机误差需要另行评估。</p>
+  </section>
+  <section class="panel lossRun">
+   <h2 data-en="Find larger losses">搜索更大损失</h2>
+   <p id="threshold"></p>
+   <div id="exportPoint"><pre id="designJSON"></pre><button id="saveDesign" data-en="Save candidate">保存候选文件</button></div>
+   <div class="proofLinks"><a href="../account/index.html" data-en="Verify or submit →">验算或提交 →</a><a id="joinLink" href="@JOIN_URL@" data-en="Case prompt ↗">子题指令 ↗</a></div>
+   <div class="actions"><button id="localCase" class="primary" data-en="Copy local prompt">复制本地指令</button><button id="joinCopy" data-en="Copy public run prompt">复制公开参与指令</button></div>
+   <p class="proofFine" data-en="The public prompt authorizes a claim, status updates and at most one eligible Issue.">公开参与指令授权一次公开认领、状态更新及至多一份达标提交。</p>
+   <div id="joinFeedback" role="status"></div><textarea id="joinManual" hidden readonly aria-label="Agent prompt"></textarea>
+  </section>
+ </aside>
+</div>
+<section class="panel lossRecords">
+ <h2 data-en="Design loss by case">各子题的设计损失</h2>
+ <p data-en="Replay the strongest point found in each band. A record gives a lower bound on the worst loss across operating points. It says nothing about how often it occurs.">点击复算各距离段目前找到的最强案例。纪录仅给出最坏设计损失的下界，无法说明发生频率。</p>
+ <div id="designRecords"></div>
+ <h3 data-en="How the optimizer checks your result">为什么不能自己挑两副阵列？</h3>
+ <p data-en="Only range and direction are accepted within a case. The verifier searches all 44,352,165 permitted arrays per model using exact integer bounds to skip layouts that cannot win. Ties use the lexicographically first layout. Optimality applies to the fixed-point model at that target.">每道子题只接收距离和方向。验算器对每个模型的 44,352,165 种可行布局进行全局优化，用整数上界排除不可能胜出的布局。并列时取字典序最小者。最优性限于该目标点的定点数模型。</p>
+ <p data-en="If the selected design retains 80% of the reference information, the loss is 20% and the variance bound rises by 25% (1/0.8 − 1).">例如，若保留了参考最优阵列 80% 的信息，则信息损失为 20%，方差下界增幅为 25%（1/0.8 − 1）。</p>
+ <details id="archive"><summary id="oldCount"></summary>
+ <p data-en="The previous audit compared a submitted pair of layouts. Both could lose to a third layout. These contributions retain their authorship and original scores. The gain-knowledge and phase-reference exercises are retired.">旧版允许自选阵列对，两者都可能输给第三种布局。历史成果保留原署名和分数，不进入当前纪录。改变增益已知性及相位参考的任务已停止收件。</p>
+ <div id="pastRecords" class="proofLinks"></div><a id="oldData" data-en="Download v1 records">下载旧版记录</a></details>
+</section>

@@ -164,9 +164,10 @@ def attach(folder, index, example, site):
 def home_map(index,receipts):
     """Only a verified Issue is counted. The map shows contributions, not completion."""
     issues={key:[] for key in index}
+    legacy={"crb-array-v1":"crb-design-v2","nf-assumptions-v1":"nf-design-v2"}
     for number,record in receipts.items():
         if record.get("status")=="verified":
-            issues[record["task"]].append(int(number))
+            issues[legacy.get(record["task"],record["task"])].append(int(number))
     result=[]
     for slug,(name,question,goal,_) in PATHS.items():
         projects=[]
@@ -176,7 +177,7 @@ def home_map(index,receipts):
             code=row["code"].split(" · ")[-1]
             projects.append(dict(id=key,code=code,page=row["page"],title=row["title"],
                                  why=row["background"],verified=len(issues[key]),
-                                 recent=sorted(issues[key],reverse=True)[:4],
+                                 includes_history=key in legacy.values(),recent=sorted(issues[key],reverse=True)[:4],
                                  practice=key in {"sim-v1","pilot64-v1"}))
         result.append(dict(id=slug,name=name,question=question,goal=goal,projects=projects))
     return result
