@@ -23,15 +23,15 @@ def event(n,u,kind,**data):
     return issue(n,u,dict(title=PREFIX+kind,body=json.dumps(data)))
 
 
-def grant(n,u,role):
+def grant(n,u,role="planner"):
     return [action(n,ADMIN,"invite",subject=u,role=role),
             action(n+1,u,"accept",invitation=n,role=role)]
 
 
 def roles():
-    return [*grant(1,11,"curator"),*grant(3,12,"reviewer"),*grant(5,11,"reviewer"),
+    return [*grant(1,11),*grant(3,12),
             request(7,13,"maintainer"),approve(8,ADMIN,7,13,"maintainer"),
-            *grant(9,14,"reviewer")]
+            *grant(9,14)]
 
 
 def records():
@@ -62,28 +62,64 @@ def statuses(rows,*nums):
 
 class WorkshopTests(unittest.TestCase):
     def test_invitations(self):
-        rows=roles()+[request(11,15,"reviewer"),request(12,15,"curator"),
-            action(13,15,"invite",subject=16,role="curator"),
-            action(14,ADMIN,"invite",subject=ADMIN,role="reviewer"),
-            action(15,13,"invite",subject=17,role="curator"),
-            action(16,18,"accept",invitation=15,role="curator"),
+        rows=roles()+[request(11,15,"planner"),request(12,15,"curator"),
+            action(13,15,"invite",subject=16,role="planner"),
+            action(14,ADMIN,"invite",subject=ADMIN,role="planner"),
+            action(15,13,"invite",subject=17,role="planner"),
+            action(16,18,"accept",invitation=15,role="planner"),
             action(17,17,"accept",invitation=15,role="reviewer"),
-            action(18,17,"accept",invitation=15,role="curator"),
-            action(19,17,"accept",invitation=15,role="curator")]
+            action(18,17,"accept",invitation=15,role="planner"),
+            action(19,17,"accept",invitation=15,role="planner")]
         self.assertEqual(statuses(rows,*range(11,20)),["invalid","invalid","forbidden","self_review",
             "accepted","forbidden","stale","accepted","duplicate"])
         reg=Registry(rows)
         self.assertTrue(reg.can(11,"review") and reg.can(11,"propose"))
-        self.assertFalse(reg.can(11,"publish") or reg.can(12,"propose") or reg.can(17,"review"))
+        self.assertTrue(reg.can(12,"propose") and reg.can(17,"review"))
+        self.assertEqual(reg.users[17]["role"],"planner")
+        self.assertFalse(reg.can(11,"publish") or reg.can(12,"decide_role"))
         self.assertTrue(reg.can(17,"propose"))
         for n in [7,8,15,18]:
             self.assertFalse(Registry([r for r in rows[:-1] if r["number"]!=n]).can(17,"propose"))
+
+    def test_paired_legacy_invitations(self):
+        old=[action(37,ADMIN,"invite",subject=23,role="curator"),
+             action(38,ADMIN,"invite",subject=23,role="reviewer")]
+        for ref_id in (37,38):
+            accept=action(39,23,"accept",invitation=ref_id,role="planner")
+            self.assertFalse(Registry(old).can(23,"review"))
+            for row in old:
+                self.assertFalse(Registry([row,accept]).can(23,"propose"))
+            reg=Registry(old+[accept])
+            self.assertEqual(len(reg.invites),1)
+            self.assertEqual(reg.invites[37]["linked_issue"],38)
+            self.assertEqual(reg.users[23]["role"],"planner")
+            self.assertTrue(reg.can(23,"review") and reg.can(23,"propose"))
+            self.assertEqual(statuses(old+[accept],37,38,39),["accepted"]*3)
+        self.assertFalse(Registry(old[:1]+[action(38,ADMIN,"invite",subject=24,role="reviewer")]).invites)
+        self.assertFalse(Registry(roles()+old[:1]+[action(38,13,"invite",subject=23,role="reviewer")]).invites.get(37))
+        self.assertEqual(statuses(old+[action(39,24,"accept",invitation=37,role="planner"),
+            action(40,ADMIN,"invite",subject=22,role="reviewer"),
+            action(41,ADMIN,"invite",subject=23,role="planner")],39,40,41),
+            ["forbidden","invalid","duplicate"])
+
+    def test_planner_recusal_covers_past_authors_and_revisions(self):
+        rows=records()+grant(13,16)
+        rows.append(event(15,16,"revise",**ref(rows),**dict(SPEC,change="New comparison")))
+        rows.extend([vote(16,11,rows),vote(17,16,rows),vote(18,14,rows),vote(19,12,rows)])
+        self.assertEqual(statuses(rows,16,17,18,19),["conflict","conflict","conflict","reviewed"])
+        self.assertEqual(thread(rows)["status"],"ready")
+        # Authorship only excludes reviews within that particular thread.
+        rows.append(event(20,12,"draft",target="new",suggestion=0,**SPEC))
+        other=Registry(rows).workshop.export()["threads"][1]
+        rows.append(event(21,11,"review",issue=20,digest=other["versions"][0]["digest"],
+                          decision="approve",reason="Independent review"))
+        self.assertEqual(statuses(rows,21),["reviewed"])
 
     def test_schema_and_draft(self):
         base=roles()
         def draft(n,u=11,**kw):
             return event(n,u,"draft",**dict(dict(SPEC,target="new",suggestion=0),**kw))
-        rows=base+[draft(11,stage="draft"),draft(12,18),draft(13,12),draft(14,target="unknown"),
+        rows=base+[draft(11,stage="draft"),draft(12,18),draft(13,ADMIN),draft(14,target="unknown"),
                    draft(15,owner_id=2),draft(16,suggestion=1),draft(17,title="a"*(LIMITS["title"]+1)),
                    draft(18,question=" "),dict(draft(19),body='{"a":1,"a":1}')]
         self.assertEqual(statuses(rows,*range(11,20)),["drafted","forbidden","forbidden",

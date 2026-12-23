@@ -14,9 +14,11 @@ for(const p of data.projects){
 }
 assert.ok(!read("account/index.html").includes("askReviewer"));
 assert.ok(!embedded.permissions.researcher.includes("propose"));
-assert.ok(!embedded.permissions.curator.includes("review"));
-assert.ok(!embedded.permissions.reviewer.includes("propose"));
-for(const key of ["review","propose"])assert.ok(embedded.permissions.curator_reviewer.includes(key));
+assert.deepEqual(Object.keys(embedded.permissions).sort(),["maintainer","planner","researcher","visitor"]);
+for(const key of ["review","propose"])assert.ok(embedded.permissions.planner.includes(key));
+for(const key of ["decide_role","publish"])assert.ok(!embedded.permissions.planner.includes(key));
+assert.ok(!html.includes("inviteRole"));
+assert.ok(embedded.invites.every(r=>r.role==="planner"));
 assert.ok(embedded.permissions.maintainer.includes("publish"));
 for(const r of data.threads){
   const authors=new Set([r.suggestion?.owner_id]);

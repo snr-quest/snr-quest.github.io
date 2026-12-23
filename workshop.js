@@ -3,7 +3,7 @@ const params=new URLSearchParams(location.search);
 const project=id=>DATA.projects.find(x=>x.id===id);
 const person=id=>DATA.users.find(x=>x.id===id);
 const selected=project(params.get("target"))?.id||"";
-const roleName=r=>r==="curator_reviewer"?"Curator + Reviewer":r[0].toUpperCase()+r.slice(1);
+const roleName=r=>r[0].toUpperCase()+r.slice(1);
 const can=permission=>!!me&&(DATA.permissions[me.role].includes(permission)||
   permission==="decide_role"&&DATA.role_admins.includes(me.id));
 const fields={
@@ -116,6 +116,8 @@ function card(r){
     const contributor=r.versions.some(v=>v.owner_id===me?.id)||!!me&&r.suggestion?.owner_id===me.id;
     const independent=!contributor&&!head.reviews.some(v=>v.owner_id===me?.id);
     if(can("propose"))actions.append(button(t("起草新版","Revise"),()=>edit(r)));
+    if(contributor&&can("review"))actions.append(node("span","muted",t(
+      "已参与本题设计，须由他人评审。","You contributed to this problem. Another person must review it.")));
     if(independent&&can("review")&&head.stage==="review"&&!head.publication)
       actions.append(button(t("评审本版","Review version"),()=>review(r,head)));
     if(independent&&can("publish")&&r.status==="ready")
@@ -187,8 +189,8 @@ $("stopEdit").onclick=()=>{
 };
 function renderEditor(){
   $("editorTitle").textContent=editing?t("修订题案","Revise problem")+" #"+editing.issue:t("起草题目","Draft a problem");
-  $("editorHelp").textContent=!can("propose")?t("可预览表单。提交草稿需要登录受邀的 Curator 或 Maintainer 账号。",
-    "Form preview. Sign in as a Curator or Maintainer to submit."):
+  $("editorHelp").textContent=!can("propose")?t("可预览表单。提交草稿需要登录受邀的 Planner 或 Maintainer 账号。",
+    "Form preview. Sign in as a Planner or Maintainer to submit."):
     origin?"@"+origin.user+" · "+origin.text:t("草稿公开。送审创建新版本，旧版评审不沿用。","Drafts are public. Each revision needs fresh reviews.");
   for(const b of $("compose").querySelectorAll("button[value]"))b.disabled=!can("propose");
   showProject();
@@ -229,22 +231,23 @@ function renderInvites(){
     const recipient=person(r.subject);
     row.append(link(recipient?"@"+recipient.user:"ID "+r.subject,"https://api.github.com/user/"+r.subject,true),
       roleName(r.role),issue(r),r.acceptance?t("已接受","Accepted"):t("待接受","Pending"));
+    if(r.linked_issue)row.append(issue({issue:r.linked_issue}));
     if(r.acceptance)row.append(issue({issue:r.acceptance}));
     else{
-      if(!me||r.subject===me.id)row.append(button(t("接受邀请","Accept invitation"),
+      if(!me||r.subject===me.id)row.append(button(t("接受 Planner 邀请","Accept Planner invitation"),
         ()=>preview("accept",{invitation:r.issue,role:r.role},true,t("请使用受邀 GitHub 账号","Use the invited GitHub account")+" ID "+r.subject+".")));
       const url=new URL(location.href);
       url.search="?invite="+r.issue+"&lang="+(en?"en":"zh");url.hash="invites";
       row.append(link(t("邀请链接","Invitation link"),url.href));
     }
-    if(Number(params.get("invite"))===r.issue)row.classList.add("wsFocus");
+    if([r.issue,r.linked_issue].includes(Number(params.get("invite"))))row.classList.add("wsFocus");
     $("inviteList").append(row);
   }
   if(!DATA.invites.length)$("inviteList").append(node("p","",t("暂无邀请记录。","No invitations yet.")));
 }
 $("inviteForm").onsubmit=async e=>{
   e.preventDefault();if(!can("decide_role"))return;
-  const login=$("login").value.trim().replace(/^@/,""),role=$("inviteRole").value;
+  const login=$("login").value.trim().replace(/^@/,""),role="planner";
   note("inviteStatus",t("正在核对 GitHub 账号…","Checking GitHub account…"));
   try{
     if(!validLogin(login))throw Error();

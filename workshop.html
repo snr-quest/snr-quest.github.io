@@ -12,8 +12,8 @@
   <aside>
     <h2 data-en="Before publication">发布前的三道检查</h2>
     <ol>
-      <li><b>Curator</b><span data-en="Define the decision and a baseline">给出研究问题和对照基准</span></li>
-      <li><b>Reviewer</b><span data-en="Independently assess the exact version">独立核对本版假设与验算方法</span></li>
+      <li><b>Planner A</b><span data-en="Draft the problem and define a baseline">起草题案，给出对照基准</span></li>
+      <li><b>Planner B</b><span data-en="Review independently without having contributed to the problem">独立评审，须未参与本题设计</span></li>
       <li><b>Maintainer</b><span data-en="Check approvals and archive the spec">复核评审，归档题案</span></li>
     </ol>
   </aside>
@@ -30,7 +30,7 @@
 <section class="panel wsPanel" id="suggest">
   <div class="kicker">01 &nbsp; / &nbsp; Researcher</div>
   <h2 data-en="Suggest an improvement">提出研究建议</h2>
-  <p data-en="Any GitHub user can start a discussion. Point to a paper, an assumption or a better test. A Curator can turn your suggestion into a draft with credit.">有 GitHub 账号就能发起讨论。可以提供论文、指出可疑假设，或建议更有意义的检验。Curator 采用建议起草时会保留你的署名。</p>
+  <p data-en="Any GitHub user can start a discussion. Point to a paper, an assumption or a better test. A Planner can turn your suggestion into a draft with credit.">有 GitHub 账号就能发起讨论。可以提供论文、指出可疑假设，或建议更有意义的检验。Planner 采用建议起草时会保留你的署名。</p>
   <form id="feedback">
     <label><span data-en="Project">相关题目</span><select id="suggestTarget"></select></label>
     <label><span data-en="What should change, and why?">哪里需要改进？为什么？</span><textarea required maxlength="1200" rows="4" id="suggestText"></textarea></label>
@@ -38,7 +38,7 @@
   </form>
 </section>
 <section id="editor" class="panel wsPanel" hidden>
-  <div class="kicker">02 &nbsp; / &nbsp; Curator</div>
+  <div class="kicker">02 &nbsp; / &nbsp; Planner</div>
   <h2 id="editorTitle"></h2>
   <p id="editorHelp"></p>
   <form id="compose">
@@ -55,12 +55,11 @@
 <section class="panel wsPanel" id="invites">
   <div class="kicker">03 &nbsp; / &nbsp; Access</div>
   <h2 data-en="Workshop invitations">工坊邀请</h2>
-  <p data-en="A Maintainer or the initial approver invites a GitHub account. Accept with that same account. Roles can be combined and grant no repository access.">Maintainer 或初始审批人可定向邀请 GitHub 账号。受邀者须用本人账号确认。两种角色可兼任，均不授予仓库写权限。</p>
+  <p data-en="A Maintainer or the initial approver invites a Planner. Accept once with the invited account to draft problems and review others’ work. No repository access is granted.">Maintainer 或初始审批人可邀请 Planner。受邀账号确认一次即可出题、改题和评审他人的题案。建议人和历次起草人均须回避本题评审。邀请不授予仓库写权限。</p>
   <div id="inviteList"></div>
   <form id="inviteForm" hidden>
     <label><span data-en="GitHub username">GitHub 用户名</span><input id="login" required maxlength="39" autocomplete="off" placeholder="octocat"></label>
-    <label><span data-en="Role">邀请角色</span><select id="inviteRole"><option value="curator">Curator</option><option value="reviewer">Reviewer</option></select></label>
-    <button class="primary" data-en="Look up & preview">核对账号并预览</button>
+    <button class="primary" data-en="Preview Planner invitation">预览 Planner 邀请</button>
   </form>
   <p id="inviteStatus" role="status"></p>
 </section>

@@ -10,12 +10,12 @@ from score import read_object
 ROLE_ADMINS = (85719815,)
 PREFIX = "SNR Account | "
 AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|Design|CRB|Assumption|SENF|RIS|Airy|Sensing|Window) \| .+)$")
-INVITED = ("curator", "reviewer")
+# At migration there were two pending invitations, no accepted editorial roles.
+# Only a matching pair from the old protocol can offer the combined permission.
+LAST_LEGACY_INVITE = 38
 BASE = ("register_agent","submit","verify","request_role","suggest")
 PERMISSIONS = {"visitor":(), "researcher":BASE,
-               "curator":BASE+("propose",),
-               "reviewer":BASE+("review",),
-               "curator_reviewer":BASE+("propose","review"),
+               "planner":BASE+("propose","review"),
                "maintainer":BASE+("review","propose","decide_role","publish")}
 ACTIONS = {
     "device":{"key"},
@@ -70,6 +70,8 @@ class Registry:
     def __init__(self,issues,archive=()):
         self.workshop=workshop.Workshop(archive)
         self.invites={}
+        self.legacy_pairs={}
+        self.invite_aliases={}
         self.users={}
         self.devices=[]
         self.agents={}
@@ -144,31 +146,46 @@ class Registry:
             if not self.can(uid,"decide_role"):
                 return "forbidden"
             role,subject=data["role"],data["subject"]
-            if role not in INVITED or not valid_id(subject):
-                raise ValueError("Expected Curator or Reviewer and a GitHub ID")
+            legacy=n<=LAST_LEGACY_INVITE and role in ("curator","reviewer")
+            if (role!="planner" and not legacy) or not valid_id(subject):
+                raise ValueError("Expected Planner and a GitHub ID")
             if subject==uid:
                 return "self_review"
-            if self.can(subject,"review" if role=="reviewer" else "propose"):
+            if self.can(subject,"propose"):
                 return "already_granted"
-            if any(x["subject"]==subject and x["role"]==role for x in self.invites.values()):
+            if any(x["subject"]==subject for x in self.invites.values()):
                 return "duplicate"
-            self.invites[n]=dict(issue=n,issuer=uid,subject=subject,role=role,status="invited")
+            invitation=dict(issue=n,issuer=uid,subject=subject,role="planner",status="invited")
+            if legacy:
+                pair=self.legacy_pairs.setdefault((uid,subject),{})
+                if role in pair:
+                    return "duplicate"
+                pair[role]=n
+                if len(pair)<2:
+                    return "incomplete_legacy"
+                first=min(pair.values())
+                invitation.update(issue=first,linked_issue=n)
+                self.invite_aliases[n]=first
+                self.receipts[str(first)]["status"]="invited"
+            self.invites[invitation["issue"]]=invitation
             return "invited"
         if action=="accept":
             if not valid_id(data["invitation"]):
                 raise ValueError("Invalid invitation number")
-            invitation=self.invites.get(data["invitation"])
+            ref=data["invitation"]
+            invitation=self.invites.get(self.invite_aliases.get(ref,ref))
             if not invitation or invitation["role"]!=data["role"]:
                 return "stale"
             if uid!=invitation["subject"]:
                 return "forbidden"
             if invitation["status"]!="invited":
                 return "duplicate"
-            role=self.users[uid]["role"]
-            if role!="maintainer":
-                self.users[uid]["role"]=invitation["role"] if role=="researcher" else "curator_reviewer"
+            if self.users[uid]["role"]!="maintainer":
+                self.users[uid]["role"]="planner"
             invitation.update(status="accepted",acceptance=n)
             self.receipts[str(invitation["issue"])]["status"]="accepted"
+            if "linked_issue" in invitation:
+                self.receipts[str(invitation["linked_issue"])]["status"]="accepted"
             return "accepted"
         if action=="request":
             role=data["role"]

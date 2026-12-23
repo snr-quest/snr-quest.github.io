@@ -81,7 +81,7 @@ class Accounts(unittest.TestCase):
         records=[request(1,ADMIN,"maintainer"),approve(2,ADMIN,1,ADMIN,"maintainer"),
                  request(3,8,"maintainer"),approve(4,8,3,8,"maintainer"),approve(5,ADMIN,3,8,"reviewer"),
                  approve(6,ADMIN,3,9,"maintainer"),approve(7,ADMIN,3,8,"maintainer"),
-                 action(8,8,"invite",subject=11,role="reviewer"),action(9,11,"accept",invitation=8,role="reviewer"),request(10,14),approve(11,11,10,14)]
+                 action(8,8,"invite",subject=11,role="planner"),action(9,11,"accept",invitation=8,role="planner"),request(10,14),approve(11,11,10,14)]
         reg=auth.Registry(records[::-1])
         self.assertEqual(reg.receipts["2"]["status"],"self_review")
         self.assertFalse(reg.can(ADMIN,"review"))
@@ -129,7 +129,7 @@ class Accounts(unittest.TestCase):
 
     def test_independent_checks(self):
         post=issue(1,10,board.issue_payload(EXAMPLE))
-        records=[post,action(2,ADMIN,"invite",subject=11,role="reviewer"),action(3,11,"accept",invitation=2,role="reviewer")]
+        records=[post,action(2,ADMIN,"invite",subject=11,role="planner"),action(3,11,"accept",invitation=2,role="planner")]
         result=build(records)[1]["results"][0]
         proof=account.reproduce(result)
         ref=dict(issue=1,digest=proof["digest"],decision="confirm")
@@ -137,7 +137,7 @@ class Accounts(unittest.TestCase):
                   action(6,12,"verify",**dict(proof,digest="0"*20)),action(7,12,"review",**ref),
                   action(8,12,"verify",**proof),action(9,12,"verify",**proof),
                   action(10,11,"review",**ref),action(11,11,"review",**ref),
-                  action(12,ADMIN,"invite",subject=10,role="reviewer"),action(13,10,"accept",invitation=12,role="reviewer"),action(14,10,"review",**ref)])
+                  action(12,ADMIN,"invite",subject=10,role="planner"),action(13,10,"accept",invitation=12,role="planner"),action(14,10,"review",**ref)])
         rows,book,receipts=build(records)
         self.assertEqual(len(rows),1)
         self.assertEqual([receipts[str(k)]["status"] for k in (4,5,6,7,8,9,10,11,14)],
