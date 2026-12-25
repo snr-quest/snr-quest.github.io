@@ -5,19 +5,31 @@ from activity import decode, HUB, INTERVAL, REPO, TTL
 from catalog import CATALOG
 from research import TASKS
 
-AWARDS = {"practice":5, "match":25, "improve":100}
+from proof_projects import TASKS as LEMMAS
+
+AWARDS = {"original":100, "reuse":10, "warmup":5}
+REUSE_LIMIT = 3
+LEVEL_POINTS = {1:20, 2:50, 3:100}
 
 
-def summarize(boards, comments=(),region=None,audits=None):
-    """Read only scored, de-duplicated boards. The first row for each user is their best."""
+def summarize(boards, comments=(),region=None,audits=None,proofs=None):
+    """Replay eligible originals, direct proof reuse and the OFDM warmup."""
     people, problems = {}, []
-    def contributor(row):
-        uid = row.get("owner_id")
-        key = uid if uid is not None else row["user"]
-        person = people.setdefault(key,dict(owner_id=uid,user=row["user"],points=0,results=0,awards=[]))
+    def owner(row):
+        return row.get("owner_id") or row["user"]
+
+    def award(row,tier,amount,**fields):
+        uid=row.get("owner_id")
+        person=people.setdefault(owner(row),dict(owner_id=uid,user=row["user"],
+            points=0,results=0,breakdown=dict.fromkeys(AWARDS,0),awards=[]))
         if "issue" in row:
             person["user"]=row["user"]
-        return key,person
+        person["points"]+=amount
+        person["breakdown"][tier]+=amount
+        person["results"]+=int(tier!="reuse")
+        source="issues/"+str(row["issue"]) if "issue" in row else "blob/main/submissions/"+row["file"]
+        person["awards"].append(dict(tier=tier,points=amount,source=source,**fields))
+
     for task, board in boards.items():
         meta = CATALOG[task]
         research = task in TASKS
@@ -27,61 +39,56 @@ def summarize(boards, comments=(),region=None,audits=None):
             metric,sign,reference,target = "mu_worst",-1,board["baseline"]["mu_worst"],0.5411472162
         entries = [r for r in board["entries"] if not r["example"]]
         best = entries[0][metric] if entries else None
-        awarded = set()
-        for row in entries:
-            key,person = contributor(row)
-            person["results"] += 1
-            if key in awarded:
-                continue
-            awarded.add(key)
-            tier = ("improve" if sign*(row[metric]-reference)>0 else "match") if research else "practice"
-            amount = AWARDS[tier]
-            person["points"] += amount
-            if "issue" in row:
-                source = f"issues/{row['issue']}"
-            else:
-                source = "blob/main/submissions/"+row["file"]
-            person["awards"].append(dict(task=task,points=amount,tier=tier,value=row[metric],source=source))
+        eligible=[r for r in entries if sign*(r[metric]-target)>=0]
+        if research and eligible:
+            # Issue order, never metric order. Files without Issue IDs follow in path order.
+            first=min(eligible,key=lambda r:(r.get("issue",float("inf")),r.get("file","")))
+            award(first,"original",AWARDS["original"],task=task,value=first[metric])
+        elif not research:
+            seen=set()
+            for row in eligible:
+                if owner(row) not in seen:
+                    award(row,"warmup",AWARDS["warmup"],task=task,value=row[metric])
+                    seen.add(owner(row))
         problems.append(dict(task=task,title=meta["title"],symbol=meta["symbol"],metric=metric,
                              theme=meta["theme"],sign=sign,reference=reference,best=best,target=target,
-                             reached=best is not None and sign*(best-target)>=0,
-                             entries=len(entries),participants=len(awarded),
+                             reached=bool(eligible),entries=len(entries),participants=len({owner(r) for r in entries}),
                              lead=entries[0]["user"] if entries else None))
-    branch_count=0
-    if region:
-        by_user={}
-        for row in region["cases"]:
-            for event in row["history"]:
-                branch_count+=1
-                key,_=contributor(event)
-                by_user.setdefault(key,[]).append((row["id"],event))
-        for key,credits in by_user.items():
-            person=people[key]
-            person["results"]+=len(credits)
-            # Cap routine branch credit across the whole pilot. A decisive result supersedes it.
-            amount=min(5,len({n for n,event in credits}))
-            chosen=next(((n,e) for n,e in credits if e["outcome"]!="open"),None)
-            if chosen:
-                amount=20
-            person["points"]+=amount
-            person["awards"].append(dict(task="del16-v1",points=amount,tier="branch",
-                branch=(chosen or credits[0])[0],value=len(credits),
-                sources=[dict(branch=n,issue=e["issue"]) for n,e in credits]))
-    audits = audits or []
-    improvements = sum(len(track["history"]) for track in audits)
-    contributions = {}
-    for track in audits:
-        for record in track["history"]:
-            key,_=contributor(record)
-            contributions.setdefault(key, []).append(
-                dict(id="L"+str(track["layer"]),issue=record["issue"],ppm=record["ppm"]))
-    for key, credits in contributions.items():
-        person=people[key]
-        amount=min(25,5*len({s["id"] for s in credits}))
-        person["points"]+=amount
-        person["results"]+=len(credits)
-        person["awards"].append(dict(task="sim-rs-v1",points=amount,tier="audit",
-                                       value=len(credits),sources=credits))
+    # Only checker-produced first solutions can be endpoints. "related" alone is never evidence.
+    winners={k:r for k,r in (proofs or {}).items() if k in LEMMAS and r["status"]=="verified"}
+    counted={}
+    for key,row in sorted(winners.items(),key=lambda pair:pair[1]["issue"]):
+        award(row,"original",LEVEL_POINTS[LEMMAS[key]["level"]],task=row["task"],lemma=key)
+        by_author={}
+        for dep in sorted(set(row.get("uses",()))):
+            prev=winners.get(dep)
+            if not prev or dep not in LEMMAS[key]["related"] or prev["issue"]>=row["issue"]:
+                continue
+            uid=prev.get("owner_id")
+            if not uid or not row.get("owner_id") or uid==row["owner_id"]:
+                continue
+            if owner(row) in counted.get(dep,set()) or len(counted.get(dep,()))>=REUSE_LIMIT:
+                continue
+            by_author.setdefault(uid,[]).append(dep)
+        if not by_author:
+            continue
+        # One pool per downstream result. Split in hundredths without exceeding ten.
+        base,extra=divmod(AWARDS["reuse"]*100,len(by_author))
+        for index,uid in enumerate(sorted(by_author)):
+            deps=by_author[uid]
+            for dep in deps:
+                counted.setdefault(dep,set()).add(owner(row))
+            upstream=winners[deps[0]]
+            amount=(base+int(index<extra))/100
+            award(upstream,"reuse",amount,task=row["task"],lemma=key,upstream=deps,
+                  upstream_issues=[winners[d]["issue"] for d in deps],downstream=row["issue"])
+    branch_count=sum(len(r["history"]) for r in region["cases"]) if region else 0
+    audits=audits or []
+    improvements=sum(len(track["history"]) for track in audits)
+    contributions={owner(record) for track in audits for record in track["history"]}
+    for person in people.values():
+        person["points"]=round(person["points"],2)
+        person["breakdown"]["reuse"]=round(person["breakdown"]["reuse"],2)
     ranking = sorted(people.values(),key=lambda p:(-p["points"],p["user"]))
     for i, person in enumerate(ranking):
         person["rank"] = ranking[i-1]["rank"] if i and ranking[i-1]["points"]==person["points"] else i+1
@@ -89,7 +96,7 @@ def summarize(boards, comments=(),region=None,audits=None):
     history.sort(key=lambda r:(-r["updated"],-r["id"]))
     return dict(repo=boards["pilot64-v1"]["repo"],hub=HUB,ttl=TTL,heartbeat=INTERVAL,
                 snapshot=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                problems=problems,ranking=ranking,awards=AWARDS,
+                problems=problems,ranking=ranking,awards=AWARDS,scoring_version=2,reuse_limit=REUSE_LIMIT,
                 activity=history[:100],total=sum(p["entries"] for p in problems)+branch_count+improvements,
                 audit=dict(task="sim-rs-v1",title=["SIM 反例搜索","SIM reversal search"],entries=improvements,
                            participants=len(contributions),tracks=sum(bool(r["history"]) for r in audits),total=9),

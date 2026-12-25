@@ -90,7 +90,7 @@ class BranchTests(unittest.TestCase):
         boards={k:dict(repo=activity.REPO,baseline=v,entries=[])
                 for k,v in {**board.REFERENCES,board.PILOT:board.BASE}.items()}
         summary=summarize(boards,region=rep)
-        self.assertEqual(summary["ranking"][0]["points"],2)
+        self.assertEqual(summary["ranking"],[])
         self.assertEqual(summary["branch_results"],2)
         rep,_,_=b.ledger([dict(a,state="closed"),other])
         self.assertEqual(rep["cases"][0]["history"][0]["user"],"b")

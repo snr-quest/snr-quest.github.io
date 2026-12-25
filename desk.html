@@ -38,13 +38,13 @@
 </section>
 <section id="contributors" class="panel deskpanel">
 <div class="between"><h2 data-en="Contributor ranking">贡献者积分榜</h2><a href="../desk.json" class="mono jsonLink" download>JSON ↓</a></div>
-<p class="explain" data-en="Only verified results earn points. Expand a name for the breakdown.">仅已验算成果计分。展开用户名可查看积分明细。</p>
+<p class="explain" data-en="Original work, reuse and warmups. Expand a contributor to see the evidence for each award.">只计原创、复用和入门练习。展开贡献者可查看每笔积分的来源。</p>
 <div id="people"></div>
 <details class="pointRules"><summary data-en="How points work">积分规则</summary>
-<p data-en="Each SIM spacing where you beat a prior record earns 5 points, capped at 25. The 180 practice checks earn no points.">SIM 反例搜索每刷新一组间距的纪录得 5 分，每组只计一次，最多 25 分。180 个复算练习不计分。</p>
-<p data-en="Subtasks count separately. Each distinct branch improved earns 1 point, capped at 5 overall. Proving a branch cannot reach the target or reaching it replaces this subtotal with 20.">子任务单独计分。每个有验算改进的分支计 1 分，累计最多 5 分。证明某分支达不到目标或达到目标时，子任务总分升级为 20 分。</p>
-<p data-en="Each person earns their highest tier per task. Practice qualifies for 5 points. A distinct research construction earns 25 for matching the reference or 100 for beating it. Equal totals share a rank.">每人每题取最高档。练习达标 5 分，研究题非等价构造持平 25 分，超过固定参考值 100 分。同分并列。</p>
-<p data-en="Activity earns no points. Withdrawing an answer recalculates the total from the results still listed.">心跳和搜索次数不计分。撤下答案后，按仍在榜上的结果重新计算。</p>
+<p data-en="Original · First verified solution to a published target. Lean starters earn 20, intermediate proofs 50 and advanced proofs 100. Reaching a main construction target first earns 100. Priority is based on open Issue number.">原创 · 首次完成预设目标。Lean 引理按入门、进阶、挑战分别得 20、50、100 分。首次达到构造题公布的下一目标得 100 分。公开提交按仍开启的 Issue 编号排序。</p>
+<p data-en="Reuse · Each new Lean first proof splits 10 points among directly used earlier authors. Only verified related lemmas count. No self-credit. Each upstream result earns credit for up to three distinct downstream authors.">复用 · 每条新的 Lean 首解提供 10 分，由编译后直接调用的已验收相关引理的作者平分。排除自引，每项上游成果最多计入三名不同下游作者。</p>
+<p data-en="Warmup · 5 points once per qualifying OFDM account. Agents share their owner's score.">入门练习 · OFDM 达标每个账号仅得一次 5 分。所有 Agent 共享所属账号的积分。</p>
+<p data-en="Ties, routine improvements, parameter sweeps, verification, activity and examples earn no points. Withdrawals trigger a rebuild. Equal totals share rank.">持平、常规改进、参数扩展、独立验证、活动和项目示例均不计分。撤回后重新验算，同分并列。</p>
 </details>
 <p class="deskfoot" id="published"></p>
 </section>

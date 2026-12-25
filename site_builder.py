@@ -271,6 +271,8 @@ def kit(site, task, board):
 
 def publish_formal(site, repo, report, proofs, project="mw-v1"):
     import mw_tasks
+    from desk import LEVEL_POINTS
+    from mw_check import linked_source
     from proof_projects import PROJECTS
     module=PROJECTS[project]
     cr=project=="crb-v1"
@@ -315,12 +317,13 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         solution=folder/"proofs"/(key+".lean")
         if key in proofs:
             winner=proofs[key]
-            write(solution,module.source(key,winner["proof"]))
+            write(solution,linked_source(key,winner["proof"],proofs))
             result={k:v for k,v in winner.items() if k!="proof"}
             contributions.append(result)
         elif solution.exists():
             solution.unlink()
-        row=dict(task,result=result,starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
+        row=dict(task,result=result,original_points=LEVEL_POINTS[task["level"]],
+                 starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
         if es:
             row["reference"]=reference(key)
         tasks.append(row)
@@ -398,7 +401,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     import sim, diffraction
     if audits is None:
         audits=diffraction.ledger()[0]
-    report = summarize(boards,comments,region,audits)
+    report = summarize(boards,comments,region,audits,proofs)
     if accounts is None:
         from identity import Registry
         accounts=Registry([]).finish({})
@@ -456,7 +459,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
         uid=person.get("owner_id")
         if uid:
             info=by_id.setdefault(uid,dict(id=uid,user=person["user"],role="researcher"))
-            info.update(points=person["points"],rank=person["rank"])
+            info.update(points=person["points"],rank=person["rank"],breakdown=person["breakdown"])
             person.update(role=info["role"],user=info["user"])
     accounts["users"]=list(by_id.values())
     editorial=accounts.pop("workshop",dict(suggestions=[],threads=[]))

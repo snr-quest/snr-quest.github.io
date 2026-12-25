@@ -128,7 +128,7 @@ class SimAuditTests(unittest.TestCase):
             self.assertEqual(new[1]["history"][0]["user"],"bob")
             improved=rs.ledger([issue(n,n) for n in rs.LAYERS])[0]
             report=desk.summarize({"pilot64-v1":dict(repo=activity.REPO,baseline={"mu_worst":1},entries=[])},audits=improved)
-            self.assertEqual(report["ranking"][0]["points"],25)
+            self.assertEqual(report["ranking"],[])
             self.assertEqual(report["audit"]["entries"],9)
         bad=[dict(first,title=first["title"]+"-"),dict(first,user={"login":"<user>"}),
              dict(first,body=" "*4097),dict(first,body='{"mask":"x",'+first["body"][1:]),

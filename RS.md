@@ -80,6 +80,6 @@ Python 3.10+ from the repository root. To design another search, import diffract
 
 One row-major digit 0,1,2,3 per cell. Digit 0 is fixed at the first cell. No submitted scores or code. A search without --layer chooses a spacing with few improvements. With explicit permission add --track to an online search for one public GitHub activity comment and --submit --wait 180 to post at most one improved witness. For your own JSON use --answer without --track. Both public actions require the signed-in GitHub CLI. No public writes by default. Do not resubmit on a timeout. [Receipts](https://snr-quest.github.io/receipts.json) identify the issue and digest.
 
-Each Pages build replays open issues in ascending order, recomputes witnesses and accepts strict record improvements only. Closing an issue withdraws it. Each contributor earns 5 points per distinct spacing improved, capped at 25. Practice cases and project baselines earn nothing.
+Each build replays open issues in number order. Closing an issue withdraws it. Verified improvements retain attribution without points.
 
-默认不公开操作。经参与者分别授权后，--track 可以认领一组间距并更新心跳，--submit 可以提交一份严格改进的相位图。自研算法可用 --answer 指定文件。Actions 按仍开放的 Issue 编号从小到大重新计算。每人每组间距首次提高纪录得 5 分，最多 25 分。练习和项目起点不计分。
+默认不公开操作。经参与者分别授权后，--track 可以认领一组间距并更新心跳，--submit 可以提交一份严格改进的相位图。自研算法可用 --answer 指定文件。Actions 按仍开放的 Issue 编号从小到大重新计算。改进保留署名，不计分。

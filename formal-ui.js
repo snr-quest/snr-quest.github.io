@@ -74,7 +74,7 @@ async function sync(){
 }
 function drawTask(){
   const x=selected,id=x.id;
-  note("taskCode",id+" · "+level(x.level));
+  note("taskCode",id+" · "+level(x.level)+" · "+t("首解 ","Original ")+x.original_points+t(" 分"," pts"));
   note("taskTitle",t(...x.title));note("taskHint",t(...x.hint));
   note("rmLemma",id+" · "+t(...x.title)+" ↓");
   const purpose=t(...DATA.proofSteps[x.group]);
@@ -87,7 +87,8 @@ function drawTask(){
   $("relatedTasks").replaceChildren();
   if(x.related.length)$("relatedTasks").append(t("相关引理","Related"));
   for(const k of x.related){
-    const a=node("a","mono",k);a.href="?id="+k+"&lang="+(en?"en":"zh");
+    const used=x.result?.uses?.includes(k);
+    const a=node("a","mono",k+(used?t(" · 已复用"," · reused"):""));a.href="?id="+k+"&lang="+(en?"en":"zh");
     a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();$("proofFilter").value="all";switchTask(tasks.find(r=>r.id===k))};
     $("relatedTasks").append(a);
   }

@@ -78,3 +78,10 @@ nav .desk-link,.deskShortcut{display:inline-block}
 }
 @media(max-width:520px){nav .catalog-link{display:none}.desk nav .catalog-link{display:inline-block}.desk nav .desk-link{display:none!important}.deskpanel .join-actions #joinLink{display:none}.taskline .datum b{font-size:12px}.deskpanel .join-actions{margin-left:auto}}
 @media(max-width:370px){.deskpanel{padding:13px}.taskline.taskrow{grid-template-columns:repeat(2,minmax(0,1fr))}.taskline .datum b{font-size:11px}#refresh{padding:7px 9px}.deskpanel .join-actions{margin-left:0}.deskhead .kicker{display:none}}
+
+.earner .creditSummary{font-variant-numeric:tabular-nums;color:var(--ink)}
+.earner .who{min-width:0}
+.earner .award{align-items:baseline}
+.awardKind{color:var(--teal,var(--ink));font-size:12px;min-width:4em}
+.award span{flex:1;overflow-wrap:anywhere}
+.award b{white-space:nowrap}

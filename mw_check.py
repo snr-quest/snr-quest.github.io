@@ -49,7 +49,7 @@ def clean(proof):
         prev=""
         for token in tokens:
             if token[0].isalpha() or token[0]=="_":
-                if token not in WORDS and not NAMES.fullmatch(token) and not (
+                if token not in WORDS and token not in TASKS and not NAMES.fullmatch(token) and not (
                         prev=="Rat." and re.fullmatch("[a-z_0-9]{1,70}",token)):
                     raise ValueError(f"Line {n}: name outside the supported proof vocabulary: {token}")
             if token.isdigit() and len(token)>4:
@@ -120,7 +120,7 @@ def compiler():
     return [binary]
 
 
-def run_lean(text, names, *, diagnostic=False):
+def run_lean(text, names, *, diagnostic=False, direct=()):
     command=compiler()+["--stdin","-j1","-M1024","-T400000"]
     # The CI container receives only a read-only Lean installation and stdin.
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryFile() as log:
@@ -136,11 +136,76 @@ def run_lean(text, names, *, diagnostic=False):
     deps=[axiom_report(output,name) for name in names]
     if proc.returncode or len(output)>65536 or None in deps:
         return dict(status="rejected",**({"diagnostic":output[:3000]} if diagnostic else {}))
-    return dict(status="verified",axioms=sorted(set().union(*deps)))
+    result=dict(status="verified",axioms=sorted(set().union(*deps)))
+    if direct:
+        used=re.findall(r"^SNR_DIRECT ([A-Z]{2}[0-9]{2})\s*$",output,re.M)
+        if sorted(used)!=sorted(direct):
+            return dict(status="rejected",diagnostic="A named dependency is absent from the compiled proof")
+        result["uses"]=sorted(used)
+    return result
 
 
-def verify(key,proof,diagnostic=False):
-    return run_lean(source(key,clean(proof)),[BY_KEY[key].NAMESPACE+"."+key],diagnostic=diagnostic)
+def dependencies(key,proof):
+    refs=sorted(set(TOKEN.findall(proof)) & TASKS.keys())
+    if any(k>=key or BY_KEY[k]!=BY_KEY[key] or k not in TASKS[key]["related"] for k in refs):
+        raise ValueError("Use only earlier related lemmas in this project")
+    return refs
+
+
+def linked_source(key,proof,winners):
+    """Rebuild the verified prerequisite closure in order, without importing user files."""
+    needed=set()
+    def include(k):
+        if k in needed:
+            return
+        if k not in winners or winners[k]["status"]!="verified":
+            raise ValueError("Missing verified prerequisite: "+k)
+        needed.add(k)
+        for child in dependencies(k,clean(winners[k]["proof"])):
+            include(child)
+    for k in dependencies(key,proof):
+        include(k)
+    blocks=[]
+    for k in sorted(needed):
+        body=clean(winners[k]["proof"])
+        blocks.append(TASKS[k]["statement"]+"\n  "+body.replace("\n","\n  "))
+    main=source(key,proof)
+    return main.replace(TASKS[key]["statement"],"\n\n".join(blocks+[TASKS[key]["statement"]]),1)
+
+
+def verify(key,proof,diagnostic=False,*,winners=None):
+    proof=clean(proof)
+    ns=BY_KEY[key].NAMESPACE
+    name=ns+"."+key
+    try:
+        refs=dependencies(key,proof)
+        if not refs:
+            return run_lean(source(key,proof),[name],diagnostic=diagnostic)
+        if winners is None:
+            # Offline preflight only. Bind fixed statements as explicit hypotheses.
+            # Public acceptance always recompiles the actual upstream proofs below.
+            params=[]
+            for k in refs:
+                args,goal=TASKS[k]["statement"].removesuffix(" := by").split(") :",1)
+                params.append("("+k+" : ∀ "+args.removeprefix("theorem "+k+" ")+"), "+goal+")")
+            text=source(key,proof).replace("theorem "+key+" ","theorem "+key+" "+" ".join(params)+" ",1)
+            result=run_lean(text,[name],diagnostic=diagnostic)
+            return dict(result,requires=refs)
+        text=linked_source(key,proof,winners)
+    except ValueError as e:
+        return dict(status="rejected",diagnostic=str(e))
+    text="import Lean.Elab.Command\nimport Lean.Meta.Transform\nimport Lean.Util.FoldConsts\n"+text
+    text+="""
+run_cmd do
+  let env ← Lean.getEnv
+  let some (.thmInfo th) := env.find? (Lean.Name.mkSimple "%s" |>.str "%s")
+    | throwError "missing declaration"
+  let reduced ← Lean.Elab.Command.liftTermElabM (Lean.Meta.zetaReduce th.value)
+  for dep in reduced.getUsedConstants do
+    if dep.getPrefix == Lean.Name.mkSimple "%s" then
+      IO.println ("SNR_DIRECT " ++ dep.getString!)
+""" % (ns,key,ns)
+    return run_lean(text,[name],diagnostic=diagnostic,direct=refs)
 
 
 def reference():
@@ -176,7 +241,7 @@ def ledger(issues,enabled=False):
             rec.update(status="deferred")
             continue
         attempts+=1
-        result=verify(key,proof)
+        result=verify(key,proof,winners=winners)
         rec.update(result)
         if result["status"]=="verified":
             winners[key]=dict(rec,issue=number,user=user,proof=proof)

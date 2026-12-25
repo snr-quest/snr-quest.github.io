@@ -75,8 +75,12 @@ def begin(args):
 
 
 def submit(key,proof,agent,wait,claim):
-    if key in published(BY_KEY[key].PROJECT):
+    done=published(BY_KEY[key].PROJECT)
+    if key in done:
         return dict(status="duplicate",id=key)
+    missing=set(mw_check.dependencies(key,proof))-done
+    if missing:
+        raise ValueError("Prerequisites not published: "+", ".join(sorted(missing)))
     uid,_=actor(quest.github("user"))
     if claim and claim.key() in (claims:=activity.active(quest.github)):
         if claims[claim.key()]["id"]!=claim.ident:
@@ -147,7 +151,12 @@ def ci_checks():
         raise RuntimeError("Expected an invalid proof to fail")
     if mw_check.verify("ES01","rw [ht]\ngrind")["status"]!="verified":
         raise RuntimeError("SP-001 positive control failed")
-    print("Negative proof test rejected as expected.")
+    upstream=dict(status="verified",proof="funext m\nexact hs m.val m.property")
+    check=mw_check.verify("ES16","rw [ES11 a b hs]\nspecialize h (f (readout b))\ngrind",
+                          winners={"ES11":upstream},diagnostic=True)
+    if check.get("uses")!=["ES11"]:
+        raise RuntimeError(f"Compiled proof dependency check failed: {check}")
+    print("Negative proof test and direct reuse control passed.")
 
 
 def need_lean(inbox):

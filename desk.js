@@ -134,7 +134,7 @@ function showTasks(){
   for(const lab of labRows()){
     const formalRow=node("div","taskline taskrow teal");
     const page=node("a","taskname");page.href="../formal/"+(lab.page||"index.html")+"?lang="+t("zh","en");
-    page.append(node("strong","",t(...lab.title)),node("small","",t("形式化实验室 · 证明不计分","Formalization Lab · Unscored")));
+    page.append(node("strong","",t(...lab.title)),node("small","",t("形式化实验室 · 首解积分","Formalization Lab · First proofs")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+lab.task;
     const open=node("a","btn",t("选一条引理","Pick a lemma"));open.href=page.href;
     formalRow.append(page,live,labeled(num(lab.entries),t("证明","Proofs")),labeled("Lean 4",t("工具","Tool")),
@@ -146,16 +146,17 @@ function showTasks(){
 function showPeople(){
   const opened=new Set(Array.from($("people").querySelectorAll("details[open]"),el=>el.dataset.user));
   $("people").replaceChildren();
-  if(!report.ranking.length)$("people").append(node("p","empty",t("首个验算通过的结果将在这里计分。","The first verified result will earn points here.")));
+  if(!report.ranking.length)$("people").append(node("p","empty",t("暂无计分成果。","No scored contributions yet.")));
   for(const person of report.ranking){
     const group=node("details","earner");
     group.dataset.user=person.user;
     group.open=opened.has(person.user);
     const summary=node("summary");
     const who=node("span","who");
+    const b=person.breakdown;
     who.append(node("b","","@"+person.user+(person.role?" · "+person.role:"")),
-      node("small","",t(person.results+" 份已验算成果",
-      person.results+" verified result"+(person.results===1?"":"s"))));
+      node("small","creditSummary",t("原创 ","Original ")+b.original+" · "+t("复用 ","Reuse ")+b.reuse+
+        " · "+t("入门练习 ","Warmup ")+b.warmup));
     summary.append(node("span","rank","#"+person.rank),who,node("strong","",person.points+t(" 分"," pts")));
     group.append(summary);
     if(person.owner_id){
@@ -164,21 +165,17 @@ function showPeople(){
       group.append(profile);
     }
     for(const a of person.awards){
-      const p=taskById(a.task);
       const item=node("div","award");
-      if(a.tier==="audit"){
-        const list=node("div","");
-        list.append(node("span","",t("SIM 模型审查","SIM model audit")),node("br",""));
-        for(const s of a.sources)list.append(githubLink(s.id+" · "+s.ppm+" ppm ","issues/"+s.issue));
-        item.append(list,node("b","","+"+a.points));
-      }else if(a.tier==="branch"){
-        const list=node("div","");
-        const link=node("a","",t("双删除码子任务 · "+a.value+" 次改进","Code subtasks · "+a.value+" improvements"));
-        link.href="../branches/"+(location.protocol==="file:"?"index.html":"")+"?b="+a.branch+"&lang="+t("zh","en")+"#lineage";
-        list.append(link,node("br",""));
-        for(const s of a.sources)list.append(githubLink("#"+s.issue+" ","issues/"+s.issue));
-        item.append(list,node("b","","+"+a.points));
-      }else item.append(githubLink(t(...p.title)+" · "+measure(p,a.value)+" ↗",a.source),node("b","","+"+a.points));
+      const label=a.tier==="reuse"?t("复用","Reuse"):a.tier==="original"?t("原创","Original"):t("入门","Warmup");
+      const refs=node("span","");
+      if(a.tier==="reuse"){
+        a.upstream.forEach((id,i)=>refs.append(githubLink(id+" ","issues/"+a.upstream_issues[i])));
+        refs.append(" → ",githubLink(a.lemma+" ↗","issues/"+a.downstream));
+      }else{
+        const p=taskById(a.task);
+        refs.append(githubLink((a.lemma||t(...p.title)+" · "+measure(p,a.value))+" ↗",a.source));
+      }
+      item.append(node("strong","awardKind",label),refs,node("b","","+"+a.points));
       group.append(item);
     }
     $("people").append(group);
@@ -248,7 +245,7 @@ async function refreshDesk(){
   showActivity();
   const [live,snapshot]=await Promise.allSettled([getData(DATA.comments_url),getData("../desk.json")]);
   busy=false;
-  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&snapshot.value.audit&&snapshot.value.formal&&Array.isArray(snapshot.value.problems));
+  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&snapshot.value.scoring_version===2&&snapshot.value.audit&&snapshot.value.formal&&Array.isArray(snapshot.value.problems));
   if(!boardDelayed&&snapshot.value.snapshot>report.snapshot){
     report=snapshot.value;
     if(snapshotOnly)sessions=report.activity;

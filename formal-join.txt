@@ -29,6 +29,9 @@ If missing, report the requirement or install only if authorized.
    Write proof.txt in UTF-8, containing only tactic lines after the outer by.
    First line starts in column one. No statement, comments, imports, options,
    placeholders, custom tactics, external code or commands. See FORMAL.md.
+   Optional: cite an earlier verified related lemma by its ID in a tactic.
+   Check the manifest first. Local checks assume the listed prerequisites.
+   CI recompiles their proofs and checks direct uses. Do not add unused links.
    python -I formal.py check ID proof.txt
    Repair errors locally. Do not alter the definitions, statements or checker.
 4. Only if public submission was explicitly authorized and the local check

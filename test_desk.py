@@ -130,12 +130,12 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(report["total"],5)
         self.assertEqual(len(report["activity"]),1)
         self.assertEqual([(p["user"],p["rank"],p["points"]) for p in report["ranking"]],
-                         [("a",1,105),("b",2,25),("c",2,25)])
+                         [("a",1,105)])
         self.assertEqual(report["ranking"][0]["awards"][0]["source"],"issues/5")
-        self.assertEqual(report["ranking"][1]["awards"][0]["source"],"blob/main/submissions/b_1.json")
+        self.assertEqual(report["ranking"][0]["breakdown"],dict(original=100,reuse=0,warmup=5))
         self.assertEqual([p["task"] for p in report["problems"] if p["reached"]],[TASK,board.PILOT])
         boards[TASK]["entries"].pop(0)
-        self.assertEqual(summarize(boards)["ranking"][0]["points"],30)
+        self.assertEqual(summarize(boards)["ranking"][0]["points"],5)
 
 
 if __name__=="__main__":
