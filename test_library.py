@@ -10,6 +10,7 @@ import desk
 import identity
 import library as lib
 import formal
+import roadmap
 
 
 def issue(n,uid,data):
@@ -58,6 +59,9 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(run.call_count,1)
             self.assertEqual(rec["6"]["status"],"duplicate")
             self.assertEqual(scores(wins,{4:c}),{20:10,21:20})
+            task=dict(code="FL-003",path=next(iter(roadmap.PATHS)),page="",title="",background="")
+            atlas=roadmap.home_map({"es-v1":task},rec)
+            self.assertEqual(atlas[0]["projects"][0]["recent"],[5])
             self.assertEqual(scores(lib.ledger([issue(5,20,post)],{4:c},True)[0],{4:c}),{20:20})
             wins,_=lib.ledger(identity.Registry([dict(rows[0],state="closed"),rows[1]]).submissions,{4:c},True)
             self.assertEqual(scores(wins,{4:c}),{20:10,22:20})

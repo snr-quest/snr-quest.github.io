@@ -169,9 +169,11 @@ def home_map(index,receipts):
     """Only a verified Issue is counted. The map shows contributions, not completion."""
     issues={key:[] for key in index}
     legacy={"crb-array-v1":"crb-design-v2","nf-assumptions-v1":"nf-design-v2"}
+    # The certificate pilot is a set of additional goals within FL-003.
+    parent={**legacy,"fl003-transfer-v1":"es-v1"}
     for number,record in receipts.items():
         if record.get("status")=="verified":
-            issues[legacy.get(record["task"],record["task"])].append(int(number))
+            issues[parent.get(record["task"],record["task"])].append(int(number))
     result=[]
     for slug,(name,question,goal,_) in PATHS.items():
         projects=[]

@@ -26,7 +26,8 @@ for(const path of atlas){
     assert.equal(target.page,project.page);
     assert.deepEqual(target.title,project.title);
     const archived={"crb-design-v2":"crb-array-v1","nf-design-v2":"nf-assumptions-v1"}[project.id];
-    const issues=verified.filter(n=>receipts[n].task===project.id||archived&&receipts[n].task===archived).map(Number).sort((a,b)=>b-a);
+    const issues=verified.filter(n=>receipts[n].task===project.id||archived&&receipts[n].task===archived||
+      project.id==="es-v1"&&receipts[n].task==="fl003-transfer-v1").map(Number).sort((a,b)=>b-a);
     assert.equal(project.verified,issues.length);
     assert.deepEqual(project.recent,issues.slice(0,4));
     total+=project.verified;
