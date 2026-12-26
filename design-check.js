@@ -15,15 +15,15 @@ function designCheck(x){
     while(b<a){a=b;b=(b+n/b)/2n}
     return a;
   }
-  function sensors(ref){
+  function sensors(ref,model=m){
     return Array.from({length:33},(_,i)=>{
       const k=BigInt(i),t=r-k*s,z=t*t+k*k*(S*S-s*s),d=root(z);
       let w=S,a=0n,b=0n,u=pi*k*r/d,v=2n*pi*(d-t)/d;
-      if(free&&(ref||m==="W")){
+      if(free&&(ref||model==="W")){
         w=S*r*r/z;a=k*r*S*S/z;b=-2n*t*S*S/z;
       }
-      if(!ref&&m==="C"){u=pi*k;v=u*k}
-      if(!ref&&m==="W"){u=pi*k*(r+k*s)/r;v=pi*(S*S-s*s)*k*k/(r*r)}
+      if(!ref&&model==="C"){u=pi*k;v=u*k}
+      if(!ref&&model==="W"){u=pi*k*(r+k*s)/r;v=pi*(S*S-s*s)*k*k/(r*r)}
       return {w,a,b,u,v,M:[w,w*a,w*b,w*u,w*v,w*(a*a+u*u),w*(a*b+u*v),w*(b*b+v*v)]};
     });
   }
@@ -77,6 +77,14 @@ function designCheck(x){
   const rows=sensors(true),simple=optimize(sensors(false)),optimal=optimize(rows);
   const a=fit(rows,simple),b=fit(rows,optimal),u=fit(rows,uniform);
   const loss=z=>Number(1000000n*(b.n*z.d-z.n*b.d)/(b.n*z.d));
-  return {value:loss(a),penalty:Number(1000000n*(b.n*a.d-a.n*b.d)/(a.n*b.d)),uniform_loss:loss(u),simple,optimal};
+  const value=loss(a);
+  const out={value,penalty:Number(1000000n*(b.n*a.d-a.n*b.d)/(a.n*b.d)),uniform_loss:loss(u),simple,optimal};
+  if(mode==="AW"){
+    const peerSimple=optimize(sensors(false,m==="A"?"W":"A"));
+    const peer_value=loss(fit(rows,peerSimple));
+    out.peer_value=peer_value;
+    out.diff=value-peer_value;
+  }
+  return out;
 }
 if(typeof module!=="undefined")module.exports={designCheck};

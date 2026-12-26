@@ -58,13 +58,15 @@ class LibraryTests(unittest.TestCase):
             wins,rec=lib.ledger(identity.Registry(rows[::-1]).submissions,{4:c},True)
             self.assertEqual(run.call_count,1)
             self.assertEqual(rec["6"]["status"],"duplicate")
-            self.assertEqual(scores(wins,{4:c}),{20:10,21:20})
+            self.assertEqual(wins["LR01"]["issue"],5)
+            self.assertEqual(scores(wins,{4:c}),{})
             task=dict(code="FL-003",path=next(iter(roadmap.PATHS)),page="",title="",background="")
             atlas=roadmap.home_map({"es-v1":task},rec)
             self.assertEqual(atlas[0]["projects"][0]["recent"],[5])
-            self.assertEqual(scores(lib.ledger([issue(5,20,post)],{4:c},True)[0],{4:c}),{20:20})
+            self.assertEqual(scores(lib.ledger([issue(5,20,post)],{4:c},True)[0],{4:c}),{})
             wins,_=lib.ledger(identity.Registry([dict(rows[0],state="closed"),rows[1]]).submissions,{4:c},True)
-            self.assertEqual(scores(wins,{4:c}),{20:10,22:20})
+            self.assertEqual(wins["LR01"]["issue"],6)
+            self.assertEqual(scores(wins,{4:c}),{})
         invalid=[issue(8,21,dict(post,body=post["body"][:-1]+',"points":20}')),
                  issue(9,21,dict(post,title=post["title"]+"!")),
                  issue(10,21,dict(post,title="SNR Agent #3 | "+post["title"]))]
@@ -120,6 +122,8 @@ class LibraryTests(unittest.TestCase):
 
     def test_single_symbolic_goal(self):
         self.assertEqual(list(lib.GOALS),["LR01"])
+        self.assertEqual(lib.GOALS["LR01"]["points"],0)
+        self.assertTrue(lib.GOALS["LR01"]["practice"])
         certs={}
         for n,lab,case,shape in [(1,lib.sensing,"B09",[31,1,123,1]),
                                 (2,lib.energy,"E99R",[29000,390,1375])]:
@@ -135,10 +139,12 @@ class LibraryTests(unittest.TestCase):
         with patch.object(lib,"check",return_value=dict(status="verified",axioms=[])):
             wins,rec=lib.ledger(posts,certs,True)
             self.assertEqual(rec["4"]["status"],"duplicate")
-            self.assertEqual(scores(wins,certs),{1:10,3:20})
+            self.assertEqual(wins["LR01"]["issue"],3)
+            self.assertEqual(scores(wins,certs),{})
             wins,rec=lib.ledger(posts,{2:certs[2]},True)
             self.assertEqual(rec["3"]["status"],"stale")
-            self.assertEqual(scores(wins,{2:certs[2]}),{2:10,4:20})
+            self.assertEqual(wins["LR01"]["issue"],4)
+            self.assertEqual(scores(wins,{2:certs[2]}),{})
 
     def test_practice_scoring(self):
         from proof_projects import PRACTICE,TASKS

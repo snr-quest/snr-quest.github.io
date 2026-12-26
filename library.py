@@ -19,7 +19,7 @@ PROJECT="fl003-transfer-v2"
 PREFIX="SNR Library | "
 # One first proof per goal across all sources, not per parameter or source Issue.
 GOAL="LR01"
-GOALS={GOAL:dict(cases=list(LANES),points=20,conclusion="(1-p)*h ≤ u")}
+GOALS={GOAL:dict(cases=list(LANES),points=0,practice=True,conclusion="(1-p)*h ≤ u")}
 
 
 def canonical(data):

@@ -54,10 +54,17 @@ class TestRIS(unittest.TestCase):
             self.assertFalse(lab.improved(x,rec[0],rec))
 
     def test_exhaustion(self):
-        ceiling=[dict(case="T08",role="challenger",count=25,value=100000)]
-        self.assertFalse(lab.available("T08",ceiling))
-        args=Namespace(role="challenger",issue=None,seed=5,case="T08")
-        self.assertIsNone(mirror.choose(args,ceiling,{}))
+        self.assertTrue(lab.FROZEN)
+        m = lab.manifest([])
+        self.assertTrue(m["frozen"])
+        self.assertEqual(m["available"],[])
+        self.assertEqual({k:len(v) for k,v in m["frontier"].items()},dict(T08=2,T10=3,T12=4,T15=6))
+        self.assertEqual(mirror.submit(self.x,None,0,None)["status"],"frozen")
+        with patch.object(lab,"FROZEN",False):
+            ceiling=[dict(case="T08",role="challenger",count=25,value=100000)]
+            self.assertFalse(lab.available("T08",ceiling))
+            args=Namespace(role="challenger",issue=None,seed=5,case="T08")
+            self.assertIsNone(mirror.choose(args,ceiling,{}))
 
     def test_rejections(self):
         for x in [dict(self.x,start=303),dict(self.x,role=[]),dict(self.x,case={}),
@@ -67,7 +74,8 @@ class TestRIS(unittest.TestCase):
         self.assertEqual(replay([issue(24,lab.payload(dict(self.x,start=280)))])[1][24],"invalid")
 
     def test_submit(self):
-        with patch.object(mirror.quest,"inbox",return_value=[]), \
+        with patch.object(lab,"FROZEN",False), \
+                patch.object(mirror.quest,"inbox",return_value=[]), \
                 patch.object(mirror.quest,"github",side_effect=[self.original["user"],self.original]) as api, patch("builtins.print"):
             self.assertEqual(mirror.submit(self.x,None,0,None)["status"],"pending")
             self.assertEqual(api.call_count,2)
@@ -90,14 +98,16 @@ class TestRIS(unittest.TestCase):
     def test_client(self):
         rows=replay([self.original])[0]
         args=Namespace(seed=8,case=None)
-        self.assertNotEqual(mirror.choose(args,rows,{},lab),self.x["case"])
-        args.case=self.x["case"]
-        self.assertEqual(mirror.choose(args,rows,{},lab),args.case)
-        self.assertIsNone(mirror.choose(args,rows,{(lab.TASK,mirror.key(args.case)):1},lab))
-        with patch.object(mirror.quest,"inbox",return_value=[self.original]), \
-                patch.object(mirror.quest,"github",return_value=self.original["user"]) as api:
-            self.assertEqual(mirror.submit(self.x,None,0,None,lab)["status"],"not_improved")
-            api.assert_called_once_with("user")
+        self.assertIsNone(mirror.choose(args,rows,{},lab))
+        with patch.object(lab,"FROZEN",False):
+            self.assertNotEqual(mirror.choose(args,rows,{},lab),self.x["case"])
+            args.case=self.x["case"]
+            self.assertEqual(mirror.choose(args,rows,{},lab),args.case)
+            self.assertIsNone(mirror.choose(args,rows,{(lab.TASK,mirror.key(args.case)):1},lab))
+            with patch.object(mirror.quest,"inbox",return_value=[self.original]), \
+                    patch.object(mirror.quest,"github",return_value=self.original["user"]) as api:
+                self.assertEqual(mirror.submit(self.x,None,0,None,lab)["status"],"not_improved")
+                api.assert_called_once_with("user")
         for i,k in enumerate(lab.LIMITS,1):
             c=mirror.Claim(k,3,lab)
             item=dict(c.payload("running"),id=10,user=dict(login="test"),

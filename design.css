@@ -32,4 +32,9 @@
 #designRecords button:hover{border-color:var(--sea)}
 #designRecords b{display:block;color:var(--sea);font:600 19px var(--mono);margin:4px 0}
 #designRecords a{font-size:13px}
+.tableWrap{overflow-x:auto;margin-top:14px}
+#pairedTable{width:100%;border-collapse:collapse;font:13px/1.6 var(--mono)}
+#pairedTable th,#pairedTable td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#pairedTable th:first-child,#pairedTable td:first-child{text-align:left}
+#pairedTable button{padding:4px 8px;font:12px var(--mono)}
 @media(max-width:680px){.lossSummary,.lossRun,.lossRecords{padding:15px}#designRecords{grid-template-columns:1fr 1fr}.layoutSites{gap:1px}#designCases button{font-size:13px}.designInputs input{min-width:0}.crEditor{min-width:0}}

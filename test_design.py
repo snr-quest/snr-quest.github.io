@@ -54,6 +54,16 @@ class Design(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         d.evaluate(bad)
         self.assertEqual(d.evaluate(d.control("A128"))["value"],0)
+        self.assertNotIn("peer_value",d.evaluate(d.control("C32")))
+        a32=d.evaluate(d.candidate("A32",3200,5000))
+        w32=d.evaluate(d.candidate("W32",3200,5000))
+        self.assertEqual(a32["peer_value"],w32["value"])
+        self.assertEqual(a32["diff"],-w32["diff"])
+        grid=d.paired_grid()
+        self.assertEqual(len(grid),8)
+        for row in grid:
+            self.assertEqual(row["diff"],row["a_loss"]-row["w_loss"])
+            self.assertEqual(row["a_loss"],d.evaluate(d.candidate(f"A{row['band']}",row["range100"],row["sin10000"]))["value"])
 
     def test_issue_and_reservation(self):
         x=d.candidate("C32",2400,7500)

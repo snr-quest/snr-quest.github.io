@@ -41,9 +41,9 @@ function preview(){
     note("comparison",res.simple.join()===res.optimal.join()?t("两种模型选出了同一副阵列。","Both models chose the same array."):
       t("两种设计都用球面波参考模型评估。","Both layouts are evaluated under spherical phase."));
   }else{
-    const peer=designCheck({...x,case:(flat?"W":"A")+row.id.slice(1)});
-    note("comparison",t("同一点的另一项简化","Other shortcut at this point")+" · "+
-      (flat?t("二阶相位","Quadratic phase"):t("等幅","Flat amplitude"))+" "+pct(peer.value));
+    const aLoss=flat?res.value:res.peer_value,wLoss=flat?res.peer_value:res.value,gap=aLoss-wLoss;
+    const signGap=(gap>0?"+":"")+pct(gap),who=gap>0?t("A 更大","A costlier"):gap<0?t("W 更大","W costlier"):t("相同","Tie");
+    note("comparison",t("同一点配对对照 · ","Same-point pair · ")+"A "+pct(aLoss)+" · W "+pct(wLoss)+" · A−W "+signGap+" ("+who+")");
   }
   const limit=row.best?.value??row.floor;
   note("threshold",row.id+" · "+t("需超过 ","Beat ")+pct(limit)+" · "+
@@ -76,6 +76,10 @@ function render(){
     const result=c.best||c.baseline,x=c.best?.candidate||c.reference;
     const card=node("div"),replay=node("button","",c.id+" · "+(c.best?t("纪录","Record"):t("基准","Control")));
     replay.append(node("b","",pct(result.value)),node("span","mono",x.range100/100+"λ · sin θ "+x.sin10000/10000));
+    if(!isArray&&typeof result.peer_value==="number"){
+      const aL=c.id[0]==="A"?result.value:result.peer_value,wL=c.id[0]==="A"?result.peer_value:result.value,dL=aL-wL;
+      replay.append(node("span","mono","A "+pct(aL)+" · W "+pct(wL)+" · A−W "+(dL>0?"+":"")+pct(dL)));
+    }
     replay.onclick=()=>{choose(c,x);$("designCases").scrollIntoView({block:"start"})};
     card.append(replay);
     for(const r of DATA.records.filter(r=>r.case===c.id)){
@@ -88,6 +92,30 @@ function render(){
   note("modelPair",isArray?t("增益已知，等幅。用二阶相位选阵列，再用球面相位评估。","Known gain and flat amplitude. Design for quadratic phase and evaluate under spherical phase."):
     (row.id[0]==="A"?t("A 组只忽略幅度变化。","A ignores only amplitude variation. "):t("W 组只近似相位。","W approximates only phase. "))+
     t("复增益未知。参考模型为球面相位与 1/D 扩散。","Gain is unknown. The reference uses spherical phase and 1/D spreading."));
+  note("boundaryNote",isArray?t("注意：二阶相位曲率误差随距离缩短、偏角增大而单调放大，因此 C32/C64/C128 的盒内最大值自然落在区间角点 (R_min, ±0.75)，宜作边界参考基准。",
+    "Note: Quadratic-phase curvature error grows toward minimum range and maximum |sin θ|, so C32/C64/C128 box maxima naturally sit at the domain corner (R_min, ±0.75); treat these as boundary references."):
+    t("注意：W（二阶相位）最坏点同样偏向边界 (R_min, ±0.75)，导致 A 与 W 单项纪录不在同一位置；比较两类简化时请以同一点的配对读数与下表为准。",
+      "Note: W (quadratic phase) worst points also concentrate near (R_min, ±0.75), so A and W single-case records sit at different points; always compare A and W at the same (R, sin θ) via the paired readout and table below."));
+  const pairedSec=$("pairedSection"),pairedRows=$("pairedRows");
+  if(pairedSec&&pairedRows){
+    pairedSec.hidden=isArray||!DATA.paired_grid?.length;
+    pairedRows.replaceChildren();
+    if(!pairedSec.hidden){
+      for(const p of DATA.paired_grid){
+        const tr=node("tr"),btn=node("button","",(p.range100/100)+"λ, "+(p.sin10000/10000).toFixed(4));
+        btn.onclick=()=>{
+          const targetCase=DATA.cases.find(c=>c.id==="A"+p.band)||row;
+          choose(targetCase,{task:DATA.task,case:targetCase.id,range100:p.range100,sin10000:p.sin10000});
+          $("designCases").scrollIntoView({block:"start"});
+        };
+        const td0=node("td");td0.append(btn);
+        const signD=(p.diff>0?"+":"")+pct(p.diff);
+        const winner=p.diff>0?"A":p.diff<0?"W":"=";
+        tr.append(td0,node("td","",pct(p.a_loss)),node("td","",pct(p.w_loss)),node("td","",signD),node("td","",winner));
+        pairedRows.append(tr);
+      }
+    }
+  }
   note("domain",row.band.map(n=>n/100).join("–")+"λ · |sin θ| ≤ 0.75");
   note("oldCount",t("v1 排名翻转 · 历史成果 ","v1 ranking reversals · archived results ")+DATA.history.length);
   $("oldData").href="../"+DATA.archive;

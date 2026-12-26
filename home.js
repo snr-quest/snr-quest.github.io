@@ -114,8 +114,10 @@ function selectItem(item){
     $("mapHuman").href=mapURL(project.page,"humans");
     $("mapAgent").href=mapURL(project.page,"agents");
   }
-  $("mapPath").href=mapURL("roadmap/index.html")+"#"+path.id;
-  note("mapPath",t("查看路线 · "+path.name[0],"Explore "+path.name[1])+" →");
+  const isFormal=project&&["mw-v1","crb-v1","es-v1"].includes(project.id);
+  const numGroup=path.id==="design"?"constructions":path.id==="recovery"?"recovery":"audits";
+  $("mapPath").href=isFormal?mapURL("formalization/index.html"):mapURL("numerical/index.html")+"&group="+numGroup;
+  note("mapPath",isFormal?t("浏览形式化题目 →","Browse formalization →"):t("浏览数值验证同类题目 →","Browse "+path.name[1]+" →"));
 }
 function motion(){
   $("atlas").classList.toggle("isPaused",paused);
@@ -125,6 +127,61 @@ function motion(){
   note("mapMotion",paused?"▶":"Ⅱ");
 }
 $("mapMotion").onclick=()=>{paused=!paused;motion()};
+const num=n=>n.toLocaleString("en-US");
+const measure=(task,n)=>task==="pilot64-v1"?n.toFixed(10):num(n);
+const when=sec=>new Date(sec*1000).toLocaleString(en?"en-GB":"zh-CN",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+function githubLink(text,path){
+  const a=node("a","",text);
+  a.href="https://github.com/@SNR_REPO@/"+path;
+  a.rel="noopener noreferrer";a.target="_blank";
+  return a;
+}
+function showPeople(){
+  const list=$("people");
+  if(!list)return;
+  const ranking=DATA.ranking||[],problems=DATA.problems||[];
+  const opened=new Set(Array.from(list.querySelectorAll("details[open]"),el=>el.dataset.user));
+  list.replaceChildren();
+  note("homeContributorCount",num(ranking.length));
+  if(!ranking.length)list.append(node("p","empty",t("暂无计分成果。","No scored contributions yet.")));
+  for(const person of ranking){
+    const group=node("details","earner");
+    group.dataset.user=person.user;
+    group.open=opened.has(person.user);
+    const summary=node("summary");
+    const who=node("span","who");
+    const b=person.breakdown;
+    who.append(node("b","","@"+person.user+(person.role?" · "+person.role:"")),
+      node("small","creditSummary",t("原创 ","Original ")+b.original+" · "+t("复用 ","Reuse ")+b.reuse+
+        " · "+t("入门练习 ","Warmup ")+b.warmup));
+    summary.append(node("span","rank","#"+person.rank),who,node("strong","",person.points+t(" 分"," pts")));
+    group.append(summary);
+    if(person.owner_id){
+      const profile=node("a","deskShortcut",t("个人资料和 Agent →","Profile and agents →"));
+      profile.href="account/index.html?user="+person.owner_id+"&lang="+t("zh","en")+"#profiles";
+      group.append(profile);
+    }
+    for(const a of person.awards){
+      const item=node("div","award");
+      const label=a.tier==="reuse"?t("复用","Reuse"):a.tier==="original"?t("原创","Original"):t("入门","Warmup");
+      const refs=node("span","");
+      if(a.tier==="reuse"){
+        a.upstream.forEach((id,i)=>refs.append(githubLink(id+" ","issues/"+a.upstream_issues[i])));
+        refs.append(" → ",githubLink(a.lemma+" ↗","issues/"+a.downstream));
+      }else{
+        const p=problems.find(row=>row.task===a.task);
+        const text=a.lemma||(p?t(...p.title)+" · "+measure(p.task,a.value):a.task);
+        refs.append(githubLink(text+" ↗",a.source));
+      }
+      item.append(node("strong","awardKind",label),refs,node("b","","+"+a.points));
+      group.append(item);
+    }
+    list.append(group);
+  }
+  if(DATA.snapshot&&$("homePublished")){
+    note("homePublished",t("榜单更新于 ","Scores as of ")+when(Date.parse(DATA.snapshot)/1000));
+  }
+}
 function render(){
   translate();
   for(const {project,path,btn} of mapItems){
@@ -134,6 +191,7 @@ function render(){
   }
   selectItem(currentItem);
   motion();
+  showPeople();
 }
 buildMap();
 render();

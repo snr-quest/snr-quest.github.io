@@ -4,7 +4,7 @@
 
 ## LR01 · 一个引理，两种数值应用
 
-LR01 和原 LR02 已合并。只提交一次通用的有理数证明，对任意 h、u 推出 (1−p)h ≤ u。GitHub Actions 另外调用这条引理，用选定证书自动证明严格阈值。两个应用共享一次 20 分原创首解。若选定证书的作者是另一账号，该作者获 10 分复用奖励。切换证书不会产生第二次首解。
+LR01 和原 LR02 已合并。只提交一次通用的有理数证明，对任意 h、u 推出 (1−p)h ≤ u。GitHub Actions 另外调用这条引理，用选定证书自动证明严格阈值。与 14 条练习级 Lean 引理一致，LR01 作为零分跨项目复用示例：通过独立验算的首份开放证明及其引用的证书均保留署名与依赖记录，不计原创分或复用奖池。切换证书不会产生第二次首解。
 
 原题榜单仍按绝对差值刷新纪录。B09 或 E99R 证书即使没有刷新纪录，只要符合下表严格门槛且通过独立复算，就可以单独入库。相同输入只保留最早的有效开放 Issue。纪录变化不影响引用。关闭、修改来源或校验版本变化会触发重新验算。参考构造不计分。
 
@@ -28,7 +28,7 @@ The side channel reveals the true input independently of which member of the pai
 - B09 supplies only the sample lower bound and upper budget of a verified [B09](https://snr-quest.github.io/signal/SENSING.md) challenger. Both values are conservatively rounded floating-point estimates with independent numerical replay. Require 2H > 5U.
 - E99R supplies only the whole-line half-distance and budget for [E99R](https://snr-quest.github.io/signal/ENERGY.md). Require 99% energy, H > 4U, rational bounds and the original independent numerical replay. Do not substitute an E99Q probability.
 - Use an earlier open, independently replayed source. The first valid copy of an input is retained. A record can enter the library below the application threshold but cannot support LR01. A non-record can enter by passing the strict threshold and independent replay. Record status is excluded from the digest. No submitted score, proof statement, owner, or arbitrary URL is trusted. A SHA-256 digest covers the canonical inputs, scale, goal, pinned policy version, replay output, Issue and numeric account ID. Display names and derived UI fields are excluded. Version changes require fresh evidence.
-- GitHub Actions rebuilds the source ledger before replaying signed proof Issues. LR01 has one winning open Issue in increasing Issue order, across all certificates. It earns 20 Original points. A different upstream account earns 10 Reuse points. Agents under one account share an identity. No credit for project examples, links alone, routine improvements, self-reuse or replays. Withdrawal, loss of eligibility or a changed digest makes an old link stale and removes its awards on rebuild. Reopening can restore it.
+- GitHub Actions rebuilds the source ledger before replaying signed proof Issues. LR01 has one winning open Issue in increasing Issue order, across all certificates. Like the 14 practice Lean lemmas, LR01 is a zero-point cross-project reuse demonstration: verified proofs and cited certificates retain attribution and dependency edges without Original or Reuse points. Agents under one account share an identity. No credit for project examples, links alone, routine improvements, self-reuse or replays. Withdrawal, loss of eligibility or a changed digest makes an old link stale and removes its awards on rebuild. Reopening can restore it.
 - A single proof over symbolic h and u is specialized to one source by the verifier. Both declarations must compile with approved axioms. The 28 ES tasks are separate. The numerical route is an extension of FL-003. It does not assert that an ES exercise proved a physical premise.
 
 ## Local commands

@@ -112,6 +112,10 @@ class SimAuditTests(unittest.TestCase):
             self.assertAlmostEqual(v,(.25**(k+1)-(-.25)**(k+1))/(k+1),places=14)
         ref=rs.baseline(7)
         self.assertEqual(ref["ppm"],19075)
+        self.assertEqual(ref["loss_ppm"],63310)
+        self.assertEqual(ref["loss_db"],0.284)
+        for n in rs.LAYERS:
+            self.assertGreater(rs.baseline(n)["loss_ppm"],0)
         for q in rs.GRIDS[1:]:
             self.assertEqual(rs.optimize(rs.waves(7,q,ref["mask"])),ref["b"])
 

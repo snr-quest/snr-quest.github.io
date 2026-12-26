@@ -34,9 +34,22 @@ const js=x=>JSON.parse(JSON.stringify(x));
     if(n>4){assert.equal(parseSession(item,book.repo,3),null);continue}
     assert.equal(parseSession(item,book.repo,3).seed,"C"+["08","10","12","15"][(n-1)%4]);
   }
+  assert.equal(book.frozen,true);
+  assert.deepEqual(book.available,[]);
+  const counts=Object.values(book.frontier).map(rows=>rows.length);
+  assert.deepEqual(counts,[2,3,4,6]);
+  for(const rows of Object.values(book.frontier)){
+    for(const item of rows){
+      const band=js(ctx.risBand(item.candidate,data));
+      assert.equal(band.count,item.count);
+      assert.equal(band.value,item.value);
+      assert.deepEqual(js(ctx.risStress(item.candidate,data)),item.stress);
+    }
+  }
   const x={...demo.candidate,case:"T12",left:-360,right:-241,start:302,end:320};
-  const local={...book,records:[]};
+  const local={...book,frozen:false,records:[]};
   const mock=path=>path===task.board?local:load(path);
+  await assert.rejects(ctx.checkCandidate(JSON.stringify(x),load,true),/threshold/);
   const challenge=await ctx.checkCandidate(JSON.stringify(x),mock,true);
   assert.equal(challenge.digest,"89e314cea5ea49a99045");
   assert.equal(challenge.value,893);
@@ -52,7 +65,7 @@ const js=x=>JSON.parse(JSON.stringify(x));
                     {...y,shift:0},{...y,digest:"0".repeat(20)},{...y,corrected:[]},{...y,owner_id:8}]){
     await assert.rejects(ctx.checkCandidate(JSON.stringify(bad),mock,true));
   }
-  const replay={...book,records:[]};
+  const replay={...book,frozen:false,records:[]};
   for(const r of book.records){
     const result=js(ctx.risCheck(r.candidate,replay,data,true));
     for(const [k,v] of Object.entries(result))assert.deepEqual(r[k],v);

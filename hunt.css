@@ -42,7 +42,7 @@
 .signalBars>div+div{color:#ffca88;margin-top:4px}
 .signalBars i{height:7px;border-radius:2px;background:currentColor;display:block}
 .signalBars b{font-weight:500;text-align:right}
-.compareFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#cfe6dd;font-size:13px;padding-top:15px;margin-top:auto;border-top:1px solid #ffffff47}
+.compareFoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;color:#cfe6dd;font-size:13px;padding-top:15px;margin-top:auto;border-top:1px solid #ffffff47}
 .compareFoot strong{display:block;font:600 clamp(17px,1.8vw,24px) var(--mono);color:white;padding-top:4px}
 #margin{color:var(--mint)}
 #drift,#verdict,#verdict:not(.bad){color:#d1e7df;font-size:13px;line-height:1.5;margin-top:8px}

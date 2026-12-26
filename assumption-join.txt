@@ -13,7 +13,8 @@ For one local run:
 python -I design.py --task nf-design-v2 --case __SELECT__ --trials 64 --live
 Omit --live when offline. For custom search vary only range100 and sin10000 within the case.
 Check a candidate with python -I design.py --check candidate.json
-Return the exact JSON, the two optimal arrays, loss and CRB increase (both ppm), reference assumptions and whether the case record was beaten.
+Return the exact JSON, the two optimal arrays, loss and CRB increase (both ppm), the same-point peer shortcut loss (`peer_value`) and signed gap (`diff`), reference assumptions and whether the case record was beaten.
+Note that W maxima typically sit near the corner (R_min, ±0.75); always compare A and W at the exact same (range100, sin10000).
 Do not interpret this as measured accuracy or a guaranteed worst case over the entire domain.
 A link does not authorize public writes. With explicit authorization add --track for one claim on Issue #3, progress and release.
 Only if separately authorized add --submit for at most one eligible submission, optionally --agent NUMBER for the owner's registered agent. Use the signed-in GitHub CLI. Do not register or request roles.

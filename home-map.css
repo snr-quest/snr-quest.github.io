@@ -92,3 +92,14 @@
  @keyframes mapSweep{to{background-position:200% 0}}
  .atlasCounts{gap:5px 10px}
 }
+.homeBoard{padding:22px 26px;border-radius:19px;margin-bottom:32px;box-shadow:0 10px 26px #083c3110}
+.homeBoardHead,.homeBoardMeta{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.homeBoardHead{justify-content:space-between;margin-bottom:6px}
+.homeBoardHead h2{font-size:20px;letter-spacing:-.03em;line-height:1.3}
+.homeBoardCount{font-size:13px;color:var(--slate)}
+.homeBoardCount b{font:600 16px var(--mono);color:var(--sea)}
+.homeBoard .deskShortcut{margin-top:0}
+.homeBoard .explain{font-size:13px;margin:4px 0 14px}
+.homeBoard .pointRules{margin-top:14px}
+@media(max-width:740px){.homeBoard{padding:18px 16px}}
+@media(max-width:650px){.homeBoard{padding:16px}}

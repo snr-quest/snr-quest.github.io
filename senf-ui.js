@@ -65,6 +65,8 @@ function render(){
   note("gap",r.main_ok&&r.peak!==null?db(r.value):"—");
   note("pointing",t("主瓣最大偏差 ","Main beam error ")+r.main_error_db.toFixed(3)+" dB"+(r.main_ok?" ✓":t(" · 未达标"," · Failed")));
   note("sideLocation",r.peak===null?t("未检出符合条件的旁瓣","No qualifying sidelobe"):t("旁瓣位置 ","Sidelobe at ")+angle(r.peak).toFixed(2)+"°");
+  const fmtSec=v=>v===null||v===undefined?t("超出采样弧","Out of arc"):(v>=0?"+":"")+v.toFixed(3)+" dB";
+  note("sectorDiag",r.sector_db?t("保护扇区峰差 (±0.86° / ±1.43°) ","Protected sector peak diff (±0.86° / ±1.43°) ")+fmtSec(r.sector_db["3"])+" / "+fmtSec(r.sector_db["5"]):"");
   note("bestMark",t("收录需达到 ","Required ≥ ")+db((row.best?.value??row.floor)+1)+" · "+t("社区最佳 ","Best ")+(row.best?db(row.best.value):"—"));
   $("example").hidden=!row.example;
   $("loadRecord").disabled=!row.best;
@@ -83,7 +85,8 @@ function render(){
       $("candidate").value=JSON.stringify(item.candidate);$("manual").open=true;
       $("manual").scrollIntoView({block:"center"});
     };
-    line.append(link,node("b","mono",item.case+" · "+db(item.value)),button);
+    const sec=item.sector_db?t(" · ±3/±5 扇区 "," · ±3/±5 ")+fmtSec(item.sector_db["3"])+" / "+fmtSec(item.sector_db["5"]):"";
+    line.append(link,node("b","mono",item.case+" · "+db(item.value)+sec),button);
     records.append(line);
   }
   plot();

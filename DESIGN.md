@@ -16,6 +16,8 @@ At a nominal source location choose a fixed 12-sensor layout to maximize local a
 
 Each band includes its original distance. The suffix 32 covers 24.00–47.99 wavelengths, 64 covers 48.00–95.99 and 128 covers 96.00–160.00. These site-defined bands span short to longer ranges and are not propagation boundaries. Search sin θ from −0.7500 through +0.7500. Baselines use the suffix distance and sin θ = 0.5. Compare A with W at the same operating point only. A high loss at one point does not establish its prevalence. Zero is a valid result.
 
+Because quadratic-phase approximation error grows toward shorter range and larger |sin θ|, box maximization for C32/C64/C128 and W64/W128 naturally concentrates at the domain corner `(R_min, ±0.75)`. Treat C and W maxima as boundary reference values rather than interior surprises. For `nf-design-v2` (MA-004), `evaluate()` and `designCheck()` additionally compute the peer shortcut at the exact same `(R, sin θ)`, reporting `peer_value` and signed `diff = value − peer_value` (with a representative `paired_grid` in `assumptions.json`) so A and W are always compared on identical conditions.
+
 ## Search
 
 Python 3.10+, standard library. For example:

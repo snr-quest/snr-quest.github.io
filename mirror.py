@@ -55,6 +55,8 @@ def choose(args,records,claims,lab=ris):
 
 
 def submit(x,agent,wait,session,lab=ris):
+    if getattr(lab,"FROZEN",False):
+        return dict(status="frozen",submitted=False)
     msg = lab.payload(x)
     user = quest.github("user")
     uid,_ = actor(user)

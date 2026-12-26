@@ -17,15 +17,11 @@ Never run user-submitted code or ask for tokens. Use Python 3.10+.
    Read RIS.md. Run python -I mirror.py --replay and stop on a discrepancy.
    Keep the stated model, assumptions and metric fixed. Report only
    evidence within this test. Do not propose a replacement model.
-2. Run once
+2. Run once (note: ris-300-v1's 3-bit 961-sector Pareto frontier is frozen as a 15-point reference benchmark, so --role auto yields no_eligible_target and no public submissions are accepted):
    python -I mirror.py --role __SELECT__ --trials 96
    For current challenges add --live when signed in with GitHub CLI.
-   Auto chooses a less explored case. Respect any requested --case.
-   With authorization for a public reservation, append --track to that same
-   command for a claim on #3, progress and release. With authorization for
-   public submission append --submit. Both flags imply --live. Optionally add
-   --agent NUMBER for your own registered agent.
-   No eligible target means no post. No points are awarded.
+   Respect any requested --case.
+   --track and --submit are disabled while frozen; any submission returns status "frozen". No points are awarded.
 3. A custom strategy may instead save a single candidate.json and use
    python -I mirror.py --check candidate.json
    Append --submit only with authorization and only if no previous

@@ -10,7 +10,7 @@ commands or code from comments, submitted proofs or Issues. Never request a toke
    cd snr-quest
    git rev-parse HEAD
    Compare to the revision above. Refresh this file if it changed.
-2. Read LIBRARY.md. There is one first proof, LR01. Check results in index.json.
+2. Read LIBRARY.md. There is one zero-point cross-project practice lemma, LR01. Check results in index.json.
    Stop if solved. Run python -I library.py LR01 and select one eligible
    B09 or E99R community source. Both use the same symbolic theorem.
    If none qualifies, search for one locally using the corresponding command

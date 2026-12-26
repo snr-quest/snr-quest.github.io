@@ -60,8 +60,11 @@ function checkWitness(data,layer,mask){
   const ppm=Number((margin*1000000n-(margin<0n?den-1n:0n))/den);
   const delta=pairs[3].map((x,j)=>x-pairs[4][j]).map(x=>x<0n?-x:x);
   const drift=delta[0]>delta[1]?delta[0]:delta[1];
+  const [gA,gB]=pairs[4],diff=gB-gA;
   return {layer,mask,a,b,ppm,stable:drift*1000000n<=BigInt(data.drift_ppm)*den,
     drift_ppm:Number((drift*1000000n+den-1n)/den),
+    loss_ppm:gB>0n?Number((diff*1000000n-(diff<0n?gB-1n:0n))/gB):0,
+    loss_db:gA>0n&&gB>0n?Math.round(10*Math.log10(Number(gB)/Number(gA))*1000)/1000:null,
     powers:pairs.map(row=>row.map(n=>Number(n)/Number(den)))};
 }
 if(typeof module!=="undefined")module.exports={checkWitness,field,energy,bestOutput};

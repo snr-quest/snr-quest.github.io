@@ -53,9 +53,9 @@ score = floor(10⁶ g)
 drift = max_{Y in A,B} |P32(Y) − PG12(Y)|
 ```
 
-Require score ≥ 1000 ppm, drift ≤ 0.0005 and a strict improvement over the live record for that L. These engineering thresholds apply to the project proxy. Agreement is a numerical stability check, not a rigorous integral error bound. The score uses an absolute difference to avoid ratios near nulls. The score is in millionths of normalized intensity, not a relative percentage. A larger witness does not prove a global maximum.
+Require score ≥ 1000 ppm, drift ≤ 0.0005 and a strict improvement over the live record for that L. These engineering thresholds apply to the project proxy. Agreement is a numerical stability check, not a rigorous integral error bound. The score uses an absolute difference to avoid ratios near nulls. The score is in millionths of normalized intensity, not a relative percentage. As an engineering companion metric, `loss_ppm` and `loss_db` report the relative energy loss `1 − PG12(A)/PG12(B)` (and `10 log10(PG12(B)/PG12(A))`) of using the point-cell design A under the Gauss 12×12 reference. A larger witness does not prove a global maximum.
 
-要求五个方向一致的有符号差值中最小者至少为 1000 ppm，32² 与高斯结果的最大差异不超过 500 ppm，且严格超过该间距的当前纪录。ppm 为归一化强度的百万分之一，并非相对损失百分比。阈值属于本站设定。数值收敛检查不构成严格的连续积分误差证明。
+要求五个方向一致的有符号差值中最小者至少为 1000 ppm，32² 与高斯结果的最大差异不超过 500 ppm，且严格超过该间距的当前纪录。ppm 为归一化强度的百万分之一，并非相对损失百分比；同时附带输出点单元设计 A 在高斯 12×12 参考下的相对设计损失 `loss_ppm`（百分比）与 `loss_db`（dB）。阈值属于本站设定。数值收敛检查不构成严格的连续积分误差证明。
 
 Each spacing starts from the best stable witness among 128 random masks, using Python Random(2026 + L) and "0" plus 48 choices from "0123". For L=7 we further ran hunt.search with seed 42, 512 trials and starting mask 0112020322110113230213202120210111312101221120300. L=3 includes a 70-trial search from 0022210332102122321103222330320320022201332322021 with seed 40. Project inputs are unranked.
 

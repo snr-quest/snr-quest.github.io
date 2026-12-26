@@ -12,7 +12,7 @@ for(const p of ["problems.json","audits/airy.json"])assert.equal(json(p).discove
 for(const [p,digest] of Object.entries(g.sha256)){
   assert.equal(require("node:crypto").createHash("sha256").update(bytes(p)).digest("hex"),digest);
 }
-for(const p of ["index.html","audits/airy.html","library/index.html","formal/focusing.html"]){
+for(const p of ["numerical/index.html","audits/airy.html","formal/focusing.html"]){
   assert.ok(read(p).includes("discovery/index.html"));
 }
 for(const p of ["index.html","crb.html","sensing.html"]) assert.ok(read("formal/"+p).includes('href="focusing.html"'));
@@ -50,9 +50,9 @@ assert.deepEqual(sector,json("library/index.json").discoveries[1]);
 assert.equal(sector.points,0);
 assert.equal(sector.formal,false);
 assert.equal(sector.finite_checks.length,63);
-assert.ok(read("index.html").includes(sector.page));
+assert.ok(read("formalization/index.html").includes(sector.page));
+assert.ok(read("numerical/index.html").includes(sector.page));
 assert.ok(read("discovery/index.html").includes("sector.html"));
-assert.ok(read("library/index.html").includes('id="CD-002"'));
 for(const [p,digest] of Object.entries(sector.sha256)){
   assert.equal(require("node:crypto").createHash("sha256").update(bytes(p)).digest("hex"),digest);
 }
@@ -74,9 +74,8 @@ assert.equal(three.points,0);
 assert.equal(three.formal,false);
 assert.equal(three.status,"open_conjecture");
 assert.equal(three.evidence.cases,56);
-assert.ok(read("index.html").includes(three.page));
+assert.ok(read("numerical/index.html").includes(three.page));
 for(const p of ["discovery/index.html",sector.page])assert.ok(read(p).includes('href="three.html"'));
-assert.ok(read("library/index.html").includes('id="CD-003"'));
 for(const [p,digest] of Object.entries(three.sha256)){
   assert.equal(require("node:crypto").createHash("sha256").update(bytes(p)).digest("hex"),digest);
 }

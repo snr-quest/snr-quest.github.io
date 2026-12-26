@@ -1,0 +1,84 @@
+<section class="numIntro">
+ <div class="kicker" data-en="Pillar 02 &nbsp; / &nbsp; Formalization · Lean 4.36.0">主线 02 &nbsp; / &nbsp; 形式化 · Lean 4.36.0</div>
+ <h1 data-en="Formalization · Lean 4">形式化 · Lean 4</h1>
+ <p data-en="Machine-checked Lean 4.36.0 proofs split into scored Lean Std community lemmas, zero-point certificate reuse, and read-only Mathlib references. Click any card to open its statements and verifier.">将 Lean 4.36.0 机器证明分为三类：计分社区 Lean Std 引理、零分跨项目证书复用、以及只读 Mathlib 参考证明。点击卡片查看具体命题与验算方式。</p>
+ <div class="proofLinks">
+  <a href="../numerical/index.html" data-en="Numerical Verification →">数值验证 →</a>
+  <a href="../problems.json" data-en="Catalog · JSON">目录 · JSON</a>
+ </div>
+</section>
+
+<div class="pillarBar">
+ <div class="pillarTabs" role="group" aria-label="Formalization subcategory filter">
+  <button type="button" data-group="all" aria-pressed="true" data-en="All (7)">全部 (7)</button>
+  <button type="button" data-group="community" aria-pressed="false" data-en="2.1 Community lemmas (3)">2.1 社区引理 (3)</button>
+  <button type="button" data-group="reuse" aria-pressed="false" data-en="2.2 Certificate reuse (1)">2.2 证书复用 (1)</button>
+  <button type="button" data-group="reference" aria-pressed="false" data-en="2.3 Reference proofs (3)">2.3 参考证明 (3)</button>
+ </div>
+</div>
+
+<section class="subGroup" data-section="community" id="community">
+ <div class="subHead">
+  <h4><span class="subIdx">2.1</span><span data-en="Community lemma tracks (Lean Std · Scored)">社区引理证明（Lean Std · 计分）</span></h4>
+ </div>
+ <div class="catGrid cols3">
+  <a class="catCard" href="../formal/index.html">
+   <div class="catTop"><span class="catCode">FL-001 · MW v1</span><span class="badge scored" data-en="Scored · 18 tasks">计分开放 · 18 题</span></div>
+   <strong data-en="General microwave networks with reflections">含反射的一般微波网络</strong>
+   <p data-en="Prove round-trip equations, conservation laws, reciprocity, and two-mode feedback lemmas.">证明双向波回波、功率守恒、互易性与双模反馈方程引理。</p>
+   <div class="catFoot"><span><b>__FORMAL__ / __GOALS__</b> <span data-en="verified">已验收</span></span><span data-en="Open FL-001 →">进入 FL-001 →</span></div>
+  </a>
+  <a class="catCard" href="../formal/crb.html">
+   <div class="catTop"><span class="catCode">FL-002 · CRB v1</span><span class="badge scored" data-en="Scored · 10 + 2 practice">计分开放 · 10 题 + 2 练习</span></div>
+   <strong data-en="Near-field localization &amp; Cramér–Rao bounds">近场定位与克拉美–罗下界</strong>
+   <p data-en="Verify phase variations, Fisher information cancellation, identifiability, and ranking stability.">证明一阶相位变化、距离消去条件、可辨识性与排序稳定性。</p>
+   <div class="catFoot"><span><b>__CR_PROOFS__ / __CR_TOTAL__</b> <span data-en="verified">已验收</span></span><span data-en="Open FL-002 →">进入 FL-002 →</span></div>
+  </a>
+  <a class="catCard" href="../formal/sensing.html">
+   <div class="catTop"><span class="catCode">FL-003 · ES v1</span><span class="badge scored" data-en="Scored · 16 + 12 practice">计分开放 · 16 题 + 12 练习</span></div>
+   <strong data-en="Error Sensing finite-sample obstruction">误差感知 · 有限观测局限</strong>
+   <p data-en="Formalize sampling, residual cancellation, quantization bins, and decoder error bounds in Lean Std.">用 Lean Std 分步核验采样、残差抵消、量化区间与解码器误差下界。</p>
+   <div class="catFoot"><span><b>__ES_PROOFS__ / __ES_TOTAL__</b> <span data-en="verified">已验收</span></span><span data-en="Open FL-003 →">进入 FL-003 →</span></div>
+  </a>
+ </div>
+</section>
+
+<section class="subGroup" data-section="reuse" id="reuse">
+ <div class="subHead">
+  <h4><span class="subIdx">2.2</span><span data-en="Certificate-to-Lean reuse (Practice)">跨项目证书复用（练习）</span></h4>
+ </div>
+ <div class="catGrid">
+  <a class="catCard" href="../library/index.html#LR01">
+   <div class="catTop"><span class="catCode">LR01 · FL-003 TRANSFER</span><span class="badge practice" data-en="Practice · 0 pts">练习示例 · 0 分</span></div>
+   <strong data-en="Reuse SP-001 / SP-002 certificates in Lean">把信号处理数值证书接入 Lean 定理</strong>
+   <p data-en="Prove the rational helper-channel bound (1−p)H ≤ U once and specialize it to B09 or E99R certificates.">证明通用有理数界 (1−p)H ≤ U，并自动实例化到 B09 或 E99R 已复算证书。</p>
+   <div class="catFoot"><span data-en="SP-001 / SP-002 → FL-003">SP-001 / SP-002 → FL-003</span><span data-en="Open LR01 →">进入 LR01 →</span></div>
+  </a>
+ </div>
+</section>
+
+<section class="subGroup" data-section="reference" id="reference">
+ <div class="subHead">
+  <h4><span class="subIdx">2.3</span><span data-en="Reference formalizations (Mathlib · Read-only)">参考形式化证明（Mathlib · 只读）</span></h4>
+ </div>
+ <div class="catGrid cols3">
+  <a class="catCard" href="../formal/focusing.html">
+   <div class="catTop"><span class="catCode">FL-004 · CD-001</span><span class="badge ref" data-en="Read-only · 6 theorems">只读参考 · 6 条定理</span></div>
+   <strong data-en="Robust focusing in Hilbert space">Hilbert 空间鲁棒聚焦定理</strong>
+   <p data-en="Six Mathlib theorems in RobustFocusing.lean deriving the overlap, projection, and anchored bounds.">RobustFocusing.lean 中的 6 条 Mathlib 定理，完整验证重叠界与投影界。</p>
+   <div class="catFoot"><span data-en="Mathlib v4.36.0">Mathlib v4.36.0</span><span data-en="Inspect FL-004 →">查看 FL-004 →</span></div>
+  </a>
+  <a class="catCard" href="../formal/sensing.html#method">
+   <div class="catTop"><span class="catCode">FL-003 · B09 MATHLIB</span><span class="badge ref" data-en="Read-only · 4 modules">只读参考 · 4 个模块</span></div>
+   <strong data-en="Full L² Fourier &amp; quantizer proof for B09">B09 完整 L² 傅里叶与量化参考证明</strong>
+   <p data-en="Four Mathlib modules verifying L² spectrum, 9-bit midpoint bins, and both finite-data statements.">四份 Mathlib 文件独立证明 B09 频带、9 位量化对齐与两项有限数据失败结论。</p>
+   <div class="catFoot"><span data-en="SensingTheorem.lean">SensingTheorem.lean</span><span data-en="View scope →">查看证明范围 →</span></div>
+  </a>
+  <a class="catCard" href="../discovery/sector.html#review">
+   <div class="catTop"><span class="catCode">CD-002 · SECTOR.LEAN</span><span class="badge ref" data-en="Read-only · 2 lemmas">只读参考 · 2 条引理</span></div>
+   <strong data-en="Two conditional lemmas for CD-002">CD-002 两条条件 Lean 引理</strong>
+   <p data-en="Sector.lean checks descending zero-crossing algebra and balanced-sum reweighting in Lean 4.">Sector.lean 核验零点导数代数判断与零和加权不等式两个核心步骤。</p>
+   <div class="catFoot"><span data-en="Sector.lean">Sector.lean</span><span data-en="Inspect lemmas →">查看引理 →</span></div>
+  </a>
+ </div>
+</section>

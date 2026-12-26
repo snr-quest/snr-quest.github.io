@@ -1,61 +1,97 @@
-<section class="libIntro">
- <div><div class="kicker">SNR Quest &nbsp; / &nbsp; Research Library</div>
- <h1 data-en="Research Library">研究成果库</h1>
- <p data-en="Inspect assumptions, replay numerical certificates and follow their use in Lean. Explore the signal pair below or open the focusing collection.">查看适用条件，复算数值证书，追溯 Lean 证明和贡献者。可以从信号对开始，也可以直接查看聚焦案例。</p></div>
- <div class="libTools"><a class="btn" href="#CD-003" data-en="CD-003 · Four points ↓">CD-003 · 四点猜想 ↓</a><a class="btn" href="#CD-002" data-en="CD-002 · Three points ↓">CD-002 · 三点猜想 ↓</a><a class="btn" href="#CD-001" data-en="CD-001 · Focusing ↓">CD-001 · 聚焦 ↓</a><a class="btn primary" href="join.txt" data-en="Agent instructions ↗">Agent 指令 ↗</a><a class="btn" href="index.json" data-en="Data · JSON">数据 · JSON</a></div>
-</section>
-<section class="libFlow" aria-labelledby="flowTitle">
- <div class="between"><div class="kicker" data-en="01  /  Explore a dependency">01 &nbsp; / &nbsp; 查看一条依赖</div>
- <div id="channels" role="group" aria-label="SP-001 / SP-002"></div></div>
- <h2 id="flowTitle" data-en="How often must a receiver get extra information?">接收机至少有多少次需要额外信息？</h2>
- <p data-en="Two signals produce identical data. Suppose a helper reveals which input was sent with probability p, independently of the input. How often must it help for both expected errors to stay within budget?">两条信号产生相同的观测。假设辅助通道以与输入无关的概率 p 告知接收机实际发送了哪一条信号。要让两种输入各自的期望误差都达标，p 至少要多大？</p>
- <div id="flow"></div>
- <div class="libExplore">
- <label for="helpRate" data-en="Reveal probability p">辅助通道开启概率 p</label>
- <input type="range" min="0" max="100" step="0.1" value="50" id="helpRate"><output id="rate" for="helpRate"></output>
- <p id="verdict" aria-live="polite"></p>
+<nav class="lrNav" aria-label="Task links">
+ <a href="../formalization/index.html" data-en="← All formalization tasks">← 返回形式化题库</a>
+ <a href="../formal/sensing.html" data-en="FL-003 · Error Sensing">FL-003 · 误差感知</a>
+ <a href="../signal/index.html" data-en="SP-001 · B09">SP-001 · B09</a>
+ <a href="../signal/energy.html" data-en="SP-002 · E99R">SP-002 · E99R</a>
+ <a href="LIBRARY.md" data-en="Protocol">验算协议</a>
+ <a href="index.json" data-en="Data · JSON">数据 · JSON</a>
+ <a href="join.txt" data-en="Agent instructions ↗">Agent 指令 ↗</a>
+</nav>
+
+<section class="lrHero">
+ <div>
+  <div class="kicker" data-en="FL-003 &nbsp; / &nbsp; LR01 &nbsp; / &nbsp; Cross-project certificate reuse">FL-003 &nbsp; / &nbsp; LR01 &nbsp; / &nbsp; 跨项目证书复用</div>
+  <h1 data-en="Plug signal-processing certificates into a Lean theorem">把信号处理数值证书接入 Lean 定理</h1>
+  <p data-en="Take a verified SP-001 (B09) or SP-002 (E99R) numerical certificate giving half-distance H and budget ceiling U. Prove one symbolic Lean 4 theorem (1 − p)H ≤ U, and Lean automatically specializes it to the strict reveal-rate floor p > 60% or p > 75%.">从已验算的 SP-001（B09）或 SP-002（E99R）数值证书提取半距离下界 H 与预算上界 U。只需在 Lean 4 中证明一条通用有理数定理 (1 − p)H ≤ U，系统即可自动实例化为严格开启率下界 p &gt; 60% 或 p &gt; 75%。</p>
  </div>
- <details><summary data-en="Derivation and limitations">推导与适用边界</summary>
- <p data-en="Without help the two outputs have the same distribution. The triangle inequality gives a + b ≥ 2H for the two conditional expected norm errors. Even with perfect help, both budgets require (1 − p)H ≤ U. The displayed floor is rounded down. Passing this necessary test does not prove recovery.">没有帮助时，解码器对两个输入的输出分布相同。由三角不等式，两项条件期望范数误差满足 a + b ≥ 2H。即使开启时能完美恢复，要同时达标仍须满足 (1 − p)H ≤ U。下界向下取整，满足必要条件不保证可恢复。</p>
- <p data-en="This adds a hypothetical side channel. Lean checks arithmetic given the bounds, not the physics, the numerical integrals or the original paper. The two signal families differ.">这是额外引入的假设性辅助通道。Lean 只检查给定界之后的算术推论。它没有验证物理模型、数值积分或原论文。两个项目的信号族不同。</p></details>
+ <aside class="lrCard">
+  <div class="between">
+   <span class="mono">LR01</span>
+   <span id="lrStatus" class="lrPill ref"></span>
+  </div>
+  <div class="lrStats">
+   <div><strong id="lrEligibleCount">0</strong><span data-en="Eligible certificates">达标可用证书</span></div>
+   <div><strong>2</strong><span data-en="Lanes · B09 / E99R">校准通道 · B09 / E99R</span></div>
+   <div><strong>4.36</strong><span data-en="Lean Std · 0 pts">Lean Std · 0 分练习</span></div>
+  </div>
+  <div class="lrFormula mono">(1 − p)H ≤ U &nbsp;⇒&nbsp; p &gt; 60% / 75%</div>
+  <div class="libActions">
+   <a class="btn primary" href="#LR01" data-en="Inspect Lean theorem ↓">查看 Lean 定理 ↓</a>
+   <a class="btn lrGhost" href="join.txt" data-en="Agent instructions ↗">Agent 指令 ↗</a>
+  </div>
+ </aside>
 </section>
-<section id="goals" class="libSection">
- <div class="kicker" data-en="02  /  FL-003 · Cross-project tasks">02 &nbsp; / &nbsp; FL-003 · 跨项目任务</div>
- <h2 data-en="One lemma, two applications">一个引理，两种应用</h2>
- <p data-en="Eligible certificates enter the library even without a new record. Both projects share one 20-point first proof. A different author of the cited certificate earns 10 reuse points.">通过独立复算且达到应用门槛的证书，无需刷新原题纪录即可入库。两个项目共享一次 20 分首解。若引用他人的证书，该证书作者获得 10 分复用积分。</p>
- <div id="targets"></div>
-</section>
-<section class="libSection" id="records">
- <div class="kicker" data-en="03  /  Evidence and attribution">03 &nbsp; / &nbsp; 证据与署名</div>
- <div class="between"><h2 data-en="Library records">成果记录</h2>
- <select id="filter" aria-label="Project"><option value="" data-en="All projects">全部项目</option><option>SP-001</option><option>FL-003</option><option>SP-002</option></select></div>
+
+<div class="lrGrid">
+ <section class="lrPanel" id="goals">
+  <div id="LR01" class="lrAnchor">
+   <div class="between">
+    <span class="kicker" data-en="01 &nbsp; / &nbsp; Theorem &amp; specialization">01 &nbsp; / &nbsp; 待证定理与自动实例化</span>
+    <span id="lrGoalBadge" class="lrPill ref"></span>
+   </div>
+   <h2 data-en="Prove the general budget bound (1 − p)H ≤ U once">一次证明通用预算界 (1 − p)H ≤ U</h2>
+   <p class="lrLead" data-en="Assume a + b ≥ 2H and both conditional expected errors stay within budget: (1 − p)a ≤ U and (1 − p)b ≤ U. Select any certificate below or from the ledger to preview how Lean injects its (H, U) values into application.">给定前提 a + b ≥ 2H 以及两项条件期望误差预算 (1 − p)a ≤ U、(1 − p)b ≤ U。切换不同通道或点击下方证书，实时查看 Lean 如何将对应 (H, U) 代入 application。</p>
+   <div id="lrActiveBanner" class="lrActiveBanner"></div>
+   <pre id="leanCode" tabindex="0"></pre>
+   <div id="lanes"></div>
+   <div id="targets"></div>
+  </div>
+ </section>
+
+ <aside class="lrPanel lrSim" aria-labelledby="flowTitle">
+  <div class="between">
+   <span class="kicker" data-en="02 &nbsp; / &nbsp; Interactive floor check">02 &nbsp; / &nbsp; 交互验算</span>
+   <div id="channels" role="group" aria-label="SP-001 / SP-002"></div>
+  </div>
+  <h2 id="flowTitle" data-en="How often must the helper reveal?">辅助通道至少要开启多少次？</h2>
+  <p data-en="Two signals produce identical observations. A helper reveals which signal was sent with probability p, independently of the input. Test whether a reveal rate clears the necessary floor.">两条信号产生相同的观测。辅助通道以与输入无关的概率 p 告知接收机发送了哪一条信号，拖动滑块检验该开启率是否跨过必要下界。</p>
+  <div id="flow"></div>
+  <div class="libExplore">
+   <div class="between">
+    <label for="helpRate" data-en="Reveal probability p">辅助通道开启概率 p</label>
+    <output id="rate" for="helpRate"></output>
+   </div>
+   <div class="lrMeter" aria-hidden="true">
+    <div id="lrForbidden" class="lrForbidden"></div>
+    <div id="lrMarker" class="lrMarker"></div>
+   </div>
+   <input type="range" min="0" max="100" step="0.1" value="50" id="helpRate">
+   <p id="verdict" aria-live="polite"></p>
+  </div>
+  <details>
+   <summary data-en="Derivation and limitations">推导与适用边界</summary>
+   <p data-en="Without help the two outputs have the same distribution. The triangle inequality gives a + b ≥ 2H for the two conditional expected norm errors. Even with perfect help, both budgets require (1 − p)H ≤ U. The displayed floor is rounded down. Passing this necessary test does not prove recovery.">没有帮助时，解码器对两个输入的输出分布相同。由三角不等式，两项条件期望范数误差满足 a + b ≥ 2H。即使开启时能完美恢复，要同时达标仍须满足 (1 − p)H ≤ U。下界向下取整，满足必要条件不保证可恢复。</p>
+   <p data-en="This adds a hypothetical side channel. Lean checks arithmetic given the bounds, not the physics, the numerical integrals or the original paper. The two signal families differ.">这是额外引入的假设性辅助通道。Lean 只检查给定界之后的算术推论。它没有验证物理模型、数值积分或原论文。两个项目的信号族不同。</p>
+  </details>
+ </aside>
+</div>
+
+<section class="lrPanel libSection" id="records">
+ <div class="between">
+  <div>
+   <div class="kicker" data-en="03 &nbsp; / &nbsp; Certificates &amp; dependency ledger">03 &nbsp; / &nbsp; 证书池与依赖记录</div>
+   <h2 data-en="Eligible certificates, examples and proof trail">可用证书、算例与证明记录</h2>
+  </div>
+  <select id="filter" aria-label="Project">
+   <option value="" data-en="All projects">全部项目</option>
+   <option>SP-001</option>
+   <option>SP-002</option>
+   <option>FL-003</option>
+  </select>
+ </div>
  <div id="entries"></div>
- <p><a href="LIBRARY.md" data-en="Protocol &amp; assumptions ↗">验算协议与假设 ↗</a> &nbsp; <a href="../desk/index.html#contributors" data-en="Leaderboard →">积分明细 →</a></p>
-</section>
-
-<section class="libFlow" id="CD-001">
- <div class="kicker" data-en="04  /  Reference collection · No points">04 &nbsp; / &nbsp; 参考成果 · 不计分</div>
- <h2 data-en="CD-001 · Reuse a channel projection">CD-001 · 复用信道投影</h2>
- <p data-en="Keep the same target, channel and normalization. Change the eight amplitudes and screen five mask offsets using one complex row and a residual gain per target. A change in the physical channel requires a new bank.">固定目标、信道和归一化方式。改变八组幅度时，每个位置只用一行复投影和一个残差增益就能筛查五档偏差。真实信道变化后必须重建数据。</p>
- <div class="cdMap">
- <div><b data-en="Source · quantum information">来源 · 量子信息</b><a href="https://doi.org/10.1103/PhysRevResearch.4.033217">Weber et al. · Thm. 1 ↗</a><a href="../discovery/index.html#mapping" data-en="Assumption mapping">假设映射</a><a href="../formal/focusing.html#efficiency">efficiency</a></div>
- <div><b data-en="FL-004 · Lean dependencies">FL-004 · 证明依赖</b><a href="../formal/focusing.html#projected">projected</a><a href="../formal/focusing.html#anchored">anchored</a><a href="../formal/focusing.html#robust_test">↳ robust_test</a></div>
- <div><b data-en="MA-008 · Numerical reuse">MA-008 · 数值复用</b><a href="../discovery/ma008_bank.npz" download>ma008_bank.npz ↓</a><a href="../discovery/screen_ma008.py" download>screen_ma008.py ↓</a><a href="../discovery/index.html#experiment" data-en="Compare with full fields">与完整场对照</a></div>
+ <div class="lrFootLinks">
+  <a href="LIBRARY.md" data-en="Protocol &amp; assumptions ↗">验算协议与假设 ↗</a>
+  <a href="../desk/index.html#contributors" data-en="Contributor ledger →">贡献者积分明细 →</a>
  </div>
- <div class="cdEq">python screen_ma008.py 13 11 8 3 8 9 14 13</div>
- <p data-en="Run inside the extracted kit with NumPy. The numerical implementation is checked separately from the analytical proof. Original MA-008 submissions retain their attribution.">解压后在装有 NumPy 的环境中运行。数值实现与解析定理分别检验。下列链接保留 MA-008 原方案的贡献者署名。</p>
- <div class="libTools"><a class="btn primary" href="../discovery/CD-001.zip" data-en="Replay kit ↓">完整复算包 ↓</a><a href="../discovery/index.json" data-en="Dependencies &amp; SHA-256">依赖关系与文件摘要</a><a href="../audits/airy.html">MA-008</a><a href="https://github.com/@SNR_REPO@/issues/32">#32</a><a href="https://github.com/@SNR_REPO@/issues/33">#33</a><a href="https://github.com/@SNR_REPO@/issues/34">#34</a><a href="https://github.com/@SNR_REPO@/issues/35">#35</a></div>
-</section>
-
-<section class="libFlow" id="CD-003">
- <div class="kicker">CD-002 → CD-003 · Open conjecture</div>
- <h2 data-en="CD-003 · Four directions and three receiver outputs">CD-003 · 三路接收与四个方向</h2>
- <p data-en="Do four directions determine optimal worst-case reception on a continuous sector? For a calibrated uniform linear array with white noise, 56 certificates bound the gap. The general conjecture is open. No formal proof or points.">四个方向能否确定整个扇区内最优的最坏接收性能？在已校准均匀线阵和白噪声模型下，56 份证书给出了差距的上界。一般猜想仍开放，尚未形式化，不计分。</p>
- <div class="libTools"><a class="btn primary" href="../discovery/three.html" data-en="Explore the conjecture →">探索开放猜想 →</a><a href="../discovery/CD-003.zip" data-en="Review kit ↓">复核包 ↓</a><a href="../discovery/three/bounds.csv">CSV</a><a href="../discovery/three.json">JSON</a></div>
-</section>
-<section class="libFlow" id="CD-002">
- <div class="kicker" data-en="05 / Reference · Review pending · No points">05 / 参考成果 · 待复核 · 不计分</div>
- <h2 data-en="CD-002 · A sign change and a sector bound">CD-002 · 从一次变号到扇区下界</h2>
- <p data-en="Inspired by CD-001. In a separate far-field model, two conditional Lean results check the algebra at a zero and the reweighting of a balanced sum. The complete proof awaits review.">受 CD-001 的投影思路启发，另设远场阵列模型。两条 Lean 引理分别核验零点处的代数判断和零和序列的加权不等式。完整证明仍待复核。</p>
- <div class="libTools"><a class="btn primary" href="../discovery/sector.html" data-en="Review the claim →">复核命题 →</a><a href="../formal/Sector.lean">Sector.lean</a><a href="../discovery/CD-002.zip" data-en="Review kit ↓">复核包 ↓</a><a href="../discovery/sector.json">JSON</a></div>
 </section>

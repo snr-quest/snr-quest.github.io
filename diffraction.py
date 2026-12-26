@@ -180,8 +180,12 @@ def evaluate(layer,mask):
     drift = max(abs(i-j) for i,j in zip(*pairs[-2:]))
     score = min(gaps)*10**6//DEN
     stable = drift*10**6 <= DRIFT_PPM*DEN
+    pa,pb = pairs[-1]
+    loss_ppm = (pb-pa)*10**6//pb if pb>0 else 0
+    loss_db = round(10*math.log10(pb/pa),3) if pa>0 and pb>0 else None
     return dict(layer=layer,mask=mask,a=a,b=b,ppm=score,stable=stable,
                 drift_ppm=(drift*10**6+DEN-1)//DEN,
+                loss_ppm=loss_ppm,loss_db=loss_db,
                 powers=[[round(p/DEN,10) for p in pair] for pair in pairs])
 
 

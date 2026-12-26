@@ -45,7 +45,7 @@ assert.equal(rs.tracks.length,9);
 for(const row of rs.tracks){
   for(const ref of [row.reference,...row.history]){
     const result=checkWitness(rs,row.layer,ref.mask);
-    for(const name of ["ppm","stable","drift_ppm","a","b"])assert.equal(result[name],ref[name]);
+    for(const name of ["ppm","stable","drift_ppm","loss_ppm","loss_db","a","b"])assert.equal(result[name],ref[name]);
     result.powers.flat().forEach((v,i)=>assert.ok(Math.abs(v-ref.powers.flat()[i])<6e-11));
   }
 }

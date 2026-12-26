@@ -9,6 +9,7 @@ import challenge_ledger
 TASK = "ris-300-v1"
 SCOPE,UNIT,MAX_TRIALS = "mirror","mdB",961
 PREFIX = "SNR RIS | "
+FROZEN = True
 LIMITS = {"T08":8000,"T10":10000,"T12":12000,"T15":15000}
 SLICE = Path(__file__).with_name("ris-slice.json")
 SHA = "502289fad0dcb28f854a470f59479800f4a227bf9d6a8360e443c0647c747387"
@@ -106,7 +107,37 @@ def options(case,left,right):
                 yield x,dict(count=j-i+1,value=gap)
 
 
+def frontier():
+    """Return the exact non-dominated finite Pareto frontier per threshold."""
+    out = {}
+    for case in LIMITS:
+        best_by_count = {}
+        for left in range(-360,-329):
+            for right in range(-270,-239):
+                for x,res in options(case,left,right):
+                    if case=="T10" and x["start"]>=298 and x["end"]<=306:
+                        continue
+                    if case=="T10" and CONTROL["count"]>=res["count"] and CONTROL["value"]>=res["value"]:
+                        continue
+                    c,v = res["count"],res["value"]
+                    key = (x["start"],x["end"],x["left"],x["right"])
+                    prev = best_by_count.get(c)
+                    if not prev or v>prev[0] or (v==prev[0] and key<prev[1]):
+                        best_by_count[c] = (v,key,x)
+        rows = []
+        max_v = -1
+        for c in sorted(best_by_count,reverse=True):
+            v,_,x = best_by_count[c]
+            if v>max_v:
+                rows.append(dict(candidate=x,**challenge(x),stress=stress(x)))
+                max_v = v
+        out[case] = rows
+    return out
+
+
 def available(case,records):
+    if FROZEN:
+        return False
     # Publish availability, never the location of an unclaimed improvement.
     return any(improved(x,result,records)
                for left in range(-360,-329) for right in range(-270,-239)
@@ -118,8 +149,9 @@ def ledger(items):
 
 
 def manifest(records):
-    return dict(task=TASK,points=0,metric="margin_mdB",limits=LIMITS,
+    return dict(task=TASK,points=0,metric="margin_mdB",limits=LIMITS,frozen=FROZEN,
                 available=[k for k in LIMITS if available(k,records)],
+                frontier=frontier(),
                 records=records,
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
                 source=DATA["source"],credit=DATA["credit"],license=DATA["license"],

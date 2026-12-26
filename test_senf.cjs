@@ -33,6 +33,7 @@ vm.runInContext(fs.readFileSync("senf-check.js","utf8")+"\n"+fs.readFileSync("ac
     const check=context.senfCheck(uniform,ports);
     assert.equal(row.control.value,check.value);
     assert.equal(row.control.peak,check.peak);
+    assert.deepEqual(JSON.parse(JSON.stringify(check.sector_db)),row.control.sector_db);
     for(const field of ["senf","scalar"]){
       assert.equal(check[field].length,421);
       for(let i=0;i<421;i++)assert.ok(Math.abs(check[field][i]-row.control[field][i])<0.000501);
@@ -43,6 +44,7 @@ vm.runInContext(fs.readFileSync("senf-check.js","utf8")+"\n"+fs.readFileSync("ac
       assert.ok(checked.main_ok&&checked.value>best);
       assert.equal(checked.value,r.value);
       assert.equal(checked.peak,r.peak);
+      assert.deepEqual(JSON.parse(JSON.stringify(checked.sector_db)),r.sector_db);
       assert.equal(receipts[r.issue].digest,r.digest);
       assert.equal(receipts[r.issue].status,"verified");
       assert.ok(account.results.some(a=>a.issue===r.issue&&a.owner_id===r.owner_id));

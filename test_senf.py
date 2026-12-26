@@ -53,6 +53,14 @@ class TestSenf(unittest.TestCase):
         s[209]=-1
         self.assertFalse(lab.compare(210,s,h)["main_ok"])
         self.assertEqual(lab.compare(210,s,h)["value"],0)
+        edge=[-50.0]*421
+        edge[210]=0
+        edge[2:5]=[-22,-20,-22]
+        edge_s=edge.copy()
+        edge_s[2:5]=[-27,-40,-28]
+        res=lab.compare(210,edge_s,edge)
+        self.assertEqual(res["peak"],3)
+        self.assertEqual(res["sector_db"],{"3":7,"5":None})
 
     def test_schema(self):
         for amps in ([],[1]*31,[1]*33,[2]*32,[True]+[1]*31,[1.0]*32,[0]+[1]*31,[9]+[1]*31):

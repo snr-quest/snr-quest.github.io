@@ -156,8 +156,31 @@ def evaluate(x):
     delta = bn*ad-an*bd
     if delta<0 or an<=0 or un<=0:
         raise ArithmeticError("Invalid reference optimum")
-    return dict(value=10**6*delta//(bn*ad),penalty=10**6*delta//(an*bd),
-                uniform_loss=10**6*(bn*ud-un*bd)//(bn*ud),simple=list(a),optimal=list(b))
+    value = 10**6*delta//(bn*ad)
+    out = dict(value=value,penalty=10**6*delta//(an*bd),
+               uniform_loss=10**6*(bn*ud-un*bd)//(bn*ud),simple=list(a),optimal=list(b))
+    if case[0] in ("A","W"):
+        other = PAIRS["W" if case[0]=="A" else "A"][0]
+        pa = design(other,r,s)
+        pn,pd = information(rows,pa,True)
+        pdelta = bn*pd-pn*bd
+        if pdelta<0 or pn<=0:
+            raise ArithmeticError("Invalid peer reference optimum")
+        peer_value = 10**6*pdelta//(bn*pd)
+        out.update(peer_value=peer_value,diff=value-peer_value)
+    return out
+
+
+def paired_grid():
+    """Exact same-point A vs W comparison across representative operating points."""
+    points = ((32,3200,0),(32,3200,2500),(32,3200,5000),(32,3200,7500),
+              (64,6400,5000),(64,6400,7500),(128,12800,5000),(128,12800,7500))
+    rows = []
+    for band,r,s in points:
+        res = evaluate(candidate(f"A{band}",r,s))
+        rows.append(dict(band=band,range100=r,sin10000=s,
+                         a_loss=res["value"],w_loss=res["peer_value"],diff=res["diff"]))
+    return rows
 
 
 def cross_check(x,result):
@@ -239,7 +262,10 @@ def manifest(task,records,old):
                           best=next((v for v in reversed(records) if v["case"]==k),None),
                           prompt=f"audits/design/{k}.txt",spec=f"audits/design/{k}.json"))
     page="crb" if task=="crb-design-v2" else "assumptions"
-    return dict(task=task,metric="reference_information_loss_ppm",cases=paths,
-                records=records,points=0,evidence="conditional_local_crb",uniform=UNIFORM,
-                protocol="audits/DESIGN.md",join=f"audits/{page}.txt",archive=f"audits/{page}-v1.json",
-                history=[{k:r[k] for k in ("user","issue","task","value")} for r in old])
+    out = dict(task=task,metric="reference_information_loss_ppm",cases=paths,
+               records=records,points=0,evidence="conditional_local_crb",uniform=UNIFORM,
+               protocol="audits/DESIGN.md",join=f"audits/{page}.txt",archive=f"audits/{page}-v1.json",
+               history=[{k:r[k] for k in ("user","issue","task","value")} for r in old])
+    if task=="nf-design-v2":
+        out["paired_grid"] = paired_grid()
+    return out

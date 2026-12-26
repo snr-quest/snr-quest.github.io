@@ -61,5 +61,8 @@ function senfCheck(obj,ports){
     if(gap>value){value=gap;peak=i}
   }
   const main_ok=Math.max(k,...peaks)-Math.min(k,...peaks)<=2&&error<=0.75;
-  return {value:main_ok?value:0,peak,peaks,main_ok,main_error_db:error,scalar,senf};
+  const sectorGap=r=>peak===null||peak-r<0||peak+r>=421?null:
+    Math.round((Math.max(...senf.slice(peak-r,peak+r+1))-Math.max(...scalar.slice(peak-r,peak+r+1)))*1000)/1000;
+  return {value:main_ok?value:0,peak,peaks,main_ok,main_error_db:error,scalar,senf,
+    sector_db:{"3":sectorGap(3),"5":sectorGap(5)}};
 }

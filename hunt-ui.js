@@ -7,11 +7,14 @@ const track=()=>report.tracks[layer-2];
 const leader=()=>track().history.at(-1)||track().reference;
 let mask=leader().mask;
 const ppm=n=>n.toLocaleString("en-US")+" ppm";
+const relLoss=x=>x&&x.loss_ppm>0&&x.loss_db!==null?(x.loss_ppm/10000).toFixed(2)+"% ("+x.loss_db.toFixed(3)+" dB)":"—";
 const good=x=>x&&x.stable&&x.ppm>=DATA.min_ppm;
 function controls(){
   $("layer").replaceChildren();
   for(const r of report.tracks){
-    const entry=node("option","","L = "+r.layer+"   ·   "+(5/r.layer).toFixed(3)+" λ   ·   "+ppm(r.best));
+    const top=r.history.at(-1)||r.reference;
+    const pctText=top&&typeof top.loss_ppm==="number"?" · "+(top.loss_ppm/10000).toFixed(2)+"%":"";
+    const entry=node("option","","L = "+r.layer+"   ·   "+(5/r.layer).toFixed(3)+" λ   ·   "+ppm(r.best)+pctText);
     entry.value=r.layer;$("layer").append(entry);
   }
   $("layer").value=layer;
@@ -50,6 +53,7 @@ function compare(){
   note("prior",ppm(track().best));
   $("models").replaceChildren();
   maskView("outputA",current?.a,false);maskView("outputB",current?.b,false);
+  note("relLoss",relLoss(current));
   note("margin",current?ppm(current.ppm):"—");
   if(!current){
     note("flag",t("最优解不唯一","Ambiguous"));
@@ -102,7 +106,7 @@ function showLog(){
   $("log").replaceChildren();
   if(!records.length)$("log").append(node("p","",t("等待首个超过项目起点的公开结果。","Awaiting the first public improvement.")));
   for(const record of records){
-    const row=node("div",""),btn=node("button","", "L"+record.layer+" · "+ppm(record.ppm)+" · @"+record.user);
+    const row=node("div",""),btn=node("button","", "L"+record.layer+" · "+relLoss(record)+" · "+ppm(record.ppm)+" · @"+record.user);
     btn.onclick=()=>{if(!busy){choose(record.layer,record.mask);$("lab").scrollIntoView()}};
     const link=node("a","","#"+record.issue+" ↗");
     link.href=repoURL+"/issues/"+record.issue; link.rel="noreferrer";link.target="_blank";

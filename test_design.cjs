@@ -33,5 +33,14 @@ for(const page of ["crb","assumptions"]){
     }
     assert.equal(row.best?.value??row.floor,best);
   }
+  if(page==="assumptions"){
+    assert.equal(book.paired_grid.length,8);
+    for(const row of book.paired_grid){
+      const a=designCheck({task,case:"A"+row.band,range100:row.range100,sin10000:row.sin10000});
+      assert.equal(a.value,row.a_loss);
+      assert.equal(a.peer_value,row.w_loss);
+      assert.equal(a.diff,row.diff);
+    }
+  }
 }
 console.log("All nine design cases and verified optima replayed");

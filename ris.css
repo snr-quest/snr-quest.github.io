@@ -12,7 +12,8 @@
 .ris #toAccount{margin-top:13px;background:var(--mint);text-decoration:none;color:var(--ink);border:none}
 .ris .crAgent pre{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
 .risBlock{padding:22px;margin-top:18px}.ris #method{margin-bottom:30px}
-.risBlock p,.ris #pairs{margin:10px 0 0}
+.risBlock p,.ris #pairs,.ris #frontierList{margin:10px 0 0}
+.ris .frontierGroup h3{font-size:14px;color:var(--sea);margin:14px 0 6px}
 .ris .pair{border-top:1px solid var(--line);padding-top:13px;margin-top:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .ris .pair a{display:block}
 .ris details{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}

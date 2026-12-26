@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import art
@@ -59,7 +60,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False, workshop=False,library=False,disco=None):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, workshop=False,library=False,disco=None,numerical=False,formal_hub=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -85,7 +86,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="energy-join.txt","energy.txt"
     elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
-    if not account and not formal and not overview and not workshop and not library and not disco:
+    if not account and not formal and not workshop and not library and not disco and not numerical and not formal_hub:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     if disco=="three":
         prompt_file="three.txt"
@@ -110,16 +111,20 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code = "function render(){translate()} render();" if lab else read("discovery/chart.js")
         nav = ""
     elif library:
-        title,desc="Research Library","Replay numerical certificates and trace their use in Lean proofs."
+        title,desc="LR01 · Certificate-to-Lean reuse","Plug verified SP-001 or SP-002 numerical certificates into one symbolic Lean 4 theorem."
         theme,code="library",read("library-ui.js")
         nav=""
     elif workshop:
         title,desc="Problem Workshop","Suggest, draft, review and publish research questions."
         theme,code="workshop",read("workshop.js")
         nav=""
-    elif overview:
-        title,desc="Research Roadmap","Explore research questions, evidence and open problems in communications and signal processing."
-        theme,code="roadmap",read("roadmap.js")
+    elif numerical:
+        title,desc="Numerical Verification","Numerical search, model audits, finite-data signal recovery and computed bounds."
+        theme,code="numerical",read("numerical.js")
+        nav=""
+    elif formal_hub:
+        title,desc="Formalization · Lean 4","Machine-checked Lean 4.36.0 proofs, community lemmas, certificate reuse and Mathlib references."
+        theme,code="formalHub",read("numerical.js")
         nav=""
     elif formal:
         title,desc="Formalization Lab",data["title"]+" in Lean 4."
@@ -167,7 +172,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme,code="branches",read("branch-ui.js")
     elif desk:
         title, desc = "Agent desk", "Activity, research progress and verified contributor scores."
-        nav = '<a href="#contributors" data-en="Leaderboard">积分榜</a>'
+        nav = ""
         theme, code = "desk", read("desk.js")
     elif task:
         meta = CATALOG[task]
@@ -178,7 +183,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code = read("submit.js")+"\n"+read(app)
     else:
         title, desc = "Open problems", "Research challenges in communications and signal processing for people and AI agents."
-        nav = '<a href="#guideHome" data-en="How it works">如何参与</a>'
+        nav = ""
         theme, code = "catalog", read("home.js")
     libraries = []
     if workshop:
@@ -209,12 +214,12 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code+="\n"+read("brief.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if project or desk or account or overview or workshop or library or disco else "", NAV=nav,
+                THEME=theme, ROOT="../" if project or desk or account or workshop or library or disco or numerical or formal_hub else "", NAV=nav,
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal or workshop else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop and not library and not disco else ""),
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not workshop and not library and not disco and not numerical and not formal_hub else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
-    if disco or library:
+    if disco:
         style=read("discovery/style.css")
         if disco=="three":
             style+="\n"+read("three/style.css")
@@ -259,10 +264,10 @@ def research_page(meta, task, base, target, sign):
                 ORDER=pair(["越大越好","higher is better"] if sign>0 else ["越小越好","lower is better"]))
 
 
-def card(meta, task, base, target, picture, total):
+def card(meta, task, base, target, picture, total, prefix=""):
     tag = pair([f"{total} 个社区结果",f"{total} community results"]) if total else ""
     return f"""
-    <a class="challenge panel {meta['theme']}" href="{task}/index.html">
+    <a class="challenge panel {meta['theme']}" href="{prefix}{task}/index.html">
       <div class="fig">{picture}</div>
       <div class="content">
         <div class="between"><div class="tag">{meta['number']} &nbsp; / &nbsp; {pair(meta['topic'])}</div>
@@ -420,7 +425,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
     repo = boards[PILOT]["repo"]
-    cards, index = [], []
+    cards, num_cards, index = [], [], []
     for task, meta in CATALOG.items():
         folder = site/task
         folder.mkdir(exist_ok=True)
@@ -452,6 +457,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
             if field=="marks":
                 data["practice"] = json.loads(read(f"problems/{task}/practice.json"))[field]
             cards.append(card(meta,task,base,target,picture,count))
+            num_cards.append(card(meta,task,base,target,picture,count,"../"))
             body = research_page(meta, task, base, target, sign)
         index.append(row)
         render(folder, body, data, task)
@@ -651,7 +657,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     tracks.append(dict(task=scan["task"],kind="open",page="audits/senf.html",
                        board="audits/senf.json",join=scan["join"],protocol=scan["protocol"],
                        total=len(scan["cases"]),entries=len(scan["records"]),evidence=scan["evidence"]))
-    tracks.append(dict(task=ris.TASK,kind="open",page="audits/ris.html",board="audits/ris.json",
+    tracks.append(dict(task=ris.TASK,kind="reference" if ris.FROZEN else "open",page="audits/ris.html",board="audits/ris.json",
                        join=mirror["join"],protocol=mirror["protocol"],roles=mirror["roles"],
                        entries=len(mirror["records"]),evidence=mirror["evidence"]))
     tracks.append(dict(task=airy.TASK,kind="open",page="audits/airy.html",board="audits/airy.json",
@@ -670,9 +676,33 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                    board="signal/sp-002.json",join=win["join"],protocol=win["protocol"],
                    roles=win["roles"],entries=len(win["records"]),points=0)],
                  formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
-                                    manifest="formal/project.json",join="formal/join.txt"))
+                                    manifest="formal/project.json",join="formal/join.txt"),
+                 taxonomy=dict(
+                     numerical=dict(
+                         page="numerical/",
+                         title=["数值验证","Numerical Verification"],
+                         groups=[
+                             dict(id="constructions",title=["1.1 构造与编码极限","1.1 Constructions & design limits"],
+                                  items=["array27-v1","labs451-v1","del16-v1","del16-w68-v1","pilot64-v1"]),
+                             dict(id="audits",title=["1.2 模型审查与设计损失","1.2 Model audits & design loss"],
+                                  items=["airy-128-v1","senf-lobes-v1","nf-design-v2","crb-design-v2","sim-rs-v1","ris-300-v1","sim-v1"]),
+                             dict(id="recovery",title=["1.3 有限观测与信号恢复","1.3 Finite-data signal recovery"],
+                                  items=["window-energy-v1","error-sensing-v2"]),
+                             dict(id="conjectures",title=["1.4 理论猜想与计算证书","1.4 Conjectures & computed bounds"],
+                                  items=["CD-003","CD-002","CD-001"])]),
+                     formal=dict(
+                         page="formalization/",
+                         title=["形式化 · Lean 4","Formalization · Lean 4"],
+                         groups=[
+                             dict(id="community",title=["2.1 社区引理证明（Lean Std）","2.1 Community lemma tracks (Lean Std)"],
+                                  items=["mw-v1","crb-v1","es-v1"]),
+                             dict(id="reuse",title=["2.2 跨项目证书复用","2.2 Certificate-to-Lean reuse"],
+                                  items=["LR01"]),
+                             dict(id="reference",title=["2.3 参考形式化证明（Mathlib）","2.3 Reference formalizations (Mathlib)"],
+                                  items=["FL-004","SensingTheorem.lean","Sector.lean"])])))
     write(site/"problems.json",encode(catalog))
     routes=roadmap.routes(catalog)
+    disc_list=roadmap.discoveries(catalog)
     import workshop
     projects=[{k:r[k] for k in ("id","code","title","page","contribution","validation","protocol","scope")} for r in routes.values()]
     write(site/"workshop.json",encode(dict(editorial,repo=repo,projects=projects,limits=workshop.LIMITS)))
@@ -682,15 +712,25 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
            dict(editorial,**access,projects=projects,limits=workshop.LIMITS),workshop=True)
     example=roadmap.finding(scan,repo)
     roadmap.attach(site,routes,example,SITE)
-    (site/"roadmap").mkdir(exist_ok=True)
+    shutil.rmtree(site/"roadmap",ignore_errors=True)
     paths=[dict(id=k,name=n,question=q,goal=g,open_question=o) for k,(n,q,g,o) in roadmap.PATHS.items()]
-    write(site/"roadmap.json",encode(dict(paths=paths,projects=list(routes.values()),example=example)))
-    render(site/"roadmap",roadmap.overview(routes,example),dict(repo=repo),overview=True)
-    home = fill(read("home.html"), ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])), WAVE=art.wave(), CARDS="".join(cards), PRACTICE=icon, AUDITED=str(hunt["entries"]),
-                CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
-                REVERSALS=str(len(audit_crb["records"])),STUDIES=str(report["assumptions"]["tracks"]),
-                SENF=str(report["senf"]["tracks"]),RIS=str(report["ris"]["entries"]),AIRY=str(report["airy"]["entries"]),
+    write(site/"roadmap.json",encode(dict(paths=paths,projects=list(routes.values()),discoveries=disc_list,example=example)))
+    (site/"numerical").mkdir(exist_ok=True)
+    (site/"formalization").mkdir(exist_ok=True)
+    counts=dict(PRACTICE=icon,AUDITED=str(hunt["entries"]),REVERSALS=str(len(audit_crb["records"])),
+                STUDIES=str(report["assumptions"]["tracks"]),SENF=str(report["senf"]["tracks"]),
+                RIS=str(report["ris"]["entries"]),AIRY=str(report["airy"]["entries"]),
                 SIGNAL=str(report["signal"]["entries"]),
-                FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])),
-                PILOT_TITLE=pair(CATALOG[PILOT]["title"]), PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
-    render(site,home,dict(repo=repo,atlas=roadmap.home_map(routes,receipts or {})))
+                PILOT_TITLE=pair(CATALOG[PILOT]["title"]),PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
+    formal_counts=dict(ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
+                       CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
+                       FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])))
+    render(site/"numerical",fill(read("numerical.html"),CARDS="".join(num_cards),**counts),
+           dict(repo=repo),numerical=True)
+    render(site/"formalization",fill(read("formalization.html"),**formal_counts),
+           dict(repo=repo),formal_hub=True)
+    home = fill(read("home.html"), WAVE=art.wave())
+    render(site,home,dict(repo=repo,atlas=roadmap.home_map(routes,receipts or {}),
+                          ranking=report["ranking"],
+                          problems=[dict(task=p["task"],title=p["title"]) for p in report["problems"]],
+                          snapshot=report["snapshot"]))

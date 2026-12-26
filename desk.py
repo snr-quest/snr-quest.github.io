@@ -96,7 +96,10 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None
             if (not c or not c["eligible"] or c["goal"]!=key or c["sha256"]!=row["sha256"]
                     or c["issue"]>=row["issue"] or row["status"]!="verified" or row["task"]!=PROJECT):
                 raise ValueError("Unverified certificate transfer")
-            award(row,"original",GOALS[key]["points"],task=PROJECT,lemma=key,certificate=c["sha256"])
+            pts=GOALS[key]["points"]
+            if not pts:
+                continue
+            award(row,"original",pts,task=PROJECT,lemma=key,certificate=c["sha256"])
             # Each fixed goal consumes exactly one source. Reuse only follows a new first proof.
             authors=counted.setdefault(c["sha256"],set())
             if owner(c)==owner(row) or owner(row) in authors or len(authors)>=REUSE_LIMIT:

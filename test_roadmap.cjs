@@ -5,15 +5,15 @@ const read=f=>fs.readFileSync("_site/"+f,"utf8");
 const json=f=>JSON.parse(read(f));
 const catalog=json("problems.json");
 const book=json(catalog.roadmap);
-const overview=read("roadmap/index.html");
+assert.ok(!fs.existsSync("_site/roadmap/index.html"));
 const ids=book.projects.map(x=>x.id);
 const registered=[...catalog.problems,...catalog.audits,...catalog.signal_processing,...catalog.formalizations];
 assert.deepEqual([...ids].sort(),[...registered.map(r=>r.task||r.project),"del16-w68-v1"].sort());
 assert.equal(new Set(ids).size,ids.length);
-assert.match(read("index.html"),/class="btn primary rmHome" href="roadmap\/index.html"/);
+assert.match(read("index.html"),/class="btn primary rmHome" href="numerical\/index\.html"/);
 // The homepage must reflect the same catalog and verified Issues as the detailed roadmap.
 const home=read("index.html");
-const {atlas}=JSON.parse(home.match(/<script>const DATA=(.*?);<\/script>/)[1]);
+const {atlas,ranking}=JSON.parse(home.match(/<script>const DATA=(.*?);<\/script>/)[1]);
 const receipts=json("receipts.json");
 const verified=Object.keys(receipts).filter(id=>receipts[id].status==="verified");
 assert.deepEqual(atlas.map(p=>p.id),book.paths.map(p=>p.id));
@@ -34,8 +34,6 @@ for(const path of atlas){
   }
 }
 assert.equal(total,verified.length);
-assert.equal((overview.match(/class="rmOpen"/g)||[]).length,ids.length);
-assert.ok(overview.includes('href="../roadmap.json"'));
 function bilingual(row,keys){
   for(const key of keys){
     assert.equal(row[key].length,2,key);
@@ -46,7 +44,6 @@ function bilingual(row,keys){
 for(const path of book.paths){
   bilingual(path,["name","question","goal","open_question"]);
   assert.ok(book.projects.some(r=>r.path===path.id));
-  assert.ok(overview.includes('id="'+path.id+'"'));
 }
 for(const r of book.projects){
   bilingual(r,["title","background","contribution","scope","action","validation"]);
@@ -54,9 +51,9 @@ for(const r of book.projects){
   assert.ok(ids.includes(r.related)&&r.related!==r.id,r.id);
   const html=read(r.page);
   assert.doesNotMatch(html,/<!--research-brief-->/);
-  assert.ok(html.includes('href="../roadmap/index.html#'+r.path+'"'));
+  const isFormal=catalog.formalizations.some(p=>p.project===r.id);
+  assert.ok(html.includes('href="../'+(isFormal?'formalization/index.html':'numerical/index.html')+'"'),r.id);
   for(const audience of ["Humans","Agents"]){
-    assert.ok(overview.includes('href="../'+r.page+'?view='+audience.toLowerCase()+'"'));
     assert.ok(html.includes('aria-controls="for'+audience+'"'));
     assert.equal(html.split('id="for'+audience+'"').length,2,r.id);
   }
@@ -65,7 +62,7 @@ for(const r of book.projects){
     assert.ok(read(f).trim(),f);
   }
   const data=json(r.board);
-  if(catalog.formalizations.some(p=>p.project===r.id)){
+  if(isFormal){
     assert.ok(html.includes('id="rmLemma"')&&html.includes('id="rmSelected"'));
     for(const task of data.tasks){
       assert.ok(data.groups[task.group]);
@@ -75,12 +72,56 @@ for(const r of book.projects){
 }
 const scan=json("audits/senf.json").records;
 if(scan.length){
-  const {gap,main,issue,url}=book.example;
+  const {gap,main,issue}=book.example;
   assert.ok(scan.some(x=>x.issue===issue&&x.case===book.example.case&&x.value/1000===gap&&x.main_error_db===main));
   assert.equal(gap,Math.max(...scan.map(x=>x.value))/1000);
-  assert.ok(overview.includes(url)&&overview.includes(gap.toFixed(3))&&overview.includes(main.toFixed(3)));
 }else{
   assert.equal(book.example,null);
-  assert.ok(!overview.includes('class="rmEvidence"'));
 }
-console.log("Roadmap:",book.paths.length,"paths,",ids.length,"bilingual projects and all local resources checked.");
+assert.equal(book.discoveries.length,3);
+assert.deepEqual(book.discoveries.map(d=>d.id),["CD-001","CD-002","CD-003"]);
+for(const d of book.discoveries){
+  bilingual(d,["title","summary","status"]);
+  assert.ok(read(d.page).trim()&&read(d.manifest).trim()&&read(d.join).trim(),d.id);
+}
+assert.deepEqual(Object.keys(catalog.taxonomy),["numerical","formal"]);
+assert.equal(catalog.taxonomy.numerical.page,"numerical/");
+assert.equal(catalog.taxonomy.formal.page,"formalization/");
+assert.equal(catalog.taxonomy.numerical.groups.length,4);
+assert.equal(catalog.taxonomy.formal.groups.length,3);
+for(const pillar of Object.values(catalog.taxonomy)){
+  bilingual(pillar,["title"]);
+  for(const g of pillar.groups){
+    bilingual(g,["title"]);
+    assert.ok(g.items.length>=1,g.id);
+  }
+}
+for(const token of ['class="home-link"','numerical/index.html','formalization/index.html','workshop/index.html','desk/index.html'])
+  assert.ok(home.includes(token),token);
+assert.ok(!home.includes('class="roadmap-link"'));
+assert.ok(!home.includes('class="library-link"'));
+assert.ok(!home.includes('id="problems"'));
+assert.ok(!home.includes('href="#guideHome"'));
+const atlasPos=home.indexOf('id="atlas"'),contribPos=home.indexOf('id="contributors"'),guidePos=home.indexOf('id="guideHome"');
+assert.ok(atlasPos>0&&contribPos>atlasPos&&guidePos>contribPos);
+assert.deepEqual(ranking,json("desk.json").ranking);
+const libPage=read("library/index.html");
+for(const token of ['../formalization/index.html','../signal/index.html','../signal/energy.html','id="LR01"','id="leanCode"','id="flow"','id="helpRate"','id="entries"'])
+  assert.ok(libPage.includes(token),token);
+for(const legacy of ['id="CD-001"','id="CD-002"','id="CD-003"'])
+  assert.ok(!libPage.includes(legacy),legacy);
+const deskHeader=read("desk/index.html").match(/<header>[\s\S]*?<\/header>/)[0];
+assert.ok(!deskHeader.includes('href="#contributors"'));
+const numPage=read("numerical/index.html");
+for(const g of ["constructions","audits","recovery","conjectures"])
+  assert.ok(numPage.includes('data-group="'+g+'"')&&numPage.includes('data-section="'+g+'"'),g);
+for(const link of ["../array27-v1/index.html","../labs451-v1/index.html","../del16-v1/index.html","../branches/index.html","../pilot64-v1/index.html",
+                   "../audits/airy.html","../audits/senf.html","../audits/assumptions.html","../audits/crb.html","../audits/index.html","../audits/ris.html","../audits/practice.html",
+                   "../signal/energy.html","../signal/index.html","../discovery/three.html","../discovery/sector.html","../discovery/index.html"])
+  assert.ok(numPage.includes(link),link);
+const formalPage=read("formalization/index.html");
+for(const g of ["community","reuse","reference"])
+  assert.ok(formalPage.includes('data-group="'+g+'"')&&formalPage.includes('data-section="'+g+'"'),g);
+for(const link of ["../formal/index.html","../formal/crb.html","../formal/sensing.html","../library/index.html#LR01","../formal/focusing.html","../formal/sensing.html#method","../discovery/sector.html#review"])
+  assert.ok(formalPage.includes(link),link);
+console.log("Taxonomy:",book.paths.length,"paths,",ids.length,"bilingual projects and numerical/formalization hubs checked.");

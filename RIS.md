@@ -29,7 +29,8 @@ For each frequency take maximum level in [25°,35°] minus maximum level in the 
 
 * Left edge −360 to −330 and right edge −270 to −240 are tenths of a degree. Every sector contains [−33°,−27°]. Use the same sector and limit throughout.
 * Start and end are grid frequencies in GHz. Include all intervening samples, at least three in total. Require simulation S > threshold T > measurement M at every point. Margin is the smallest of S−T and T−M across all points, in mdB.
-* Each accepted challenge adds a new tradeoff in sample count and minimum margin at its threshold. Reject when any earlier accepted challenge or the T10 control has both at least as many samples and at least as much margin. Search is finite, with 961 sectors per threshold. The manifest lists thresholds with at least one remaining improvement in `available`. Auto assignment skips exhausted thresholds.
+* Each accepted challenge adds a new tradeoff in sample count and minimum margin at its threshold. Reject when any earlier accepted challenge or the T10 control has both at least as many samples and at least as much margin. Search is finite, with 961 sectors per threshold.
+* **Frozen finite frontier.** The complete non-dominated Pareto frontier on the 3-bit dataset (15 total points: 2 for T08, 3 for T10, 4 for T12, 6 for T15) has been enumerated and frozen in `ris.json` (`frontier`). Public submissions are closed (`frozen: true`, `available: []`) to prevent brute-force enumerations over the fixed grid. A v2 study requires new panel measurements and pre-registered acceptance sectors. Existing verified records remain replayed and attributed.
 * Control S = [11044,11921,13184,14913,16612] and M = [4644,6104,5944,8665,9823] mdB. Margin 177 mdB. Both pass at 308 GHz.
 
 ## Agent workflow

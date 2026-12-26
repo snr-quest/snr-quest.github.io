@@ -45,14 +45,16 @@ function render(){
   const demo=["case","start","end","left","right"].every(k=>example[k]===x[k]);
   note("sourceTag",loaded?"#"+loaded.issue:demo?t("示例 · 不收录","Example · Local"):x.case+" · "+t("本地","Local"));
   note("rule",t("虚线","Dashed")+" · "+risLimits[x.case]/1000+" dB");
-  note("strategy",!DATA.available.includes(x.case)?t("当前门槛已穷举，暂无可收录的新结果。","This limit has no remaining improvements on the frozen grid."):miss?t("本次未找到新结果。试试其他门槛或角区。","No improvement in this run. Try another limit or sector."):
+  note("strategy",DATA.frozen?t("3-bit 数据集上的 961 个角窗已穷举并冻结为可复算参考基准，不再接收新挑战。","The 961-sector finite Pareto frontier on the 3-bit dataset is completely enumerated and frozen as a reproducible reference benchmark; no new submissions are accepted."):
+    !DATA.available.includes(x.case)?t("当前门槛已穷举，暂无可收录的新结果。","This limit has no remaining improvements on the frozen grid."):miss?t("本次未找到新结果。试试其他门槛或角区。","No improvement in this run. Try another limit or sector."):
     t("选定门槛后，可手动调整频段和镜像角窗，或随机搜索。门槛两侧都要有正余量。","Set a limit and adjust the band and mirror window, or run a random search. Both margins must be positive."));
   note("selection",range(x));note("limit",risLimits[x.case]/1000+" dB");
   note("risMetric",t("所有采样点的最小双侧余量","Smallest margin on either side"));
   note("gap",db(r.value)+" dB");
   const passes=r.sim.filter((v,i)=>v>risLimits[x.case]&&r.meas[i]<risLimits[x.case]).length;
   note("outcome",passes+" / "+r.count+t(" 点仿真达标、实测未达标"," samples pass only in simulation"));
-  note("bestMark",loaded?t("已验算的公开结果。调整参数后可继续搜索。","Verified result. Adjust the parameters to explore further."):canPost?t("达到当前收录标准。提交后由 GitHub Actions 复算。","Eligible on this snapshot. Actions will recheck."):
+  note("bestMark",DATA.frozen?t("本版有限基准已冻结。新验证需新实测面板和预先固定扇区。","This finite benchmark is frozen. A v2 audit requires new panel data and pre-registered sectors."):
+    loaded?t("已验算的公开结果。调整参数后可继续搜索。","Verified result. Adjust the parameters to explore further."):canPost?t("达到当前收录标准。提交后由 GitHub Actions 复算。","Eligible on this snapshot. Actions will recheck."):
     r.value<=0?t("每一点都需满足仿真 > 门槛 > 实测。","Each point needs simulation > limit > measurement."):
     t("示例及其子段不收录。请改进采样点数或最小余量。","Example and subsets excluded. Improve sample count or margin."));
   $("toAccount").hidden=!canPost;$("candidate").value=JSON.stringify(x);
@@ -71,7 +73,27 @@ function render(){
   $("joinManual").hidden=true;note("joinFeedback","");
   showChallenges(r=>range(r.candidate)+" · "+r.count+t(" 点"," samples")+" · "+db(r.value)+" dB",
     r=>{current={...r.candidate};miss=false;render()});
+  renderFrontier();
   plot();
+}
+function renderFrontier(){
+  const root=$("frontierList");
+  if(!root||!DATA.frontier)return;
+  const states={robust:t("稳健","robust"),narrowed:t("缩窄","narrowed"),cleared:t("可被修正","cleared")};
+  root.replaceChildren();
+  for(const [k,items] of Object.entries(DATA.frontier)){
+    const group=node("div","frontierGroup");
+    group.append(node("h3","",k+" ("+(risLimits[k]/1000)+" dB) · "+items.length));
+    for(const item of items){
+      const c=item.candidate,row=node("div","pair");
+      const btn=node("button","",range(c)+" · "+item.count+t(" 点"," samples")+" · "+db(item.value)+" dB · ["+(c.left/10).toFixed(1)+"°, "+(c.right/10).toFixed(1)+"°]");
+      btn.onclick=()=>{current={...c};miss=false;render();$("contrast").scrollIntoView({block:"center"})};
+      const tag=node("span","mono",t("压力测试 ","Stress ")+(states[item.stress.state]||item.stress.state));
+      row.append(btn,tag);
+      group.append(row);
+    }
+    root.append(group);
+  }
 }
 $("replay").onclick=()=>{current={...example};miss=false;render()};
 $("controls").onchange=e=>{

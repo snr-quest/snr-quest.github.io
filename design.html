@@ -9,6 +9,7 @@
   <div class="between"><h2 data-en="Design point">设计点</h2><button type="button" id="resetDesign" data-en="Restore control">恢复基准</button></div>
   <div id="designCases"></div>
   <p id="modelPair"></p>
+  <p id="boundaryNote" class="proofFine"></p>
   <div class="designInputs">
    <label><span data-en="Range R (λ)">距离 R (λ)</span><input type="number" id="range" step="0.01" required></label>
    <label><span data-en="Direction sin θ">方向 sin θ</span><input type="number" id="sine" step="0.0001" min="-0.75" max="0.75" required></label>
@@ -40,6 +41,22 @@
   </section>
  </aside>
 </div>
+<section id="pairedSection" class="panel lossRecords" hidden>
+ <h2 data-en="Same-point A vs W comparison">同工况配对对照（A vs W）</h2>
+ <p data-en="Compare flat amplitude (A) and quadratic phase (W) at the exact same operating point (R, sin θ) under the shared reference model. Click any row to load it above.">在同一 (R, sin θ) 下用共同参考模型比较等幅（A）与二阶相位（W）设计损失。点击任一行可在上方复算。</p>
+ <div class="tableWrap">
+  <table id="pairedTable">
+   <thead><tr>
+    <th data-en="Operating point">工况 (R, sin θ)</th>
+    <th data-en="A · Flat amp">A · 忽略幅度</th>
+    <th data-en="W · Quad phase">W · 二阶相位</th>
+    <th data-en="A − W">A − W</th>
+    <th data-en="Costlier">更大代价</th>
+   </tr></thead>
+   <tbody id="pairedRows"></tbody>
+  </table>
+ </div>
+</section>
 <section class="panel lossRecords">
  <h2 data-en="Design loss by case">各子题的设计损失</h2>
  <p data-en="Replay the strongest point found in each band. A record gives a lower bound on the worst loss across operating points. It says nothing about how often it occurs.">点击复算各距离段目前找到的最强案例。纪录仅给出最坏设计损失的下界，无法说明发生频率。</p>

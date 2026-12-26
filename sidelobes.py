@@ -72,9 +72,14 @@ def compare(k,s,h):
         value = floor(1000*min(h[j]-s[j] for j in (i-1,i,i+1)))
         if value>best:
             best,peak = value,i
+    def sector_gap(radius):
+        if peak is None or peak-radius<0 or peak+radius>=len(h):
+            return None
+        return round(max(h[peak-radius:peak+radius+1])-max(s[peak-radius:peak+radius+1]),3)
     return dict(value=best if main else 0,peak=peak,main_ok=main,
                 main_error_db=round(error,6),peaks=[ps,ph],
-                window_db=[[round(s[j],6),round(h[j],6)] for j in range(peak-1,peak+2)] if peak else [])
+                window_db=[[round(s[j],6),round(h[j],6)] for j in range(peak-1,peak+2)] if peak else [],
+                sector_db={"3":sector_gap(3),"5":sector_gap(5)})
 
 
 def evaluate(obj,curves=False):

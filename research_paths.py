@@ -69,10 +69,10 @@ topic("ris-300-v1","beams","MA-007",
      "Apply the same angular windows and threshold to simulation and measurements near 300 GHz. Consecutive disagreements identify a band where the two lead to different decisions."),
     ("实测传输系数、仿真方向图和论文的定角雷达散射截面是不同的量。差异的原因仍需查证。",
      "Measured transmission, simulated patterns and the paper’s fixed-angle radar cross section are distinct observables. The cause of a mismatch remains open."),
-    ("选择抑制度门槛、镜像角窗和至少三个连续频点，扩大区间或提高最小余量。",
-     "Select a suppression threshold, mirror sector and at least three consecutive frequencies. Extend the run or improve its minimum margin."),
-    ("逐点要求仿真值高于门槛、实测值低于门槛。与同门槛已收录的点数和余量比较。",
-     "At every frequency require simulation above and measurement below the threshold. Compare count and margin with accepted results at that threshold."),
+    ("完整有限非支配前沿（四档共 15 组基准）已穷举并冻结为可复算基准；新挑战暂停收录，待引入新面板数据并预先固定扇区后再设新版。",
+     "The complete finite Pareto frontier (15 non-dominated benchmarks across four limits) is enumerated and frozen; new public submissions are closed pending new panel data and pre-registered sectors."),
+    ("用 25 个频点的最小双侧余量复算冻结前沿与既有公开记录，不再接受新提交。",
+     "Replay the frozen frontier and existing records using the minimum two-sided margin across 25 frequencies; no new submissions are accepted."),
     "airy-128-v1")
 
 topic("airy-128-v1","beams","MA-008",
@@ -114,7 +114,7 @@ topic("sim-rs-v1","layers","MA-002",
     ("在九种间距中选一种，搜索 7 × 7 四相位入射图，放大两种模型的反向排序余量。",
      "Choose a spacing and search a 7 × 7 four-phase illumination pattern for a larger reversal margin."),
     ("检查多种细分精度下的排序、数值漂移和该间距的已验算纪录。",
-     "Check rankings at multiple subdivision levels, numerical drift and the verified record for that spacing."),
+     "Check rankings at multiple subdivision levels, numerical drift, relative Gauss 12×12 design loss (% / dB) and the verified record for that spacing."),
     "mw-v1")
 
 topic("mw-v1","layers","FL-001",
@@ -137,8 +137,8 @@ topic("crb-design-v2","location","MA-003",
      "Once sensors are installed, better processing cannot move them. How much angular information does a wavefront approximation cost at the design stage?"),
     ("从同样的 33 个位置选 12 个阵元。分别按二阶和球面波设计最优阵列，再用球面波模型统一比较角度信息。",
      "Choose 12 of 33 sites optimally under each phase law. Evaluate both designs under spherical phase to isolate the cost of the design decision."),
-    ("已知增益、等幅、单个设计点。球面波是参考假设，方差下界增幅不能直接预测实测定位误差。",
-     "Known gain, flat amplitude and one design point. Spherical phase is the reference assumption. A variance bound does not predict measured error."),
+    ("已知增益、等幅、单个设计点。二阶相位误差在近距大偏角盒角处最大（作边界参考）。球面波是参考假设，方差下界增幅不能直接预测实测定位误差。",
+     "Known gain, flat amplitude and one design point. Quadratic error peaks at the short-range wide-angle corner (boundary reference). Spherical phase is the reference assumption; a variance bound does not predict measured error."),
     ("选择距离段，搜索使信息损失最大的距离和方向。无需提交阵列。",
      "Pick a range band and search range and direction for the largest loss. Submit only the operating point."),
     ("验算器在固定网格上求两组全局最优布局。按参考角度信息损失的百万分数比较，同组严格改进才收录。",
@@ -149,14 +149,14 @@ topic("nf-design-v2","location","MA-004",
     ("设计时忽略幅度变化或近似相位，哪种简化代价更高？","Which design shortcut costs more, flat amplitude or quadratic phase?"),
     ("在近场，阵元离信源的距离不同。工程师可能忽略幅度差，也可能简化相位。两种简化有时会得到相同的阵列，有时会损失定位信息。",
      "Near-field sensors sit at different distances from the source. A designer can simplify amplitude or phase. Either shortcut can cost information, or leave the design unchanged."),
-    ("固定未知复增益和相位参考。在同一距离和方向分别优化等幅、二阶相位和完整参考模型，再看两种简化各自损失多少。",
-     "Keep complex gain unknown and use one phase reference. At the same range and direction optimize flat amplitude, quadratic phase and the common reference separately."),
-    ("参考模型采用球面相位与 1/D 标量扩散。结果限于局部方差下界，不含互耦、方向图、校准误差或估计器失配。",
-     "The reference uses spherical phase and scalar 1/D spreading. These local bounds exclude coupling, element patterns, calibration errors and estimator mismatch."),
-    ("选择 A（等幅）或 W（二阶相位）和距离段，搜索使该简化损失最大的距离与方向。",
-     "Choose A for flat amplitude or W for quadratic phase, select a band and search range and direction for maximum loss."),
-    ("两边均消去未知增益和距离。验算器重算两套最优阵列，在同一个参考模型下计算信息损失，按子题收录严格改进。",
-     "Eliminate gain and range on both sides. Recompute both optima under their respective models, score both in the shared reference, and keep strict case improvements."),
+    ("固定未知复增益和相位参考。在同一距离和方向分别优化等幅、二阶相位和完整参考模型，直接返回同一点的配对差值，避免跨点榜单误比。",
+     "Keep complex gain unknown and use one phase reference. At the exact same range and direction optimize flat amplitude, quadratic phase and the common reference, returning the same-point paired gap."),
+    ("参考模型采用球面相位与 1/D 标量扩散；W 类极值偏向近距大偏角盒角，必须同点比较。结果限于局部方差下界，不含互耦、方向图、校准误差或估计器失配。",
+     "The reference uses spherical phase and scalar 1/D spreading; W maxima cluster at the short-range wide-angle corner, so compare at the same point. Local bounds exclude coupling, patterns, calibration errors and estimator mismatch."),
+    ("选择 A（等幅）或 W（二阶相位）和距离段，搜索使该简化损失最大的距离与方向，并同步核对同点另一简化的代价。",
+     "Choose A for flat amplitude or W for quadratic phase, select a band and search range and direction for maximum loss while checking the peer shortcut at that point."),
+    ("两边均消去未知增益和距离。验算器重算三套最优阵列，同点输出 A、W 损失及差值，按子题收录严格改进。",
+     "Eliminate gain and range on both sides. Recompute all optima under their respective models, report same-point A, W and their gap, and keep strict case improvements."),
     "crb-v1")
 
 topic("crb-v1","location","FL-002",
@@ -287,6 +287,31 @@ topic("del16-w68-v1","design","03 · Branches",
 
 
 # One explanation per group, in the order used by the Lean project manifests.
+DISCOVERY_BRIEFS = {
+    "CD-001": dict(
+        path="beams",
+        from_id="airy-128-v1",
+        status=("参考成果 · Lean 已验", "Verified reference · Lean"),
+        title=("用单个参考场投影给多组激励做上下界", "Projecting one reference field to bound many excitations"),
+        summary=("把量子测量保真度几何界映射到 MA-008：每点只保留一行等权投影与残差算子范数，即可严格筛选五档偏差下界与上界；6 条定理经 Lean 4 + Mathlib 4.36.0 验证。",
+                 "Maps quantum measurement fidelity bounds onto MA-008: one fixed uniform projection row and residual gain per target tightly screen five-offset coverage; 6 theorems verified in Lean 4 + Mathlib 4.36.0.")),
+    "CD-002": dict(
+        path="beams",
+        from_id="CD-001",
+        status=("候选证明 · 待复核", "Candidate proof · review pending"),
+        title=("两路固定接收的三点猜想", "Three-point conjecture for two-output array reception"),
+        summary=("受 CD-001 启发，转向理想远场均匀线阵上的两路正交固定前端。提出一般阵元数 N≥3、半宽 0<w≤1 的候选解析证明，附 63 种规模整数验证、200 组数值对照及两条条件 Lean 引理。",
+                 "Motivated by CD-001 on a calibrated far-field ULA with two fixed orthonormal front-end outputs. Presents a candidate analytic proof for all N≥3 and 0<w≤1, 63 exact integer checks, 200 numeric cross-checks, and two conditional Lean lemmas.")),
+    "CD-003": dict(
+        path="beams",
+        from_id="CD-002",
+        status=("开放猜想 · 56 份证书", "Open conjecture · 56 bounds"),
+        title=("三路固定接收的四点猜想", "Four-point conjecture for three-output array reception"),
+        summary=("推广到三路接收：证明了 w>3/2 对 N>4 严格失败，在临界点 w=3/2 给出显式复相位构造达 75%（直接相邻相加会失效），并用 56 份有理数证书将 0<w<1.5 的上下界差压至 ≤2.24×10⁻⁹；一般证明仍开放。",
+                 "Extends to three outputs: proves failure for w>3/2 when N>4, gives an explicit complex-phase receiver achieving 75% at w=3/2 where adjacent sums dip, and encloses 56 instances for 0<w<1.5 within ≤2.24×10⁻⁹; general proof remains open.")),
+}
+
+
 PROOF_STEPS = {
     "mw-v1": [
         ("端口连接后，一层的输出会返回上一层。写清波的去向，才能判断哪些回波可以忽略。",

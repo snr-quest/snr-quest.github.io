@@ -13,8 +13,9 @@ const js=x=>JSON.parse(JSON.stringify(x));
 
   assert.equal(book.task,"error-sensing-v2");
   assert.equal(task.task,book.task);
-  for(const f of ["index.html","signal/index.html","audits/index.html","formal/index.html","account/index.html","desk/index.html"])
+  for(const f of ["index.html","numerical/index.html","formal/sensing.html","library/index.html"])
     assert.ok(read(f).includes('signal/index.html'));
+  assert.ok(read("signal/energy.html").includes('index.html'));
   for(const [role,f] of Object.entries({auto:book.join,...book.roles})){
     assert.ok(read(f).includes("--role "+role)&&read(f).includes(book.revision));
   }

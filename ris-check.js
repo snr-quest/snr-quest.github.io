@@ -40,6 +40,7 @@ function risStress(x,slice){
   return best;
 }
 function risImproves(x,result,data){
+  if(data.frozen)return false;
   if(x.case==="T10"&&x.start>=298&&x.end<=306)return false;
   return ![data.demo,...data.records].some(r=>r.candidate.role==="challenger"&&
     r.candidate.case===x.case&&r.count>=result.count&&r.value>=result.value);
