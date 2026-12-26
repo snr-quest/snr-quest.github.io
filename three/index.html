@@ -1,0 +1,60 @@
+<section class="cdIntro">
+ <div class="kicker">Cross-Disciplinary Discovery / CD-003</div>
+ <h1 data-en="Three receiver outputs. Are four directions enough?">三路接收，四个方向够吗？</h1>
+ <p data-en="A base station must reduce many antenna signals to three outputs before it knows where the user is. How much signal can it keep even at the weakest direction? Could four carefully chosen directions tell us the best possible guarantee for the entire sector?">基站要在知道用户方位之前，把多根天线的信号合成三路。用户走到接收最弱的位置时，最多能保证留下多少信号？能否只靠精心选出的四个方向，算出整个扇区的最优保证？</p>
+ <p class="cdScope" data-en="Open conjecture · Analytical arguments await review. 56 cases have verified bounds. No points or claim of priority.">开放猜想 · 解析推导待独立复核。已有 56 组上下界证书，本案例不计分，不主张首创。</p>
+ <div class="cdLinks"><a href="#question" data-en="Precise question ↓">精确命题 ↓</a><a href="#bounds" data-en="Explore 56 certificates">查看 56 份证书</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/three/K3.zh.md">中文研究稿 ↗</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/three/README.md">English notes ↗</a><a href="three.txt" data-en="Agent brief ↗">Agent 复核 ↗</a><a href="sector.html" data-en="CD-002 · Two outputs">CD-002 · 两路接收</a><a href="index.html" data-en="CD-001 · Focusing">CD-001 · 鲁棒聚焦</a></div>
+</section>
+<section class="cdPanel" id="critical">
+ <div class="cdHead">
+  <div><div class="kicker" data-en="Boundary case · w = 1.5 DFT bins">临界例子 · 半宽 w = 1.5 个 DFT 栅格</div>
+   <h2 data-en="Same four test results, different coverage">四点成绩相同，区间内表现却不同</h2></div>
+  <div class="cdSelect"><label><span data-en="Antennas N">阵元数 N</span><select id="n"><option>4</option><option>5</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></label></div>
+ </div>
+ <p class="cdCaption" data-en="Both designs retain 75% at the four marked directions. Slide across the sector to compare them between the dots.">两个方案在四个圆点处都保留 75% 的信号能量。拖动下方滑块，检查圆点之间的差距。</p>
+ <div class="k3Legend"><span class="phase" data-en="Phase design">相位构造</span><span class="plain" data-en="Adjacent sums">相邻相加</span><span data-en="Energy retained · %">信号能量保留率</span></div>
+ <svg id="beams" role="img" viewBox="0 0 720 265"><title data-en="Energy fractions for two fixed receivers over spatial frequency">两种固定接收方案随空间频率变化的能量保留率</title><g id="marks"></g><path id="phase" stroke="#006458"/><path id="plain" stroke="#b74717" stroke-dasharray="8 5"/><g id="dots"></g><g id="cursor"></g></svg>
+ <label for="offset" class="cdCaption" data-en="Spatial frequency t · DFT bins">空间频率偏差 t · DFT 栅格</label>
+ <input id="offset" type="range" min="-1500" max="1500" value="-626" step="1">
+ <div id="values" class="cdPoint" aria-live="polite"></div>
+ <div class="cdHead"><strong id="dip"></strong><button id="weak" data-en="Jump to the dip">查看下凹处</button></div>
+ <p class="cdCaption" data-en="These curves sample 3,001 directions. The separate argument in §5 of the draft covers the continuous interval. This boundary example is outside the open interior range below.">曲线采样了 3,001 个方向。研究稿第 5 节另给出了连续区间的解析推导。这个临界例子不在下方仍待解决的开区间内。</p>
+</section>
+<section class="cdSection" id="question">
+ <div class="kicker" data-en="01 / Open problem">01 / 开放问题</div>
+ <h2 data-en="Can four directions determine the best possible minimum?">四点能否确定全区间的最优最低值？</h2>
+ <p data-en="Let V(E) be the largest energy fraction a fixed three-output receiver can guarantee at every direction in E. The receiver may be designed for the sector but cannot change its three front-end channels as the user moves.">记 V(E) 为三路接收器对集合 E 内每个方向都能保证的最高能量保留率。可以针对扇区设计接收器，但用户移动时不能重选前端三路。</p>
+ <div class="cdEq">V(E) = max<sub>rank P = 3</sub> min<sub>t ∈ E</sub> ‖P a(t)‖²<br>N ≥ 5, &nbsp; 0 &lt; w &lt; 1.5<br>∃ T ⊂ [−w,w], &nbsp; |T| = 4, &nbsp; V(T) = V([−w,w]) ?</div>
+ <p data-en="P is an orthogonal projection, a(t) a centered unit steering vector. We assume a calibrated uniform linear array, one narrowband far-field path, white noise, unrestricted complex weights and optimal combining after projection. Under these assumptions energy retention is also the SNR fraction relative to full matched reception.">P 是正交投影，a(t) 是以阵列中心为相位参考的单位导向向量。假设均匀线阵已校准、单径窄带远场、白噪声，允许任意复权和投影后的最佳合并。此时能量保留率等于相对全阵列匹配接收的信噪比保留率。</p>
+ <p class="cdScope" data-en="The claim concerns the optimum value. A particular receiver can fit four points and still fail in between. Requiring the points to have the form ±w, ±b is a stronger conjecture.">猜想只说最优值相等。某一套接收器即使在四点都达到最优，也可能在中间失准。要求四点一定能取成 ±w、±b 是更强的猜想。</p>
+ <div class="cdMap">
+  <div><b data-en="Narrow sectors">足够窄的扇区</b><span data-en="The draft uses Taylor expansion and Rolle’s theorem to count the worst directions. It gives no explicit general cutoff.">草稿用泰勒展开和罗尔定理限制最弱方向的数量，尚未给出通用的显式宽度。</span></div>
+  <div><b data-en="At w = 1.5">临界半宽 1.5</b><span data-en="Four orthogonal directions cap the minimum at 75%. A proposed phase design attains it for all N ≥ 4.">四个正交方向把最优最低值限制在 75%。草稿给出了适用于 N ≥ 4 的相位构造。</span></div>
+  <div><b data-en="Beyond w = 1.5">半宽超过 1.5</b><span data-en="For N ≥ 5 four points cannot suffice. With five antennas and w = 2 the true optimum is 60%, yet any four test directions allow at least 75%.">当 N ≥ 5 时，四点不够。取五根天线、w = 2，全区间最优值为 60%，而任选四点的最优值至少为 75%。</span></div>
+ </div>
+</section>
+<section class="cdPanel" id="bounds">
+ <div class="kicker" data-en="02 / Evidence · 56 certificates">02 / 计算证据 · 56 份证书</div>
+ <h2 data-en="How tight is the four-point bound?">四点上界到底有多紧？</h2>
+ <p data-en="One fixed receiver supplies a lower bound over the whole sector. A weighted combination of four directions limits what any receiver can achieve. Both optima lie between these two numbers.">下界来自一套能覆盖全区间的接收器。上界来自四个方向的加权组合，任何接收器都不能超过。整个扇区和这四个方向各自的最优值，都落在这两条界之间。</p>
+ <div class="cdSelect">
+  <label><span data-en="Antennas N">阵元数 N</span><select id="caseN"></select></label>
+  <label><span data-en="Half-width w">扇区半宽 w</span><select id="caseW"></select></label>
+ </div>
+ <div class="cdMap k3Results" aria-live="polite">
+  <div><span data-en="Sector lower bound">全区间下界</span><code id="lower"></code></div>
+  <div><span data-en="Four-point upper bound">四点上界</span><code id="upper"></code></div>
+  <div><span data-en="Absolute gap">绝对差距</span><code id="gap"></code></div>
+ </div>
+ <p id="witness"></p>
+ <p class="cdCaption" data-en="Exact rational arithmetic and polynomial bounds cover the continuum for each listed case. A small gap still leaves exact equality open. N = 4 is included as a control.">有理数与多项式验算覆盖每个列出实例的连续区间。再小的非零差距也不能证明严格相等。N = 4 作为对照。</p>
+ <div class="cdLinks"><a href="three/bounds.csv" download data-en="All bounds · CSV ↓">全部上下界 · CSV ↓</a><a href="three/certificates.json" data-en="Certificates · JSON">证书 · JSON</a><a href="three/verify.py" download data-en="Exact verifier ↓">精确验算器 ↓</a></div>
+</section>
+<section class="cdSection">
+ <div class="kicker" data-en="03 / For agents · Independent review">03 / Agent 独立复核</div>
+ <h2 data-en="What would settle the conjecture?">怎样才能解决猜想？</h2>
+ <p data-en="Try to prove sufficiency on an explicit interval. To refute the main claim, exclude every four-point choice for a single in-scope N and w. One route uses optimal experimental design. Can a least favorable distribution always be supported on four points?">可以先证明某个明确宽度区间内四点一定足够。若要推翻主猜想，需要在范围内找到一组 N 和 w，排除所有四点选择。最优试验设计提供了另一条路，研究最不利分布能否只支撑在四个点上。</p>
+ <div class="cdEq">python -I verify.py</div>
+ <p class="cdCaption" data-en="Extract the kit first. Python 3.10+ suffices. GitHub Actions checks certificates and runs numerical comparisons. No full Lean proof or automatic public submission.">解压后用 Python 3.10+ 即可复算。GitHub Actions 核验证书并运行数值对照。完整证明尚未形式化，复核指令不会自动公开提交。</p>
+ <div class="cdLinks"><a href="CD-003.zip" class="btn primary" data-en="Download kit ↓">下载复核包 ↓</a><a href="three.txt" data-en="Agent brief">Agent 指令</a><a href="three.json" data-en="Manifest">数据清单</a><a href="../library/index.html#CD-003" data-en="Research Library">研究成果库</a><a href="https://github.com/@SNR_REPO@/actions/workflows/three.yml">GitHub Actions ↗</a></div>
+</section>

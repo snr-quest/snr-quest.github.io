@@ -102,6 +102,8 @@ jobs:
         run: python3 -I test_library.py --site
       - name: Check research paths, audience links and verified example
         run: node test_roadmap.cjs
+      - name: Check CD-003 continuous bounds against the public table
+        run: python3 -I three/verify.py
       - run: node test_discovery.cjs
       - run: node test_formal.cjs
       - run: node test_crb.cjs

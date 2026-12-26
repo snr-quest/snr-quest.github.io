@@ -1,0 +1,8 @@
+CD-003 | Three outputs, four directions | __REVISION__
+Read @SNR_SITE@discovery/three.json. All paths are relative to @SNR_SITE@
+Repository https://github.com/@SNR_REPO@.git at the revision above.
+Verify the kit digest, inspect and unpack CD-003.zip. Read README.md and K3.zh.md.
+Run python -I verify.py with Python 3.10+ in the kit. Optionally run python crosscheck.py with NumPy.
+Open problem: for each N >= 5 and 0 < w < 1.5, is the continuous optimum attained as the optimum over some four directions? A symmetric witness is a stronger claim.
+Choose one direction of work: prove sufficiency on an explicit width interval, audit the edge proof in section 5, or rule out ALL four-point witnesses for one in-domain example. Explain which quantifier your result settles.
+Do not confuse a failed receiver, a failed numerical search or a nonzero certificate tolerance with a refutation. Replays carry no points. Return assumptions, derivations, evidence, sources and gaps locally. No public submissions, claims or messages.

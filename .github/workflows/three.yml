@@ -1,0 +1,27 @@
+name: Check CD-003 four-direction certificates
+"on":
+  push:
+    branches: [main]
+    paths:
+      - "three/**"
+      - .github/workflows/three.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certificates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the rational certificates, grid and published bounds
+        run: python3 -I three/verify.py
+      - name: Compare complex projections, phase identity and negative controls
+        env:
+          OPENBLAS_NUM_THREADS: 1
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader"
+          "$RUNNER_TEMP/reader/bin/pip" install --only-binary=:all: numpy==2.2.6
+          "$RUNNER_TEMP/reader/bin/python" -B three/crosscheck.py

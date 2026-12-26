@@ -87,6 +87,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="sensing-join.txt","join.txt"
     if not account and not formal and not overview and not workshop and not library and not disco:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
+    if disco=="three":
+        prompt_file="three.txt"
     segment="discovery/" if disco else "library/" if library else "signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
@@ -94,7 +96,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     if project:
         pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
-    if disco=="sector":
+    if disco=="three":
+        title,desc="CD-003 · Four-point conjecture","Can four directions certify optimal three-output reception over an entire sector?"
+        theme,code,nav="disco discovery",read("three/chart.js"),""
+    elif disco=="sector":
         title,desc="CD-002 · Three-point conjecture","A candidate proof for two-channel array reception over a continuous sector."
         theme,code,nav="disco discovery",read("sector/chart.js"),""
     elif disco:
@@ -210,7 +215,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
                 BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop and not library and not disco else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
     if disco or library:
-        page=page.replace("</style>",read("discovery/style.css")+"</style>",1)
+        style=read("discovery/style.css")
+        if disco=="three":
+            style+="\n"+read("three/style.css")
+        page=page.replace("</style>",style+"</style>",1)
     if library:
         page=page.replace("</style>",read("library.css")+"</style>",1)
     if workshop:
@@ -236,7 +244,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     page=page.replace("</style>",read("roadmap.css")+"</style>",1)
-    filename="sector.html" if disco=="sector" else "focusing.html" if disco=="lab" else "energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
+    filename="three.html" if disco=="three" else "sector.html" if disco=="sector" else "focusing.html" if disco=="lab" else "energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
     write(site/filename,page)
 
 
@@ -462,11 +470,15 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     book=library.manifest(certs,transfers,proofs or {},repo,os.environ.get("GITHUB_SHA","local"))
     graph = publish_discovery(site,repo,book["revision"])
     sector=discovery.publish_sector(site,book["revision"])
-    book["discoveries"]=[graph,sector]
+    three,bounds=discovery.publish_three(site,book["revision"])
+    book["discoveries"]=[graph,sector,three]
     write(site/sector["manifest"],encode(sector))
     write(site/sector["join"],fill(read("sector/sector.txt"),REVISION=sector["revision"]))
     ref=sector["revision"] if re.fullmatch("[0-9a-f]{40}",sector["revision"]) else "main"
     render(site/"discovery",fill(read("sector/index.html"),REV=ref),dict(repo=repo or REPO),disco="sector")
+    write(site/three["manifest"],encode(three))
+    write(site/three["join"],fill(read("three/three.txt"),REVISION=three["revision"]))
+    render(site/"discovery",fill(read("three/index.html"),REV=ref),dict(repo=repo or REPO,bounds=bounds),disco="three")
     book["awards"]=[dict(a,owner_id=p["owner_id"],user=p["user"])
                     for p in report["ranking"] for a in p["awards"] if a["task"]==library.PROJECT]
     # A repeated local build must not leave withdrawn evidence at an old URL.
@@ -648,7 +660,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
+    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",

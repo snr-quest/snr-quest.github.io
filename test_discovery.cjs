@@ -66,3 +66,34 @@ for (const n of [3,4,8,16,32,64,128]){
 }
 assert.ok(tools.response(4,1.5,1)<0.30);
 console.log("CD-002 artifacts and two-channel responses checked.");
+
+const three=json("discovery/three.json"),threeHTML=read(three.page);
+assert.deepEqual(three,json("library/index.json").discoveries[2]);
+assert.equal(three.manifest,json("problems.json").discoveries[2].manifest);
+assert.equal(three.points,0);
+assert.equal(three.formal,false);
+assert.equal(three.status,"open_conjecture");
+assert.equal(three.evidence.cases,56);
+assert.ok(read("index.html").includes(three.page));
+for(const p of ["discovery/index.html",sector.page])assert.ok(read(p).includes('href="three.html"'));
+assert.ok(read("library/index.html").includes('id="CD-003"'));
+for(const [p,digest] of Object.entries(three.sha256)){
+  assert.equal(require("node:crypto").createHash("sha256").update(bytes(p)).digest("hex"),digest);
+}
+const rows=read(three.evidence.bounds).trim().split(/\r?\n/).slice(1);
+assert.equal(rows.length,56);
+for(const row of rows){
+  const [n,w,lower,upper,gap]=row.split(",");
+  assert.ok(threeHTML.includes(lower)&&threeHTML.includes(upper));
+  assert.ok(+n>=4&&+w<1.5&&+lower<=+upper&&+gap<=2.24e-9);
+}
+const response3=vm.runInNewContext(threeHTML.slice(threeHTML.indexOf("function k3Response("),threeHTML.indexOf("function drawBeams("))+";k3Response");
+for(const n of [4,5,8,16,32,64,128]){
+  for(const x of [-1.5,-.5,.5,1.5])for(const v of response3(n,x))assert.ok(Math.abs(v-.75)<1e-12);
+  for(let i=-1500;i<=1500;i++){
+    const [phase,plain]=response3(n,i/1000);
+    assert.ok(phase>=.75-1e-12&&phase<=1+1e-12&&plain>.70&&plain<=1+1e-12);
+  }
+}
+assert.ok(Math.abs(response3(32,-.626)[1]-.73353395023)<1e-10);
+console.log("CD-003 kit, 56 bound pairs and boundary chart checked.");

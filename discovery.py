@@ -1,4 +1,5 @@
-"""CD-001. Publish a reference graph separately from community awards."""
+"""Publish discovery cases separately from community awards."""
+import csv
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -125,3 +126,33 @@ def publish_sector(site,revision):
                 proof="discovery/PROOF.md",formal=False,lean="4.36.0",mathlib=MATHLIB,
                 conditional_lemmas=["Sector.descending","Sector.reweight"],
                 finite_checks=[*range(3,65),128],bundle=bundle,sha256=checks)
+
+
+THREE = dict(id="CD-003",page="discovery/three.html",manifest="discovery/three.json",
+             join="discovery/three.txt",library="library/#CD-003")
+
+
+def publish_three(site,revision):
+    folder=site/"discovery/three"
+    folder.mkdir(parents=True,exist_ok=True)
+    bundle="discovery/CD-003.zip"
+    checks={}
+    with ZipFile(site/bundle,"w") as archive:
+        for name in ("K3.zh.md","README.md","critical.png","bounds.csv","certificates.json",
+                     "verify.py","crosscheck.py","search.py","figure.py"):
+            data=(ROOT/"three"/name).read_bytes()
+            (folder/name).write_bytes(data)
+            checks["discovery/three/"+name]=sha256(data).hexdigest()
+            archive.writestr(ZipInfo(name),data,compress_type=ZIP_DEFLATED)
+    checks[bundle]=sha256((site/bundle).read_bytes()).hexdigest()
+    with (folder/"bounds.csv").open(encoding="utf8",newline="") as f:
+        rows=list(csv.DictReader(f))
+    return dict(**THREE,revision=revision,kind="reference",points=0,status="open_conjecture",
+                inspired_by="CD-002",formal=False,
+                question="For each N >= 5 and 0 < w < 1.5, do some four directions determine the sector optimum?",
+                model="Narrowband single far-field path, calibrated ULA, white noise, unconstrained complex rank-three projection",
+                draft="discovery/three/K3.zh.md",review="independent_review_pending",
+                evidence=dict(cases=len(rows),control_N=4,scope="bounds only, no equality proof",
+                              bounds="discovery/three/bounds.csv",certificates="discovery/three/certificates.json",
+                              verifier="discovery/three/verify.py"),
+                bundle=bundle,sha256=checks),rows
