@@ -16,3 +16,26 @@
  .airy .compare{gap:8px}.airy .compare select{font-size:12px}
  .airy #contrast{height:184px}.airy #readout{font-size:12px}
 }
+
+.airy #auditModes{display:flex;gap:6px;margin:16px 0;background:#eef4f1;border-radius:12px;padding:4px}
+.airy #auditModes button{flex:1;min-width:0;padding:10px 4px;border:0;background:transparent;color:var(--slate);font-size:14px}
+.airy #auditModes [aria-pressed="true"]{background:#075f53;color:white;border-radius:9px}
+.airy #maskValues{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0}
+.airy #maskValues[hidden],.airy #familyChoice[hidden],.airy #worstNote[hidden]{display:none}
+.airy #maskValues span{border-radius:8px;background:#f0f6f4;text-align:center;color:var(--slate);font:12px/1.6 var(--mono);padding:6px 1px}
+.airy #maskValues b{display:block;color:var(--ink);font-size:14px}
+.airy #maskValues .weak{background:#fce8d5;color:#844018}
+.airy #worstNote{margin:0;align-self:center}
+.airy #baselineDelta{font-size:15px;margin:0 0 10px}
+.airy #comparisonPanel{padding:clamp(15px,2vw,24px);margin-top:16px}
+.airy #counts{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:0;margin:10px 0;font-size:14px}
+.airy #counts>*{padding:9px 3px;border-bottom:1px solid var(--line)}
+.airy #counts>*:not(:nth-child(3n+1)){text-align:right}
+.airy #counts b{color:var(--sea)}
+.airy #sameWindow{margin:5px 0 0;line-height:1.65}
+.airy #compareTag{color:var(--sea)}
+@media(max-width:440px){
+ .airy #maskValues{gap:3px}.airy #maskValues span{font-size:10px}.airy #maskValues b{font-size:11px}
+ .airy #auditModes button{font-size:12px}.airy #counts{font-size:12px}
+ .airy #readout{flex-wrap:wrap}
+}

@@ -47,9 +47,9 @@ def decode(item):
             return None
         seed=("C04","C06","C08","C09")[seed-1]
     elif scope=="shadow" or task=="airy-128-v1":
-        if task!="airy-128-v1" or scope!="shadow" or not 1<=seed<=4 or total>5000:
+        if task!="airy-128-v1" or scope!="shadow" or not 1<=seed<=8 or total>5000:
             return None
-        seed=("C70","C75","C80","C83")[seed-1]
+        seed=("C70","C75","C80","C83","R70","R75","R80","R83")[seed-1]
     elif scope=="mirror" or task=="ris-300-v1":
         if task!="ris-300-v1" or scope!="mirror" or not 1<=seed<=4 or total>961:
             return None

@@ -20,11 +20,11 @@ Start with a scientific question and follow the evidence across projects. Share 
 
 依次进行假设审查、证明审查和反例搜索。Challenger 构造有限个量化前残差完全相同的信号对，同时检验离散与连续两种误差界。验算程序独立积分，并在给定窗口外寻找第一处不同的残差。用 `python -I sensing_certificate.py` 检查参考例的有理数界，用 `python -I sensing.py --replay` 复算，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。成果署名，零积分。结论限于只给定 M 个观测的恢复问题。
 
-## [MA-008 · 遮挡与 Airy 波束](https://snr-quest.github.io/audits/airy.html)
+## [MA-008 · 遮挡下的鲁棒聚焦](https://snr-quest.github.io/audits/airy.html)
 
 [Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Protocol](AIRY.md)
 
-用 ETH SENF 的 128 端口遮挡仿真，搜索接近最优场能量的简单聚焦规则。运行 `python -I airy.py --replay` 本地复算，或用 `python -I airy.py --role auto --live` 在已登录的 GitHub CLI 中只读选题。该独立实验不复现 100 GHz 的训练与接收功率结果。
+用 ETH SENF 的 128 端口遮挡仿真，用同一组幅度比较五档遮挡估计偏差下的共同覆盖。R 系列以五档逐点最低效率验收，H 系列保留标称结果。运行 `python -I airy.py --replay` 本地复算，或用 `python -I airy.py --role auto --live` 在已登录的 GitHub CLI 中只读选题。该独立实验不复现 100 GHz 的训练与接收功率结果。
 
 ## [300 GHz RIS · 镜像波束审查](https://snr-quest.github.io/audits/ris.html)
 

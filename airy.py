@@ -1,4 +1,4 @@
-"""MA-008. Search visibility tapers against a point energy bound."""
+"""MA-008. Optimize nominal or five-mask common coverage on the same SENF ray."""
 from hashlib import sha256
 import json
 from math import gcd
@@ -12,7 +12,9 @@ import challenge_ledger
 TASK = "airy-128-v1"
 PREFIX = "SNR Airy | "
 SCOPE,UNIT,MAX_TRIALS = "shadow","ppm",5000
-LIMITS = {"H70":700000,"H75":750000,"H80":800000,"H83":830000}
+# Preserve the original four claim slots. R cases have different IDs and records.
+LIMITS = {mode+str(n):n*10000 for mode in ("H","R") for n in (70,75,80,83)}
+PREFERRED = frozenset(k for k in LIMITS if k.startswith("R"))
 SHA = "a301b74f3d3e7f6655edfe6a2077454d1170c2d909edb4f88aecbac6eee612c9"
 raw = Path(__file__).with_name("airy-metrics.json").read_bytes()
 if sha256(raw).hexdigest()!=SHA:
@@ -20,6 +22,8 @@ if sha256(raw).hexdigest()!=SHA:
 DATA = json.loads(raw)
 ROWS = DATA["rows"]
 OFFSETS = DATA["offset_mm"]
+if OFFSETS!=[-40,-20,0,20,40] or len(ROWS)!=91:
+    raise RuntimeError("Unexpected MA-008 stress grid")
 MIN_UPPER = 2000000
 DEMO = dict(task=TASK,role="challenger",case="H80",amps=[1]*8)
 
@@ -71,15 +75,28 @@ def longest(values,limit,base=0):
     return dict(count=count,value=value,first=base-neg,last=base-neg+count-1)
 
 
+def coverage(a,case):
+    if case.startswith("H"):
+        return profile(a)
+    # Intersect the qualifying sets before taking any interval maximum.
+    return list(map(min,zip(*(profile(a,k) for k in OFFSETS))))
+
+
+def measure(a,case):
+    return longest(coverage(a,case),LIMITS[case])
+
+
 def challenge(x):
     validate(x)
-    result=longest(profile(x["amps"]),LIMITS[x["case"]])
+    result=measure(x["amps"],x["case"])
     if result["count"]<5:
         raise ValueError("At least five consecutive samples must qualify")
     return result
 
 
 def stress(x):
+    if x["case"].startswith("R"):
+        raise ValueError("stress is a legacy H-case diagnostic only")
     r=challenge(x)
     i,j=r["first"],r["last"]
     def trial(k):
@@ -91,15 +108,50 @@ def stress(x):
     return dict(value=value,count=count,shift=shift,corrected=values,state=state)
 
 
-CONTROLS={k:longest(profile(DEMO["amps"]),t) for k,t in LIMITS.items()}
+CONTROLS={case:measure(DEMO["amps"],case) for case in LIMITS}
 
 
 def rank(r):
     return r["count"],r["value"]
 
 
+# Published pre-launch vectors are immutable controls, not new submissions.
+ARCHIVE=json.loads(Path(__file__).with_name("airy-baselines.json").read_bytes())
+
+
+def benchmark(case):
+    best=dict(CONTROLS[case],issue=None,amps=DEMO["amps"])
+    for issue,x in ARCHIVE.items():
+        validate(x)
+        trial=measure(x["amps"],case)
+        if rank(trial)>rank(best):
+            best=dict(trial,issue=int(issue),amps=x["amps"])
+    return best
+
+
+BENCHMARKS={k:benchmark(k) for k in LIMITS if k in PREFERRED}
+
+
+def reference(case):
+    return BENCHMARKS.get(case,CONTROLS[case])
+
+
+def comparison(x):
+    case=x["case"]
+    t=LIMITS[case]
+    amps=x["amps"]
+    robust="R"+case[1:]
+    uniform=coverage(DEMO["amps"],robust)
+    common=measure(amps,robust)
+    first,last=common["first"],common["last"]
+    return dict(nominal=measure(amps,"H"+case[1:]),common=common,
+                uniform=CONTROLS[robust],extra_samples=common["count"]-CONTROLS[robust]["count"],
+                uniform_min_on_common=min(uniform[first:last+1],default=None),
+                per_offset_min=[min(profile(amps,k)[first:last+1],default=None) for k in OFFSETS])
+
+
 def improved(x,result,records):
-    floor=rank(CONTROLS[x["case"]])
+    floor=rank(reference(x["case"]))
     return rank(result)>floor and all(rank(result)>rank(r) for r in records
         if r["role"]=="challenger" and r["case"]==x["case"])
 
@@ -110,11 +162,26 @@ def available(case,records):
                    and rank(r)==(len(ROWS),1000000) for r in records)
 
 
+def search_rank(a,case):
+    values=coverage(a,case)
+    trial=longest(values,LIMITS[case])
+    if case in PREFERRED and trial["count"]<5:
+        # Only guide the search. Nothing below five points can be submitted.
+        return (0,max(min(values[i:i+5]) for i in range(len(values)-4)))
+    return rank(trial)
+
+
 def search(case,trials,seed,records=(),session=None):
     rng=random.Random(seed)
     best=None
     current=[10]*8
-    score=rank(CONTROLS[case])
+    robust=case in PREFERRED
+    if robust:
+        current=next((r["candidate"]["amps"] for r in reversed(records) if r["case"]==case),
+                     BENCHMARKS[case]["amps"]).copy()
+        if max(current)==1:
+            current=[10]*8
+    score=search_rank(current,case)
     for step in range(trials):
         if step%80==79:
             current=[rng.randint(4,16) for _ in range(8)]
@@ -122,13 +189,13 @@ def search(case,trials,seed,records=(),session=None):
         a=current.copy()
         idx=rng.randrange(8)
         a[idx]=rng.randint(1,16)
-        trial=longest(profile(a),LIMITS[case])
-        if rank(trial)>=score:
-            current,score=a,rank(trial)
-            if trial["count"]>=5 and (best is None or score>best[0]):
+        candidate_rank=search_rank(a,case)
+        if candidate_rank>=score:
+            current,score=a,candidate_rank
+            if score[0]>=5 and (best is None or score>best[0]):
                 scale=gcd(*a)
                 x=dict(DEMO,case=case,amps=[v//scale for v in a])
-                if improved(x,trial,records):
+                if improved(x,challenge(x),records):
                     best=score,x
         if session:
             session.progress(step+1)
@@ -141,7 +208,10 @@ def ledger(items):
 
 def manifest(records):
     return dict(task=TASK,points=0,metric="min_efficiency_ppm",limits=LIMITS,controls=CONTROLS,
-                records=records,
+                records=records,default_case="R80",offset_mm=OFFSETS,
+                ranking=["count","value"],min_samples=5,benchmarks=BENCHMARKS,
+                archive=ARCHIVE,comparisons={str(r["issue"]):comparison(r["candidate"]) for r in records},
+                robust_replay=comparison(DEMO),
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
                 source=DATA["source"],sha256=SHA,data="audits/airy-metrics.json",
                 evidence="ETH SENF 10 GHz obstacle simulation",min_upper_milli=MIN_UPPER,

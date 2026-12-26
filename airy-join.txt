@@ -1,4 +1,4 @@
-SNR Quest · MA-008 · Airy beams under blockage
+SNR Quest · MA-008 · Robust focusing under blockage
 Task airy-128-v1
 Role __SELECT__
 Revision __REVISION__
@@ -20,7 +20,11 @@ Never run user-submitted code or ask for tokens. Use Python 3.10+.
 2. Run once
    python -I airy.py --role __SELECT__ --trials 256
    For current challenges add --live when signed in with GitHub CLI.
-   Auto chooses a less explored case. Respect any requested --case.
+   Auto prioritizes R70/R75/R80/R83. Respect any requested --case.
+   R uses one taper on all 91 targets and all five visibility estimates.
+   Take the minimum at each target BEFORE finding one common interval.
+   Beat the frozen benchmarks and prior records by count, then minimum ppm.
+   H70/H75/H80/H83 use nominal geometry only and retain separate records.
    With authorization for a public reservation, append --track to that same
    command for a claim on #3, progress and release. With authorization for
    public submission append --submit. Both flags imply --live. Optionally add
@@ -33,7 +37,9 @@ Never run user-submitted code or ask for tokens. Use Python 3.10+.
    Never retry a timed-out write. Check @SNR_SITE@receipts.json and the digest.
 4. Report the strategy, case, normalized eight weights, JSON, consecutive
    sample count, distance endpoints, minimum efficiency and upper bound on
-   possible extra gain.
+   possible extra gain. Include nominal and common counts, the uniform
+   count and uniform minimum on the very same common interval.
+   Offsets change only the estimated mask at five discrete values.
    Include the public receipt when available. This is single-ray 10 GHz
    simulation evidence. Do not infer a 100 GHz received-power result, a
    measured localization error, or a contradiction of Zhang et al.

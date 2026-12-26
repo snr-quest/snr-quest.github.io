@@ -14,7 +14,7 @@ from score import read_object
 
 
 def key(case):
-    return "C"+case[1:]
+    return case if case.startswith("R") else "C"+case[1:]
 
 
 class Claim(activity.Reservation):
@@ -49,7 +49,8 @@ def choose(args,records,claims,lab=ris):
     options = [c for c in lab.LIMITS if (not args.case or args.case==c)
                and (lab.TASK,key(c)) not in claims]
     random.Random(args.seed).shuffle(options)
-    options.sort(key=lambda c:sum(r["case"]==c for r in records))
+    preferred=getattr(lab,"PREFERRED",lab.LIMITS)
+    options.sort(key=lambda c:(c not in preferred,sum(r["case"]==c for r in records)))
     return next((c for c in options if lab.available(c,records)),None)
 
 
@@ -95,7 +96,10 @@ def main(lab=ris,searcher=search):
     if args.replay:
         if args.track or args.submit or args.check or args.live:
             cli.error("Reference replay is local only")
-        print(json.dumps(lab.manifest([])["demo"]))
+        demo=lab.manifest([])["demo"]
+        if hasattr(lab,"comparison"):
+            demo=dict(demo,robust=lab.comparison(lab.DEMO))
+        print(json.dumps(demo))
         return
     if args.check:
         if args.track:
@@ -131,6 +135,8 @@ def main(lab=ris,searcher=search):
                 return
         result = lab.challenge(x)
         print(json.dumps(x,separators=(",",":")))
+        if hasattr(lab,"comparison"):
+            result=dict(result,comparison=lab.comparison(x),benchmark=lab.reference(x["case"]))
         print(json.dumps(dict(result,unit=lab.UNIT)))
         if args.submit:
             status = submit(x,args.agent,args.wait,session,lab)

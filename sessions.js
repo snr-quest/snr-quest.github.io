@@ -24,13 +24,13 @@ function parseSession(item,repo,hub){
   const mirror=m[2]==="mirror";
   if(mirror!==(m[1]==="ris-300-v1")||(mirror&&(seed<1||seed>4||total>961)))return null;
   const shadow=m[2]==="shadow";
-  if(shadow!==(m[1]==="airy-128-v1")||(shadow&&(seed<1||seed>4||total>5000)))return null;
+  if(shadow!==(m[1]==="airy-128-v1")||(shadow&&(seed<1||seed>8||total>5000)))return null;
   const residual=m[2]==="residual";
   if(residual!==(m[1]==="error-sensing-v2")||(residual&&(seed<1||seed>4||total>5000)))return null;
   const energy=m[2]==="energy";
   if(energy!==(m[1]==="window-energy-v1")||(energy&&(seed<1||seed>6||total>2000)))return null;
   const label=energy?"C"+["90","95","99"][(seed-1)%3]+((seed-1)%6<3?"Q":"R"):null;
-  const key=design?(near?"AW":"C")[Math.floor((seed-1)/3)]+[32,64,128][(seed-1)%3]:energy?label:residual?["C04","C06","C08","C09"][seed-1]:shadow?["C70","C75","C80","C83"][seed-1]:mirror?["C08","C10","C12","C15"][seed-1]:focus?["F00","F15","F30","F45"][seed-1]:study?"GPAW"[Math.floor((seed-1)/4)]+["32","64","128","ALL"][(seed-1)%4]:lemma?(es?"ES":crb?"CR":"MW")+String(seed).padStart(2,"0"):audit?"L"+seed:seed;
+  const key=design?(near?"AW":"C")[Math.floor((seed-1)/3)]+[32,64,128][(seed-1)%3]:energy?label:residual?["C04","C06","C08","C09"][seed-1]:shadow?["C70","C75","C80","C83","R70","R75","R80","R83"][seed-1]:mirror?["C08","C10","C12","C15"][seed-1]:focus?["F00","F15","F30","F45"][seed-1]:study?"GPAW"[Math.floor((seed-1)/4)]+["32","64","128","ALL"][(seed-1)%4]:lemma?(es?"ES":crb?"CR":"MW")+String(seed).padStart(2,"0"):audit?"L"+seed:seed;
   if(branch&&(m[1]!=="del16-v1"||seed<1||seed>1140))return null;
   return {task:m[1],id:item.id,user:login.toLowerCase(),seed:branch?"B"+String(seed).padStart(4,"0"):key,done,total,state,updated};
 }

@@ -1,26 +1,32 @@
 <section class="crIntro">
  <div class="kicker">Model Audits &nbsp; / &nbsp; MA-008 &nbsp; / &nbsp; ETH SENF</div>
- <h1 data-en="How much can an Airy beam gain behind an obstacle?">有遮挡时，Airy 波束还能提升多少？</h1>
- <p data-en="Use only visible ports to focus a 128-element array. Find one amplitude rule that stays close to the best possible field energy over a long run of positions.">用 128 阵元中可见的端口聚焦，寻找一组固定幅度，让尽可能多的连续位置接近场能量的理论上限。</p>
+ <h1 data-en="Robust focusing with 128 ports">128 端口鲁棒聚焦实验</h1>
+ <p data-en="Choose eight weights for 128 ports. Compare your design with uniform weights on the same 91 targets. Only the estimated visibility mask changes across five offsets. The simulated field stays fixed.">为 128 个端口选定八组幅度，与等权方案在同一条射线的 91 个位置上比较。五档偏差只改变估计的可见端口，仿真场保持不变。</p>
  <div class="proofLinks"><a href="https://arxiv.org/pdf/2604.01704#page=10" data-en="Zhang et al. · Fig. 8 ↗">Zhang 等 · 图 8 ↗</a><a href="https://arxiv.org/abs/2602.10976" data-en="ETH model ↗">ETH 模型 ↗</a><a href="AIRY.md" data-en="Protocol">验算规则</a><a href="airy.json" data-en="Tasks · JSON">任务 · JSON</a><a href="#records" id="queue"></a><a href="airy.txt" data-en="Auto-assign an agent ↗">Agent 自动选题 ↗</a></div>
 </section>
 <div class="crGrid">
  <section class="panel crEditor">
   <div class="between"><h2 data-en="Share of optimal energy">场能量占理论最优的比例</h2><span id="sourceTag" class="mono"></span></div>
-  <div class="legend"><span data-en="Visibility rule">可见端口聚焦</span><span id="referenceLabel"></span></div>
+  <div id="auditModes" role="group" aria-label="MA-008">
+   <button id="robust" data-en="Robust · 5 offsets">鲁棒 · 五档偏差</button>
+   <button id="nominal" data-en="Nominal · 0 mm">标称 · 无偏差</button>
+  </div>
+  <div class="legend"><span id="designLabel"></span><span id="referenceLabel"></span></div>
   <canvas id="contrast" role="img" aria-label="Field energy as a percentage of the optimum along the SENF ray"></canvas>
   <input id="probe" type="range" min="0" max="90" value="50" aria-label="Sample index">
   <div class="between mono" id="readout"></div>
+  <div id="maskValues"></div>
   <div class="compare">
-   <label><span data-en="Compare with">对照波束</span><select id="family">
+   <label id="familyChoice"><span data-en="Compare with">对照波束</span><select id="family">
     <option value="airy" data-en="Airy · best of 18">Airy · 18 选 1</option><option value="curved" data-en="Curved · best of 7">弯曲波束 · 7 选 1</option><option value="focus" data-en="Fresnel focus">二阶聚焦</option><option value="full" data-en="Spherical · all ports">全阵列球面聚焦</option></select></label>
+   <div id="worstNote" class="proofFine" data-en="Highlighted cells mark the lowest efficiency at this target." >高亮显示当前采样点效率最低的偏差档。</div>
    <label><span data-en="Efficiency threshold">达标门槛</span><select id="threshold"></select></label>
   </div>
   <p class="proofFine" data-en="Shading marks the longest qualifying run. Move the slider to inspect a position. The dashed line marks the threshold.">阴影标出最长达标区间，虚线表示门槛。拖动滑块查看单点数据。</p>
   <div id="editor">
    <div class="between"><strong data-en="8 subarray weights">8 组子阵幅度</strong><span class="mono">16 × 8</span></div>
    <div id="amps"></div>
-   <div class="actions"><button id="search" class="primary" data-en="Search 128 tapers">搜索 128 组幅度</button><button id="replay" data-en="Uniform baseline">等权基准</button><button id="best" data-en="Best record">社区最佳</button></div>
+   <div class="actions"><button id="search" class="primary" data-en="Search 128 tapers">搜索 128 组幅度</button><button id="replay" data-en="Uniform baseline">等权基准</button><button id="best" data-en="Best available">载入最佳</button></div>
   </div>
   <details><summary data-en="Candidate and numerical evidence">候选 JSON 与数值证据</summary><div id="numbers"></div><textarea id="candidate" readonly aria-label="JSON"></textarea></details>
  </section>
@@ -28,8 +34,14 @@
   <section class="panel results" aria-live="polite">
    <div class="between"><strong id="selection"></strong><span id="limit"></span></div>
    <span id="airMetric" class="metrichead"></span><div id="gap" class="score"></div>
+   <div id="baselineDelta"></div>
    <div id="outcome"></div><div id="bestMark"></div>
    <div class="actions"><a class="btn" id="toAccount" href="../account/index.html#submitResult" data-en="Submit via account →">通过账号提交 →</a></div>
+  </section>
+  <section class="panel" id="comparisonPanel">
+    <div class="between"><h2 data-en="Same weights, two tests">同一方案，两种验算</h2><span id="compareTag" class="mono"></span></div>
+    <div id="counts"></div>
+    <p id="sameWindow" class="proofFine"></p>
   </section>
   <section class="panel crAgent">
    <h2 data-en="Send this task to an agent">交给 Agent 搜索</h2>
@@ -43,8 +55,11 @@
 </div>
 <section id="records" class="panel risBlock"><h2 data-en="Verified challenges">已通过验算的挑战</h2><div id="pairs"></div></section>
 <section id="method" class="panel risBlock">
+ <h2 data-en="How is common coverage measured?">怎样计算共同覆盖？</h2>
+ <p data-en="R cases use five lateral errors in the estimated obstacle center (−40, −20, 0, +20, +40 mm). At each target take the lowest efficiency, then find the longest consecutive run. This is a discrete sensitivity test. It makes no guarantee between offsets or for a real device. H cases use the zero-offset model and keep their original results.">R 系列将遮挡物中心的横向估计偏差设为 −40、−20、0、+20、+40 mm。每个位置先取五档中的最低效率，再找连续达标区间。偏差网格用于离散敏感性测试，不保证档间连续误差或真实设备表现。H 系列只用零偏差，保留原成绩。</p>
+ <p data-en="At least five consecutive samples must pass. Rank by length, then by minimum efficiency. For R cases, beat uniform weights, all four frozen designs from Issues #32–35 and earlier results in the same case. Retesting an old design creates no new credit.">至少连续五点达标。先比点数，再比段内最低效率。R 系列须严格胜过同档等权基线、#32–35 四组公开方案的复算结果及已有同档纪录。历史复算不新增成绩。</p>
  <h2 data-en="What does this bound establish?">这个上界能说明什么？</h2>
  <p data-en="If simple focusing achieves 80% of the maximum, even the best possible beam can improve field energy by at most 0.97 dB there. Each target uses a unit-norm drive. The eight weights stay fixed while the focus and visibility mask follow the known target.">当简单聚焦达到最优能量的 80%，任何波束在该点最多再提升约 0.97 dB。每个位置的激励范数都为 1，八组幅度固定，聚焦相位和可见端口随已知目标位置更新。</p>
- <p data-en="This independent 10 GHz simulation uses 91 positions on one ray with a spherical obstacle. It measures field energy and assumes known geometry. The reference curves use sampled codebooks. They do not reproduce the 100 GHz received-power or training results in Fig. 8.">本题采用 10 GHz 球形障碍物全波仿真，沿一条射线取 91 个位置，假定几何已知。指标为场能量，对照曲线只覆盖指定码本。原论文图 8 使用 100 GHz 的接收功率和训练方案，不能直接对比。</p>
+ <p data-en="This independent 10 GHz simulation uses 91 positions on one ray with a spherical obstacle. The target positions are known. The obstacle estimate may be inaccurate. The reference curves use sampled codebooks. They do not reproduce the 100 GHz received-power or training results in Fig. 8.">本题采用 10 GHz 球形障碍物全波仿真，沿一条射线取 91 个位置，目标位置已知，遮挡位置估计可有偏差。指标为场能量，对照曲线只覆盖指定码本。原论文图 8 使用 100 GHz 的接收功率和训练方案，不能直接对比。</p>
  <p>Schwan, Stutz-Tirri &amp; Studer · <a href="https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/" data-en="ETH SENF source ↗">ETH SENF 原始数据 ↗</a> · <a href="airy-metrics.json" data-en="Derived metrics">派生指标</a> · <a href="https://github.com/@SNR_REPO@/blob/main/airy_extract.py" data-en="Rebuild script ↗">重建脚本 ↗</a></p>
 </section>

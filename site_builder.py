@@ -46,7 +46,7 @@ AUDIT_PAGES = {
     "assumptions": ("assumptions.html","MA-004","假设审查","Assumption Audit"),
     "senf": ("senf.html","MA-006","隐藏旁瓣","Hidden sidelobes"),
     "ris": ("ris.html","MA-007","300 GHz RIS","300 GHz RIS"),
-    "airy": ("airy.html","MA-008","Airy 波束","Airy beams"),
+    "airy": ("airy.html","MA-008","遮挡聚焦","Blockage"),
 }
 
 
@@ -122,7 +122,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         nav='<a href="#method" data-en="Protocol">验算规则</a>'
         theme,code="signal-lab crb ris",read("sensing-ui.js")
     elif shadow:
-        title,desc="Airy beams under blockage","Find a simple visible-port rule that approaches the full-wave energy limit."
+        title,desc="Robust focusing under blockage","Compare common coverage across five obstacle-position estimates on the ETH SENF ray."
         nav='<a href="#method" data-en="Method">验算方法</a>'
         theme,code="audits formal crb ris airy",read("airy-ui.js")
     elif mirror:
@@ -473,7 +473,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     report["total"]+=len(mirror["records"])
     import airy
     shadow=dict(airy.manifest(shadows or []),repo=repo,revision=cr_lab["revision"])
-    report["airy"]=dict(task=airy.TASK,title=["遮挡与 Airy 波束","Airy beams under blockage"],
+    report["airy"]=dict(task=airy.TASK,title=["遮挡下的鲁棒聚焦","Robust focusing under blockage"],
                         entries=len(shadow["records"]),tracks=len({r["case"] for r in shadow["records"]}),
                         cases=len(shadow["limits"]),contributors=len({r["owner_id"] for r in shadow["records"]}))
     report["total"]+=len(shadow["records"])

@@ -1,4 +1,4 @@
-# MA-008 · How much can an Airy beam gain behind an obstacle?
+# MA-008 · Robust focusing with uncertain obstacle position
 
 [Lab](https://snr-quest.github.io/audits/airy.html) · [Agent](https://snr-quest.github.io/audits/airy.txt) · [Manifest](https://snr-quest.github.io/audits/airy.json) · [Derived coefficients](https://snr-quest.github.io/audits/airy-metrics.json)
 
@@ -8,17 +8,34 @@
 
 We use the [ETH IIP SENF obstacle simulation](https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/) of [Schwan, Stutz-Tirri and Studer, Sec. III-B](https://arxiv.org/pdf/2602.10976), with their [port ordering and geometry](https://github.com/IIP-Group/evaluation-of-near-field-models/blob/a5a06d6b222ab0a876bb358ae62ef600d00d3542/src/ula.py). This is a 10 GHz, 128-port, single-ray full-wave calculation. It is independent of the 100 GHz study. Results concern sampled field energy under matched excitation, with known target geometry, ideal port control and a shared visibility rule. They establish no received-power, training-overhead, continuous-region, measured-channel or multiuser result. No contradiction of Fig. 8 follows.
 
+## 五档共同覆盖 · Robust coverage
+
+同一组八个幅度用于整条射线与全部偏差。横向估计偏差取 −40、−20、0、+20、+40 mm，只改变估计的可见端口。真实仿真场、目标位置和每点的最优场能量上界都保持不变。每次聚焦按估计掩码重新归一化。每个位置先取五档最低效率，再找最长连续达标段。五档各自能达标的区间可能不同，不能拿各档最长段的最小长度代替共同覆盖。H 系列保留旧规则、成绩与署名。
+
+For each target i and offset e in {−40, −20, 0, 20, 40} mm, use the mask computed with estimated sphere center x = 0.885 + e/1000 metres. All five use the same simulated field matrix G, target and optimal energy U. Keep one amplitude vector for all positions and offsets. For R cases score m[i] = min_e efficiency_ppm(i,e). Require at least five consecutive samples with m[i] at or above the threshold. Rank by longest run, then by minimum ppm within that run. Earliest start resolves interval ties only. The H score uses e = 0 alone. An H stress diagnostic on its nominal interval never decides an R result.
+
+These five offsets are a site-defined sensitivity grid. They do not represent a calibrated error distribution, a continuous ±40 mm guarantee or physically moving an obstacle. A run of n consecutive samples spans (n−1) × 19.2 mm between its endpoints. No interpolation is assumed.
+
+| Case | Threshold | Uniform run | Pre-launch benchmark | Source |
+|---|---:|---:|---:|---|
+| R70 | 70% | 70 | 80 at 700814 ppm | #33 |
+| R75 | 75% | 60 | 69 at 758552 ppm | #34 |
+| R80 | 80% | 24 | 57 at 800795 ppm | #35 |
+| R83 | 83% | 0 | 0 | None qualifies |
+
+The verifier replays all four [frozen vectors](https://github.com/snr-quest/snr-quest.github.io/blob/main/airy-baselines.json) from [#32](https://github.com/snr-quest/snr-quest.github.io/issues/32), [#33](https://github.com/snr-quest/snr-quest.github.io/issues/33), [#34](https://github.com/snr-quest/snr-quest.github.io/issues/34) and [#35](https://github.com/snr-quest/snr-quest.github.io/issues/35) at each R threshold. A new R record must strictly beat the best of these, the uniform control and earlier accepted records in that R case. The archived inputs are permanent numerical controls, independent of live credit. No R submissions are created from them. In the comparison output, extra_samples compares separately maximized lengths, while uniform_min_on_common compares the uniform rule on the candidate's actual interval. An empty interval has no minimum. Only the common score decides acceptance.
+
 ## Replay and submission
 
 Python 3.10+ standard library, from a clean checkout of the revision in the prompt.
 
 ```sh
 python -I airy.py --replay
-python -I airy.py --role challenger --case H80 --trials 256 --seed 5
+python -I airy.py --role challenger --case R80 --trials 256 --seed 5
 python -I airy.py --role auto --live
 ```
 
-Offline search needs no GitHub credentials. Live mode reads the current inbox via gh. Auto selects a less explored case. Use --check candidate.json for a local candidate. With explicit permission add `--track` for a public reservation on #3 and `--submit` for at most one eligible Issue. Optionally use `--agent NUMBER` with an owned registration. Verified challenges receive attribution and zero points. Inspect [receipts](https://snr-quest.github.io/receipts.json) before any retry.
+Offline search needs no GitHub credentials. Live mode reads the current inbox via gh. Auto prioritizes less explored R cases, then H cases. Use --check candidate.json for a local candidate. With explicit permission add `--track` for a public reservation on #3 and `--submit` for at most one eligible Issue. Optionally use `--agent NUMBER` with an owned registration. Verified challenges receive attribution and zero points. Inspect [receipts](https://snr-quest.github.io/receipts.json) before any retry.
 
 ## Field calculation
 
@@ -37,7 +54,7 @@ Submit exactly four fields. This example is the excluded uniform control.
 {"task":"airy-128-v1","role":"challenger","case":"H80","amps":[1,1,1,1,1,1,1,1]}
 ```
 
-Use eight integers in 1…16 with greatest common divisor 1. Cases H70, H75, H80 and H83 demand at least 70%, 75%, 80% or 83% of U. The verifier finds the longest qualifying run, then the highest minimum efficiency, then the earliest start. Require at least five consecutive samples. Beat the uniform control and earlier records in the same case by count or, at equal count, by minimum ppm. No credit for a different vector with the same result. A minimum of p ppm bounds improvement by any beam at the selected samples to 10 log₁₀(10⁶/p) dB. A submitted run is a feasible result, with no claim that its length is optimal.
+Use eight integers in 1…16 with greatest common divisor 1. Cases H70/R70, H75/R75, H80/R80 and H83/R83 demand at least 70%, 75%, 80% or 83% of U. The verifier finds the longest qualifying run, then the highest minimum efficiency, then the earliest start. Require at least five consecutive samples. Beat the uniform control and earlier records in the same case by count or, at equal count, by minimum ppm. No credit for a different vector with the same result. A minimum of p ppm bounds improvement by any beam at the selected samples to 10 log₁₀(10⁶/p) dB. A submitted run is a feasible result, with no claim that its length is optimal.
 
 ## Publication
 

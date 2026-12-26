@@ -1,5 +1,5 @@
 "use strict";
-const airyLimits={H70:700000,H75:750000,H80:800000,H83:830000};
+const airyLimits={H70:700000,H75:750000,H80:800000,H83:830000,R70:700000,R75:750000,R80:800000,R83:830000};
 function airyGcd(a,b){return b?airyGcd(b,a%b):a}
 function airyProfile(amps,data,shift=0){
   const index=data.offset_mm.indexOf(shift);
@@ -14,6 +14,24 @@ function airyProfile(amps,data,shift=0){
     if(!Number.isSafeInteger(q)||!Number.isSafeInteger(d)||d<=0)throw Error("grid");
     return Number(BigInt(Math.max(q,0))*1000000n/BigInt(d));
   });
+}
+function airyMasks(amps,data){
+  return [-40,-20,0,20,40].map(k=>airyProfile(amps,data,k));
+}
+function airyEnvelope(masks){
+  return masks[0].map((_,i)=>Math.min(...masks.map(v=>v[i])));
+}
+function airyCoverage(amps,data,key){
+  return key.startsWith("R")?airyEnvelope(airyMasks(amps,data)):airyProfile(amps,data);
+}
+function airySearchScore(amps,data,key){
+  const values=airyCoverage(amps,data,key),trial=airyBest(values,airyLimits[key],data);
+  if(key.startsWith("R")&&trial.count<5){
+    let best=0;
+    for(let i=0;i+5<=values.length;i++)best=Math.max(best,Math.min(...values.slice(i,i+5)));
+    return {count:0,value:best};
+  }
+  return trial;
 }
 function airyBest(values,limit,data,base=0){
   let best={count:0,value:0,first:base,last:base-1};
@@ -30,6 +48,7 @@ function airyBest(values,limit,data,base=0){
 }
 function airyBetter(a,b){return a.count>b.count||a.count===b.count&&a.value>b.value}
 function airyStress(x,data){
+  if(x.case.startsWith("R"))throw Error("nominal cases only");
   const t=airyLimits[x.case],b=airyBest(airyProfile(x.amps,data),t,data);
   if(b.count<5)throw Error("threshold");
   let worst;
@@ -43,7 +62,7 @@ function airyStress(x,data){
   return worst;
 }
 function airyFloor(x,book){
-  return book.records.filter(r=>r.role==="challenger"&&r.case===x.case).at(-1)||book.controls[x.case];
+  return book.records.filter(r=>r.role==="challenger"&&r.case===x.case).at(-1)||book.benchmarks?.[x.case]||book.controls[x.case];
 }
 function airyCheck(x,book,data,eligible=false){
   if(x?.task!=="airy-128-v1"||typeof x.case!=="string"||!Object.hasOwn(airyLimits,x.case))throw Error("format");
@@ -51,7 +70,7 @@ function airyCheck(x,book,data,eligible=false){
   if(x?.role!=="challenger")throw Error("format");
   if(keys!=="amps,case,role,task"||!Array.isArray(x.amps)||x.amps.length!==8||
      x.amps.some(v=>!Number.isInteger(v)||v<1||v>16)||x.amps.reduce(airyGcd)!==1)throw Error("format");
-  const r=airyBest(airyProfile(x.amps,data),airyLimits[x.case],data);
+  const r=airyBest(airyCoverage(x.amps,data,x.case),airyLimits[x.case],data);
   if(r.count<5||eligible&&!airyBetter(r,airyFloor(x,book)))throw Error("threshold");
   return r;
 }

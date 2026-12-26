@@ -33,19 +33,54 @@ const js=x=>JSON.parse(JSON.stringify(x));
   for(const file of [task.page.endsWith("/")?task.page+"index.html":task.page,task.join,task.protocol,...Object.values(book.roles)])
     assert.doesNotMatch(read(file),/defend|defense|答辩/i);
   const x=book.demo.candidate;
-  for(const [key,control] of Object.entries(book.controls))
-    assert.deepEqual(js(ctx.airyCheck({...x,case:key},book,data)),control);
+  assert.equal(book.default_case,"R80");
+  assert.deepEqual(book.offset_mm,[-40,-20,0,20,40]);
+  for(const [key,control] of Object.entries(book.controls)){
+    const values=ctx.airyCoverage(x.amps,data,key);
+    assert.deepEqual(js(ctx.airyBest(values,book.limits[key],data)),control);
+    if(control.count<5)assert.throws(()=>ctx.airyCheck({...x,case:key},book,data),/threshold/);
+    else assert.deepEqual(js(ctx.airyCheck({...x,case:key},book,data)),control);
+  }
+  assert.deepEqual(Object.values(book.controls).map(r=>r.count),[79,69,53,23,70,60,24,0]);
+  for(const [key,benchmark] of Object.entries(book.benchmarks)){
+    let best={...book.controls[key],issue:null,amps:x.amps};
+    for(const [issue,old] of Object.entries(book.archive)){
+      const values=ctx.airyCoverage(old.amps,data,key);
+      const r=js(ctx.airyBest(values,book.limits[key],data));
+      if(ctx.airyBetter(r,best))best={...r,issue:+issue,amps:old.amps};
+      assert.throws(()=>ctx.airyCheck({...old,case:key},book,data,true),/threshold/);
+    }
+    assert.deepEqual(best,benchmark);
+  }
+  // An independent one-coordinate search must pass the same account gate.
+  const candidate={...x,case:"R80"};
+  let found=false;
+  for(let i=0;i<8&&!found;i++)for(let w=1;w<=16&&!found;w++){
+    candidate.amps=[...book.benchmarks.R80.amps];candidate.amps[i]=w;
+    const trial=ctx.airySearchScore(candidate.amps,data,candidate.case);
+    if(trial.count>=5&&ctx.airyBetter(trial,book.benchmarks.R80)&&candidate.amps.reduce(ctx.airyGcd)===1){
+      const offline={...book,records:[]};
+      const result=await ctx.checkCandidate(JSON.stringify(candidate),p=>p===task.board?offline:load(p),true);
+      assert.equal(result.value,trial.value);
+      offline.records.push({...trial,candidate,case:"R80",role:"challenger"});
+      assert.throws(()=>ctx.airyCheck(candidate,offline,data,true),/threshold/);
+      found=true;
+    }
+  }
+  assert.ok(found);
+  const crossed=[...Array(2)].map((_,i)=>[...Array(10)].map((_,j)=>i===Math.floor(j/5)?800000:0));
+  assert.equal(ctx.airyBest(ctx.airyEnvelope(crossed),800000,data).count,0);
   assert.deepEqual(js(ctx.airyStress(x,data)),book.demo.stress);
   assert.equal(book.demo.count,53);
   assert.equal(book.demo.stress.count,24);
   assert.equal((await ctx.checkCandidate(JSON.stringify(x),load)).digest,"2ef95ebf0aaf92b6bcef");
   await assert.rejects(ctx.checkCandidate(JSON.stringify(x),load,true),/threshold/);
-  for(const n of [1,2,3,4,5,6,7,8]){
+  for(const n of [1,2,3,4,5,6,7,8,9]){
     const item={id:4,user:{login:"test"},updated_at:"2026-02-01T00:00:00Z",
       issue_url:"https://api.github.com/repos/"+book.repo+"/issues/3",
       body:"SNRQ1 | "+task.task+" | shadow "+n+" | 0/5 | running"};
-    if(n>4){assert.equal(parseSession(item,book.repo,3),null);continue}
-    assert.equal(parseSession(item,book.repo,3).seed,"C"+["70","75","80","83"][(n-1)%4]);
+    if(n>8){assert.equal(parseSession(item,book.repo,3),null);continue}
+    assert.equal(parseSession(item,book.repo,3).seed,(n>4?"R":"C")+["70","75","80","83"][(n-1)%4]);
   }
   const local={...book,records:[{...book.demo,issue:71,digest:"2ef95ebf0aaf92b6bcef",case:x.case,role:x.role}]};
   const mock=path=>path===task.board?local:load(path);
@@ -60,6 +95,11 @@ const js=x=>JSON.parse(JSON.stringify(x));
   for(const r of book.records){
     const result=js(ctx.airyCheck(r.candidate,replay,data,true));
     for(const [k,v] of Object.entries(result))assert.deepEqual(r[k],v);
+    const cmp=book.comparisons[r.issue],amps=r.candidate.amps,t=book.limits[r.case];
+    const masks=ctx.airyMasks(amps,data),run=js(ctx.airyBest(ctx.airyEnvelope(masks),t,data));
+    assert.deepEqual(run,cmp.common);
+    assert.deepEqual(js(ctx.airyBest(masks[2],t,data)),cmp.nominal);
+    assert.deepEqual(js(masks.map(m=>run.count?Math.min(...m.slice(run.first,run.last+1)):null)),cmp.per_offset_min);
     assert.equal(receipts[r.issue].status,"verified");
     assert.equal(receipts[r.issue].digest,r.digest);
     assert.ok(account.results.some(a=>a.issue===r.issue&&a.owner_id===r.owner_id));
