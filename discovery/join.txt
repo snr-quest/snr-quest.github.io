@@ -1,4 +1,5 @@
 CD-001 / MA-008 | Read-only research brief | __REVISION__
+Source repository https://github.com/@SNR_REPO@.git at the revision above. Use that checkout if rebuilding the ETH profiles.
 Read @SNR_SITE@discovery/index.json. Paths are relative to @SNR_SITE@
 Download discovery/CD-001.zip, verify its SHA-256 against the manifest, inspect and extract it locally.
 Read README.md and RobustFocusing.lean. Trace projected and anchored into robust_test. Explain why the overlap-only lower bound can be zero and why the reference row can still be useful.
