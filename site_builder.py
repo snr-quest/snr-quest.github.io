@@ -277,7 +277,8 @@ def kit(site, task, board):
 
 def publish_formal(site, repo, report, proofs, project="mw-v1"):
     import mw_tasks
-    from desk import LEVEL_POINTS
+    from desk import original_points
+    from proof_projects import PRACTICE
     from mw_check import linked_source
     from proof_projects import PROJECTS
     module=PROJECTS[project]
@@ -312,6 +313,9 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
             if key != "auto":
                 ref = reference(key)
                 context += f"\nRelated analytic theorem · {ref['theorem']} · {ref['url']}"
+        if key!="auto":
+            context+=("\nPractice. No Original points." if key in PRACTICE else
+                      f"\nFirst proof · {original_points(key)} Original points.")
         defs=("WirelessMathlib/" if cr or es else "")+module.DEFS
         return fill(read("formal-join.txt"),REVISION=revision,SELECT=key,DEFS=defs,
                     CONTEXT=context,
@@ -324,11 +328,11 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         if key in proofs:
             winner=proofs[key]
             write(solution,linked_source(key,winner["proof"],proofs))
-            result={k:v for k,v in winner.items() if k!="proof"}
+            result=dict({k:v for k,v in winner.items() if k!="proof"},practice=key in PRACTICE,original_points=original_points(key))
             contributions.append(result)
         elif solution.exists():
             solution.unlink()
-        row=dict(task,result=result,original_points=LEVEL_POINTS[task["level"]],
+        row=dict(task,result=result,practice=key in PRACTICE,original_points=original_points(key),
                  starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
         if es:
             row["reference"]=reference(key)
@@ -421,12 +425,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     live_files={row["sha256"]+".json" for row in [*book["references"],*book["certificates"]]}
     live_files.update(k+".lean" for k in transfers)
     for path in folder.iterdir():
-        if re.fullmatch(r"[0-9a-f]{64}\.json|LR[0-9]{2}\.lean",path.name) and path.name not in live_files:
+        if re.fullmatch(r"[0-9a-f]{64}\.json|(?:Example)?LR[0-9]{2}\.lean",path.name) and path.name not in live_files:
             path.unlink()
     for row in [*book["references"],*book["certificates"]]:
         write(folder/(row["sha256"]+".json"),encode(row))
     for row in book["references"]:
-        write(folder/("Example"+row["goal"]+".lean"),library.demo(row))
+        write(folder/("Example"+row["candidate"]["case"]+".lean"),library.demo(row))
     for key,proof in transfers.items():
         write(folder/(key+".lean"),library.lean(certs[proof["source"]],proof["proof"]))
     write(folder/"index.json",encode(book))
@@ -483,7 +487,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     report["total"]+=len(sp["records"])
     import window_energy
     win=dict(window_energy.manifest(energies or []),repo=repo,revision=cr_lab["revision"])
-    win["library"]=dict(manifest="library/index.json",goal="LR02",case="E99R")
+    win["library"]=dict(manifest="library/index.json",goal="LR01",case="E99R")
     report["energy"]=dict(task=win["task"],title=["SP-002 · 窗口能量","SP-002 · Window energy"],
                           entries=len(win["records"]),tracks=len({r["case"] for r in win["records"]}),
                           cases=len(win["limits"]),contributors=len({r["owner_id"] for r in win["records"]}))

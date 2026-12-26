@@ -14,6 +14,14 @@ const js=x=>JSON.parse(JSON.stringify(x));
   assert.equal(book.task,"window-energy-v1");
   assert.equal(task.task,book.task);
   assert.equal(book.points,0);
+  {
+    const x={task:book.task,role:"challenger",case:"E99R",shape:[29000,390,1375]};
+    const blocked={...book,library_only:[],records:[],floors:{...book.floors,E99R:999999}};
+    assert.ok(ctx.energyCheck(x,blocked,true).value>0);
+    blocked.library_only.push(x.shape);
+    assert.throws(()=>ctx.energyCheck(x,blocked,true),/threshold/);
+    assert.throws(()=>ctx.energyCheck({...x,shape:[18000,390,3000]},blocked,true),/threshold/);
+  }
   assert.equal(book.records.length,desk.entries);
   assert.deepEqual(Object.keys(book.roles),["challenger"]);
   assert.equal("pending" in book||"pending" in desk,false);

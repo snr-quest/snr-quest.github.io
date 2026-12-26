@@ -21,6 +21,14 @@ const js=x=>JSON.parse(JSON.stringify(x));
   assert.ok(read(task.protocol).includes("Theorem 3"));
   assert.ok(read("signal/THM3.zh.md").includes("Plancherel"));
   assert.equal(book.points,0);
+  {
+    const x={task:book.task,role:"challenger",case:"B09",shape:[31,1,123,1]};
+    const blocked={...book,library_only:[],records:[],floors:{...book.floors,B09:999999}};
+    assert.ok(ctx.spCheck(x,blocked,true).value>0);
+    blocked.library_only.push(x.shape);
+    assert.throws(()=>ctx.spCheck(x,blocked,true),/threshold/);
+    assert.throws(()=>ctx.spCheck({...x,shape:[31,12,27,1]},blocked,true),/threshold/);
+  }
   assert.equal(book.records.length,desk.entries);
   assert.deepEqual(Object.keys(book.roles),["challenger"]);
   assert.equal("pending" in book||"pending" in desk,false);

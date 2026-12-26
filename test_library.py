@@ -52,7 +52,7 @@ class LibraryTests(unittest.TestCase):
     def test_digest_order_and_attribution(self):
         # Abstract input fixture, not a public candidate. Mock the Lean subprocess only.
         c=dict(lib.certificate(lib.energy.control("E99R"),4,20),user="num",eligible=True)
-        post=lib.payload("LR02",4,c["sha256"],"rfl")
+        post=lib.payload("LR01",4,c["sha256"],"rfl")
         rows=[issue(5,21,post),issue(6,22,post)]
         with patch.object(lib,"check",return_value=dict(status="verified",axioms=[])) as run:
             wins,rec=lib.ledger(identity.Registry(rows[::-1]).submissions,{4:c},True)
@@ -72,7 +72,7 @@ class LibraryTests(unittest.TestCase):
         with patch.object(lib,"check") as run:
             for first,sources,status in [(rows[0],{},"stale"),(rows[0],{4:dict(c,sha256="0"*64)},"stale"),
                     (issue(3,21,post),{4:c},"stale"),(rows[0],{4:dict(c,eligible=False)},"insufficient"),
-                    (issue(7,21,lib.payload("LR01",4,c["sha256"],"rfl")),{4:c},"stale")]:
+                    (issue(7,21,post),{4:dict(c,goal="unknown")},"stale")]:
                 wins,rec=lib.ledger([first],sources,True)
                 self.assertEqual(rec[str(first["number"])]["status"],status)
                 self.assertEqual(scores(wins,sources),{})
@@ -80,6 +80,82 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(lib.ledger(rows,{4:c},False)[1]["5"]["status"],"pending")
         with patch.object(lib,"check",return_value=dict(status="rejected")):
             self.assertFalse(lib.ledger(rows,{4:c},True)[0])
+
+    def test_signal_order_and_library_only(self):
+        for lab,case,a,b in [
+                (lib.sensing,"B09",[31,12,27,1],[31,1,123,1]),
+                (lib.energy,"E99R",[18000,390,3000],[29000,390,1375])]:
+            x,y=[dict(lab.control(case),shape=s) for s in (a,b)]
+            one,two=lab.payload(x),lab.payload(y)
+            original=[issue(1,10,one),issue(2,11,two),issue(3,12,two)]
+            rows,rec=lab.ledger(original[::-1])
+            self.assertEqual([r["issue"] for r in rows],[1,2])
+            self.assertEqual(rec["2"]["status"],"verified")
+            self.assertFalse(rec["2"]["record"])
+            self.assertTrue(rec["2"]["library_eligible"])
+            self.assertEqual(rec["3"]["status"],"not_improved")
+            self.assertEqual([r["issue"] for r in lab.manifest(rows)["records"]],[1])
+            certs=lib.sources(rows,[])
+            self.assertFalse(certs[1]["eligible"])
+            self.assertTrue(certs[2]["eligible"])
+            self.assertEqual(certs[2]["owner_id"],11)
+            # Removing the stronger record changes the board, never the proof pin.
+            surviving=lib.sources(lab.ledger(original[1:])[0],[])
+            self.assertTrue(surviving[2]["record"])
+            self.assertEqual(certs[2]["sha256"],surviving[2]["sha256"])
+            swapped=lib.sources(lab.ledger([issue(1,11,two),issue(2,10,one)])[0],[])
+            self.assertEqual([c["candidate"] for c in swapped.values() if c["eligible"]],[y])
+            # A valid score alone cannot authorize the non-record path.
+            with patch.object(lab,"stress",side_effect=[{},ValueError("independent replay failed")]):
+                rows,rec=lab.ledger(original[:2])
+                self.assertEqual(rec["2"]["status"],"invalid")
+                self.assertNotIn(2,lib.sources(rows,[]))
+
+    def test_library_search(self):
+        for case in lib.LANES:
+            x=lib.search(case,512,7)
+            c=lib.certificate(x,2,1)
+            self.assertTrue(c["eligible"])
+            self.assertNotEqual(lib.search(case,512,7,[c]),x)
+
+    def test_single_symbolic_goal(self):
+        self.assertEqual(list(lib.GOALS),["LR01"])
+        certs={}
+        for n,lab,case,shape in [(1,lib.sensing,"B09",[31,1,123,1]),
+                                (2,lib.energy,"E99R",[29000,390,1375])]:
+            x=dict(lab.control(case),shape=shape)
+            certs[n]=dict(lib.certificate(x,n,n),user="upstream")
+            self.assertTrue(certs[n]["eligible"])
+        scripts=[lib.lean(c,"skip") for c in certs.values()]
+        self.assertEqual(*(s.split("theorem application")[0] for s in scripts))
+        self.assertNotEqual(*scripts)
+        with self.assertRaises(ValueError):
+            lib.payload("LR02",2,certs[2]["sha256"],"rfl")
+        posts=[issue(n+2,n+2,lib.payload("LR01",n,c["sha256"],"rfl")) for n,c in certs.items()]
+        with patch.object(lib,"check",return_value=dict(status="verified",axioms=[])):
+            wins,rec=lib.ledger(posts,certs,True)
+            self.assertEqual(rec["4"]["status"],"duplicate")
+            self.assertEqual(scores(wins,certs),{1:10,3:20})
+            wins,rec=lib.ledger(posts,{2:certs[2]},True)
+            self.assertEqual(rec["3"]["status"],"stale")
+            self.assertEqual(scores(wins,{2:certs[2]}),{2:10,4:20})
+
+    def test_practice_scoring(self):
+        from proof_projects import PRACTICE,TASKS
+        self.assertEqual(len(PRACTICE),14)
+        self.assertEqual({k for k in TASKS if desk.original_points(k)==0},PRACTICE)
+        self.assertNotIn(formal.choose(set(),{},"es-v1"),PRACTICE)
+        def proof(n,uses):
+            return dict(issue=n,task="es-v1",user=str(n),owner_id=n,status="verified",uses=uses)
+        records={"ES11":proof(1,[]),"ES12":proof(2,["ES11"])}
+        boards={"pilot64-v1":dict(repo="",baseline={"mu_worst":1},entries=[])}
+        ranking=desk.summarize(boards,proofs=records)["ranking"]
+        self.assertEqual(len(ranking),1)
+        self.assertEqual(ranking[0]["points"],desk.original_points("ES11"))
+        records["ES27"]=proof(3,["ES12"])
+        ranking=desk.summarize(boards,proofs=records)["ranking"]
+        practice=next(r for r in ranking if r["owner_id"]==2)
+        self.assertEqual(practice["breakdown"],dict(original=0,reuse=10,warmup=0))
 
     def test_agent_and_lean_plan(self):
         post=lib.payload("LR01",2,"1"*64,"rfl")
@@ -99,13 +175,18 @@ def check_site():
     data=json.loads((root/"index.json").read_bytes())
     report=json.loads(Path("_site/desk.json").read_bytes())
     assert report["library"]["transfers"]==len(data["results"])
-    assert data["goals"]==lib.GOALS
+    assert data["goals"]==lib.GOALS and data["lanes"]==lib.LANES
+    from proof_projects import PROJECTS,PRACTICE
+    tasks=[t for module in PROJECTS.values()
+           for t in json.loads((root.parent/"formal"/module.MANIFEST).read_bytes())["tasks"]]
+    assert {t["id"] for t in tasks if t["practice"]}==PRACTICE
+    assert all(t["original_points"]==desk.original_points(t["id"]) for t in tasks)
     for row in [*data["references"],*data["certificates"]]:
         assert json.loads((root/(row["sha256"]+".json")).read_bytes())==row
         rebuilt=lib.certificate(row["candidate"],row["issue"],row["owner_id"])
         assert all(row[k]==v for k,v in rebuilt.items())
     for ref in data["references"]:
-        name="Example"+ref["goal"]
+        name="Example"+ref["candidate"]["case"]
         text=(root/(name+".lean")).read_text(encoding="utf8")
         assert text==lib.demo(ref)
         result=lib.mw_check.run_lean(text,[name])

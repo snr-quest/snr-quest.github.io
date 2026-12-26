@@ -33,7 +33,7 @@
 .libFlow details{font-size:14px;margin-top:18px}
 .libFlow summary{font-weight:600;cursor:pointer;color:var(--sea)}
 .libSection{margin:44px 0}
-#targets{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+#targets{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:18px}
 .libTask{padding:24px;display:flex;flex-direction:column;gap:8px;scroll-margin:28px}
 .libTask:target{outline:2px solid var(--sea)}
 .libTask p{margin:0;font-size:14px}
@@ -46,3 +46,8 @@
 .library select{background:white;border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:9px}
 @media(max-width:860px){.libIntro,.libEntry{align-items:flex-start;flex-direction:column}.libIntro{padding:26px 0}.libFlow,.libTask{padding:19px}#targets{grid-template-columns:1fr}}
 @media(max-width:680px){#flow{flex-direction:column;gap:4px}.libStep{padding:15px;gap:5px}.libArrow{transform:rotate(90deg);line-height:1}.libExplore{grid-template-columns:1fr 60px}.libExplore input{grid-row:2;grid-column:1/-1}.libSection{margin:32px 0}.library .between{gap:6px}}
+
+.libLane{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.libLane a{font-weight:650;min-width:135px}
+.libLane span{flex:1 1 240px;color:var(--slate)}
+.libLane small{color:var(--sea)}

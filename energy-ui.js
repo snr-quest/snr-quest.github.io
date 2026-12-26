@@ -63,10 +63,11 @@ function display(x){
   note("energy",pct(r.energy));note("rhs",num(r.rhs));
   note("auxLabel",q?t("残差 / 量化步长 ≤","Residual / step ≤"):t("归一化半距离 ≥","Scaled half-distance ≥"));
   note("aux",num(q?r.step_ratio:r.half));
-  note("bestMark",t("本档提交须超过 ","Submissions must beat ")+metric(id,floor));
+  note("bestMark",t("当前纪录 ","Current record ")+metric(id,floor));
   note("notice",!valid?r.energy<level*10000?t("能量下界不足，试着增大 d。","Energy floor too low. Try increasing d."):
     t("量程、码数或误差间距未通过。","Range, code count or separation check failed."):
     r.value>floor?t("超过当前纪录，可展开下方验算并提交。","Beats the record. Expand below to check and submit."):
+    energyLibrary(x,DATA,r)?t("符合 LR01 入库门槛，可提交独立复算。","Meets the LR01 library gate. Submit for independent replay."):
     t("构造成立。调整参数或搜索更强的下界。","Valid construction. Adjust parameters or search for a stronger bound."),!valid);
   note("command","python -I window_energy.py --case "+id+" --trials 256");
   joinLink.href=new URL(id+".txt",DATA.join).href;joinLink.textContent=id+".txt";
@@ -117,7 +118,7 @@ $("check").onclick=()=>{
     energyCheck(x,DATA);
     display(x);
     replayEnergy();candidate(x);
-    note("feedback",t("验算通过。提交另需符合纪录、身份与去重要求。","Verified locally. Record, identity and duplicate checks also apply."));
+    note("feedback",t("验算通过。提交另需通过纪录或入库门槛、身份与去重检查。","Verified locally. Record or library eligibility, identity and duplicate checks also apply."));
   }catch{$("toAccount").hidden=true;note("feedback",t("请检查格式、能量或误差界。","Check format, energy, or gap."),true)}
 };
 $("toAccount").onclick=()=>{try{sessionStorage.setItem("snrq-candidate",$("candidate").value)}catch{}};

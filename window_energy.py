@@ -142,10 +142,10 @@ def available(case,records):
     return threshold(case,records)<S
 
 
-def search(case,trials,seed,records=(),session=None):
+def search(case,trials,seed,records=(),session=None,*,rank=None):
     rng=random.Random(seed)
     best=None
-    top=threshold(case,records)
+    top=threshold(case,records) if rank is None else 0
     level=LIMITS[case]
     for i in range(trials):
         width=rng.randint({90:245,95:282,99:347}[level],470)
@@ -155,7 +155,8 @@ def search(case,trials,seed,records=(),session=None):
             a=rng.randint(1,room)
         x=dict(control(case),shape=[rng.randint(18000,29000),width,a])
         try:
-            score=challenge(x)["value"]
+            result=challenge(x)
+            score=result["value"] if rank is None else rank(x,result)
             if score>top:
                 top,best=score,x
         except ValueError:
@@ -166,10 +167,12 @@ def search(case,trials,seed,records=(),session=None):
 
 
 def ledger(items):
-    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved)
+    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved,library_replay=stress)
 
 
 def manifest(records):
+    library_only=[r['candidate']['shape'] for r in records if not r.get('record',True)]
+    records=challenge_ledger.ranked(records)
     cases=[dict(candidate=control(c),**challenge(control(c)),stress=stress(control(c))) for c in LIMITS]
     from window_replay import raw_witness
     raw={}
@@ -178,7 +181,7 @@ def manifest(records):
         if x["role"]=="challenger" and x["case"].endswith("R"):
             diff,share=raw_witness(tuple(x["shape"]))
             raw[",".join(map(str,x["shape"]))]=dict(max_difference=diff,min_share=share)
-    return dict(task=TASK,points=0,limits=LIMITS,floors=FLOORS,records=records,witnesses=raw,
+    return dict(task=TASK,points=0,library_only=library_only,limits=LIMITS,floors=FLOORS,records=records,witnesses=raw,
                 demo=cases[2],cases=cases,
                 envelope_ppm=[concentration(i) for i in range(240,471)],
                 window=[-30,30],samples=61,bits=9,join="signal/energy.txt",protocol="signal/ENERGY.md",

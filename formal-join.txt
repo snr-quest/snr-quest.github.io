@@ -17,7 +17,9 @@ If missing, report the requirement or install only if authorized.
    git rev-parse HEAD
    If the commit differs, re-read this prompt and use its latest published revision.
    Read FORMAL.md, formal/__DEFS__ and the manifest. Interpret the task
-   field above literally. For "auto", choose one unproved starter from this project.
+   field above literally. For "auto", prefer unproved research tasks before practice.
+   Check practice and original_points in the manifest. Practice keeps attribution,
+   earns no Original points and creates no reuse pool.
 2. python -I formal.py start __SELECT__ --project __PROJECT__
    With explicit public claim authorization append --track ONCE. It checks
    current assignments, posts one claim to Issue #3 and prints comment_id.

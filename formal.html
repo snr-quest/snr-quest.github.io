@@ -13,7 +13,7 @@ __HERO__
   <section class="panel proofList">
     <div class="between"><h2 data-en="Statements">待证命题</h2>
       <select id="proofFilter" aria-label="Filter statements">
-        <option value="all" data-en="All">全部</option><option value="easy" data-en="Starter">入门</option><option value="open" data-en="Open">待证明</option><option value="done" data-en="Verified">已验收</option>
+        <option value="all" data-en="All">全部</option><option value="research" data-en="Research">研究题</option><option value="practice" data-en="Practice">练习题</option><option value="easy" data-en="Starter">入门</option><option value="open" data-en="Open">待证明</option><option value="done" data-en="Verified">已验收</option>
       </select>
     </div>
     <div id="statementRows"></div>
@@ -53,6 +53,6 @@ __HERO__
 <section class="panel proofScope">
  <h2 data-en="What is being verified?">这里验证什么？</h2>
  __SCOPE__
- <p data-en="Lean checks the fixed statement and axioms. The first passing open Issue earns the listed Original points. Earlier verified related lemmas can be used by ID. Direct reuse is checked in CI. Acceptance does not establish scientific novelty.">Lean 检查固定命题和公理。按开启的 Issue 编号，首份通过的证明获得标注的原创分。可在证明中调用已验收的相关引理 ID，CI 检查直接复用。站内首解不代表学术首创。</p>
+ <p data-en="Lean checks the statement and axioms. Practice receives attribution with no Original points. The first accepted research proof earns the listed points. Verified lemmas remain usable in later proofs. Acceptance does not establish scientific novelty.">Lean 检查命题与公理。练习保留署名，不计原创分。研究题按首份通过的开放 Issue 计分。两类引理均可供后续证明直接使用。站内首解不代表学术首创。</p>
  __CITATIONS__
 </section>

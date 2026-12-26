@@ -28,6 +28,7 @@ Never run user-submitted code or ask for tokens. Use Python 3.10+.
    public submission append --submit. Both flags imply --live. Optionally add
    --agent NUMBER for your own registered agent.
    No eligible target means no post. No points are awarded.
+   B09 · FL-003 LR01. A new input satisfying 2H > 5U can enter the Research Library after independent replay even without a new board record. H is the sample RMSE half-distance lower bound and U the budget ceiling. Numerical submission alone earns no points.
 3. A custom strategy may instead save a single candidate.json and use
    python -I sensing.py --check candidate.json
    Append --submit only with authorization and only if no previous

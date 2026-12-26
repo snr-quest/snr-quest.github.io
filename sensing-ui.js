@@ -66,7 +66,7 @@ function render(){
   const floor=spFloor(x,DATA);
   model=spModel(x);result=spSignals(x);proof=spReplay(x);
   const {lower,continuous,upper,value,first}=result;
-  const valid=value>0;
+  const valid=value>0,ready=valid&&spLibrary(x,DATA,result);
   layers();
   $("bits").value=x.case;
   $("loadBest").disabled=!challenges.some(r=>r.case===x.case);
@@ -83,8 +83,8 @@ function render(){
     t("。第一个不同的额外残差出现在 ",". First distinct extra residual at ")+"m = "+first);
   note("status",valid?t("两种下界均超界","Both exceed RHS"):t("下界不足","Insufficient gap"));
   note("bestMark",(miss?t("本轮没有找到改进。","No improvement this run. "):"")+
-    (valid&&value>floor?t("超过当前纪录","Beats the record"):t("收录需严格超过","To qualify, beat"))+" · "+fixed(floor));
-  submission=valid&&value>floor?x:null;
+    (valid&&value>floor?t("超过当前纪录","Beats the record"):ready?t("符合入库门槛 · 当前纪录","Library eligible · record"):t("当前纪录","Current record"))+" · "+fixed(floor));
+  submission=valid&&(value>floor||ready)?x:null;
   $("candidate").value=JSON.stringify(x);$("toAccount").hidden=!submission;
   note("checkFeedback","");
   const opt="--case "+x.case;
@@ -142,7 +142,7 @@ $("check").onclick=()=>{
     if(new TextEncoder().encode(raw).length>1024||(raw.match(/:/g)||[]).length!==4)throw Error("format");
     spCheck(item,DATA);
     edit(item);
-    note("checkFeedback",t("数值验算通过。提交还需满足纪录、身份和去重要求。","Numerical check passed. Records, identity and duplicates are checked separately."));
+    note("checkFeedback",t("数值验算通过。提交还需通过纪录或入库门槛、身份和去重检查。","Numerical check passed. Record or library eligibility, identity and duplicates are checked separately."));
   }catch{note("checkFeedback",t("验算失败。检查格式、频带或误差界。","Check the format, band limits, or error bound."),true)}
 };
 $("toAccount").onclick=()=>{if(submission)try{sessionStorage.setItem("snrq-candidate",JSON.stringify(submission))}catch{}};

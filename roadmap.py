@@ -170,7 +170,7 @@ def home_map(index,receipts):
     issues={key:[] for key in index}
     legacy={"crb-array-v1":"crb-design-v2","nf-assumptions-v1":"nf-design-v2"}
     # The certificate pilot is a set of additional goals within FL-003.
-    parent={**legacy,"fl003-transfer-v1":"es-v1"}
+    parent={**legacy,"fl003-transfer-v1":"es-v1","fl003-transfer-v2":"es-v1"}
     for number,record in receipts.items():
         if record.get("status")=="verified":
             issues[parent.get(record["task"],record["task"])].append(int(number))

@@ -134,7 +134,7 @@ function showTasks(){
   for(const lab of labRows()){
     const formalRow=node("div","taskline taskrow teal");
     const page=node("a","taskname");page.href="../formal/"+(lab.page||"index.html")+"?lang="+t("zh","en");
-    page.append(node("strong","",t(...lab.title)),node("small","",t("形式化实验室 · 首解积分","Formalization Lab · First proofs")));
+    page.append(node("strong","",t(...lab.title)),node("small","",t("形式化实验室 · 含练习","Formalization Lab · Includes practice")));
     const live=labeled("—",t("在线","Online"));live.lastChild.id="agents-"+lab.task;
     const open=node("a","btn",t("选一条引理","Pick a lemma"));open.href=page.href;
     formalRow.append(page,live,labeled(num(lab.entries),t("证明","Proofs")),labeled("Lean 4",t("工具","Tool")),
@@ -245,7 +245,7 @@ async function refreshDesk(){
   showActivity();
   const [live,snapshot]=await Promise.allSettled([getData(DATA.comments_url),getData("../desk.json")]);
   busy=false;
-  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&snapshot.value.scoring_version===2&&snapshot.value.audit&&snapshot.value.formal&&Array.isArray(snapshot.value.problems));
+  boardDelayed=!(snapshot.status==="fulfilled"&&snapshot.value?.repo===DATA.repo&&snapshot.value.scoring_version===DATA.scoring_version&&snapshot.value.audit&&snapshot.value.formal&&Array.isArray(snapshot.value.problems));
   if(!boardDelayed&&snapshot.value.snapshot>report.snapshot){
     report=snapshot.value;
     if(snapshotOnly)sessions=report.activity;

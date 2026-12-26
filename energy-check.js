@@ -39,6 +39,11 @@ function energyReplay(x){
   const checks=[2*step*d/Math.PI*c,2*step*d/Math.PI*s,rhs].map(n=>Math.floor(n*1e6));
   return {checks,value:Math.floor(Math.min(checks[0],checks[1])*1e6/(1e6+odd))};
 }
+function energyLibrary(x,book,r){
+  return x.case==="E99R"&&r.half>4*r.rhs&&
+    !book.records.some(row=>row.case===x.case&&row.candidate.shape.join()===x.shape.join())&&
+    !(book.library_only||[]).some(shape=>shape.join()===x.shape.join());
+}
 function energyCheck(x,book,eligible=false){
   if(x?.task!=="window-energy-v1"||typeof x.case!=="string"||!Object.hasOwn(book.limits,x.case))throw Error("format");
   const keys=Object.keys(x).sort().join();
@@ -47,6 +52,6 @@ function energyCheck(x,book,eligible=false){
   const [w,d,a]=x.shape;
   if(w<18000||w>29000||d<240||d>470||a<0||a>90000||(a===0)!==x.case.endsWith("Q"))throw Error("format");
   const r=energyScore(x,book);
-  if(r.energy<book.limits[x.case]*10000||r.value<=0||eligible&&r.value<=energyFloor(x,book))throw Error("threshold");
+  if(r.energy<book.limits[x.case]*10000||r.value<=0||eligible&&r.value<=energyFloor(x,book)&&!energyLibrary(x,book,r))throw Error("threshold");
   return r;
 }

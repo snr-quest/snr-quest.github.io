@@ -1,7 +1,7 @@
 "use strict";
 const tasks=DATA.tasks;
 const initialTask=new URLSearchParams(location.search).get("id");
-let selected=tasks.find(x=>x.id===initialTask)||tasks.find(x=>!x.result)||tasks[0];
+let selected=tasks.find(x=>x.id===initialTask)||tasks.find(x=>!x.practice&&!x.result)||tasks.find(x=>!x.result)||tasks[0];
 let sessions=[],lastContact=0;
 const level=n=>[null,t("入门","Starter"),t("进阶","Intermediate"),t("挑战","Advanced")][n];
 const held=new Map();
@@ -22,7 +22,7 @@ function switchTask(row){
 function filtered(){
   const filter=$("proofFilter").value;
   return tasks.filter(row=>filter==="all"||filter==="easy"&&row.level===1||
-    filter==="open"&&!row.result||filter==="done"&&row.result);
+    filter==="practice"&&row.practice||filter==="research"&&!row.practice||filter==="open"&&!row.result||filter==="done"&&row.result);
 }
 function drawList(){
   const list=$("statementRows"), rows=filtered();
@@ -38,7 +38,7 @@ function drawList(){
       choice.dataset.task=row.id;
       choice.setAttribute("aria-pressed",String(row===selected));
       choice.append(node("span","mono",row.id),node("span","",t(...row.title)),
-        node("small","",row.result?t("✓ 通过","✓ Verified"):held.has(row.id)?t("已认领","Claimed"):level(row.level)));
+        node("small","",(row.practice?t("练习","Practice"):level(row.level))+(row.result?" ✓":held.has(row.id)?t(" · 已认领"," · Claimed"):"")));
       choice.onclick=()=>switchTask(row);
       list.append(choice);
       if(row.id===focus)choice.focus({preventScroll:true});
@@ -74,7 +74,7 @@ async function sync(){
 }
 function drawTask(){
   const x=selected,id=x.id;
-  note("taskCode",id+" · "+level(x.level)+" · "+t("首解 ","Original ")+x.original_points+t(" 分"," pts"));
+  note("taskCode",id+" · "+level(x.level)+" · "+(x.practice?t("练习 · 无原创积分","Practice · no Original points"):t("首解 ","Original ")+x.original_points+t(" 分"," pts")));
   note("taskTitle",t(...x.title));note("taskHint",t(...x.hint));
   note("rmLemma",id+" · "+t(...x.title)+" ↓");
   const purpose=t(...DATA.proofSteps[x.group]);

@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import activity
 from identity import Registry, actor
 from mw_tasks import PROJECT, VERSION
-from proof_projects import PROJECTS, BY_KEY, TASKS, source
+from proof_projects import PROJECTS, BY_KEY, TASKS, source, PRACTICE
 import mw_check
 import quest
 
@@ -52,7 +52,7 @@ def choose(done,claims,project=PROJECT):
     ready=[k for k in PROJECTS[project].TASKS if k not in done and (project,k) not in claims]
     if not ready:
         raise ValueError("No available task. Check the project page later.")
-    return min(ready,key=lambda key:TASKS[key]["level"])
+    return min(ready,key=lambda key:(key in PRACTICE,TASKS[key]["level"]))
 
 
 def begin(args):
@@ -69,6 +69,8 @@ def begin(args):
     if args.track:
         ProofClaim(key).acquire()
     print(source(key,"skip"))
+    if key in PRACTICE:
+        print("-- Practice. Attribution only, no Original points.")
     print("-- Replace skip with your proof. Only put the tactic body in proof.txt.")
     print("-- "+TASKS[key]["hint"][1])
     print(f"-- python -I formal.py check {key} proof.txt")
@@ -132,12 +134,16 @@ def ci_checks():
         for key,row in module.TASKS.items():
             signature,statement=row["statement"].removesuffix(" := by").split(") :",1)
             lines.append(signature.replace("theorem ","def goal_",1)+") : Prop :="+statement)
+        # Exercise the pinned practice baseline without running submitted text.
+        practice=[k for k in module.TASKS if k in PRACTICE]
+        for key in practice:
+            lines.extend([module.TASKS[key]["statement"],"  grind","#print axioms "+ns+"."+key])
         sample=("theorem smoke (q : S) : power q.ll = q.ll*q.ll := by"
                 if module.PROJECT==PROJECT else
                 "theorem smoke (x : Rat) : sq x = x*x := by" if module.PROJECT=="es-v1" else
                 "theorem smoke (a b c : Rat) : gram a c b = a*b-c*c := by")
         lines.extend([sample,"  rfl","#print axioms "+ns+".smoke","end "+ns])
-        checked=mw_check.run_lean("\n".join(lines),[ns+".smoke"],diagnostic=True)
+        checked=mw_check.run_lean("\n".join(lines),[ns+".smoke",*(ns+"."+k for k in practice)],diagnostic=True)
         if checked["status"]!="verified":
             raise RuntimeError(f"Trusted declarations failed: {checked}")
     example=(Path(__file__).parent/"formal"/"S01Fisher.lean").read_text(encoding="utf8")

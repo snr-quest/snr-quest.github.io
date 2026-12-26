@@ -10,5 +10,14 @@ if len(TASKS) != sum(len(p.TASKS) for p in PROJECTS.values()):
     raise RuntimeError("Duplicate Lean statement IDs")
 
 
+# Pinned Lean 4.36.0, one isolated "grind" per task. Keep classifications
+# stable across builds and check again when changing a statement or toolchain.
+PRACTICE=frozenset("""
+    CR03 CR12 ES01 ES02 ES04 ES08 ES12 ES13 ES17 ES18 ES19 ES20 ES21 ES24
+""".split())
+if not PRACTICE <= TASKS.keys():
+    raise RuntimeError("Unknown practice statement")
+
+
 def source(key,proof):
     return BY_KEY[key].source(key,proof)

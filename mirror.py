@@ -109,7 +109,8 @@ def main(lab=ris,searcher=search):
         if args.role not in ("auto",x["role"]) or args.case and args.case!=x["case"]:
             cli.error("Candidate does not match selected role or case")
     live = args.live or args.track or args.submit
-    records = lab.ledger(quest.inbox())[0] if live else []
+    from challenge_ledger import ranked
+    records = ranked(lab.ledger(quest.inbox())[0]) if live else []
     session = None
     ok = False
     try:

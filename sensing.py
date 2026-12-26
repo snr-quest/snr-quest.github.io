@@ -137,9 +137,9 @@ def available(case,records):
     return threshold(case,records)<1000000
 
 
-def search(case,trials,seed,records=(),session=None):
+def search(case,trials,seed,records=(),session=None,*,rank=None):
     rng=random.Random(seed)
-    high=threshold(case,records)
+    high=threshold(case,records) if rank is None else 0
     prior=[r["candidate"] for r in records if r["role"]=="challenger" and r["case"]==case]
     base=prior[-1] if prior else control(case)
     winner=None
@@ -154,7 +154,8 @@ def search(case,trials,seed,records=(),session=None):
             a.extend(rng.randint(-100,100) for _ in range(size))
         x=dict(DEMO,case=case,shape=a)
         try:
-            score=challenge(x)["value"]
+            result=challenge(x)
+            score=result["value"] if rank is None else rank(x,result)
             if score>high:
                 winner,high=x,score
         except ValueError:
@@ -165,11 +166,13 @@ def search(case,trials,seed,records=(),session=None):
 
 
 def ledger(items):
-    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved)
+    return challenge_ledger.ledger(items,PREFIX,TASK,payload,challenge,improved,library_replay=stress)
 
 
 def manifest(records):
-    return dict(task=TASK,points=0,metric="micro_gap",limits=LIMITS,
+    library_only=[r['candidate']['shape'] for r in records if not r.get('record',True)]
+    records=challenge_ledger.ranked(records)
+    return dict(task=TASK,points=0,library_only=library_only,metric="micro_gap",limits=LIMITS,
                 radii=RADII,floors=FLOORS,records=records,
                 demo=dict(candidate=DEMO,**challenge(DEMO),stress=stress(DEMO)),
                 certificate=reference(),layers=["Assumption Audit","Proof Audit","Counterexample Search"],

@@ -78,11 +78,16 @@ function spReplay(x){
 function spFloor(x,book){
   return book.records.filter(r=>r.role==="challenger"&&r.case===x.case).at(-1)?.value??book.floors[x.case];
 }
+function spLibrary(x,book,r){
+  return x.case==="B09"&&2*r.lower>5*r.upper&&
+    !book.records.some(row=>row.case===x.case&&row.candidate.shape.join()===x.shape.join())&&
+    !(book.library_only||[]).some(shape=>shape.join()===x.shape.join());
+}
 function spCheck(x,book,eligible=false){
   if(x?.task!=="error-sensing-v2"||typeof x.case!=="string"||!Object.hasOwn(spBits,x.case))throw Error("format");
   if(x?.role!=="challenger")throw Error("format");
   const score=spSignals(x);
-  if(score.value<=0||eligible&&score.value<=spFloor(x,book))throw Error("threshold");
+  if(score.value<=0||eligible&&score.value<=spFloor(x,book)&&!spLibrary(x,book,score))throw Error("threshold");
   spReplay(x);
   return score;
 }

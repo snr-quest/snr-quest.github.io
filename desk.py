@@ -5,11 +5,15 @@ from activity import decode, HUB, INTERVAL, REPO, TTL
 from catalog import CATALOG
 from research import TASKS
 
-from proof_projects import TASKS as LEMMAS
+from proof_projects import TASKS as LEMMAS, PRACTICE
 
 AWARDS = {"original":100, "reuse":10, "warmup":5}
 REUSE_LIMIT = 3
 LEVEL_POINTS = {1:20, 2:50, 3:100}
+
+
+def original_points(key):
+    return 0 if key in PRACTICE else LEVEL_POINTS[LEMMAS[key]["level"]]
 
 
 def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None,transfers=None):
@@ -58,7 +62,10 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None
     winners={k:r for k,r in (proofs or {}).items() if k in LEMMAS and r["status"]=="verified"}
     counted={}
     for key,row in sorted(winners.items(),key=lambda pair:pair[1]["issue"]):
-        award(row,"original",LEVEL_POINTS[LEMMAS[key]["level"]],task=row["task"],lemma=key)
+        # Practice keeps attribution. Only a scored downstream proof opens a reuse pool.
+        if not original_points(key):
+            continue
+        award(row,"original",original_points(key),task=row["task"],lemma=key)
         by_author={}
         for dep in sorted(set(row.get("uses",()))):
             prev=winners.get(dep)
@@ -112,7 +119,7 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None
     history.sort(key=lambda r:(-r["updated"],-r["id"]))
     return dict(repo=boards["pilot64-v1"]["repo"],hub=HUB,ttl=TTL,heartbeat=INTERVAL,
                 snapshot=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                problems=problems,ranking=ranking,awards=AWARDS,scoring_version=2,reuse_limit=REUSE_LIMIT,
+                problems=problems,ranking=ranking,awards=AWARDS,scoring_version=3,reuse_limit=REUSE_LIMIT,
                 activity=history[:100],total=sum(p["entries"] for p in problems)+branch_count+improvements,
                 audit=dict(task="sim-rs-v1",title=["SIM 反例搜索","SIM reversal search"],entries=improvements,
                            participants=len(contributions),tracks=sum(bool(r["history"]) for r in audits),total=9),
