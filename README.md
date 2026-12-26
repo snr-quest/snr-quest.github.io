@@ -20,6 +20,12 @@ Start with a scientific question and follow the evidence across projects. Share 
 
 依次进行假设审查、证明审查和反例搜索。Challenger 构造有限个量化前残差完全相同的信号对，同时检验离散与连续两种误差界。验算程序独立积分，并在给定窗口外寻找第一处不同的残差。用 `python -I sensing_certificate.py` 检查参考例的有理数界，用 `python -I sensing.py --replay` 复算，或用 `python -I sensing.py --role auto --live --trials 512` 只读选题。成果署名，零积分。结论限于只给定 M 个观测的恢复问题。
 
+## [Cross-Disciplinary Discovery · 跨学科发现](https://snr-quest.github.io/discovery/)
+
+[CD-001 · 量子保真度与鲁棒聚焦](discovery/MA008-theory.zh.md) · [FL-004 · 六条 Lean 定理](formal/RobustFocusing.lean) · [复算指南](discovery/README.md) · [Research Library](https://snr-quest.github.io/library/#CD-001)
+
+从量子测量的保真度界出发，比较输入重叠与单行场投影能给出的保证。参考库和离线复算包不参与积分。GitHub Actions 分别核验 Lean 公理依赖、ETH 原始文件及投影数据。
+
 ## [MA-008 · 遮挡下的鲁棒聚焦](https://snr-quest.github.io/audits/airy.html)
 
 [Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Protocol](AIRY.md)

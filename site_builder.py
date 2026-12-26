@@ -8,6 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 import art
 import roadmap
+import discovery
 from activity import REPO, SITE
 from catalog import CATALOG
 from research import TASKS
@@ -58,7 +59,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False, workshop=False,library=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False, workshop=False,library=False,disco=None):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -84,16 +85,23 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="energy-join.txt","energy.txt"
     elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
-    if not account and not formal and not overview and not workshop and not library:
+    if not account and not formal and not overview and not workshop and not library and not disco:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
-    segment="library/" if library else "signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
+    segment="discovery/" if disco else "library/" if library else "signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     project=bool(task or pool or audit or formal or signal)
     if project:
         pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
-    if library:
+    if disco:
+        lab = disco=="lab"
+        title = "Formalization Lab · FL-004" if lab else "Cross-Disciplinary Discovery"
+        desc = "Explore the connection between quantum fidelity and MA-008 robust focusing."
+        theme = "disco focusLab" if lab else "disco discovery"
+        code = "function render(){translate()} render();" if lab else read("discovery/chart.js")
+        nav = ""
+    elif library:
         title,desc="Research Library","Replay numerical certificates and trace their use in Lean proofs."
         theme,code="library",read("library-ui.js")
         nav=""
@@ -193,18 +201,20 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code+="\n"+read("brief.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if project or desk or account or overview or workshop or library else "", NAV=nav,
+                THEME=theme, ROOT="../" if project or desk or account or overview or workshop or library or disco else "", NAV=nav,
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal or workshop else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop and not library else ""),
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop and not library and not disco else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
+    if disco or library:
+        page=page.replace("</style>",read("discovery/style.css")+"</style>",1)
     if library:
         page=page.replace("</style>",read("library.css")+"</style>",1)
     if workshop:
         page=page.replace("</style>",read("workshop.css")+"</style>",1)
     if theme=="catalog":
         page=page.replace("</style>",read("home-map.css")+"</style>",1)
-    if formal or audit or signal:
+    if formal or audit or signal or disco=="lab":
         page=page.replace("</style>",read("formal.css")+"</style>",1)
     if audit:
         page=page.replace("</style>",read("audits.css")+"</style>",1)
@@ -223,7 +233,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     page=page.replace("</style>",read("roadmap.css")+"</style>",1)
-    filename="energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
+    filename="focusing.html" if disco=="lab" else "energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
     write(site/filename,page)
 
 
@@ -354,9 +364,10 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
+    data["reference_projects"]=[discovery.LINKS]
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
-    body=fill(read("formal.html"),CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
+    body=fill(read("formal.html"),FOCUS="",CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
               HERO=read(prefix+"-hero.html"),SCOPE=read(prefix+"-scope.html"),
               CITATIONS=read(prefix+"-citations.html"))
     steps=roadmap.PROOF_STEPS[data["project"]]
@@ -364,6 +375,33 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         raise ValueError("Missing proof group context for "+data["project"])
     render(folder,body,dict(data,base=module.BASE,proofSteps=steps),formal=True)
     return data
+
+
+
+def publish_discovery(site,repo,revision):
+    graph, examples = discovery.publish(site,revision)
+    folder = site/"discovery"
+    write(folder/"join.txt",fill(read("discovery/join.txt"),REVISION=revision))
+    render(folder,read("discovery/index.html"),dict(repo=repo or REPO,profiles=examples),disco="case")
+    folder = site/"formal"
+    cards, jumps = [], []
+    for row in graph["results"]:
+        name = row["id"]
+        jumps.append(f'<a href="#{name}">{name}</a>')
+        deps = "".join(f'<a href="#{key}">{key}</a>' for key in row["uses"])
+        if deps:
+            deps=pair(("引用的导出定理","Uses exported results"))+deps
+        base = f"https://github.com/{repo or REPO}/blob/{revision}/formal/RobustFocusing.lean"
+        src = f'{base}#L{row["line"]}'
+        cards.append(f"""<section class="cdPanel cdProof" id="{name}">
+ <h2>{name}</h2><p>{pair(row["summary"])}</p><pre>{escape(row["statement"])}</pre>
+ <div class="cdLinks">{deps}<a href="{src}">{pair(("查看证明 ↗","Proof source ↗"))}</a></div>
+</section>""")
+    tabs = fill(read("formal.html").split("__HERO__")[0],MW="",CR="",ES="",FOCUS='aria-current="page"')
+    body = fill(read("discovery/lab.html"),TABS=tabs,JUMPS="".join(jumps),RESULTS="".join(cards))
+    write(folder/"focusing.json",encode(graph))
+    render(folder,body,dict(repo=repo),disco="lab")
+    return graph
 
 
 def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None,designs=None,transfers=None):
@@ -419,6 +457,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     folder=site/"library"
     folder.mkdir(exist_ok=True)
     book=library.manifest(certs,transfers,proofs or {},repo,os.environ.get("GITHUB_SHA","local"))
+    graph = publish_discovery(site,repo,book["revision"])
+    book["discoveries"]=[graph]
     book["awards"]=[dict(a,owner_id=p["owner_id"],user=p["user"])
                     for p in report["ranking"] for a in p["awards"] if a["task"]==library.PROJECT]
     # A repeated local build must not leave withdrawn evidence at an old URL.
@@ -547,6 +587,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
         write(site/path,fill(read("ris-join.txt"),SELECT=role,REVISION=mirror["revision"]))
     render(folder,read("ris.html"),dict(mirror,slice=ris.DATA),audit="ris")
     write(folder/"AIRY.md",read("AIRY.md"))
+    shadow["discoveries"]=[discovery.LINKS]
     write(folder/"airy.json",encode(shadow))
     (folder/"airy-metrics.json").write_bytes(airy.raw)
     for role,path in shadow["roles"].items():
@@ -599,7 +640,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    catalog=dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
+    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",

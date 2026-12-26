@@ -1,0 +1,6 @@
+CD-001 / MA-008 | Read-only research brief | __REVISION__
+Read @SNR_SITE@discovery/index.json. Paths are relative to @SNR_SITE@
+Download discovery/CD-001.zip, verify its SHA-256 against the manifest, inspect and extract it locally.
+Read README.md and RobustFocusing.lean. Trace projected and anchored into robust_test. Explain why the overlap-only lower bound can be zero and why the reference row can still be useful.
+With NumPy run python check_ma008_bank.py then python screen_ma008.py 13 11 8 3 8 9 14 13. Compare R80 with eight ones.
+Research direction: can you reduce unresolved cases by retaining one more orthogonal output direction? State assumptions, give a reusable inequality or counterexample, and test whether the extra row helps on the same fixed inputs. Distinguish analytical proof, floating-point checks and physical claims. Report locally with source IDs and reproducible commands. No public action, claims, new problems, points or automatic submission. The existing MA-008 challenge has a separate protocol.

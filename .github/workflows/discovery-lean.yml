@@ -1,0 +1,57 @@
+name: Verify CD-001 · robust focusing
+"on":
+  push:
+    branches: [main]
+    paths:
+      - 'formal/RobustFocusing.lean'
+      - formal/replay_focusing.sh
+      - formal/toolchain.sh
+      - 'discovery/**'
+      - discovery.py
+      - airy.py
+      - airy-baselines.json
+      - airy_extract.py
+      - airy-metrics.json
+      - airy-sha256.json
+      - .github/workflows/discovery-lean.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/lean-4.36.0-linux.tar.zst
+          key: lean-linux-4.36.0-2b7ab1ed8b92
+      - name: Install pinned Lean
+        run: SNR_REFERENCE_ONLY=1 bash formal/toolchain.sh
+      - name: Check all six results and their axiom reports
+        shell: bash
+        run: |
+          export PATH="$SNR_LEAN_HOME/bin:$PATH"
+          bash formal/replay_focusing.sh
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the source reader in isolation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reader"
+          "$RUNNER_TEMP/reader/bin/pip" install --only-binary=:all: numpy==2.2.6 scipy==1.15.3
+      - name: Check the distributed screen, including 128 additional tapers
+        run: "$RUNNER_TEMP/reader/bin/python discovery/check_ma008_bank.py"
+      - name: Rebuild from the 128 hash-pinned ETH files and compare profiles
+        env:
+          OPENBLAS_NUM_THREADS: 1
+        run: "$RUNNER_TEMP/reader/bin/python -I discovery/ma008_projection.py --verify"

@@ -1,0 +1,100 @@
+"""CD-001. Publish a reference graph separately from community awards."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+import airy
+
+ROOT = Path(__file__).resolve().parent
+MATHLIB = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+LEAN = "formal/RobustFocusing.lean"
+KIT = ("screen_ma008.py", "check_ma008_bank.py", "ma008_bank.npz", "profiles.json",
+       "MA008-theory.zh.md", "ma008_projection.py", "README.md")
+LINKS = dict(id="CD-001", page="discovery/", manifest="discovery/index.json",
+             join="discovery/join.txt", lab="formal/focusing.html",
+             library="library/#CD-001", audit="audits/airy.html")
+RESULTS = {
+    "efficiency": ("只知道标称效率与输入重叠时，输出能量还有多少？",
+                   "How much energy survives given only nominal efficiency and input overlap?"),
+    "projected": ("保留一个输出方向就能下界总能量。方向的范数不能超过 1。",
+                  "A single output direction of norm at most one gives a lower bound."),
+    "partial_update": ("只更新改变的端口时，如何扣除已知的投影误差？",
+                       "How do we account for a bounded projection error on the changed ports?"),
+    "two_sided": ("用残差算子的能量上界 g 夹住单位激励的输出。",
+                  "Bound the energy of a unit input using a residual gain bound g."),
+    "anchored": ("参考输入的残差为零时，只需为垂直于参考的分量留出余量。",
+                 "If the residual vanishes at the anchor, only the orthogonal component needs slack."),
+    "robust_test": ("全部下界达标即可通过。只要一个上界严格低于门槛即可排除。",
+                    "All lower bounds meeting the target imply a pass. One upper bound below it rules it out.")
+}
+
+
+def declarations():
+    source = (ROOT/LEAN).read_text(encoding="utf8")
+    starts = list(re.finditer(r"^theorem (\w+) ",source,re.M))
+    names = [m[1] for m in starts]
+    if set(names)!=set(RESULTS) or len(names)!=len(RESULTS):
+        raise ValueError("Unexpected Lean declaration list")
+    out = {}
+    for i,m in enumerate(starts):
+        end = starts[i+1].start() if i+1<len(starts) else source.index("end RobustFocusing")
+        stmt,proof = source[m.start():end].split("/--")[0].strip().split(" := by",1)
+        # Only list direct references to other exported results in this source.
+        uses = [s for s in names[:i] if re.search(r"\b"+s+r"\b",proof)]
+        out[m[1]] = dict(id=m[1],summary=RESULTS[m[1]],statement=stmt,uses=uses,
+                         line=source.count("\n",0,m.start())+1,
+                         href=LINKS["lab"]+"#"+m[1])
+    return [out[k] for k in RESULTS]
+
+
+def profiles():
+    data = json.loads((ROOT/"discovery/profiles.json").read_bytes())
+    cases = dict(airy.ARCHIVE,uniform=airy.DEMO)
+    if data.keys()!=cases.keys():
+        raise ValueError("CD-001 case mismatch")
+    for key,d in data.items():
+        if d["amps"]!=cases[key]["amps"]:
+            raise ValueError("CD-001 taper mismatch")
+        for overlap,lo,full,hi,ppm in zip(d["overlap"],d["lo"],d["full"],d["hi"],
+                                         airy.coverage(d["amps"],"R80"),strict=True):
+            if not (0<=overlap<=full+1e-10 and 0<=lo<=full+1e-10<=hi+2e-10<=2.000001
+                    and abs(full*1e6-ppm)<2):
+                raise ValueError("CD-001 bound or MA-008 replay mismatch")
+            for n in (70,75,80,83):
+                if (full>=n/100)!=(ppm>=n*10000):
+                    raise ValueError("Threshold disagrees with MA-008")
+    return data
+
+
+def publish(site, revision):
+    folder = site/"discovery"
+    folder.mkdir(exist_ok=True)
+    (site/"formal").mkdir(exist_ok=True)
+    rows = declarations()
+    data = profiles()
+    files = {}
+    with ZipFile(folder/"CD-001.zip","w") as archive:
+        for src in [LEAN, "formal/replay_focusing.sh", *("discovery/"+f for f in KIT)]:
+            raw = (ROOT/src).read_bytes()
+            (site/src).write_bytes(raw)
+            files[src] = sha256(raw).hexdigest()
+            archive.writestr(ZipInfo(Path(src).name),raw,compress_type=ZIP_DEFLATED)
+    files["discovery/CD-001.zip"] = sha256((folder/"CD-001.zip").read_bytes()).hexdigest()
+    graph = dict(**LINKS, revision=revision, kind="reference", points=0,
+        source=dict(doi="10.1103/PhysRevResearch.4.033217", location="Theorem 1, Eq. (8), App. A.3",
+                    relation="pure-state specialization motivates efficiency"),
+        mapping={"F":"|<x,y>|^2", "A":"2 T* T - I", "eta":"||T y||^2"},
+        assumptions=["unit inputs", "same linear T per target", "operator norm <= 1 for efficiency",
+                     "unit output direction aligned with nominal uniform response for anchored screen"],
+        project="FL-004", proof=LEAN, lean="4.36.0", mathlib=MATHLIB, results=rows,
+        numeric=dict(project=airy.TASK,grid_sha256=airy.SHA,offset_mm=airy.OFFSETS,
+                     samples=91,guard=1e-10,formal=False,baseline_issues=list(airy.ARCHIVE),
+                     artifacts=[dict(path="discovery/ma008_bank.npz",uses=["projected","anchored"]),
+                                dict(path="discovery/screen_ma008.py",uses=["robust_test","discovery/ma008_bank.npz"]),
+                                dict(path="discovery/profiles.json",uses=["efficiency","discovery/screen_ma008.py"],
+                                     relation="numerical comparison, checked against the screen")]),
+        sha256=files)
+    (folder/"index.json").write_text(json.dumps(graph,indent=2)+"\n",encoding="utf8",newline="\n")
+    return graph, data
