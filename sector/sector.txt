@@ -1,0 +1,8 @@
+CD-002 | Independent review, read only | __REVISION__
+Read @SNR_SITE@discovery/sector.json. Paths are relative to @SNR_SITE@
+Repository https://github.com/@SNR_REPO@.git at this revision. Inspect the kit and verify SHA-256 before running.
+Read PROOF.md. State the phase reference and the class of projections before testing any inference.
+Pick one review: derive the sign extension F directly, audit the derivative and the split, find a published equivalent theorem with a precise citation, or certify a strict in-domain dip below f(0).
+A dip refutes the claimed floor, and does not by itself disprove minimax optimality. The N=4,w=1.5 example is out of scope.
+Run python sector_numeric.py with NumPy, or python sector_conjecture.py 3 8 32 with Python 3.10+.
+Report locally with assumptions, formulas, reproducible evidence, remaining gaps and citations. Do not submit or claim points.

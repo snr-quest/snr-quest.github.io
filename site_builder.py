@@ -94,7 +94,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     if project:
         pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
-    if disco:
+    if disco=="sector":
+        title,desc="CD-002 · Three-point conjecture","A candidate proof for two-channel array reception over a continuous sector."
+        theme,code,nav="disco discovery",read("sector/chart.js"),""
+    elif disco:
         lab = disco=="lab"
         title = "Formalization Lab · FL-004" if lab else "Cross-Disciplinary Discovery"
         desc = "Explore the connection between quantum fidelity and MA-008 robust focusing."
@@ -233,7 +236,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     elif audit and not practice and not array:
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     page=page.replace("</style>",read("roadmap.css")+"</style>",1)
-    filename="focusing.html" if disco=="lab" else "energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
+    filename="sector.html" if disco=="sector" else "focusing.html" if disco=="lab" else "energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
     write(site/filename,page)
 
 
@@ -364,7 +367,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
-    data["reference_projects"]=[discovery.LINKS]
+    data["reference_projects"]=[discovery.LINKS,discovery.SECTOR]
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
     body=fill(read("formal.html"),FOCUS="",CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
@@ -397,7 +400,7 @@ def publish_discovery(site,repo,revision):
  <h2>{name}</h2><p>{pair(row["summary"])}</p><pre>{escape(row["statement"])}</pre>
  <div class="cdLinks">{deps}<a href="{src}">{pair(("查看证明 ↗","Proof source ↗"))}</a></div>
 </section>""")
-    tabs = fill(read("formal.html").split("__HERO__")[0],MW="",CR="",ES="",FOCUS='aria-current="page"')
+    tabs = fill(read("formal.html").split('<div class="proofLinks">')[0],MW="",CR="",ES="",FOCUS='aria-current="page"')
     body = fill(read("discovery/lab.html"),TABS=tabs,JUMPS="".join(jumps),RESULTS="".join(cards))
     write(folder/"focusing.json",encode(graph))
     render(folder,body,dict(repo=repo),disco="lab")
@@ -458,7 +461,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     folder.mkdir(exist_ok=True)
     book=library.manifest(certs,transfers,proofs or {},repo,os.environ.get("GITHUB_SHA","local"))
     graph = publish_discovery(site,repo,book["revision"])
-    book["discoveries"]=[graph]
+    sector=discovery.publish_sector(site,book["revision"])
+    book["discoveries"]=[graph,sector]
+    write(site/sector["manifest"],encode(sector))
+    write(site/sector["join"],fill(read("sector/sector.txt"),REVISION=sector["revision"]))
+    ref=sector["revision"] if re.fullmatch("[0-9a-f]{40}",sector["revision"]) else "main"
+    render(site/"discovery",fill(read("sector/index.html"),REV=ref),dict(repo=repo or REPO),disco="sector")
     book["awards"]=[dict(a,owner_id=p["owner_id"],user=p["user"])
                     for p in report["ranking"] for a in p["awards"] if a["task"]==library.PROJECT]
     # A repeated local build must not leave withdrawn evidence at an old URL.
@@ -640,7 +648,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
+    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",

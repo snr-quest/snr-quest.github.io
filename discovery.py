@@ -98,3 +98,30 @@ def publish(site, revision):
         sha256=files)
     (folder/"index.json").write_text(json.dumps(graph,indent=2)+"\n",encoding="utf8",newline="\n")
     return graph, data
+
+
+SECTOR = dict(id="CD-002",page="discovery/sector.html",manifest="discovery/sector.json",
+              join="discovery/sector.txt",library="library/#CD-002",lab="formal/Sector.lean")
+
+
+def publish_sector(site,revision):
+    folder=site/"discovery"
+    bundle="discovery/CD-002.zip"
+    checks={}
+    with ZipFile(site/bundle,"w") as archive:
+        for name in ("PROOF.md","PROOF.zh.md","sector_conjecture.py","sector_numeric.py",
+                     "sector_checks.txt","Sector.lean","replay_sector.sh"):
+            proof=name in {"Sector.lean","replay_sector.sh"}
+            data=(ROOT/("formal" if proof else "sector")/name).read_bytes()
+            dest=("formal/" if proof else "discovery/")+name.replace("checks.txt","checks.log")
+            (site/dest).write_bytes(data)
+            checks[dest]=sha256(data).hexdigest()
+            archive.writestr(ZipInfo(name),data,compress_type=ZIP_DEFLATED)
+    checks[bundle]=sha256((site/bundle).read_bytes()).hexdigest()
+    return dict(**SECTOR,revision=revision,kind="reference",points=0,
+                status="candidate_proof_pending_independent_review",inspired_by="CD-001",
+                claim="f(t) >= f(0) for N >= 3 and |t| <= w <= 1, w > 0",
+                model="Centered narrowband far-field ULA, white noise, unconstrained complex rank-two projection",
+                proof="discovery/PROOF.md",formal=False,lean="4.36.0",mathlib=MATHLIB,
+                conditional_lemmas=["Sector.descending","Sector.reweight"],
+                finite_checks=[*range(3,65),128],bundle=bundle,sha256=checks)

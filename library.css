@@ -51,3 +51,7 @@
 .libLane a{font-weight:650;min-width:135px}
 .libLane span{flex:1 1 240px;color:var(--slate)}
 .libLane small{color:var(--sea)}
+
+.library #CD-002{margin-top:22px;scroll-margin-top:16px}
+.library #CD-002:target{border-color:var(--sea)}
+.library .libIntro{flex-wrap:wrap}

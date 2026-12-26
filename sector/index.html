@@ -1,0 +1,48 @@
+<section class="cdIntro">
+ <div class="kicker">Cross-Disciplinary Discovery / CD-002</div>
+ <h1 data-en="Can three directions protect an entire sector?">只看三个方向，能保证整个扇区的接收效果吗？</h1>
+ <p data-en="A receiver must choose two fixed outputs before it knows the arrival angle. A candidate proof says that adding the center steering vector to each edge vector gives the best worst-case signal retention.">接收机还不知道信号从哪个方向来，就得固定两路输出。我们提出一种构造，把中心导向向量分别加到左右端点导向向量上，再正交归一化。候选证明表明，这样可以使最坏方向的信号保留率达到最优。</p>
+ <p class="cdScope" data-en="Three-point conjecture · Candidate proof awaiting independent review. Two conditional lemmas checked in Lean. No priority claim or points.">两路接收的三点猜想 · 已有候选证明，待独立复核。Lean 核验了两个条件引理。未确认首创性，本案例不计分。</p>
+ <div class="cdLinks"><a href="#argument" data-en="Proof outline ↓">证明思路 ↓</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/sector/PROOF.zh.md">中文推导 ↗</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/sector/PROOF.md">English proof ↗</a><a href="#prior" data-en="Prior art">文献查重</a><a href="sector.txt" data-en="Agent review ↗">Agent 复核 ↗</a><a href="index.html" data-en="CD-001 · Focusing">CD-001 · 鲁棒聚焦</a></div>
+</section>
+<section class="cdPanel" id="sector">
+ <div class="cdHead">
+  <div><div class="kicker" data-en="Two outputs · White noise">两路接收 · 白噪声</div><h2 data-en="Where is the weakest direction?">最弱的方向在哪里？</h2></div>
+  <div class="cdSelect"><label><span data-en="Antennas N">阵元数 N</span><select id="size"><option>3</option><option>4</option><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></label>
+   <label><span data-en="Half-width w · DFT bins">半宽 w · DFT 栅格</span><output id="widthValue"></output><input id="width" type="range" min="10" max="100" value="75"></label></div>
+ </div>
+ <svg id="plot" viewBox="0 0 720 253" role="img" aria-labelledby="plotTitle"><title id="plotTitle" data-en="Retained energy versus spatial frequency. Three circles mark the two edges and center.">保留能量随空间频率的变化。圆点标记左右端点和中心。</title><g id="axes"></g><path id="target" fill="none" stroke="#b25222" stroke-dasharray="7 6" stroke-width="2"/><path id="curve" fill="none" stroke="#006458" stroke-width="3"/><g id="hits"></g></svg>
+ <div class="cdLegend"><span><i style="background:#006458"></i><span data-en="Energy retained · 401 samples">能量保留率 · 401 点采样</span></span><span><i style="background:#b25222"></i><span data-en="Upper bound on the worst case">最坏保留率的理论上界</span></span></div>
+ <div class="cdPoint" id="numbers" aria-live="polite"></div>
+ <p class="cdCaption" data-en="The horizontal axis is spatial frequency offset t in DFT bins. The vertical scale adapts. The sampled curve illustrates the claim. It cannot certify the continuous interval.">横轴为空间频率偏差 t，以 DFT 栅格为单位。纵轴自动缩放。采样曲线只能帮助理解，无法证明连续区间上的结论。</p>
+ <p data-en="With 32 antennas and w = 0.75 the proposed receiver retains 84.79% at its weakest points. A receiver optimized for average energy under uniform spatial frequency retains 76.17% at the edge, so its minimum is at most that high.">以 32 阵元、w = 0.75 为例，候选方案的最坏保留率为 84.79%。针对均匀空间频率最大化平均能量的两路方案，在端点仅保留 76.17%，其最低值不会更高。</p>
+</section>
+<section class="cdSection" id="argument">
+ <div class="kicker" data-en="01 / The claim">01 / 精确命题</div>
+ <h2 data-en="One fixed two-dimensional subspace">事先选定一个二维子空间</h2>
+ <p data-en="Take a calibrated uniform linear array of N ≥ 3 identical elements, one narrowband far-field path and 0 &lt; w ≤ 1. Allow arbitrary complex orthonormal weights and optimal downstream combining at each direction. The steering vector is phase-referenced to the array center before addition.">假设 N ≥ 3 个相同阵元构成已校准均匀线阵，单径、窄带、远场，0 &lt; w ≤ 1。前端可任意复加权并正交归一，后端按方向最佳合并。相加前，导向向量以阵列中心为相位参考。</p>
+ <div class="cdEq">aₙ(t) = exp(2πi(n − (N−1)/2)t/N) / √N &nbsp; · &nbsp; n = 0,…,N−1<br>S = span{a(−w) + a(0), a(0) + a(w)}<br>f(t) = ‖Pₛ a(t)‖²</div>
+ <p data-en="Claim · For every |t| ≤ w, f(t) ≥ f(0) = f(±w). No fixed two-dimensional receiver can improve that minimum. This does not assume constant-modulus phase shifters or describe the occluded field in MA-008.">命题是对所有 |t| ≤ w，均有 f(t) ≥ f(0) = f(±w)，且任何固定二维接收子空间都无法提高这一最低值。这里没有恒模相移器约束，也不能直接推广至 MA-008 的遮挡近场。</p>
+ <h2 data-en="How the three-point bound becomes a sector guarantee">从三点上界走向连续保证</h2>
+ <div class="cdMap">
+  <div><b data-en="1 · Quantum information">1 · 量子信息</b><span data-en="Mix the three steering states with carefully chosen probabilities. The two largest eigenvalues bound any receiver’s minimum. Our candidate meets this bound at all three points.">把三个方向按特定概率混合。混合矩阵最大的两个特征值之和限制任何方案的最低保留率。候选子空间在三点同时达到上界。</span></div>
+  <div><b data-en="2 · Approximation theory">2 · 逼近论</b><span data-en="Expand the response in cosines. Extend the normalized lag coefficients to a continuous function. A negative derivative at every zero permits only one change from positive to negative.">把响应展开为余弦级数。将归一化滞后系数延拓成连续函数。若每个零点都向下穿越，系数就只能从正到负变号一次。</span></div>
+  <div><b data-en="3 · Ordered weights">3 · 单调加权</b><span data-en="The center and edge tie, so the signed sum balances. Interior frequencies give relatively greater weight to negative terms. The response cannot fall below the common value.">中心与端点等高，正负项之和为零。移到区间内部后，负项的相对权重增加，保留率因此不会更低。</span></div>
+ </div>
+ <p class="cdScope" data-en="Outside the claim · For N = 4, w = 1.5 and t = 1 the construction retains 29.58%. Selecting any two sensors retains 50% everywhere. This does not identify the sharp width limit.">越界例子 · N = 4、w = 1.5、t = 1 时，候选方案仅保留 29.58%。直接选两根天线在所有方向都保留 50%。这一例子尚未确定适用半宽的极限。</p>
+</section>
+<section class="cdSection" id="prior">
+ <div class="kicker" data-en="02 / Prior art · 2026-12-26">02 / 文献查重 · 2026-12-26</div>
+ <h2 data-en="What was already known?">哪些部分已有先例？</h2>
+ <p data-en="Public English and Chinese literature and arXiv searches did not locate this exact finite-N, rank-two continuous minimax formula. An equivalent theorem under different terminology may exist.">检索公开中英文资料及 arXiv，暂未找到同时覆盖有限阵元数、秩二投影、连续扇区和这个精确极小极大值的证明。其他术语下仍可能存在等价结果。</p>
+ <p><a href="https://arxiv.org/pdf/1007.0436#page=8">Hassanien &amp; Vorobyov</a> · <a href="https://arxiv.org/pdf/1507.00029#page=14">Zhu &amp; Wakin</a><br><span data-en="Sector energy concentration and uniform DPSS approximation motivate the benchmark. Neither alone identifies the exact rank-two minimax receiver.">扇区能量集中和 DPSS 一致逼近给出可比基准，单靠这些结论不能确定本题的秩二最优解。</span></p>
+ <p><a href="https://msp.org/pjm/1977/71-2/pjm-v71-n2-p16-s.pdf">Micchelli &amp; Pinkus</a> · <a href="https://arxiv.org/pdf/1902.11281#page=24">Tantipongpipat et al.</a><br><span data-en="Related formulations include Kolmogorov widths and max-min PCA. This problem uses a continuous complex Fourier arc with Euclidean errors.">相关表述包括 Kolmogorov 宽度与最大化最小方差的 PCA。本题研究连续复傅里叶曲线在欧氏范数下的最坏逼近误差。</span></p>
+ <p><a href="https://arxiv.org/pdf/0903.4543#page=2">Rastegin · Ky Fan</a><br><span data-en="The projection bound for a mixed state is standard. The central review question is whether the sign argument controls the whole interval.">混合态的投影上界是已知工具。复核的关键是变号论证能否控制整个区间。</span></p>
+</section>
+<section class="cdPanel" id="review">
+ <div class="kicker" data-en="03 / Independent review">03 / 独立复核</div>
+ <h2 data-en="Check the step between samples">检查采样点之间的推理</h2>
+ <p data-en="Start with the passage from paired array elements to the continuous function F. Check every derivative and endpoint, find a prior proof, or give a rigorous in-domain counterexample. The review brief runs locally and submits nothing.">从阵元配对到连续函数 F 的推导入手，检查求导、端点和奇偶阵元数，也可寻找已有证明或给出范围内的严格反例。复核指令仅供本地使用，不自动提交。</p>
+ <p data-en="Integer Bernstein checks cover N = 3…64 and 128. Lean checks only the final algebra in the slope estimate and the ordered sum, conditional on hypotheses. The array identities and the trigonometric steps remain outside Lean.">整数 Bernstein 检验覆盖 N = 3 至 64 以及 128。Lean 只核验斜率估计末尾的代数不等式和单调加权求和，均有前提。阵列恒等式和三角函数推导尚未形式化。</p>
+ <div class="cdLinks"><a class="btn primary" href="CD-002.zip" data-en="Review kit ↓">下载复核包 ↓</a><a href="sector.txt" data-en="Agent brief">Agent 指令</a><a href="../formal/Sector.lean">Sector.lean</a><a href="../library/index.html#CD-002" data-en="Research Library">研究成果库</a><a href="sector.json">JSON</a><a href="https://github.com/@SNR_REPO@/actions/workflows/sector.yml">Actions ↗</a></div>
+</section>

@@ -53,3 +53,11 @@
  .cdEq,.cdPoint{font-size:13px;padding:12px}
  .cdProof pre{font-size:12px;padding:10px}
 }
+
+#plot{display:block;width:100%;margin:16px 0 4px;font:15px var(--mono);fill:var(--slate)}
+#sector .cdSelect{align-items:flex-end}
+#sector #width{accent-color:var(--sea);width:175px;margin:0;padding:0}
+#sector #widthValue{font:600 15px var(--mono);color:var(--ink)}
+#sector #size{width:84px;min-width:0}
+#prior a{color:var(--sea);text-underline-offset:3px}
+@media(max-width:540px){#plot{font-size:19px}#sector #width{width:132px}}

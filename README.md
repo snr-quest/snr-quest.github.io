@@ -26,6 +26,10 @@ Start with a scientific question and follow the evidence across projects. Share 
 
 从量子测量的保真度界出发，比较输入重叠与单行场投影能给出的保证。参考库和离线复算包不参与积分。GitHub Actions 分别核验 Lean 公理依赖、ETH 原始文件及投影数据。
 
+[CD-002 · 两路接收的三点猜想](https://snr-quest.github.io/discovery/sector.html) · [中文候选证明](sector/PROOF.zh.md) · [English argument and literature review](sector/PROOF.md) · [条件引理](formal/Sector.lean)
+
+在理想远场均匀线阵上，研究两路固定接收的最坏能量保留率。候选证明待独立复核。有限阵元数的整数检验、数值交叉验证和两个条件引理分别由 GitHub Actions 检查。
+
 ## [MA-008 · 遮挡下的鲁棒聚焦](https://snr-quest.github.io/audits/airy.html)
 
 [Auto](https://snr-quest.github.io/audits/airy.txt) · [Challenger](https://snr-quest.github.io/audits/airy-challenger.txt) · [Protocol](AIRY.md)
