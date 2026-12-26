@@ -58,7 +58,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False, workshop=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, overview=False, workshop=False,library=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -84,16 +84,20 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="energy-join.txt","energy.txt"
     elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
-    if not account and not formal and not overview and not workshop:
+    if not account and not formal and not overview and not workshop and not library:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
-    segment="signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
+    segment="library/" if library else "signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     project=bool(task or pool or audit or formal or signal)
     if project:
         pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
-    if workshop:
+    if library:
+        title,desc="Research Library","Replay numerical certificates and trace their use in Lean proofs."
+        theme,code="library",read("library-ui.js")
+        nav=""
+    elif workshop:
         title,desc="Problem Workshop","Suggest, draft, review and publish research questions."
         theme,code="workshop",read("workshop.js")
         nav=""
@@ -189,11 +193,13 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code+="\n"+read("brief.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if project or desk or account or overview or workshop else "", NAV=nav,
+                THEME=theme, ROOT="../" if project or desk or account or overview or workshop or library else "", NAV=nav,
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal or workshop else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop else ""),
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not overview and not workshop and not library else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
+    if library:
+        page=page.replace("</style>",read("library.css")+"</style>",1)
     if workshop:
         page=page.replace("</style>",read("workshop.css")+"</style>",1)
     if theme=="catalog":
@@ -339,6 +345,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
               join=module.JOIN,comments_url=report["comments_url"],hub=report["hub"],
               ttl=report["ttl"],snapshot=report["snapshot"])
     if es:
+        data["library"]="library/index.json"
         data.update(audit="../signal/sp-001.json",protocol="../signal/THM3.zh.md",
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
@@ -355,7 +362,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     return data
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None,designs=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None,designs=None,transfers=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -401,7 +408,33 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     import sim, diffraction
     if audits is None:
         audits=diffraction.ledger()[0]
-    report = summarize(boards,comments,region,audits,proofs)
+    import library
+    certs=library.sources(signals or [],energies or [])
+    transfers=transfers or {}
+    report = summarize(boards,comments,region,audits,proofs,certs,transfers)
+    folder=site/"library"
+    folder.mkdir(exist_ok=True)
+    book=library.manifest(certs,transfers,proofs or {},repo,os.environ.get("GITHUB_SHA","local"))
+    book["awards"]=[dict(a,owner_id=p["owner_id"],user=p["user"])
+                    for p in report["ranking"] for a in p["awards"] if a["task"]==library.PROJECT]
+    # A repeated local build must not leave withdrawn evidence at an old URL.
+    live_files={row["sha256"]+".json" for row in [*book["references"],*book["certificates"]]}
+    live_files.update(k+".lean" for k in transfers)
+    for path in folder.iterdir():
+        if re.fullmatch(r"[0-9a-f]{64}\.json|LR[0-9]{2}\.lean",path.name) and path.name not in live_files:
+            path.unlink()
+    for row in [*book["references"],*book["certificates"]]:
+        write(folder/(row["sha256"]+".json"),encode(row))
+    for row in book["references"]:
+        write(folder/("Example"+row["goal"]+".lean"),library.demo(row))
+    for key,proof in transfers.items():
+        write(folder/(key+".lean"),library.lean(certs[proof["source"]],proof["proof"]))
+    write(folder/"index.json",encode(book))
+    write(folder/"LIBRARY.md",read("LIBRARY.md"))
+    write(folder/"join.txt",fill(read("library-join.txt"),REVISION=book["revision"]))
+    render(folder,read("library.html"),dict(book),library=True)
+    report["library"]=dict(transfers=len(transfers),certificates=len(certs),manifest="library/index.json")
+    report["total"]+=len(transfers)
     if accounts is None:
         from identity import Registry
         accounts=Registry([]).finish({})
@@ -443,17 +476,19 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     import sensing
     sp=dict(sensing.manifest(signals or []),repo=repo,revision=cr_lab["revision"])
     sp["formalization"]="formal/sensing.json"
+    sp["library"]=dict(manifest="library/index.json",goal="LR01",case="B09")
     report["signal"]=dict(task=sensing.TASK,title=["SP-001 · 误差感知","SP-001 · Error Sensing"],
                           entries=len(sp["records"]),tracks=len({r["case"] for r in sp["records"]}),
                           cases=len(sp["limits"]),contributors=len({r["owner_id"] for r in sp["records"]}))
     report["total"]+=len(sp["records"])
     import window_energy
     win=dict(window_energy.manifest(energies or []),repo=repo,revision=cr_lab["revision"])
+    win["library"]=dict(manifest="library/index.json",goal="LR02",case="E99R")
     report["energy"]=dict(task=win["task"],title=["SP-002 · 窗口能量","SP-002 · Window energy"],
                           entries=len(win["records"]),tracks=len({r["case"] for r in win["records"]}),
                           cases=len(win["limits"]),contributors=len({r["owner_id"] for r in win["records"]}))
     report["total"]+=len(win["records"])
-    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions)
+    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions,transfers=list(book["results"].values()))
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
         uid=person.get("owner_id")
@@ -561,6 +596,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
     catalog=dict(repo=repo,problems=index,join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
+                 library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
                    board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],

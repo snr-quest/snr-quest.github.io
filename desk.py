@@ -12,7 +12,7 @@ REUSE_LIMIT = 3
 LEVEL_POINTS = {1:20, 2:50, 3:100}
 
 
-def summarize(boards, comments=(),region=None,audits=None,proofs=None):
+def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None,transfers=None):
     """Replay eligible originals, direct proof reuse and the OFDM warmup."""
     people, problems = {}, []
     def owner(row):
@@ -82,6 +82,22 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None):
             amount=(base+int(index<extra))/100
             award(upstream,"reuse",amount,task=row["task"],lemma=key,upstream=deps,
                   upstream_issues=[winners[d]["issue"] for d in deps],downstream=row["issue"])
+    if transfers:
+        from library import GOALS, PROJECT
+        for key,row in sorted(transfers.items(),key=lambda t:t[1]["issue"]):
+            c=(certs or {}).get(row["source"])
+            if (not c or not c["eligible"] or c["goal"]!=key or c["sha256"]!=row["sha256"]
+                    or c["issue"]>=row["issue"] or row["status"]!="verified" or row["task"]!=PROJECT):
+                raise ValueError("Unverified certificate transfer")
+            award(row,"original",GOALS[key]["points"],task=PROJECT,lemma=key,certificate=c["sha256"])
+            # Each fixed goal consumes exactly one source. Reuse only follows a new first proof.
+            authors=counted.setdefault(c["sha256"],set())
+            if owner(c)==owner(row) or owner(row) in authors or len(authors)>=REUSE_LIMIT:
+                continue
+            authors.add(owner(row))
+            award(c,"reuse",AWARDS["reuse"],task=PROJECT,lemma=key,certificate=c["sha256"],
+                  upstream=[c["project"]+" "+c["candidate"]["case"]],
+                  upstream_issues=[c["issue"]],downstream=row["issue"])
     branch_count=sum(len(r["history"]) for r in region["cases"]) if region else 0
     audits=audits or []
     improvements=sum(len(track["history"]) for track in audits)

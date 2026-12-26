@@ -1,4 +1,4 @@
-/* Keep the seven main destinations visible across both languages. */
+/* Keep the eight main destinations visible across both languages. */
 body header nav{gap:clamp(12px,1.45vw,23px)}
 body header .brand,body header nav>a{white-space:nowrap}
 body.roadmap header .roadmap-link{color:var(--sea);font-weight:750}
@@ -6,7 +6,7 @@ body.roadmap header .roadmap-link{color:var(--sea);font-weight:750}
  body header nav a[href^="#"],body header #source span{display:none}
 }
 @media(max-width:965px){
- body header{grid-template-columns:1fr 1fr 1.1fr 1fr 1fr 1.1fr 1fr}
+ body header{grid-template-columns:repeat(8,minmax(0,1fr))}
  body header .brand{grid-column:1/5}
  body header #accountLink{grid-column:5/7}
  body header #lang{grid-column:7}
@@ -16,8 +16,9 @@ body.roadmap header .roadmap-link{color:var(--sea);font-weight:750}
  body header nav .signal-link{grid-column:3}
  body header nav .audit-link{grid-column:4}
  body header nav .formal-link{grid-column:5}
- body header nav .workshop-link{grid-column:6}
- body header nav .desk-link{grid-column:7}
+ body header nav .library-link{grid-column:6}
+ body header nav .workshop-link{grid-column:7}
+ body header nav .desk-link{grid-column:8}
 }
 @media(max-width:385px){body header nav{font-size:10.5px}}
 .catalog .intro .join-actions{flex-wrap:wrap;gap:10px}
@@ -122,7 +123,7 @@ body.workshop header .workshop-link{color:var(--sea);font-weight:750}
 .rmWorkshop{display:flex;align-items:center;gap:13px;font-size:13px;font-weight:600}
 @media(min-width:966px) and (max-width:1420px){body header nav a[href^="#"],body header #source span{display:none}body header nav{gap:12px}}
 @media(min-width:966px) and (max-width:1140px){body header nav{font-size:13px;gap:10px}body header #source{display:none!important}}
-@media(max-width:600px){
+@media(max-width:700px){
  body header{column-gap:5px;grid-template-columns:repeat(7,minmax(0,1fr))}
  body header .brand{grid-column:1/4}
  body header #accountLink{grid-column:4/6}
@@ -137,8 +138,18 @@ body.workshop header .workshop-link{color:var(--sea);font-weight:750}
  html[lang=en] body header nav .catalog-link{grid-column:4/7}
  html[lang=en] body header nav .signal-link{grid-column:7/10}
  html[lang=en] body header nav .audit-link{grid-column:10/13}
- html[lang=en] body header nav a.formal-link{grid-row:3;grid-column:1/5}
- html[lang=en] body header nav a.workshop-link{grid-row:3;grid-column:5/9}
- html[lang=en] body header nav a.desk-link{grid-row:3;grid-column:9/13}
+ html[lang=en] body header nav a.formal-link{grid-row:3;grid-column:1/4}
+ html[lang=en] body header nav a.library-link{grid-row:3;grid-column:4/7}
+ html[lang=en] body header nav a.workshop-link{grid-row:3;grid-column:7/10}
+ html[lang=en] body header nav a.desk-link{grid-row:3;grid-column:10/13}
+ html[lang=zh-CN] body header{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:11px}
+ html[lang=zh-CN] body header .brand{grid-column:1/3}
+ html[lang=zh-CN] body header #accountLink{grid-column:3}
+ html[lang=zh-CN] body header #lang{grid-column:4}
+ html[lang=zh-CN] body header nav a[class$="-link"]{font-size:12px;justify-self:center}
+ html[lang=zh-CN] body header nav a.formal-link{grid-row:3;grid-column:1}
+ html[lang=zh-CN] body header nav a.library-link{grid-row:3;grid-column:2}
+ html[lang=zh-CN] body header nav a.workshop-link{grid-row:3;grid-column:3}
+ html[lang=zh-CN] body header nav a.desk-link{grid-row:3;grid-column:4}
  .rmWorkshop{order:3;width:100%}
 }

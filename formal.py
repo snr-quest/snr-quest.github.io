@@ -164,7 +164,7 @@ def need_lean(inbox):
         return True
     pages=json.loads(inbox.read_bytes())
     reg=Registry(item for page in pages for item in page)
-    return any(i["title"].startswith(mw_check.PREFIX) for i in reg.submissions)
+    return any(i["title"].startswith((mw_check.PREFIX,"SNR Library | ")) for i in reg.submissions)
 
 
 def main():

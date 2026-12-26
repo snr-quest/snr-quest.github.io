@@ -9,7 +9,7 @@ from score import read_object
 # This does not grant a site role, repository permissions or an exception to self-review.
 ROLE_ADMINS = (85719815,)
 PREFIX = "SNR Account | "
-AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|Design|CRB|Assumption|SENF|RIS|Airy|Sensing|Window) \| .+)$")
+AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|Library|Design|CRB|Assumption|SENF|RIS|Airy|Sensing|Window) \| .+)$")
 # At migration there were two pending invitations, no accepted editorial roles.
 # Only a matching pair from the old protocol can offer the combined permission.
 LAST_LEGACY_INVITE = 38
@@ -88,7 +88,7 @@ class Registry:
             n=item["number"]
             title=item["title"]
             if not title.startswith(("SNR Quest | ","SNR Branch | ","SNR Diffraction | ",
-                                     "SNR Lean | ", "SNR Design | ", "SNR CRB | ", "SNR Assumption | ", "SNR SENF | ", "SNR RIS | ", "SNR Airy | ", "SNR Sensing | ", "SNR Window | ", "SNR Agent #", PREFIX, workshop.PREFIX)):
+                                     "SNR Lean | ", "SNR Library | ", "SNR Design | ", "SNR CRB | ", "SNR Assumption | ", "SNR SENF | ", "SNR RIS | ", "SNR Airy | ", "SNR Sensing | ", "SNR Window | ", "SNR Agent #", PREFIX, workshop.PREFIX)):
                 continue
             if n in self.workshop.locked:
                 self.receipts[str(n)]=dict(action="workshop",status=self.workshop.locked[n])

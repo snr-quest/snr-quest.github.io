@@ -58,6 +58,8 @@ jobs:
           python3 -I senf.py --fetch
           python3 -I test_senf.py
       - run: python3 -I test_desk.py
+      - name: Check library evidence, attribution and withdrawal
+        run: python3 -I test_library.py
       - run: python3 -I test_branches.py
       - run: python3 -I test_audit.py
       - run: |
@@ -95,6 +97,9 @@ jobs:
         run: python3 -I formal.py ci
       - name: Verify submissions and render all boards
         run: python3 -I board.py build --archive "$RUNNER_TEMP/archive.json" --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json" --lean
+      - name: Replay Research Library certificates and Lean examples
+        if: steps.formal.outputs.needed == 'true'
+        run: python3 -I test_library.py --site
       - name: Check research paths, audience links and verified example
         run: node test_roadmap.cjs
       - run: node test_formal.cjs

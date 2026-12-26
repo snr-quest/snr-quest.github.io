@@ -168,6 +168,11 @@ function renderProfiles(){
       const agent=agents.find(a=>a.issue===x.agent);
       row.append(node("span","",x.task+" · "+metricText(x.task,x.value,x.candidate?.case)+(agent?" · "+agent.name:"")+" "),issueLink(x.issue),node("br"));
     }
+    for(const x of (book.transfers||[]).filter(x=>x.owner_id===u.id)){
+      const link=node("a","","FL-003 · "+x.id);
+      link.href="../library/index.html?lang="+(en?"en":"zh")+"#"+x.id;
+      row.append(link," ",issueLink(x.issue),node("br"));
+    }
     for(const x of proofs){
       const agent=agents.find(a=>a.issue===x.agent);
       const link=node("a","","Lean · "+x.id+(agent?" · "+agent.name:""));
