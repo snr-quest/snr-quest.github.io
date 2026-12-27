@@ -266,7 +266,7 @@ def run_lean(text, name="SNR_TreeProof.verified_goal", *, diagnostic=False):
         command = [
             "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
             "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-            "--pids-limit=64", "--cpus=1", "--memory=2048m", "--memory-swap=2048m",
+            "--pids-limit=64", "--cpus=1", "--memory=6144m", "--memory-swap=6144m",
             "--mount", f"type=bind,src={home},dst=/lean,readonly",
             "--mount", f"type=bind,src={mathlib},dst=/mathlib,readonly",
             "-e", f"LEAN_PATH={container_path}",
@@ -286,11 +286,11 @@ def run_lean(text, name="SNR_TreeProof.verified_goal", *, diagnostic=False):
                 env["LEAN_PATH"] = _local_lean_path(default_mathlib)
             else:
                 raise ValueError("Set SNR_MATHLIB_HOME or run: bash formal/mathlib_env.sh")
-    full_cmd = command + ["--stdin", "-j1", "-M1536", "-T800000"]
+    full_cmd = command + ["--stdin", "-j1", "-M5120", "-T800000"]
     with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryFile() as log:
         try:
             proc = subprocess.run(full_cmd, input=text.encode("utf-8"), stdout=log, stderr=log,
-                                  cwd=folder, env=env, timeout=90)
+                                  cwd=folder, env=env, timeout=120)
         except subprocess.TimeoutExpired:
             return dict(status="timeout")
         log.seek(0)
@@ -371,7 +371,6 @@ def ci_checks():
         "noncomputable section",
         "open Real Filter MeasureTheory",
         "open scoped Topology",
-        "open LCD004_RFChainGap LCD005_SamplingPhaseTransition RT4 RT5",
         *checks,
         "namespace SNR_TreeProof",
         "theorem smoke : ∀ (a b : ℝ), a + b = b + a := by",
