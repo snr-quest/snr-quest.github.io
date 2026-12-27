@@ -2,7 +2,7 @@
  <div>
   <div class="kicker">SNR Quest &nbsp; / &nbsp; Research Tree</div>
   <h1 data-en="Research Tree">研究树</h1>
-  <p data-en="Select a question to see what it removes, what could go wrong and which results could help.">选择一个节点，看看子题减少了哪些困难，可能卡在哪里，哪些成果可以借鉴。</p>
+  <p data-en="Choose one goal for its exact claim, proof status and Agent brief. A verified implication still needs its premises.">选择一个目标，查看命题、验收状态和 Agent 任务书。组合条件即使已证，仍需证明它的前提。</p>
  </div>
  <div class="rtActions">
   <a href="../formalization/index.html?group=conjectures" data-en="Open conjectures ↗">开放猜想 ↗</a>
@@ -15,6 +15,10 @@
 <div class="rtLayout">
  <section class="rtChart" aria-labelledby="rtChartLabel">
   <div class="rtLine"><h2 id="rtChartLabel" data-en="Proposed breakdown">拆分提案</h2><span id="rtSize"></span></div>
+  <div class="rtJumpRow">
+    <select id="rtJump" aria-label="Proof target"></select>
+    <button type="button" id="rtToggle" aria-controls="rtGraph" aria-expanded="true"></button>
+  </div>
   <div id="rtGraph"></div>
   <div class="rtLegend">
    <div class="rtLegendDots">

@@ -107,8 +107,13 @@ def discoveries(catalog):
         page=d["page"]
         if page.endswith("/"):
             page+="index.html"
-        out.append(dict(id=key,page=page,manifest=d["manifest"],join=d["join"],
-                        kind=d.get("kind","reference"),points=d.get("points",0),**brief))
+        row=dict(id=key,page=page,manifest=d["manifest"],join=d["join"],
+                 kind=d.get("kind","reference"),points=d.get("points",0),**brief)
+        if d.get("research_tree"):
+            row.update(research_tree=d["research_tree"],proven=d["proven"],submissions=d["submissions"],
+                       status=("原题已证","Root verified") if d["proven"] else
+                              ("开放猜想 · 计分证明","Open conjecture · Scored proofs"))
+        out.append(row)
     return out
 
 
@@ -298,7 +303,8 @@ def home_map(index,receipts,open_targets=(),config=None):
                                  includes_history=key in legacy.values(),recent=sorted(issues[key],reverse=True)[:4],
                                  practice=key in {"sim-v1","pilot64-v1"}))
         conjectures=[dict(id=item["id"],code=short_code(item["id"]),full_code=item["id"],page=item["page"],title=item["title"],
-                          why=item["summary"],formula=item["formula"],conjecture=True)
+                          why=item["summary"],formula=item["formula"],conjecture=True,
+                          points=item["points"],proven=item["proven"],research_tree=item.get("research_tree"))
                      for item in open_targets if item["path"]==slug]
         for extra in cfg.get("extra_nodes",()):
             if extra.get("path")!=slug:

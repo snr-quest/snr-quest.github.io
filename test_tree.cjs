@@ -26,7 +26,33 @@ for(const file of [page,"workshop/index.html","library/index.html"]){
 assert.ok(!read(page).includes('id="rtDialog"')&&!read(page).includes('rtSubmitForm'));
 assert.ok(read(page).includes('rtDot is-proved'));
 assert.equal(Object.keys(tree.proof_targets).length,22);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,22);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,22);
+assert.ok(read(page).includes('id="rtJump"')&&read(page).includes('aria-controls="rtGraph"'));
 for(const [tid,pt] of Object.entries(tree.proof_targets)){
+  const brief=read(pt.brief);
+  assert.ok(read(route.join).includes(pt.brief)&&read(route.join).includes(tid+" · "+pt.status+" · "));
+  assert.equal(pt.submissions,!pt.proof);
+  const url=new URL(pt.page,"https://snr-quest.github.io");
+  assert.equal(url.searchParams.get("node"),pt.node);
+  assert.equal(url.searchParams.get("target")??pt.node,tid);
+  assert.equal(pt.brief,"tree/"+tid+".txt");
+  for(const field of ["question","scope"]){
+    assert.equal(pt[field].length,2);
+    assert.ok(pt[field].every(s=>s.trim().length>10)&&brief.includes(pt[field][1]));
+  }
+  assert.ok(brief.includes("Target ID · "+tid+"\n")&&brief.includes("Exact goal · "+pt.goal+"\n"));
+  assert.ok(brief.includes(pt.basis)&&brief.includes(pt.page)&&brief.includes(pt.starter));
+  if(pt.proof){
+    const artifact=book.research_tree.proofs.find(p=>p.id===tid);
+    assert.equal(artifact.page,pt.page);
+    assert.equal(artifact.issue,pt.proof.issue);
+    assert.ok(!brief.includes("--submit")&&brief.includes("Do not resubmit")&&brief.includes(pt.proof.proof));
+    assert.ok(read(pt.proof.proof).includes(pt.goal));
+  }else{
+    assert.ok(brief.includes("explicit permission"));
+    assert.ok(brief.includes("Local check · python -I tree_proofs.py check "+tid+" proof.txt\n"));
+  }
   assert.match(pt.basis,/^[0-9a-f]{64}$/);
   assert.ok(pt.points>0,tid);
   assert.ok(read(pt.starter).includes(pt.goal),tid);
@@ -44,6 +70,13 @@ for(const [key,c] of Object.entries(tree.roots)){
   const target=json(c.original.replace(/\.html$/,".json"));
   assert.equal(target.target,tree.nodes[key].target);
   assert.equal(target.research_tree.root,key);
+  const byRoot=Object.values(tree.proof_targets).filter(pt=>pt.root===key);
+  assert.equal(target.research_tree.total_targets,byRoot.length);
+  assert.equal(target.research_tree.verified_targets,byRoot.filter(pt=>pt.proof).length);
+  assert.deepEqual(target.research_tree.open_targets,byRoot.filter(pt=>!pt.proof).map(pt=>pt.id));
+  assert.deepEqual(target.research_tree.proof,tree.proof_targets[key].proof);
+  assert.equal(target.research_tree.basis,tree.proof_targets[key].basis);
+  assert.deepEqual(ed.reference_projects.find(p=>p.id===c.project),catalog.discoveries.find(p=>p.id===c.project));
   assert.ok(read(target.page).includes('class="btn rtBtn" href="../'+tree.nodes[key].page+'"'));
   assert.ok(read(target.page).includes('id="copyPromptTop"')&&read(target.page).includes('id="copyTarget"'));
   assert.ok(read(target.page).includes("Copy Agent prompt")&&read(target.page).includes("一键复制 Agent 提示词"));
@@ -66,7 +99,7 @@ assert.equal(plans.length,Object.keys(tree.nodes).length);
 for(const [key,n] of Object.entries(tree.nodes)){
   assert.ok(["open","verified"].includes(n.status),key);
   assert.equal(n.status==="verified",Boolean(n.proof),key);
-  assert.equal(n.submissions,true);assert.ok(n.points>0,key);
+  assert.equal(n.submissions,!n.proof);assert.ok(n.points>0,key);
   assert.match(n.proof_basis,/^[0-9a-f]{64}$/);
   assert.ok(read(n.starter).includes(n.proof_goal),key);
   const plan=plans.find(p=>p.id==="tree:"+key);
@@ -132,5 +165,5 @@ assert.deepEqual(tree.compiler_uses,book.edges.filter(e=>e.kind==="lean"&&e.targ
 assert.ok(!book.edges.some(e=>e.kind==="prerequisite"));
 const timing=read("formal/timing.html");
 assert.ok(timing.includes("Copy agent link")&&!timing.includes('id="copyPromptTop"'));
-console.log("Research Tree · "+plans.length+" open nodes, "+ed.contributions.length+" verified prerequisites, "+
+console.log("Research Tree · "+plans.length+" nodes, 22 proof briefs, "+ed.contributions.length+" verified prerequisites, "+
   tree.compiler_uses.length+" direct uses. Workshop, Library and Lean manifests agree.");

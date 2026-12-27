@@ -189,5 +189,6 @@ footer{border-top:1px solid var(--line)}
 .numIntro{padding:30px 0 20px}
 .numIntro h1{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.04em;margin:8px 0 10px}
 .numIntro p{max-width:680px;font-size:15px;line-height:1.65;color:var(--slate)}
-.numIntro .proofLinks{margin-top:14px}
+.numIntro .proofLinks{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px}
+.numIntro .proofLinks a{font-weight:600;text-underline-offset:3px}
 @media(max-width:720px){.catGrid,.catGrid.cols3{grid-template-columns:1fr}.pillarHead{align-items:flex-start}.catCard{padding:15px 16px}.numIntro{padding:20px 0 14px}}

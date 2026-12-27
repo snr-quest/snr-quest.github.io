@@ -80,6 +80,38 @@ class Structure(unittest.TestCase):
                 self.assertEqual(n["split"]["join_id"],tp.join_id(n["id"]))
                 self.assertGreater(n["split"]["join_points"],0)
 
+    def test_target_briefs_and_root_status_follow_only_their_own_receipt(self):
+        import site_builder as builder
+        def receipt(i):
+            return dict(issue=i,user="fixture",owner_id=31,digest="0"*20,axioms=[])
+        wins={k:receipt(i) for i,k in enumerate(("CD-005-JOIN","CD-005-S-JOIN","CD-005-X-JOIN"),1)}
+        data,_,book=manifests(tree_wins=wins)
+        summary=builder.tree_summary(data,"CD-005")
+        self.assertEqual((summary["verified_targets"],summary["total_targets"]),(3,12))
+        self.assertIsNone(summary["proof"])
+        self.assertIn("CD-005",summary["open_targets"])
+        self.assertIn("CD-005-JOINT",summary["open_targets"])
+        self.assertIn("3/3 verified",builder.target_progress(data,"CD-005"))
+        for p in book["proofs"]:
+            self.assertEqual(p["page"],rt.target_page(p["id"]))
+            self.assertIn("&target="+p["id"],p["page"])
+            txt=rt.brief(data,p["id"],"https://example.org/")
+            self.assertIn("Do not resubmit",txt)
+            self.assertNotIn("--submit",txt)
+            self.assertIn(p["proof"],txt)
+        self.assertNotIn("remains to be justified",rt.brief(data,"CD-005","https://example.org/"))
+        self.assertIn("CD-005-JOINT proof.txt",rt.brief(data,"CD-005-JOINT","https://example.org/"))
+        wins["CD-005-JOINT"]=receipt(4)
+        data,_,_=manifests(tree_wins=wins)
+        self.assertIsNone(builder.tree_summary(data,"CD-005")["proof"])
+        self.assertNotIn("remains open",rt.brief(data,"CD-005-S","https://example.org/"))
+        self.assertNotIn("witness is missing",rt.brief(data,"CD-005","https://example.org/"))
+        wins["CD-005"]=receipt(5)
+        data,_,_=manifests(tree_wins=wins)
+        self.assertEqual(builder.tree_summary(data,"CD-005")["proof"]["issue"],5)
+        self.assertFalse(data["nodes"]["CD-005"]["submissions"])
+        self.assertNotIn("--submit",rt.brief(data,"CD-005","https://example.org/"))
+
     def test_duplicate_parent_or_child_rejected(self):
         for spare in (SPLITS[0],dict(SPLITS[0],parent="CD-004-L0"),
                       dict(SPLITS[0],parent="CD-004-L0",children=["ED01","ED02"])):

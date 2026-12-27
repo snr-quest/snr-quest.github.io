@@ -96,7 +96,12 @@ function selectItem(item){
   const isConjecture=!!project?.conjecture;
   const count=project?(project.verified||0):totalVerified(path.projects);
   note("mapCode",project?(project.full_code||project.code):t(...path.name));
-  if(isConjecture){
+  const tree=project?.research_tree;
+  if(tree){
+    const score=project.proven?t("原题已证","Root verified"):t("原题首解 "+project.points+" 分","Root · "+project.points+" pts");
+    const count=tree.verified_targets+"/"+tree.total_targets;
+    note("mapCount",score+t(" · 已证目标 "+count," · "+count+" goals verified"));
+  }else if(isConjecture){
     note("mapCount",t("开放 Lean 猜想 · 未设积分","Open Lean conjecture · Unscored"));
   }else{
     const practice=project?.practice?t("练习 · ","Practice · "):"";
@@ -128,6 +133,10 @@ function selectItem(item){
   const numGroup=path.id==="design"?"constructions":path.id==="recovery"?"recovery":"audits";
   $("mapPath").href=isFormal?(mapURL("formalization/index.html")+(isConjecture?"&group=conjectures":"")):mapURL("numerical/index.html")+"&group="+numGroup;
   note("mapPath",isConjecture?t("浏览开放 Lean 猜想 →","Browse open conjectures →"):isFormal?t("浏览形式化题目 →","Browse formalization →"):t("浏览数值验证同类题目 →","Browse "+path.name[1]+" →"));
+  if(tree){
+    $("mapPath").href=tree.page+"&lang="+(en?"en":"zh");
+    note("mapPath",t("查看研究树与证明 →","Explore tree & proofs →"));
+  }
 }
 function motion(){
   $("atlas").classList.toggle("isPaused",paused);

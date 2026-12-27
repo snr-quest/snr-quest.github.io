@@ -6,11 +6,64 @@ const rtStatus={
  published:["已归档方案","Published design"],stale:["旧版 · 待复核","Prior version · Recheck"]
 };
 const rtShort={"CD-004":["射频链预算","RF chain budget"],"CD-005":["采样相变","Sampling transition"]};
-const rtRead=()=>new URLSearchParams(location.search).get("node");
-const rtReadTarget=()=>new URLSearchParams(location.search).get("target");
-const rtValid=id=>Object.hasOwn(rtRows,id);
-let rtCurrent=rtValid(rtRead())?rtRead():rtRoots[0];
-let rtSelectedTarget=rtTargets[rtReadTarget()]?rtReadTarget():rtCurrent;
+const rtNarrow=matchMedia("(max-width:790px)");
+let rtCurrent,rtSelectedTarget,rtInvalid,rtExpanded;
+function rtFromURL(){
+  const params=new URLSearchParams(location.search);
+  const key=params.get("node"),tid=params.get("target");
+  const target=tid??key;
+  const known=Object.hasOwn(rtTargets,target);
+  const owner=known?rtTargets[target].node:null;
+  rtInvalid=target!==null&&(!known||(tid!==null&&key!==null&&key!==owner));
+  rtCurrent=rtInvalid?(Object.hasOwn(rtRows,key)?key:rtRoots[0]):(owner??rtRoots[0]);
+  rtSelectedTarget=rtInvalid?rtCurrent:(target??rtCurrent);
+  rtExpanded=target===null||rtInvalid;
+}
+rtFromURL();
+function rtChoose(tid,focus="rtFocus"){
+  const pt=rtTargets[tid],u=new URL(location.href);
+  const same=tid===rtSelectedTarget&&!rtInvalid;
+  u.searchParams.set("node",pt.node);
+  if(tid!==pt.node)u.searchParams.set("target",tid);
+  else u.searchParams.delete("target");
+  u.hash="";
+  if(u.href!==location.href)history[same?"replaceState":"pushState"](null,"",u);
+  rtFromURL();
+  render();
+  const el=focus==="rtCases"?$("rtCases").querySelector('[aria-current]'):$(focus);
+  if(!el)return;
+  el.focus({preventScroll:true});
+  const pos=el.getBoundingClientRect();
+  if(pos.top<0||pos.top>innerHeight*.6)el.scrollIntoView({block:"start"});
+}
+function rtToggleChart(){
+  const show=!rtNarrow.matches||rtExpanded,btn=$("rtToggle");
+  btn.setAttribute("aria-expanded",String(show));
+  btn.textContent=show?t("收起树","Hide tree"):t("展开树","Show tree");
+  $("rtGraph").hidden=!show;
+  $("rtChartLabel").textContent=show?t("拆分提案","Proposed breakdown"):t("选择目标","Select goal");
+}
+$("rtToggle").onclick=()=>{rtExpanded=!rtExpanded;rtToggleChart()};
+rtNarrow.addEventListener("change",rtToggleChart);
+function rtPicker(targets){
+  const select=$("rtJump");
+  select.replaceChildren();
+  select.setAttribute("aria-label",t("按证明状态跳转到目标","Find a goal by proof status"));
+  for(const done of [false,true]){
+    const rows=targets.filter(pt=>Boolean(pt.proof)===done);
+    if(!rows.length)continue;
+    const group=node("optgroup");
+    group.label=(done?t("已验收","Verified"):t("待证","Open"))+" ("+rows.length+")";
+    for(const pt of rows){
+      const title=pt.kind==="node"?t(...pt.title):pt.kind==="joint"?t("同一组参数","Shared witness"):t("组合条件","Implication");
+      group.append(new Option(pt.id+" · "+title+" · "+(done?"#"+pt.proof.issue:pt.points+t(" 分"," pts")),pt.id));
+    }
+    select.append(group);
+  }
+  select.value=rtSelectedTarget;
+  select.onchange=()=>rtChoose(select.value);
+  rtToggleChart();
+}
 
 function rtDot(proved){
   const dot=node("i","rtDot"+(proved?" is-proved":""));
@@ -28,25 +81,13 @@ function rtLink(href,label,cls=""){
   return a;
 }
 function rtNodeLink(key,label,cls="",focus=true,targetId=key){
-  const a=rtLink("?node="+key+(targetId!==key?"&target="+targetId:""),label,cls);
+  const a=rtLink("../"+rtTargets[targetId].page,label,cls);
   a.dataset.key=key;
-  if(targetId===key&&key===rtCurrent)a.setAttribute("aria-current","true");
-  if(targetId!==key&&rtSelectedTarget===targetId)a.setAttribute("aria-current","true");
+  if(rtSelectedTarget===targetId)a.setAttribute("aria-current","true");
   a.onclick=e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button)return;
     e.preventDefault();
-    rtCurrent=key;
-    rtSelectedTarget=targetId;
-    const u=new URL(location.href);u.searchParams.set("node",key);
-    if(targetId!==key)u.searchParams.set("target",targetId);else u.searchParams.delete("target");
-    u.hash="";
-    history.pushState(null,"",u);
-    render();
-    const el=targetId!==key?($("rtTargets")||$("rtFocus")):(focus?$("rtFocus"):$("rtCases").querySelector('[aria-current="true"]'));
-    if(!el)return;
-    el.focus({preventScroll:true});
-    const pos=el.getBoundingClientRect();
-    if(pos.top<0||pos.top>innerHeight*.6)el.scrollIntoView({block:"start"});
+    rtChoose(targetId,focus?"rtFocus":"rtCases");
   };
   return a;
 }
@@ -65,7 +106,7 @@ function rtGraph(key,path){
     for(const pt of extras){
       const proved=Boolean(pt.proof);
       const pill=rtNodeLink(key,null,"rtSubPill"+(proved?" is-proved":""),true,pt.id);
-      const label=pt.kind==="joint"?t("共享见证 JOINT","Shared JOINT"):t("拼装 JOIN","Join");
+      const label=pt.kind==="joint"?t("共同参数","Shared witness"):t("组合条件","Implication");
       pill.title=pt.id+" · "+pt.decl+" ("+pt.points+t(" 分"," pts")+")";
       pill.append(node("span","",label),rtDot(proved));
       subs.append(pill);
@@ -86,126 +127,131 @@ function rtBlock(title,text,cls=""){
   return box;
 }
 function rtTargetsBox(r){
-  const targetIds=[r.id];
-  if(r.split?.join_id&&rtTargets[r.split.join_id])targetIds.push(r.split.join_id);
-  if(r.id==="CD-005"&&rtTargets["CD-005-JOINT"])targetIds.push("CD-005-JOINT");
-  if(!targetIds.includes(rtSelectedTarget))rtSelectedTarget=targetIds[0];
-
+  const ids=[r.id];
+  if(r.split)ids.push(r.split.join_id);
+  if(rtTargets[r.id+"-JOINT"])ids.push(r.id+"-JOINT");
   const pt=rtTargets[rtSelectedTarget],proved=Boolean(pt.proof);
-  const card=node("section","rtTargetCard"+(proved?" is-proved":""));
+  const box=node("section","rtTargetCard"+(proved?" is-proved":""));
+  const card=node("div");
   card.id="rtTargets";
-  card.tabIndex=-1;
-
-  if(targetIds.length>1){
+  if(ids.length>1){
     const tabs=node("div","rtTargetTabs");
     tabs.setAttribute("role","tablist");
-    for(const tid of targetIds){
-      const row=rtTargets[tid],done=Boolean(row.proof);
-      const tab=node("button","rtTargetTab");tab.type="button";
+    tabs.setAttribute("aria-label",t("本节点的证明目标","Proof goals for this node"));
+    card.setAttribute("role","tabpanel");
+    card.setAttribute("aria-labelledby","tab-"+pt.id);
+    card.tabIndex=0;
+    for(const [i,tid] of ids.entries()){
+      const target=rtTargets[tid];
+      const tab=node("button","rtTargetTab");tab.type="button";tab.id="tab-"+tid;
       tab.setAttribute("role","tab");
-      tab.setAttribute("aria-selected",String(tid===rtSelectedTarget));
-      const label=tid===r.id?r.id:row.kind==="joint"?t("共享见证 JOINT","Shared JOINT"):t("拼装 JOIN","Join");
-      tab.append(node("span","",label+" · "+row.points),rtDot(done));
-      tab.onclick=()=>{
-        rtSelectedTarget=tid;
-        const u=new URL(location.href);u.searchParams.set("node",r.id);
-        if(tid!==r.id)u.searchParams.set("target",tid);else u.searchParams.delete("target");
-        history.replaceState(null,"",u);
-        render();
+      tab.setAttribute("aria-controls",card.id);
+      tab.tabIndex=tid===pt.id?0:-1;
+      tab.setAttribute("aria-selected",String(tid===pt.id));
+      const label=target.kind==="node"?(r.parent?t("子题","Subproblem"):t("原题","Root")):
+        target.kind==="joint"?t("共同参数","Shared witness"):t("组合条件","Implication");
+      tab.append(node("span","",label),rtDot(Boolean(target.proof)));
+      tab.title=tid+" · "+target.decl;
+      tab.onclick=()=>rtChoose(tid,tab.id);
+      tab.onkeydown=e=>{
+        const move={ArrowLeft:(i+ids.length-1)%ids.length,ArrowRight:(i+1)%ids.length,Home:0,End:ids.length-1};
+        if(!Object.hasOwn(move,e.key))return;
+        e.preventDefault();
+        const next=ids[move[e.key]];
+        rtChoose(next,"tab-"+next);
       };
       tabs.append(tab);
     }
-    card.append(tabs);
+    box.append(tabs);
   }
-
-  const titleRow=node("div","rtFlags");
-  titleRow.append(
-    rtDot(proved),
-    node("code","rtTargetId",pt.id),
-    node("span","",pt.decl),
-    node("span","rtPts",t("首解 "+pt.points+" 分","Original "+pt.points+" pts")),
-    node("span",proved?"rtChecked":"rtOpen",proved?t("已验收 · @"+pt.proof.user,"Verified · @"+pt.proof.user):t("待证明","Open"))
-  );
-  card.append(titleRow);
-
+  box.append(card);
+  const flags=node("div","rtFlags");
+  flags.append(node("code","rtTargetId",pt.id),
+    node("span",proved?"rtChecked":"rtOpen",proved?t("已验收 · @"+pt.proof.user,"Verified · @"+pt.proof.user):t("待证明","Open")),
+    node("span","rtPts",proved?pt.points+t(" 分"," pts"):t("首解 "+pt.points+" 分","Original "+pt.points+" pts")));
+  card.append(flags,node("h3","rtQuestion",t(...pt.question)),node("p","rtScope",t(...pt.scope)));
   if(pt.existential){
-    card.append(node("p","rtCallout",t(
-      "分支独立证明与共享见证说明：本节点目标包含独立存在量词 ∃ t : RT5.Candidate, RT5.valid t ∧ …，可在分支内单独选取见证 θ；全树共享见证闭环为 CD-005 下的 CD-005-JOINT（RT5.Joint · 400 分）。",
-      "Branch vs shared witness: this branch proves ∃ t : RT5.Candidate, RT5.valid t ∧ … on its own candidate θ. Shared-witness closure is tracked at CD-005-JOINT (RT5.Joint · 400 pts)."
-    )));
+    const tip=node("p","rtCallout",t(
+      "本支可自行选择符合条件的 θ。要让三支同时成立，请看 ",
+      "This goal may choose its own valid θ. For all three branches together see "
+    ));
+    tip.append(rtNodeLink("CD-005","CD-005-JOINT →","",true,"CD-005-JOINT"));
+    card.append(tip);
   }
-
-  const goalPre=node("pre","rtGoalCode",pt.goal);goalPre.tabIndex=0;
-  card.append(goalPre);
-
+  const goal=node("pre","rtGoalCode",pt.goal);goal.tabIndex=0;
+  card.append(goal);
   const actions=node("div","rtActions");
-  actions.append(rtLink("../"+pt.starter,t("起手文件 "+pt.id+".lean ↗","Starter "+pt.id+".lean ↗"),"btn"));
+  const brief=rtLink("../"+pt.brief,t("目标任务书 ↗","Goal brief ↗"));
+  const starter=rtLink("../"+pt.starter,t("Lean 起手文件 ↗","Lean starter ↗"));
   if(proved){
-    actions.append(
-      rtLink("../"+pt.proof.proof,t("查看已验收证明 ↗","Verified proof ↗"),"btn primary"),
-      rtLink(repoURL+"/issues/"+pt.proof.issue,"Issue #"+pt.proof.issue+" ↗")
-    );
-    card.append(actions,node("p","rtHint",t("公理依赖：","Axioms: ")+(pt.proof.axioms.length?pt.proof.axioms.join(", "):"none")));
-  }else{
-    const cliCmd="python -I tree_proofs.py check "+pt.id+" proof.txt --submit";
-    const copyAgent=node("button","btn primary",t("一键复制 Agent 提示词","Copy Agent prompt"));copyAgent.type="button";
-    const copyCli=node("button","btn",t("复制 CLI 命令","Copy CLI command"));copyCli.type="button";
+    actions.append(rtLink("../"+pt.proof.proof,t("查看已验收证明 ↗","Verified proof ↗"),"btn primary"),
+      rtLink(repoURL+"/issues/"+pt.proof.issue,"Issue #"+pt.proof.issue+" ↗"),brief,starter);
+    card.append(actions,node("p","rtHint",t("公理依赖 · ","Axioms · ")+(pt.proof.axioms.length?pt.proof.axioms.join(", "):t("无","none"))));
+  }else if(!rtInvalid){
+    const copyAgent=node("button","btn primary",t("复制 Agent 提示词","Copy Agent prompt"));copyAgent.type="button";
+    const copyCli=node("button","btn",t("复制本地验算命令","Copy local check"));copyCli.type="button";
     const msg=node("div","rtMsg");msg.setAttribute("role","status");
-    copyAgent.onclick=async()=>{
-      const briefUrl=new URL("../"+r.brief,location.href).href;
-      const starterUrl=new URL("../"+pt.starter,location.href).href;
-      const promptText=t(
-        "请阅读 "+briefUrl+" 与起手文件 "+starterUrl+"，完成 "+pt.id+"（"+pt.decl+"）的 Lean 4.36.0 + Mathlib 证明。先运行 bash formal/mathlib_env.sh 准备环境，将 := by 之后的策略正文写入 proof.txt，运行 python -I tree_proofs.py check "+pt.id+" proof.txt 本地验算通过后再用 --submit 公开提交 SNR Tree Issue 并等待回执返回链接。",
-        "Read "+briefUrl+" and starter "+starterUrl+" to prove "+pt.id+" ("+pt.decl+") in Lean 4.36.0 + Mathlib. Run `bash formal/mathlib_env.sh`, write only the tactics after `:= by` to proof.txt, verify locally with `python -I tree_proofs.py check "+pt.id+" proof.txt`, then submit with `--submit` and wait for the receipt."
-      );
-      try{await navigator.clipboard.writeText(promptText);msg.textContent=t("已复制 "+pt.id+" 的 Agent 提示词。","Copied Agent prompt for "+pt.id+".");msg.className="rtMsg"}
-      catch{msg.textContent=promptText;msg.className="rtMsg"}
+    const manual=node("textarea","rtManual");manual.readOnly=true;manual.hidden=true;manual.rows=4;
+    manual.setAttribute("aria-label",t("手动复制","Copy manually"));
+    const copy=async(text,sent)=>{
+      try{
+        await navigator.clipboard.writeText(text);
+        manual.hidden=true;
+        msg.textContent=sent;
+      }catch{
+        manual.value=text;manual.hidden=false;manual.focus();manual.select();
+        msg.textContent=t("内容已选中，请手动复制。","Text selected. Copy manually.");
+      }
     };
-    copyCli.onclick=async()=>{
-      try{await navigator.clipboard.writeText(cliCmd);msg.textContent=t("已复制："+cliCmd,"Copied: "+cliCmd);msg.className="rtMsg"}
-      catch{msg.textContent=cliCmd;msg.className="rtMsg"}
-    };
-    actions.append(copyAgent,copyCli);
-    card.append(actions,msg);
+    copyAgent.onclick=()=>copy(treeAgentPrompt(pt.id,brief.href,new URL("index.json",location.href).href,false),
+      t("已复制 "+pt.id+" 的提示词。","Prompt copied for "+pt.id+"."));
+    copyCli.onclick=()=>copy("python -I tree_proofs.py check "+pt.id+" proof.txt",
+      t("已复制本地验算命令，不会公开投稿。","Local check copied. It makes no public submission."));
+    actions.append(copyAgent,copyCli,starter,brief);
+    card.append(actions,node("p","rtHint",t("公开提交需本人授权。仅首个通过验算的证明计原创分。","Public submission requires permission. Only the first verified proof earns Original points.")),msg,manual);
+  }else{
+    card.append(rtNodeLink(r.id,t("确认目标后继续 →","Confirm this goal to continue →"),"btn"));
   }
-  return card;
+  return box;
 }
 function rtFocus(r){
-  const pane=$("rtFocus"),root=DATA.roots[r.root],status=r.review,solved=r.status==="verified";
+  const pane=$("rtFocus"),root=DATA.roots[r.root],status=r.review;
   const trail=node("div","rtTrail");
   for(const id of r.path){
     if(trail.children.length)trail.append(" / ");
     trail.append(id===r.id?node("b","",id):rtNodeLink(id,id));
   }
-  const meta=node("div","rtFlags");
-  meta.append(
-    rtDot(solved),
-    node("span","",t("第 "+r.level+" 层","Level "+r.level)),
-    node("span",solved?"rtChecked":"rtOpen",solved?t("证明已验收 · @"+r.proof.user,"Proof verified · @"+r.proof.user):t("开放 · Agent 可提交","Open · Agent proofs")),
-    node("span","rtPts",t("首解 "+r.points+" 分","Original "+r.points+" pts")),
-    node("span","rtReview",t(...rtStatus[status.status]))
-  );
-  pane.replaceChildren(trail,node("h2","",t(...r.title)),meta,node("p","rtClaim",t(...r.claim)),rtTargetsBox(r));
+  const pt=rtTargets[rtSelectedTarget];
+  trail.append(node("span","rtLevel",t("第 "+r.level+" 层","Level "+r.level)));
+  const title=pt.kind==="node"?t(...r.title):pt.kind==="joint"?t("三支共用一组参数","One witness for all branches"):
+     t("组合条件","Implication")+" · "+t(...r.title);
+  pane.replaceChildren(trail,node("h2","",title),rtTargetsBox(r));
   const ctx=node("details","rtContext");ctx.open=!r.parent;
-  ctx.append(node("summary","",t("沿用的原题条件与记号","Original conditions & notation")),node("p","",t(...root.context)),
-    rtLink("../"+root.original,t("完整原题 →","Original conjecture →")));
+  ctx.append(node("summary","",t("节点命题与原题条件","Node claim & original assumptions")),node("p","rtClaim",t(...r.claim)),
+    node("p","",t(...root.context)),rtLink("../"+root.original,t("完整原题 →","Original conjecture →")));
   pane.append(ctx,rtBlock(r.split?t("为什么这样拆？","Why this split?"):t("比父题少了什么？","What gets easier?"),t(...r.reduction)));
   if(r.split){
-    const joins=rtBlock(t("还需证明的组合条件","Open assembly obligation")+" · "+r.split.join_id+" ("+r.split.join_points+t(" 分"," pts")+")",t(...r.split.assembly),"rtJoin");
+    const j=rtTargets[r.split.join_id],joint=rtTargets[r.id+"-JOINT"];
+    const title=j.proof?t("组合条件已验收","Verified implication"):t("组合条件待证","Open implication");
+    const joins=rtBlock(title+" · "+j.id,t(...(j.proof?j.scope:r.split.assembly)),"rtJoin");
     const parts=node("div","rtActions");
-    for(const child of r.children){
-      const chip=rtNodeLink(child,null,"rtChildChip");
-      chip.append(node("span","",child),rtDot(rtRows[child]?.status==="verified"));
+    if(joint){
+      const chip=rtNodeLink(r.id,null,"rtChildChip",true,joint.id);
+      chip.append(node("span","",joint.decl),rtDot(Boolean(joint.proof)));
       parts.append(chip);
+    }else{
+      for(const child of r.children){
+        const chip=rtNodeLink(child,null,"rtChildChip");
+        chip.append(node("span","",child),rtDot(Boolean(rtRows[child].proof)));
+        parts.append(chip);
+      }
     }
-    const joinTag=node("span","rtJoinTag");
-    joinTag.append(node("code","","→ "+r.split.join),rtDot(Boolean(r.split.proof)));
+    const joinTag=rtNodeLink(r.id,null,"rtJoinTag",true,j.id);
+    joinTag.append(node("code","","→ "+j.decl),rtDot(Boolean(j.proof)));
     parts.append(joinTag);
-    if(r.split.proof){
-      parts.append(
-        rtLink("../"+r.split.proof.proof,t("查看证明 ↗","Verified proof ↗")),
-        rtLink(repoURL+"/issues/"+r.split.proof.issue,"@"+r.split.proof.user+" · #"+r.split.proof.issue+" ↗")
-      );
+    if(j.proof){
+      parts.append(rtLink("../"+j.proof.proof,t("查看证明 ↗","Verified proof ↗")),
+        rtLink(repoURL+"/issues/"+j.proof.issue,"@"+j.proof.user+" · #"+j.proof.issue+" ↗"));
     }
     joins.append(parts);
     pane.append(joins,rtBlock(t("最难的一支降难了吗？","Does the hardest branch get easier?"),t(...r.split.hardest)));
@@ -221,13 +267,14 @@ function rtFocus(r){
   }
   const actions=node("div","rtActions rtWork");
   const discussions=status.suggestions?" ("+status.suggestions+t(" 条建议"," suggestions")+")":"";
-  actions.append(rtLink("../"+r.workshop+"#queue",t("工坊拆题讨论与评审","Split discussion & review")+discussions+" →","btn"),
-    rtLink("../"+r.workshop+"#suggest",t("提出改题建议","Suggest a change")),rtLink("../"+r.brief,t("Agent 任务书 ↗","Agent brief ↗")));
+  actions.append(node("span","rtReview",t(...rtStatus[status.status])),
+    rtLink("../"+r.workshop+"#queue",t("工坊拆题讨论与评审","Split discussion & review")+discussions+" →","btn"),
+    rtLink("../"+r.workshop+"#suggest",t("提出改题建议","Suggest a change")));
   if(status.issue)actions.append(rtLink("../"+r.workshop+"#record-"+status.issue,
     "#"+status.issue+" · v"+status.version+" · "+status.approvals+"/"+r.votes+t(" 同意"," approvals")));
   if(status.release)actions.append(rtLink(repoURL+"/issues/"+status.release,t("已归档 #","Archived #")+status.release));
   const source=node("div","rtSource");
-  source.append(rtLink("../"+(r.parent?DATA.source:root.source),r.target+" ↗"),
+  source.append(rtLink("../"+(r.parent||pt.kind!=="node"?DATA.source:root.source),pt.decl+" ↗"),
     node("span","",t("Lean 4.36.0 + Mathlib · 原创计分","Lean 4.36.0 + Mathlib · Scored"))," · ",
     rtLink("#rtRules",t("规则","Rules")));
   const exact=node("details","rtContext rtLean");
@@ -274,23 +321,22 @@ function render(){
     tab.append(node("span","",id),node("b","",t(...rtShort[id])));
     cases.append(tab);
   }
-  const bad=rtRead()!==null&&!rtValid(rtRead());
-  $("rtAlert").hidden=!bad;
-  if(bad)$("rtAlert").textContent=t("找不到该节点，当前展示第一棵树。","Unknown node. Showing the first tree.");
+  $("rtAlert").hidden=!rtInvalid;
+  if(rtInvalid)$("rtAlert").textContent=t("目标不存在或与节点不匹配。请重新选择证明目标。","Unknown goal or mismatched node. Choose a goal to continue.");
   const nodes=Object.values(rtRows).filter(r=>r.root===root);
-  const solvedCount=Object.values(rtTargets).filter(t=>t.root===root&&t.proof).length;
-  const totalCount=Object.values(rtTargets).filter(t=>t.root===root).length;
+  const targets=Object.values(rtTargets).filter(pt=>pt.root===root);
+  rtPicker(targets);
+  const solvedCount=targets.filter(pt=>pt.proof).length,totalCount=targets.length;
   const lemmas=Object.values(DATA.prerequisites).filter(r=>r.nodes.some(n=>rtRows[n].root===root));
   const depth=Math.max(...nodes.map(r=>r.level));
-  $("rtSize").textContent=t(depth+" 层 · "+(nodes.length-1)+" 道子题 · 已证 "+solvedCount+"/"+totalCount,depth+" levels · "+(nodes.length-1)+" subproblems · "+solvedCount+"/"+totalCount+" proved");
+  $("rtSize").textContent=t(depth+" 层 · 已证目标 "+solvedCount+"/"+totalCount,depth+" levels · "+solvedCount+"/"+totalCount+" goals verified");
   $("rtRefLink").textContent=t("前置引理 ","Prerequisites ")+lemmas[0].id+"–"+lemmas.at(-1).id+" ↓";
   const tree=node("ul");tree.append(rtGraph(root,row.path));$("rtGraph").replaceChildren(tree);
   rtFocus(row);rtEvidence(lemmas);
-  document.title=rtCurrent+" · "+t(...row.title)+" · SNR Quest";
+  document.title=rtSelectedTarget+" · "+t(...rtTargets[rtSelectedTarget].title)+" · SNR Quest";
 }
 window.addEventListener("popstate",()=>{
-  rtCurrent=rtValid(rtRead())?rtRead():rtRoots[0];
-  rtSelectedTarget=rtTargets[rtReadTarget()]?rtReadTarget():rtCurrent;
+  rtFromURL();
   render();
 });
 render();

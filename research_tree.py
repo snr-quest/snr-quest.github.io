@@ -12,6 +12,7 @@ import ed_tasks
 from activity import REPO
 import tree_proofs
 from tree_spec import ROOTS, CONTEXT, NODES, SPLITS
+from tree_guides import GUIDES
 
 BASE = Path(__file__).resolve().parent
 MAX_DEPTH = 5
@@ -202,6 +203,11 @@ def workshop_projects():
             for k,n in tree.items()]
 
 
+def target_page(tid):
+    parent = tree_proofs.TARGETS[tid]["node"]
+    return "tree/index.html?node=" + parent + ("&target=" + tid if tid != parent else "")
+
+
 def manifest(book, workshop, tree_wins=None):
     drafts = {t["target"]: t for t in workshop["threads"] if t["target"].startswith(PREFIX)}
     suggestions = Counter(s["target"] for s in workshop.get("suggestions", []))
@@ -246,7 +252,16 @@ def manifest(book, workshop, tree_wins=None):
                 proof=join_proof,
                 status="verified" if join_proof else "open",
             )
-        nodes[key] = dict(n, split=split_data, proof=node_proof,
+        # Keep the workshop's hashed proposal intact. Its original "still open"
+        # phrases are not evidence about a later build.
+        if key == "CD-005":
+            n = dict(n,claim=(n["claim"][0].removesuffix("RT5.Joint 的共同见证尚未找到。"),
+                              n["claim"][1].removesuffix(" The shared witness in RT5.Joint remains open.")))
+            if tree_wins.get("CD-005-JOINT"):
+                split_data["hardest"]=GUIDES["CD-005-JOINT"][1]
+                if not split_data["proof"]:
+                    split_data["assembly"]=GUIDES["CD-005-JOIN"][1]
+        nodes[key] = dict(n, split=split_data, proof=node_proof, submissions=not node_proof,
                           status="verified" if node_proof else "open", review=review)
         for e in n["prerequisites"]:
             links.append(dict(source=e, target=key, kind="prerequisite"))
@@ -256,15 +271,18 @@ def manifest(book, workshop, tree_wins=None):
                                 nodes=[r["target"] for r in links if r["source"] == e],
                                 evidence=proven.get(e))
     proof_targets = {}
+    require(set(GUIDES) == set(tree_proofs.TARGETS), "One reader guide required per Lean goal")
     for tid, row in tree_proofs.TARGETS.items():
         pr = proof_record(tid)
         proof_targets[tid] = dict(
             id=tid, root=row["root"], node=row["node"], kind=row["kind"],
+            page=target_page(tid), brief="tree/"+tid+".txt",
+            question=GUIDES[tid][0], scope=GUIDES[tid][1],
             decl=row["decl"], goal=row["goal"], points=row["points"],
             existential=row["existential"], title=list(row["title"]),
             basis=tree_proofs.target_basis(tid),
             starter="tree/starters/" + tid + ".lean",
-            proof=pr, status="verified" if pr else "open",
+            proof=pr, status="verified" if pr else "open", submissions=not pr,
         )
     uses = [r for r in book["edges"] if r["kind"] == "lean" and r["target"] in proven]
     roots, cards = {}, []
@@ -284,13 +302,13 @@ def manifest(book, workshop, tree_wins=None):
                           total_targets=len(root_targets),
                           prerequisites=refs, verified=sum(e in proven for e in refs),
                           direct_uses=sum(edge["target"] in refs for edge in uses)))
-    tree_proof_list = [dict(t["proof"], node=t["node"], kind=t["kind"], title=t["title"])
+    tree_proof_list = [dict(t["proof"], node=t["node"], kind=t["kind"], title=t["title"], page=t["page"])
                        for t in proof_targets.values() if t["proof"]]
     library = dict(manifest="tree/index.json", roots=cards, links=links, proofs=tree_proof_list)
     proof_limits = dict(max_bytes=tree_proofs.MAX_BYTES, max_lines=tree_proofs.MAX_LINES,
                         max_line_len=tree_proofs.MAX_LINE_LEN, project=tree_proofs.PROJECT,
                         prefix=tree_proofs.PREFIX, forbidden=sorted(tree_proofs.FORBIDDEN))
-    tree = dict(version=1, revision=book["revision"], repo=book["repo"], rules=RULES,
+    tree = dict(version=2, revision=book["revision"], repo=book["repo"], rules=RULES,
                 roots=roots, nodes=nodes, proof_targets=proof_targets, proof_limits=proof_limits,
                 prerequisites=prerequisites, compiler_uses=uses,
                 library="library/index.json", workshop="workshop.json", source=SOURCE,
@@ -302,38 +320,62 @@ def manifest(book, workshop, tree_wins=None):
 def brief(data, key, site):
     lines = ["SNR Quest · Research Tree · " + (key or "index"), "Revision " + data["revision"],
              "Repository · https://github.com/" + REPO + ".git",
-             "Lean 4.36.0 + Mathlib proof submissions open for nodes, joins and RT5.Joint (SNR Tree | tree-v1).",
+             "Lean 4.36.0 + Mathlib · nodes, joins and RT5.Joint (SNR Tree | tree-v1).",
              "First verified proof earns Original points. Only maintainers can propose a split.",
              site+"tree/index.json", site+data["library"]]
     if key is None:
+        lines.append("Choose one open target. Review verified targets without resubmitting.")
         for root in data["roots"]:
-            lines.append(root+" · "+site+data["nodes"][root]["brief"])
+            lines += ["",root+" · "+site+data["roots"][root]["original"]]
+            for pt in data["proof_targets"].values():
+                if pt["root"]==root:
+                    lines.append(f'{pt["id"]} · {pt["status"]} · {pt["points"]} pts · {pt["title"][1]} · '+site+pt["brief"])
         return "\n".join(lines)
-    row = data["nodes"][key]
-    case = data["roots"][row["root"]]
     pt = data["proof_targets"][key]
-    lines += ["", " → ".join(row["path"]), row["target"]+" · "+row["title"][1],
-              case["context"][1], row["claim"][1], "Reduction · "+row["reduction"][1],
-              "Unresolved risk · "+row["risk"][1], "Review status · "+row["review"]["status"],
-              "Proof status · "+row["status"]+" · Original "+str(row["points"])+" pts",
-              "Proof goal · "+pt["goal"],
-              "Proof starter · "+site+pt["starter"],
-              "Check command · python -I tree_proofs.py check "+key+" proof.txt --submit",
-              "Proposal SHA-256 · "+row["basis"],
-              "Proof basis · "+pt["basis"],
-              site+row["page"], site+row["workshop"]+"#queue"]
+    row = data["nodes"][pt["node"]]
+    case = data["roots"][row["root"]]
+    lines += ["", " → ".join(row["path"]), pt["decl"]+" · "+pt["title"][1], site+pt["page"],
+              pt["question"][1], pt["scope"][1],
+              "Exact goal · "+pt["goal"], "Target ID · "+key,
+              "Proof status · "+pt["status"]+" · Original "+str(pt["points"])+" pts",
+              "Proof starter · "+site+pt["starter"], "Proof basis · "+pt["basis"]]
+    if pt["proof"]:
+        pr = pt["proof"]
+        lines += ["Verified proof by @"+pr["user"]+" · "+site+pr["proof"],
+                  f"https://github.com/{REPO}/issues/{pr['issue']}",
+                  "This goal already has a verified proof. Inspect the evidence. Do not resubmit."]
+    else:
+        cmd = "python -I tree_proofs.py check "+key+" proof.txt"
+        lines += ["Check the published status and basis in tree/index.json before starting.",
+                  "Prepare Mathlib with bash formal/mathlib_env.sh. Write only the tactic body to proof.txt.",
+                  "Preserve the definitions, hypotheses and quantifier order. Work on this target only.",
+                  "Local check · "+cmd,
+                  "Only after explicit permission and a successful local check, submit at most once.",
+                  "Public GitHub Issue · "+cmd+" --submit",
+                  "Stop if another proof was accepted or the goal changed. Return the receipt link."]
+    if pt["existential"]:
+        lines.append("This target may choose its own valid t. The shared witness remains a separate requirement.")
+    lines += ["", "Original problem and parent context", case["context"][1],
+              "Parent node · "+row["claim"][1] if pt["kind"]!="node" else row["claim"][1],
+              "Reduction · "+row["reduction"][1], "Unresolved risk · "+row["risk"][1],
+              "Review status · "+row["review"]["status"], "Proposal SHA-256 · "+row["basis"],
+              site+row["workshop"]+"#queue"]
     if case["joint"]:
         jt = data["proof_targets"]["CD-005-JOINT"]
-        lines.append("Shared witness target · CD-005-JOINT ("+jt["goal"]+" · "+str(jt["points"])+" pts) · "+site+jt["starter"])
+        lines.append("Shared witness · CD-005-JOINT · "+jt["status"]+" · "+site+jt["brief"])
     for k in row["path"][:-1]:
         ancestor = data["nodes"][k]
         lines.append("Parent obligation · "+ancestor["target"]+" · "+ancestor["claim"][1])
-        lines.append("Pending join · "+ancestor["split"]["join"]+" · "+site+ancestor["brief"])
+        jp=data["proof_targets"][ancestor["split"]["join_id"]]
+        lines.append("Ancestor join · "+jp["decl"]+" · "+jp["status"]+" · "+site+jp["brief"])
     if row["split"]:
         plan=row["split"]
         jp = data["proof_targets"][plan["join_id"]]
         lines += ["", "Assembly join · "+plan["join_id"]+" ("+plan["join"]+" · "+str(jp["points"])+" pts) · "+plan["status"],
-                  "Join starter · "+site+jp["starter"], plan["assembly"][1], plan["hardest"][1]]
+                  "Join brief · "+site+jp["brief"], (jp["scope"] if jp["proof"] else plan["assembly"])[1],
+                  plan["hardest"][1]]
+        if key == "CD-005-JOIN":
+            lines.append("Only RT5.Joint supplies the antecedent. Separate branch witnesses need not agree.")
         for child in row["children"]:
             c=data["nodes"][child]
             lines.append(c["target"]+" · "+c["claim"][1]+" · "+site+c["brief"])
@@ -344,8 +386,8 @@ def brief(data, key, site):
             evidence=lemma["evidence"]
             status="verified #"+str(evidence["issue"]) if evidence else "no verified record in this snapshot"
             lines.append(ref+" · "+lemma["title"][1]+" · "+status+" · "+site+lemma["page"])
-    lines += ["\nStatement excerpts · unproved", *row["declarations"]]
-    lines.append("\nLean 4.36.0 + Mathlib v4.36.0 · prepare environment via: bash formal/mathlib_env.sh")
+    lines += ["\nStatement excerpts · definitions only", *row["declarations"]]
+    lines.append("\nLean 4.36.0 + Mathlib v4.36.0 · source SHA-256")
     for src, checksum in data["sha256"].items():
         lines.append(checksum+"  "+site+src)
     return "\n".join(lines)

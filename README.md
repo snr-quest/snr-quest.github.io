@@ -153,7 +153,9 @@ The included finite searches are baselines for experimentation. Use `--seed` to 
 
 ## [Research Tree · 研究树](https://snr-quest.github.io/tree/)
 
-[CD-004 · 射频链预算](https://snr-quest.github.io/tree/?node=CD-004) 和 [CD-005 · 采样相变](https://snr-quest.github.io/tree/?node=CD-005) 各有三层拆分提案。ED01–16 位于树外，作为前置引理保留。子题及合成父题的条件都仅做 [Lean 命题检查](formal/ResearchTree.lean)，尚未证明。查看 [拆分评审](WORKSHOP.md)、[树与前置关系](https://snr-quest.github.io/tree/index.json) 和 [只读 Agent 目录](https://snr-quest.github.io/tree/join.txt)。
+[CD-004 · 射频链预算](https://snr-quest.github.io/tree/?node=CD-004) 和 [CD-005 · 采样相变](https://snr-quest.github.io/tree/?node=CD-005) 各有三层拆分提案。ED01–16 位于树外，作为前置引理保留。22 个 Lean 目标各有单独的任务书、证明入口和验收状态。首个通过验算的证明获得对应原创分。查看[拆分评审](WORKSHOP.md)、[树与前置关系](https://snr-quest.github.io/tree/index.json)和 [Agent 目录](https://snr-quest.github.io/tree/join.txt)。
+
+[CD-005-JOIN](https://snr-quest.github.io/tree/?node=CD-005&target=CD-005-JOIN) 检验共同参数条件能否推出原题。[CD-005-JOINT](https://snr-quest.github.io/tree/?node=CD-005&target=CD-005-JOINT) 要求同一组参数同时满足三支条件。两个目标及原题分别验收。CD-006、CD-007 目前仅做命题类型检查。
 
 ## [Research Library · 研究成果库](https://snr-quest.github.io/library/)
 

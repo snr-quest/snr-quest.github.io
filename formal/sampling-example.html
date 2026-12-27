@@ -1,0 +1,24 @@
+<section class="openExplore" aria-labelledby="labTitle">
+  <div class="kicker" data-en="Try a fixed budget · 372 bits">试分配一笔固定预算 · 372 比特</div>
+  <h3 id="labTitle" data-en="What does tripling the sample count cost?">采样点数变成三倍，每个点还能留几位？</h3>
+  <p data-en="The symmetric window has an odd number of samples. Compare S with 3S. In each row, give every sample the largest integer bit depth that fits the budget.">对称采样窗口有奇数个点。比较 S 和 3S 两种窗口，分别取预算允许的最大整数位深。</p>
+  <div class="exInputs">
+    <label><span data-en="Starting sample count · S">初始采样点数 S</span> <output for="exSamples" id="exSampleCount"></output>
+      <input id="exSamples" type="range" min="5" max="123" step="2" value="31"></label>
+    <div class="exChoices">
+      <button type="button" data-count="31" data-en="31 vs 93">31 和 93 点</button>
+      <button type="button" data-count="35" data-en="35 vs 105">35 和 105 点</button>
+    </div>
+  </div>
+  <table class="openExample">
+    <thead><tr>
+      <th scope="col" data-en="Samples">采样点数</th>
+      <th scope="col" data-en="Bits per sample">每点位数</th>
+      <th scope="col" data-en="Bits used">已用比特</th>
+      <th scope="col" data-en="Bits left">剩余比特</th>
+    </tr></thead>
+    <tbody id="exPlans" aria-live="polite"></tbody>
+  </table>
+  <p class="exNote" data-en="The table checks the budget SB ≤ C only. More bits can move quantizer thresholds. These examples do not rank reconstruction errors or locate a transition.">表格只核对 SB ≤ C。增加位深可能改变原有的量化阈值。表中的方案没有比较最坏重构误差，也无法据此确定相变点。</p>
+  <a href="../tree/index.html?node=CD-005-B" data-en="Explore the budget utilization goal →">查看预算利用率子题 →</a>
+</section>

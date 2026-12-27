@@ -107,7 +107,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
     if disco=="conjecture":
         title,desc=data["id"]+" · "+data["title"][1],data["summary"][1]
-        theme,code,nav="disco openTarget",read("formal/open.js"),""
+        code=read("formal/open.js")
+        if data.get("treeCase"):
+            code=read("tree-agent.js")+"\n"+read("formal/explore.js")+"\n"+code
+        theme,nav="disco openTarget",""
     elif disco=="three":
         title,desc="C-CD-003-Three-Output-Sector · Four-point conjecture","Can four directions certify optimal three-output reception over an entire sector?"
         theme,code,nav="disco discovery",read("three/chart.js"),""
@@ -123,7 +126,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         nav = ""
     elif tree:
         title,desc="Research Tree","Explore open conjectures, proposed subproblems and the verified lemmas that could help."
-        theme,code,nav="researchTree",read("tree.js"),""
+        theme,code,nav="researchTree",read("tree-agent.js")+"\n"+read("tree.js"),""
     elif library:
         title,desc="L-LR-001-Certificate-Lean-Transfer · Certificate-to-Lean reuse","Plug verified C-SP-001-Error-Sensing-Collision or C-SP-002-Window-Energy-Recovery numerical certificates into one symbolic Lean 4 theorem."
         theme,code="library",read("library-ui.js")
@@ -321,7 +324,7 @@ def kit(site, task, board):
             z.writestr(ZipInfo(filename), data.encode("utf-8"), compress_type=ZIP_DEFLATED)
 
 
-def publish_formal(site, repo, report, proofs, project="mw-v1"):
+def publish_formal(site, repo, report, proofs, project="mw-v1", targets=()):
     import mw_tasks
     from desk import original_points
     from proof_projects import PRACTICE
@@ -409,7 +412,8 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         data.update(library="library/index.json",research_tree="tree/index.json")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
-    data["reference_projects"]=[conjectures.links("L-CD-004-RF-Chain-Gap"),conjectures.links("L-CD-005-Sampling-Phase-Transition")] if ed else [discovery.LINKS,discovery.SECTOR]
+    data["reference_projects"]=([conjecture_route(r) for r in targets if "research_tree" in r]
+                                if ed else [discovery.LINKS,discovery.SECTOR])
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
     body=fill(read("formal.html"),FOCUS="",CR=active if cr else "",MW="" if cr or es or ed else active,ES=active if es else "",ED=active if ed else "",
@@ -423,17 +427,31 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
 
 
 
-def target_cards():
+def conjecture_route(record):
+    keys=(*conjectures.links(record["id"]), "proven", "submissions", "verification", "research_tree")
+    return {k:record[k] for k in keys if k in record}
+
+
+def target_cards(targets):
     cards=[]
-    for key,spec in conjectures.TARGETS.items():
-        route=conjectures.links(key)
-        cards.append(f"""<a class="catCard" href="../{route['page']}">
+    for spec in targets:
+        key=spec["id"]
+        tree=spec.get("research_tree")
+        tag=pair(("只读 · 命题检查","Read-only · Statement"))
+        meta=spec["module"]+".lean"
+        link=pair(("查看命题 →","Read statement →"))
+        if tree:
+            count=f'{tree["verified_targets"]}/{tree["total_targets"]}'
+            tag=pair(("原题已证","Root proved")) if spec["proven"] else pair((
+                f'原题首解 {spec["points"]} 分',f'Root · {spec["points"]} pts'))
+            meta=pair((f"已证目标 {count}",f"{count} goals verified"))
+            link=pair(("原题与研究树 →","Problem & tree →"))
+        cards.append(f"""<a class="catCard" href="../{spec['page']}">
           <div class="catTop"><span class="catCode">{key}</span>
-            <span class="badge conjecture" data-en="Open conjecture">开放猜想</span></div>
+            <span class="badge {'conjecture' if tree else 'ref'}">{tag}</span></div>
           <strong>{pair(spec['title'])}</strong>
           <p>{pair(spec['summary'])}</p>
-          <div class="catFoot"><span>{spec['module']}.lean</span>
-            <span data-en="Read statement →">查看命题 →</span></div>
+          <div class="catFoot"><span>{meta}</span>{link}</div>
         </a>""")
     return "".join(cards)
 
@@ -464,8 +482,43 @@ def target_figure(key):
     return bars+"<small>"+pair(note)+"</small>"
 
 
-def publish_targets(site,repo,revision):
-    """Publish definitions only. Keep these separate from the scored Lean task protocol."""
+def tree_summary(tree,case):
+    pts=[p for p in tree["proof_targets"].values() if p["root"]==case]
+    root=tree["proof_targets"][case]
+    return dict(root=case,manifest="tree/index.json",page=root["page"],brief=root["brief"],
+                starter=root["starter"],basis=root["basis"],proof=root["proof"],
+                verified_targets=sum(bool(p["proof"]) for p in pts),total_targets=len(pts),
+                open_targets=[p["id"] for p in pts if not p["proof"]])
+
+
+def target_progress(tree,case):
+    targets=tree["proof_targets"]
+    root=targets[case]
+    joins=[pt for pt in targets.values() if pt["root"]==case and pt["kind"]=="join"]
+    steps=[(root,("原题","Root"),("已证","Verified") if root["proof"] else
+            (f'待证 · {root["points"]} 分',f'Open · {root["points"]} pts'))]
+    if joins:
+        count=f'{sum(bool(j["proof"]) for j in joins)}/{len(joins)}'
+        steps.append((targets[case+"-JOIN"],("组合条件","Implications"),(f"已证 {count}",f"{count} verified")))
+    if case+"-JOINT" in targets:
+        joint=targets[case+"-JOINT"]
+        steps.append((joint,("同一组参数","Shared witness"),("已证","Verified") if joint["proof"] else ("待证","Open")))
+    else:
+        for suffix,name in [("-U",("可行上界","Upper bound")),("-L",("必要下界","Lower bound"))]:
+            branch=targets[case+suffix]
+            steps.append((branch,name,("已证","Verified") if branch["proof"] else ("待证","Open")))
+    links="".join(f'<a href="../{pt["page"].replace("&","&amp;")}"><small>{pair(title)}</small>'
+                  f'<strong>{pair(state)} ↗</strong></a>' for pt,title,state in steps)
+    note=(("组合条件说明如何从前提推出结论。三支各自选参数，仍无法保证同一组参数对三支都有效。",
+           "A proved implication still needs its premises. Separate choices on three branches may not give a common witness.")
+          if case=="CD-005" else
+          ("上界需要给出可行设计，下界要覆盖所有可行设计。组合条件单独验收。",
+           "The upper bound needs a feasible design. The lower bound must cover every design. Implications are checked separately."))
+    return '<div class="openProgress">'+links+'</div><div class="openNote">'+pair(note)+'</div>'
+
+
+def publish_targets(site,repo,revision,tree):
+    """Derive the scored root's metadata from the same receipts as its tree."""
     records=[]
     for key,spec in conjectures.TARGETS.items():
         route=conjectures.links(key)
@@ -476,12 +529,31 @@ def publish_targets(site,repo,revision):
                 "proven":False,"verification":"statement_typecheck_only","submissions":False,
                 "sha256":{route["statement"]:digest},"languages":["zh","en"]}
         case=next((k for k,v in research_tree.ROOTS.items() if v==key),None)
+        mode="Read-only Lean conjecture"
+        protocol=("Return findings to the participant. No public posts, claims, submissions, points\n"
+                  "or account changes are authorized by this brief.")
         if case:
-            record["research_tree"]=dict(page=research_tree.registry()[case]["page"],manifest="tree/index.json",root=case)
+            pt=tree["proof_targets"][case]
+            verified=bool(pt["proof"])
+            record.update(research_tree=tree_summary(tree,case),points=pt["points"],proven=verified,
+                          status="verified" if verified else "open_conjecture",submissions=not verified,
+                          verification=tree["rules"]["verification"])
+            mode="Verified Lean root" if verified else "Scored Lean conjecture"
+            protocol=(f'Root proof target · {case} · {pt["status"]} · {pt["points"]} Original points\n'
+                      f'Proof brief · {SITE}{pt["brief"]}\nTree · {SITE}tree/index.json\n')
+            if verified:
+                protocol+=f'Verified proof · {SITE}{pt["proof"]["proof"]}\nInspect the proof. Do not resubmit.'
+            else:
+                protocol+=(f'Check the current status and basis, then follow the root proof brief.\n'
+                           f'Local check · python -I tree_proofs.py check {case} proof.txt\n'
+                           'A public submission needs explicit permission and a successful local check.\n'
+                           'A proof of a conditional join alone does not establish the root.')
         records.append(record)
         write(site/route["manifest"],encode(record))
-        write(site/route["join"],fill(read("formal/open.txt"),
-            ID=key,REVISION=revision,PAGE=route["page"],MANIFEST=route["manifest"],
+        work=("Inspect the accepted proof and summarize its assumptions and conclusion." if record["proven"] else
+              "Work locally on a proof or disproof, or report a precise unresolved subgoal and assumptions.")
+        write(site/route["join"],fill(read("formal/open.txt"),WORK=work,
+            ID=key,MODE=mode,PROTOCOL=protocol,REVISION=revision,PAGE=route["page"],MANIFEST=route["manifest"],
             SOURCE=route["statement"],DIGEST=digest,MATHLIB=discovery.MATHLIB,TARGET=spec["target"],
             MODEL="\n".join(f"- {row[1]}. {row[3]}" for row in spec["model"]),
             TITLE=spec["title"][1],SUMMARY=spec["summary"][1],FORMULA=spec["formula"],
@@ -489,18 +561,15 @@ def publish_targets(site,repo,revision):
         definition=src[src.index("def Conjecture : Prop"):].split("\nend ",1)[0].strip()
         model="".join(f"<dt>{pair(row[:2])}</dt><dd>{pair(row[2:])}</dd>" for row in spec["model"])
         related="".join(f'<a href="../{p}">{label} →</a>' for label,p in spec["related"])
-        track_link=('<a href="edges.html" data-en="L-FL-005-Conjecture-Prerequisite-Lemmas · Scored prerequisite lemmas →">'
-                    'L-FL-005-Conjecture-Prerequisite-Lemmas · 计分前置引理 →</a>' if ("L-FL-005-Conjecture-Prerequisite-Lemmas","formal/edges.html") in spec["related"] else "")
+        track_link=""
         if case:
-            track_link=(f'<a class="btn rtBtn" href="../tree/index.html?node={case}" data-en="Research Tree · Subproblems &amp; proofs →">'
-                        '研究树 · 子题与证明提交 →</a>') + track_link
-            path=site/route["join"]
-            write(path, path.read_text(encoding="utf-8")
-                  + f"\nResearch Tree subproblems & scored Lean+Mathlib proof submissions · {SITE}tree/{case}.txt"
-                  + "\nPrepare Mathlib: bash formal/mathlib_env.sh · Check & submit: python -I tree_proofs.py check <TARGET_ID> proof.txt --submit")
+            track_link=(f'<a class="btn rtBtn" href="../{pt["page"]}" data-en="Research Tree →">研究树与证明 →</a>'
+                        '<a href="edges.html" data-en="Prerequisite lemmas →">前置引理 →</a>')
             hero_agent='<button class="btn agentBtn" id="copyPromptTop" type="button" data-en="Copy Agent prompt">一键复制 Agent 提示词</button>'
             copy_zh,copy_en="一键复制 Agent 提示词","Copy Agent prompt"
-            agent_note='<p data-en="The file defines the open conjecture in Lean 4.36.0 + Mathlib. Its Research Tree nodes, assembly joins and shared-witness targets now accept scored proof submissions via SNR Tree Issues and CI sandbox verification.">文件用 Prop 定义猜想。其研究树节点、组合条件及共享见证目标已开放 Lean 4.36.0 + Mathlib 计分证明提交，通过 SNR Tree Issue 触发 Actions 沙箱自动验算。</p>'
+            agent_note='<p>'+pair(("原题已有验收记录。此提示词仅用于阅读证明。","This root is verified. The prompt is for inspecting the accepted proof.") if verified else
+                                  ("此提示词针对原题。要做子题或组合条件，请在研究树选择对应目标。每个目标单独验算，首个通过的证明获得原创分。公开投稿须经本人授权。",
+                                   "This prompt targets the root. Choose a subproblem or an implication in the tree for its own brief. The first verified proof of each goal earns Original points. Public posting requires permission."))+'</p>'
         else:
             hero_agent='<a href="#agents" data-en="Agent brief ↓">Agent 指令 ↓</a>'
             copy_zh,copy_en="复制 Agent 链接","Copy agent link"
@@ -508,22 +577,26 @@ def publish_targets(site,repo,revision):
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
+            STATUS=pair(("已验收 · Lean 4","Verified · Lean 4") if record["proven"] else
+                        ("研究树 · Lean 4","Research Tree · Lean 4") if case else ("只读命题 · Lean 4","Read-only · Lean 4")),
+            BADGE=pair(("已证明","Proved") if record["proven"] else ("尚未证明","Unproved")),
+            PROGRESS=target_progress(tree,case) if case else "",
+            EXAMPLE=read("formal/"+spec["slug"]+"-example.html") if case else "",
             FORMULA=escape(spec["formula"]),CLAIM=pair(spec["claim"]),BOUNDARY=pair(spec["boundary"]),
             DIAGRAM=target_figure(key),MODEL=model,FIELD=pair(spec["bridge"][:2]),BRIDGE=pair(spec["bridge"][2:]),
             RELATED=related,TRACK_LINK=track_link,HERO_AGENT=hero_agent,AGENT_NOTE=agent_note,
             COPY_ZH=copy_zh,COPY_EN=copy_en,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,
             TARGET=spec["target"],DEFINITION=escape(definition))
         render_data=dict(repo=repo or REPO,id=key,slug=spec["slug"],title=spec["title"],summary=spec["summary"],
-                         treeCase=case)
+                         treeCase=case,proven=record["proven"])
         if case:
             render_data.update(treeBrief=f"{SITE}tree/{case}.txt",treeIndex=f"{SITE}tree/index.json")
         render(site/"formal",body,render_data,disco="conjecture")
     return records
 
 
-def publish_tree(site, book, editorial, tree_wins=None):
+def publish_tree(site, data, tree_wins=None):
     import tree_proofs
-    data, book["research_tree"] = research_tree.manifest(book, editorial, tree_wins)
     folder=site/"tree"
     starters=folder/"starters"
     proofs_dir=folder/"proofs"
@@ -543,8 +616,8 @@ def publish_tree(site, book, editorial, tree_wins=None):
             target_file.unlink()
     write(folder/"index.json",encode(data))
     write(folder/"join.txt",research_tree.brief(data,None,SITE))
-    for key,n in data["nodes"].items():
-        write(site/n["brief"],research_tree.brief(data,key,SITE))
+    for key,pt in data["proof_targets"].items():
+        write(site/pt["brief"],research_tree.brief(data,key,SITE))
     render(folder,read("tree.html"),dict(data),tree=True)
 
 
@@ -631,8 +704,10 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     graph = publish_discovery(site,repo,book["revision"])
     sector=discovery.publish_sector(site,book["revision"])
     three,bounds=discovery.publish_three(site,book["revision"])
-    targets=publish_targets(site,repo,book["revision"])
-    publish_tree(site,book,(accounts or {}).get("workshop",dict(threads=[])),tree_proofs)
+    tree, book["research_tree"]=research_tree.manifest(
+        book,(accounts or {}).get("workshop",dict(threads=[])),tree_proofs)
+    targets=publish_targets(site,repo,book["revision"],tree)
+    publish_tree(site,tree,tree_proofs)
     book["discoveries"]=[graph,sector,three,*targets]
     write(site/sector["manifest"],encode(sector))
     write(site/sector["join"],fill(read("sector/sector.txt"),REVISION=sector["revision"]))
@@ -667,7 +742,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     formal=publish_formal(site,repo,report,proofs or {})
     cr_lab=publish_formal(site,repo,report,proofs or {},"crb-v1")
     es_lab=publish_formal(site,repo,report,proofs or {},"es-v1")
-    cd_lab=publish_formal(site,repo,report,proofs or {},"cd-v1")
+    cd_lab=publish_formal(site,repo,report,proofs or {},"cd-v1",targets)
     contributions=formal["contributions"]+cr_lab["contributions"]+es_lab["contributions"]+cd_lab["contributions"]
     import crb,assumptions,design_loss
     old_crb=dict(crb.manifest(reversals or []),archived=True)
@@ -737,7 +812,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     # Static display labels stay on the account page, independent of sign-in refreshes.
     proof_labels={key:dict(title=task["title"],page=project.PAGE)
                   for project in PROJECTS.values() for key,task in project.TASKS.items()}
-    tree_labels={tid:dict(title=list(row["title"]),node=row["node"],points=row["points"])
+    tree_labels={tid:dict(title=list(row["title"]),node=row["node"],points=row["points"],
+                          page=tree["proof_targets"][tid]["page"])
                  for tid,row in tp_mod.TARGETS.items()}
     task_codes={k:v["code"] for k,v in roadmap.BRIEFS.items()}
     render(site/"account",read("account.html"),
@@ -836,7 +912,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                        entries=len(shadow["records"]),evidence=shadow["evidence"]))
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,*map(conjectures.links,conjectures.TARGETS)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
+    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,
+                 *(conjecture_route(r) for r in targets)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  research_tree=dict(page="tree/",manifest="tree/index.json",join="tree/join.txt"),
                  atlas="atlas.json",
@@ -900,7 +977,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                 SIGNAL=str(report["signal"]["entries"]),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]),PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     formal_groups=catalog["taxonomy"]["formal"]["groups"]
-    formal_counts=dict(OPEN_TARGETS=target_cards(),OPEN_COUNT=str(len(conjectures.TARGETS)),
+    formal_counts=dict(OPEN_TARGETS=target_cards(targets),OPEN_COUNT=str(len(conjectures.TARGETS)),
                        FORMAL_COUNT=str(sum(len(group["items"]) for group in formal_groups)),
                        ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
                        ED_PROOFS=str(len(cd_lab["contributions"])),ED_TOTAL=str(len(cd_lab["tasks"])),

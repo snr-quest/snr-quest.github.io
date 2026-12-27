@@ -109,11 +109,18 @@ for(const [idx,id,manifestPath,target] of [
   const m=json(manifestPath);
   assert.equal(m.id,id);
   assert.equal(m.kind,"lean_conjecture");
-  assert.equal(m.status,"open_conjecture");
-  assert.equal(m.points,0);
-  assert.equal(m.proven,false);
-  assert.equal(m.verification,"statement_typecheck_only");
-  assert.equal(m.submissions,false);
+  const root=idx===3?"CD-004":idx===4?"CD-005":null;
+  const pt=root&&json("tree/index.json").proof_targets[root];
+  assert.equal(m.status,pt?.proof?"verified":"open_conjecture");
+  assert.equal(m.points,pt?.points??0);
+  assert.equal(m.proven,Boolean(pt?.proof));
+  assert.equal(m.verification,root?"lean_mathlib_sandbox":"statement_typecheck_only");
+  assert.equal(m.submissions,Boolean(pt&&!pt.proof));
+  assert.equal(m.research_tree?.root,root??undefined);
+  const summary=json("problems.json").discoveries[idx];
+  for(const k of ["status","points","proven","submissions","verification","research_tree"]){
+    assert.deepEqual(summary[k],m[k],id+" · "+k);
+  }
   assert.equal(m.target,target);
   assert.deepEqual(m,json("library/index.json").discoveries[idx]);
   assert.equal(m.manifest,json("problems.json").discoveries[idx].manifest);
@@ -125,6 +132,14 @@ for(const [idx,id,manifestPath,target] of [
   assert.ok(page.includes("../formalization/index.html?group=conjectures"));
   assert.ok(page.includes("conjectures.yml"));
   const brief=read(m.join);
+  if(root){
+    assert.ok(page.includes('class="openProgress"')&&page.includes("Research Tree"));
+    assert.ok(brief.includes(pt.brief)&&!brief.includes("No public posts"));
+    assert.equal(brief.includes("tree_proofs.py check "+root+" proof.txt"),!pt.proof);
+  }else{
+    assert.ok(!page.includes('class="openProgress"')&&!page.includes('id="copyPromptTop"'));
+    assert.ok(brief.includes("No public posts")&&!brief.includes("tree_proofs.py check"));
+  }
   assert.ok(brief.includes(target)&&brief.includes("replay_conjectures.sh"));
   assert.ok(brief.includes(m.sha256[m.statement])&&brief.includes(m.formula));
   for(const model of m.model)assert.ok(brief.includes(model[3]),id);
@@ -148,3 +163,36 @@ for(const [idx,id,manifestPath,target] of [
   }
 }
 console.log("L-CD-004-RF-Chain-Gap through L-CD-007-Eigenfilter-Training-Law manifests, Lean statements, briefs and links checked.");
+
+// Independently compare the finite DFT example with the closed-form response,
+// including the integer bin where the sine quotient would be singular.
+const demo=vm.runInNewContext(fs.readFileSync("formal/explore.js","utf8")+"\n({illustrativeLoss,illustrativePlans})");
+for(const [slug,control] of [["chains","exGap"],["sampling","exSamples"]]){
+  const page=read("formal/"+slug+".html");
+  assert.ok(page.includes('id="'+control+'"')&&page.includes("function renderIllustration()"));
+}
+for(let gap=0;gap<=8;gap++){
+  assert.ok(Math.abs(demo.illustrativeLoss(gap,7))<1e-12);
+  for(let j=1;j<=50;j++){
+    const t=7+j/100;
+    let remainder=1;
+    for(let k=0;k<32;k++){
+      if(k>=8&&(k<8+gap||k>=16+gap))continue;
+      const x=Math.PI*(t-k);
+      remainder-=(Math.sin(x)/(32*Math.sin(x/32)))**2;
+    }
+    assert.ok(Math.abs(demo.illustrativeLoss(gap,t)-remainder)<1e-12);
+  }
+}
+for(let s=5;s<=123;s+=2){
+  const plans=demo.illustrativePlans(s);
+  assert.equal(plans[0][0],s);
+  assert.equal(plans[1][0],3*s);
+  for(const [n,b,used,left] of plans){
+    assert.ok(n%2===1&&Number.isInteger(b)&&b>=1);
+    assert.equal(used,n*b);
+    assert.equal(used+left,372);
+    assert.ok(left>=0&&left<n);
+  }
+}
+console.log("Finite examples · checked 459 DFT inputs and 120 integer allocations.");

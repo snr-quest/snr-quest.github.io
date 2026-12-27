@@ -181,11 +181,14 @@ function drawTreeLinks(){
   const cards=$("treeCards");cards.replaceChildren();
   for(const r of DATA.research_tree.roots){
     const box=node("div","libEntry"),body=node("div","");
-    body.append(link("../"+r.page,r.id+" · "+t(...r.title)+" →"),
+    const lang=en?"en":"zh",actions=node("div","libActions");
+    body.append(link("../"+r.page+"&lang="+lang,r.id+" · "+t(...r.title)+" →"),
       node("small","",r.prerequisites[0]+"–"+r.prerequisites.at(-1)+" · "+t("已验收证明目标 ","Verified tree proofs ")+
         (r.solved_targets||0)+"/"+(r.total_targets||0)+" · "+t("已验收前置引理 ","Verified prerequisites ")+
         r.verified+"/"+r.prerequisites.length+" · "+t("实际直接引用 ","Direct proof uses ")+r.direct_uses));
-    box.append(body,link("?project=FL-005#records",t("查看证明记录 →","See proof ledger →")));cards.append(box);
+    if(r.solved_targets)actions.append(link("?project=TREE&lang="+lang+"#records",t("研究树证明 →","Tree proofs →")));
+    actions.append(link("?project=FL-005&lang="+lang+"#records",t("前置引理 →","Prerequisite lemmas →")));
+    box.append(body,actions);cards.append(box);
   }
 }
 function drawRecords(){
@@ -215,7 +218,7 @@ function drawRecords(){
   }
   for(const r of DATA.research_tree.proofs||[]){
     row("TREE",r.id+" · @"+r.user,t(...r.title)+" · "+r.points+t(" 分"," pts"),
-      [link("../tree/index.html?node="+encodeURIComponent(r.node),r.node+" →"),link(issue(r.issue),"#"+r.issue+" ↗"),link("../"+r.proof,"Lean ↗")]);
+      [link("../"+r.page+"&lang="+(en?"en":"zh"),r.id+" →"),link(issue(r.issue),"#"+r.issue+" ↗"),link("../"+r.proof,"Lean ↗")]);
   }
   const ordered=selectedLemma?[selectedLemma,...DATA.lemmas.filter(r=>r!==selectedLemma)]:DATA.lemmas;
   for(const r of ordered){

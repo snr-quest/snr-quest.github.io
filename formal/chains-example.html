@@ -1,0 +1,20 @@
+<section class="openExplore" aria-labelledby="labTitle">
+  <div class="kicker" data-en="Try a fixed receiver · 32 antennas">试一个固定接收机 · 32 根天线</div>
+  <h3 id="labTitle" data-en="What changes between two DFT grid points?">方向偏离 DFT 栅格后，损失会怎样？</h3>
+  <p data-en="Set m = 8. Use the 16 DFT beams at bins 0–7 and 8+g through 15+g. For each gap, keep those beams fixed while moving the signal from bin 7 to the first sector’s edge.">取 m = 8。在 0–7 和 8+g 至 15+g 的整数位置各放 8 条 DFT 波束。选定间隔后，保持这 16 条波束不变，把来波从第 7 格移到第一段的右端点。</p>
+  <div class="exInputs">
+    <label><span data-en="Gap in bins · g">间隔格数 g</span> <output for="exGap" id="exGapValue"></output>
+      <input id="exGap" type="range" min="0" max="8" step="1" value="4"></label>
+    <label><span data-en="Direction in bins · t">来波位置 t</span> <output for="exOffset" id="exAngle"></output>
+      <input id="exOffset" type="range" min="7" max="7.5" step="0.01" value="7.5"></label>
+  </div>
+  <div class="exPeriod" aria-hidden="true"><i></i><i id="exSecond"></i><b id="exMarker"></b></div>
+  <div class="exScale"><span>−0.5</span><span data-en="32 DFT bins · two sectors in green">一周期 32 格 · 绿色为覆盖区</span><span>31.5</span></div>
+  <div class="exResult" role="status">
+    <span><span data-en="Loss at this direction">当前方向损失</span><b id="exLoss"></b></span>
+    <span><span data-en="Required limit">损失上限</span><b>6.25%</b></span>
+    <span><span data-en="At this point">单点检查</span><b id="exPoint"></b></span>
+  </div>
+  <p class="exNote" data-en="The loss is 1 minus the summed squared projections onto these orthonormal beams. This checks one direction of one codebook. A design must meet the limit at every direction, and other complex beams are allowed.">用 1 减去来波在这组正交归一波束上的投影能量之和。这里只检查一个码本的一个方向。原题要求全区间达标，并允许选择其他复波束。</p>
+  <a href="../tree/index.html?node=CD-004-U" data-en="Explore the all-directions design goal →">查看全方向可行设计子题 →</a>
+</section>

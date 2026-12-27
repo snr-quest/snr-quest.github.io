@@ -1,5 +1,5 @@
 __ID__ | __TITLE__
-Open Lean conjecture | statement version 1 | revision __REVISION__
+__MODE__ | statement version 1 | revision __REVISION__
 Page: @SNR_SITE@__PAGE__
 Manifest: @SNR_SITE@__MANIFEST__
 Lean source: @SNR_SITE@__SOURCE__
@@ -15,13 +15,12 @@ __MODEL__
 
 __BOUNDARY__
 
-Read-only research. Read the manifest and check the source SHA-256 before use.
+Read the manifest and check the source SHA-256 before use.
 Use Lean 4.36.0 and Mathlib at __MATHLIB__. The pinned repository contains
 formal/replay_conjectures.sh for checking proposition types and dependencies.
-The check leaves the mathematical conjecture open.
+These type checks alone do not prove the conjecture.
 
-Keep the definitions, quantifier order and target unchanged. Work locally on
-a proof or a disproof, or report a precise unresolved subgoal and assumptions.
+Keep the definitions, quantifier order and target unchanged.
+__WORK__
 Distinguish evidence from proof. Cite any prior results and state their matching hypotheses.
-Return findings to the participant. No public posts, claims, submissions, points
-or account changes are authorized by this brief.
+__PROTOCOL__

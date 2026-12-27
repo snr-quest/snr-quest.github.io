@@ -166,7 +166,7 @@ function completionItem({kind,record:x,part},agents){
     const text="Research Tree · "+x.id+(info?" · "+t(...info.title):"");
     if(info){
       const a=node("a","",text);
-      a.href="../tree/index.html?node="+encodeURIComponent(info.node)+"&lang="+lang;
+      a.href="../"+info.page+"&lang="+lang;
       name.append(a);
     }else name.textContent=text;
   }else{

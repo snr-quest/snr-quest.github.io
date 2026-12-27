@@ -19,6 +19,24 @@
 .rtChart,#rtFocus,.rtBox{background:#fff;border:1px solid var(--line);border-radius:16px;min-width:0;padding:24px;scroll-margin-top:15px}
 .rtChart{background-color:#edf3ed;background-image:radial-gradient(#c8d9cb .65px,transparent .65px);background-size:15px 15px;position:sticky;top:12px}
 .rtChart h2,.rtBox h2{font-size:19px;line-height:1.35}
+.rtJumpRow{display:flex;align-items:center;gap:8px;margin-top:12px}
+#rtJump,#rtToggle{border:1px solid #b6cec1;border-radius:9px;background:#fff;color:#174c41;font:600 13px/1.45 var(--sans,system-ui);padding:9px 10px;min-height:40px}
+#rtJump{min-width:0;width:100%;text-overflow:ellipsis}
+#rtToggle{flex:none;display:none;cursor:pointer}
+#rtGraph[hidden]{display:none}
+.rtLevel{display:inline-block;margin-left:10px;color:#45645a;font:500 12px/1.5 var(--mono)}
+.researchTree .rtTargetCard .btn.primary{background:#104940;color:#fff}
+.rtTargetCard .btn{padding:9px 13px;min-height:40px;font-size:13px}
+.rtTargetCard .rtActions{gap:8px 12px}
+.rtTargetCard h3.rtQuestion{margin:12px 0 6px;font-size:17px;line-height:1.55;letter-spacing:0;text-wrap:pretty}
+.rtTargetCard .rtScope{margin:6px 0 12px;color:#344e48;font-size:14px;line-height:1.65}
+.rtManual{width:100%;font:13px/1.5 var(--mono);color:var(--ink);margin-top:6px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.rtMsg:empty{display:none}
+.rtWork .rtReview{color:#79501d}
+.rtChart:focus-within,#rtFocus:focus{outline-offset:3px}
+.researchTree .rtTargetTab{min-height:34px}
+.researchTree main :is(a,button,select,textarea):focus-visible{outline:3px solid #147667;outline-offset:2px}
+.researchTree main .rtPoint.is-current a:focus-visible{outline:2px solid #d0ffa4;outline-offset:-3px}
 #rtSize,.rtLegend,.rtSource{color:var(--slate)}
 #rtGraph ul{margin:0;padding:0;list-style:none}
 #rtGraph{margin:18px 0}
@@ -31,7 +49,8 @@
 .rtPoint{position:relative;z-index:1;display:flex;flex-direction:column;border-radius:9px;border:1px solid #cddbd1;background:#fff;overflow:hidden;color:var(--ink)}
 .rtPointMain{gap:9px;min-height:44px;padding:9px 12px;font-size:14px;line-height:1.4;font-weight:600;text-decoration:none;color:inherit}
 .rtPointMain small{flex-shrink:0;color:#42685c;font:600 12px/1.45 var(--mono)}
-.rtPointMain b{border-radius:6px;padding:1px 6px;background:#edf3ee;margin-left:auto;color:#42685c}
+.rtPointMain b{flex:none;white-space:nowrap;border-radius:6px;padding:1px 6px;background:#edf3ee;margin-left:auto;color:#42685c}
+.rtPointMain>span{min-width:0;overflow-wrap:break-word}
 .rtPointSubs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 9px}
 .rtSubPill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid #c3d6ca;background:#f4f9f6;color:#2c5248;font:600 11.5px/1.3 var(--mono);text-decoration:none}
 .rtSubPill:hover{border-color:var(--sea);text-decoration:none!important}
@@ -118,15 +137,34 @@
  #rtGraph li li:after{width:11px}
  .rtLayout{gap:14px}
 }
-@media(max-width:790px),(max-height:680px){.rtChart{position:static}}
+@media(max-width:790px),(max-height:920px){.rtChart{position:static}}
 @media(max-width:790px){
  .rtLayout,#rtEvidenceGrid{grid-template-columns:1fr}
  .rtChart{padding:17px}
+ #rtToggle{display:block}
+ .researchTree .rtIntro{padding:18px 0 10px;gap:8px}
+ .researchTree .rtIntro p{margin-top:6px;line-height:1.55}
+ .researchTree .rtIntro h1{font-size:30px;line-height:1.2;margin:6px 0}
+ .rtChart:has(#rtGraph[hidden]) .rtLegend{display:none}
+ .rtChart:has(#rtGraph[hidden]){padding:11px 14px}
+ .rtJumpRow{margin-top:8px}
+ #rtCases{margin-bottom:10px}
+ .rtTab{padding-block:8px}
+ .rtChart h2{font-size:16px}
+ .rtTargetCard{padding:12px}
+ .rtTargetCard .rtTargetTabs{gap:5px}
+ .rtTargetTab{padding-inline:8px}
+ .rtTargetCard .rtActions .btn{min-height:42px}
  .rtIntro .rtActions{gap:15px}
  .rtTab{flex:1;flex-wrap:wrap;gap:6px;padding-inline:0;font-size:14px}
  #rtCases{gap:10px}
 }
 @media(max-width:490px){
+ .rtTargetCard .rtTargetTabs{flex-wrap:nowrap}
+ .rtTargetCard .rtTargetTab{justify-content:center;font:600 12px/1.3 system-ui;padding:5px 7px;min-width:0;gap:4px}
+ .rtTargetCard .rtTargetTab span{min-width:0}
+ .rtTargetCard .rtTargetTab .rtDot{width:8px;height:8px}
+ .rtTargetCard h3.rtQuestion{font-size:16px}
  .rtTab{flex-direction:column}
  .rtIntro .rtActions{gap:9px}
  .rtPointMain{font-size:13px}

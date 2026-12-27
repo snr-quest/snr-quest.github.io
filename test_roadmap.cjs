@@ -149,6 +149,12 @@ for(const d of openTargets){
   assert.equal(node.code,d.id.split("-").slice(0,3).join("-"));
   assert.equal(node.page,d.page);
   assert.equal(node.conjecture,true);
+  assert.equal(node.points,d.points);
+  assert.equal(node.proven,d.proven);
+  assert.deepEqual(node.research_tree,d.research_tree??null);
+  const entry=json("roadmap.json").discoveries.find(row=>row.id===d.id);
+  assert.deepEqual(entry.research_tree,d.research_tree);
+  assert.equal(entry.points,d.points);
   bilingual(node,["title","why"]);
 }
 const atlasPos=home.indexOf('id="atlas"'),contribPos=home.indexOf('id="contributors"'),guidePos=home.indexOf('id="guideHome"');
