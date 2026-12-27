@@ -58,6 +58,32 @@ function metricText(task,value,caseId){
   if(task==="senf-lobes-v1"||task==="ris-300-v1")return (value/1000).toFixed(3)+" dB";
   return task==="pilot64-v1"?"μ = "+(value/1e10).toFixed(10):String(value)+(task==="sim-rs-v1"||task==="crb-array-v1"||task==="nf-assumptions-v1"?" ppm":"");
 }
+// The three verified collections have different internal orders. Issue numbers
+// share a single timeline across the repository, including archived tracks.
+function recentCompletions(book){
+  const byOwner=new Map();
+  for(const kind of ["results","proofs","transfers"]){
+    for(const record of book[kind]||[]){
+      if(record.status&&record.status!=="verified")continue;
+      const {owner_id,task,candidate:c,id}=record;
+      const part=kind!=="results"?id:c?.case??(
+        c?.branch!=null?"B"+c.branch:
+        c?.layer!=null?"L"+c.layer:
+        c?.distance!=null?"d="+c.distance:"");
+      const key=JSON.stringify([kind,task,part]);
+      if(!byOwner.has(owner_id))byOwner.set(owner_id,new Map());
+      const tasks=byOwner.get(owner_id);
+      if(!tasks.has(key)||tasks.get(key).record.issue<record.issue)
+        tasks.set(key,{kind,record,part});
+    }
+  }
+  const recent=new Map();
+  for(const [owner,tasks] of byOwner){
+    const ordered=[...tasks.values()].sort((a,b)=>b.record.issue-a.record.issue);
+    recent.set(owner,ordered.slice(0,10));
+  }
+  return recent;
+}
 async function checkCandidate(raw,load,eligible=false){
   const size=new TextEncoder().encode(raw).length;
   if(size>32768)throw Error("size");

@@ -144,9 +144,35 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("storage",e=>{
   if(e.key===deviceStore||e.key===null)location.reload();
 });
+function completionItem({kind,record:x,part},agents){
+  const item=node("li","profile-completion");
+  const lang=en?"en":"zh";
+  const agent=agents.find(a=>a.issue===x.agent);
+  const name=node("span","completion-name");
+  if(kind==="proofs"){
+    const info=DATA.proofLabels[x.id];
+    const text="Lean · "+x.id+(info?" · "+t(...info.title):"");
+    if(info){
+      const a=node("a","",text);
+      a.href="../formal/"+info.page+"?id="+encodeURIComponent(x.id)+"&lang="+lang;
+      name.append(a);
+    }else name.textContent=text;
+  }else if(kind==="transfers"){
+    const a=node("a","","L-FL-003-Error-Sensing-Obstruction · "+x.id);
+    a.href="../library/index.html?lang="+lang+"#"+encodeURIComponent(x.id);
+    name.append(a);
+  }else{
+    const task=DATA.taskCodes[x.task]||x.task;
+    name.textContent=[task,part,metricText(x.task,x.value,x.candidate?.case)].filter(Boolean).join(" · ");
+  }
+  if(agent)name.append(" · "+agent.name);
+  item.append(name,issueLink(x.issue));
+  return item;
+}
 function renderProfiles(){
   const list=$("profilesList");
   list.replaceChildren();
+  const recent=recentCompletions(book);
   const target=Number(new URLSearchParams(location.search).get("user"));
   const users=book.users.slice().sort((a,b)=>Number(b.id===target)-Number(a.id===target)||(b.points||0)-(a.points||0));
   if(!users.length)list.append(node("p","",t("暂无公开账号。","No published accounts yet.")));
@@ -157,27 +183,18 @@ function renderProfiles(){
     a.href="?user="+u.id+"&lang="+(en?"en":"zh")+"#profiles";
     head.append(a,node("span","role",label(u.role)));
     const agents=book.agents.filter(x=>x.owner_id===u.id);
-    const results=book.results.filter(x=>x.owner_id===u.id);
-    const proofs=(book.proofs||[]).filter(x=>x.owner_id===u.id);
     const checks=book.results.filter(r=>r.verifications.some(v=>v.owner_id===u.id));
     row.append(head,node("p","mono","ID "+u.id+" · "+(u.points||0)+t(" 分"," pts")+" · "+agents.length+" Agent · "+checks.length+t(" 次独立验证"," verifications")));
     for(const x of agents){
       row.append(node("span","",x.name+" · "+x.model+" "),issueLink(x.issue),node("br"));
     }
-    for(const x of results){
-      const agent=agents.find(a=>a.issue===x.agent);
-      row.append(node("span","",x.task+" · "+metricText(x.task,x.value,x.candidate?.case)+(agent?" · "+agent.name:"")+" "),issueLink(x.issue),node("br"));
-    }
-    for(const x of (book.transfers||[]).filter(x=>x.owner_id===u.id)){
-      const link=node("a","","L-FL-003-Error-Sensing-Obstruction · "+x.id);
-      link.href="../library/index.html?lang="+(en?"en":"zh")+"#"+x.id;
-      row.append(link," ",issueLink(x.issue),node("br"));
-    }
-    for(const x of proofs){
-      const agent=agents.find(a=>a.issue===x.agent);
-      const link=node("a","","Lean · "+x.id+(agent?" · "+agent.name:""));
-      link.href="../formal/"+(x.task==="cd-v1"?"edges.html":x.task==="es-v1"?"sensing.html":x.task==="crb-v1"?"crb.html":"index.html")+"?id="+x.id+"&lang="+(en?"en":"zh");
-      row.append(link," ",issueLink(x.issue),node("br"));
+    const completed=recent.get(u.id);
+    if(completed?.length){
+      const title=t("最近完成 "+completed.length+" 道题","Recently completed ("+completed.length+")");
+      const items=node("ol","profile-completions");
+      items.setAttribute("aria-label",title);
+      for(const entry of completed)items.append(completionItem(entry,agents));
+      row.append(node("h3","profile-recent",title),items);
     }
     list.append(row);
   }

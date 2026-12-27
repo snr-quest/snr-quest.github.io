@@ -10,6 +10,43 @@ const {deviceKey,matchesDevice,fresh,newIssue,accountPayload,checkCandidate}=con
 const repo="snr-quest/snr-quest.github.io";
 const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
 
+// The profile is a view. Keep the full book available for reviews and scoring.
+{
+  const book={
+    proofs:[5,19,11,13,17,3,1].map(issue=>({issue,owner_id:7,task:"es-v1",id:"ES"+issue})),
+    transfers:[{owner_id:7,task:"library",issue:18,id:"LR01"}],
+    results:[
+      {owner_id:7,task:"nf-design-v2",issue:16,candidate:{case:"A32"}},
+      {owner_id:7,task:"nf-design-v2",issue:15,candidate:{case:"A32"}},
+      {owner_id:7,task:"nf-design-v2",issue:14,candidate:{case:"A64"}},
+      {owner_id:7,task:"sim-rs-v1",issue:10,candidate:{layer:3}},
+      {owner_id:7,task:"sim-rs-v1",issue:12,candidate:{layer:6}},
+      {owner_id:7,task:"pilot64-v1",issue:6,candidate:{}},
+      {owner_id:7,task:"pilot64-v1",issue:20,candidate:{},verifications:[{owner_id:8,issue:24}]},
+      {owner_id:8,task:"nf-design-v2",issue:22,candidate:{case:"A32"}},
+      {owner_id:8,task:"nf-design-v2",issue:23,candidate:{case:"A64"},status:"invalid"}
+    ]
+  };
+  const before=JSON.stringify(book);
+  const recent=context.recentCompletions(book);
+  assert.deepEqual(Array.from(recent.get(7),x=>x.record.issue),[20,19,18,17,16,14,13,12,11,10]);
+  assert.deepEqual(Array.from(recent.get(8),x=>x.record.issue),[22]);
+  assert.equal(context.recentCompletions({results:[]}).size,0);
+  assert.equal(JSON.stringify(book),before);
+  const live=load("accounts.json");
+  const app=JSON.parse(fs.readFileSync("_site/account/index.html","utf8").match(/<script>const DATA=(.*?);<\/script>/)[1]);
+  for(const type of ["proofs","transfers","results"])assert.deepEqual(app[type],live[type]);
+  for(const [id,info] of Object.entries(app.proofLabels)){
+    assert.equal(info.title.length,2);
+    assert.deepEqual(info.title,load("formal/tasks/"+id+".json").title);
+    assert.ok(fs.existsSync("_site/formal/"+info.page));
+  }
+  for(const rows of context.recentCompletions(live).values()){
+    assert.ok(rows.length<=10);
+    assert.ok(rows.every((x,i)=>!i||x.record.issue<rows[i-1].record.issue));
+  }
+}
+
 (async()=>{
   const now=Date.now();
   const device={secret:"a".repeat(64),uid:7,login:"alice",started:now};

@@ -48,8 +48,15 @@ body.signal-lab header .signal-link{color:var(--sea);font-weight:700}
 .account .role-list p{color:#c3d9d1;font-size:13px;margin-bottom:0}
 .account .profile-row,.account .line-item{padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
 .account .line-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.account .profile-row.selected{background:#edf7eb;padding:12px}
-.account .profile-row p{margin:6px 0}
+.account .profile-row.selected{background:#edf7eb;padding:12px;margin-inline:-12px;border-radius:10px}
+.account .profile-row p{margin:6px 0;text-wrap:pretty}
+.account .profile-recent{margin:14px 0 8px;font-size:13px;color:var(--slate)}
+.account .profile-completions{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.account .profile-completion{display:flex;align-items:baseline;gap:8px;max-width:100%;padding:7px 8px;margin:0;border:1px solid var(--line);border-radius:9px;background:white;font-size:13px;line-height:1.55}
+.account .completion-name{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.account .profile-completion>.mono{flex:none;white-space:nowrap;color:var(--sea);font-size:12px}
+.account .profile-completion a{text-decoration:none}
+.account .profile-completion a:hover,.account .profile-completion a:focus-visible{text-decoration:underline}
 .account #profiles,.account #decisions{margin-top:18px}
 .account dialog{width:min(525px,92%);border:none;color:var(--ink);border-radius:16px}
 .account dialog::backdrop{background:#08272577}

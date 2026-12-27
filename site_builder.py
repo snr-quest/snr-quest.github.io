@@ -665,7 +665,13 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     editorial=accounts.pop("workshop",dict(suggestions=[],threads=[]))
     write(site/"accounts.json",encode(accounts))
     (site/"account").mkdir(exist_ok=True)
-    render(site/"account",read("account.html"),dict(accounts),account=True)
+    from proof_projects import PROJECTS
+    # Static display labels stay on the account page, independent of sign-in refreshes.
+    proof_labels={key:dict(title=task["title"],page=project.PAGE)
+                  for project in PROJECTS.values() for key,task in project.TASKS.items()}
+    task_codes={k:v["code"] for k,v in roadmap.BRIEFS.items()}
+    render(site/"account",read("account.html"),
+           dict(accounts,proofLabels=proof_labels,taskCodes=task_codes),account=True)
     folder=site/"audits"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     for key in sim.IDS:
@@ -758,7 +764,6 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     tracks.append(dict(task=airy.TASK,kind="open",page="audits/airy.html",board="audits/airy.json",
                        join=shadow["join"],protocol=shadow["protocol"],roles=shadow["roles"],
                        entries=len(shadow["records"]),evidence=shadow["evidence"]))
-    from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
     catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,*map(conjectures.links,conjectures.TARGETS)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
