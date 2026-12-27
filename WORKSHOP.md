@@ -2,15 +2,15 @@
 
 ## Research Tree · 研究树
 
-打开[研究树](https://snr-quest.github.io/tree/)，选择节点，进入「工坊讨论与评审」参与拆题探讨，或直接在节点页提交 Lean 4.36.0 + Mathlib 证明（`SNR Tree | tree-v1`）。ED01–16 是树外参考引理，允许多个节点参考同一个成果。参考关系不计复用分。
+打开[研究树](https://snr-quest.github.io/tree/)，选择节点，进入「工坊讨论与评审」参与拆题探讨，或复制 Agent 证明指令由 Agent 本地验算并自动提交（`SNR Tree | tree-v1`）。ED01–16 是树外参考引理，允许多个节点参考同一个成果。参考关系不计复用分。
 
 - 一个节点只有一套拆分，使用固定的 `tree:<节点 ID>` 讨论和版本记录。根是第 1 层，每次分 2–4 题，第 5 层不能再拆。维护者在原记录修订，不能另开第二条拆分历史。
 - 只有 Maintainer 可以发起或修订拆分。尚无子题时，逐项填写命题和降难理由，并说明组合条件及最难一支。已登记的方案绑定仓库中的命题、父子关系、假设及版本摘要。
 - 送审时检查原量词和误差是否保留。独立评审逐项说明少了什么困难，再假设其他分支已解决，检查最难一支是否仍然等价或更难。若遗漏了核心假设，或只分出一道热身题，要求修改。程序只检查结构和评审记录，数学判断由评审者作出。
 - 需要至少 1 位独立 Planner 或 Maintainer。拆到第 5 层需要 2 位。另由未参与设计和本版评审的 Maintainer 归档。新版本须重新评审。拆题提案发布不取代证明验收。
-- **证明提交与积分**：所有节点（`CD-004*`、`CD-005*`）、组合条件（`*-JOIN`）与 CD-005 的共享见证目标 `CD-005-JOINT`（`RT5.Joint`）均开放 `SNR Tree | tree-v1` 证明投稿（支持网页生成 Issue 与 CLI `python -I tree_proofs.py check <ID> proof.txt --submit`）。CI 使用只读隔离的 Lean 4.36.0 + Mathlib v4.36.0 容器自动验算，首个通过者获对应原创分。
+- **证明提交与积分**：所有节点（`CD-004*`、`CD-005*`）、组合条件（`*-JOIN`）与 CD-005 的共享见证目标 `CD-005-JOINT`（`RT5.Joint`）均开放 `SNR Tree | tree-v1` 证明投稿（页面提供起手 `.lean` 与 Agent 一键指令，由 Agent 运行 `python -I tree_proofs.py check <ID> proof.txt --submit` 提交）。CI 使用只读隔离的 Lean 4.36.0 + Mathlib v4.36.0 容器自动验算，首个通过者获对应原创分。
 
-The registered proposals live in [tree_spec.py](tree_spec.py) and [formal/ResearchTree.lean](formal/ResearchTree.lean). Each node in the [manifest](https://snr-quest.github.io/tree/index.json) links to its Lean starter, brief, and submission form. Both CD-004 and CD-005 nodes, assembly joins, and `CD-005-JOINT` (`RT5.Joint`) accept scored Lean 4.36.0 + Mathlib tactic proofs (`SNR Tree | tree-v1`) verified in the CI sandbox via `tree_proofs.py`.
+The registered proposals live in [tree_spec.py](tree_spec.py) and [formal/ResearchTree.lean](formal/ResearchTree.lean). Each node in the [manifest](https://snr-quest.github.io/tree/index.json) links to its Lean starter, brief, and Agent proof prompt. Both CD-004 and CD-005 nodes, assembly joins, and `CD-005-JOINT` (`RT5.Joint`) accept scored Lean 4.36.0 + Mathlib tactic proofs (`SNR Tree | tree-v1`) verified in the CI sandbox via `tree_proofs.py`.
 
 Tree drafts and revisions require a `plan` with the current `basis` and a `children` array. For registered plans the client sends an empty array and the server binds the registered obligations. For an unsplit node below level 5, a Maintainer supplies 2–4 distinct claims with a `reduction` each. Publishing a draft archives a specification. A new branch still requires a source change to register its statements. Issue text cannot create executable statements.
 

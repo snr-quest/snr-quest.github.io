@@ -23,7 +23,8 @@ for(const file of [page,"workshop/index.html","library/index.html"]){
   assert.doesNotMatch(html,/@SNR_REPO@|@SNR_SITE@|@JOIN_URL@/);
   for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);
 }
-assert.ok(read(page).includes('id="rtDialog"'));
+assert.ok(!read(page).includes('id="rtDialog"')&&!read(page).includes('rtSubmitForm'));
+assert.ok(read(page).includes('rtDot is-proved'));
 assert.equal(Object.keys(tree.proof_targets).length,22);
 for(const [tid,pt] of Object.entries(tree.proof_targets)){
   assert.match(pt.basis,/^[0-9a-f]{64}$/);
@@ -63,7 +64,9 @@ for(const [key,c] of Object.entries(tree.roots)){
 const plans=workshop.treeNodes;
 assert.equal(plans.length,Object.keys(tree.nodes).length);
 for(const [key,n] of Object.entries(tree.nodes)){
-  assert.equal(n.status,"open");assert.equal(n.submissions,true);assert.ok(n.points>0,key);
+  assert.ok(["open","verified"].includes(n.status),key);
+  assert.equal(n.status==="verified",Boolean(n.proof),key);
+  assert.equal(n.submissions,true);assert.ok(n.points>0,key);
   assert.match(n.proof_basis,/^[0-9a-f]{64}$/);
   assert.ok(read(n.starter).includes(n.proof_goal),key);
   const plan=plans.find(p=>p.id==="tree:"+key);

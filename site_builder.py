@@ -200,7 +200,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         nav = ""
         theme, code = "catalog", read("home.js")
     libraries = []
-    if workshop or tree:
+    if workshop:
         libraries=["account-check.js"]
     elif account:
         libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","design-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","energy-check.js","account-check.js"]

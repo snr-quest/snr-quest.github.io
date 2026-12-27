@@ -17,7 +17,10 @@
   <div class="rtLine"><h2 id="rtChartLabel" data-en="Proposed breakdown">拆分提案</h2><span id="rtSize"></span></div>
   <div id="rtGraph"></div>
   <div class="rtLegend">
-   <span data-en="Open question">开放命题</span>
+   <div class="rtLegendDots">
+    <span class="rtLegItem"><i class="rtDot is-proved" aria-hidden="true"></i><span data-en="Proved">已证明</span></span>
+    <span class="rtLegItem"><i class="rtDot" aria-hidden="true"></i><span data-en="Unproved">未证明</span></span>
+   </div>
    <a href="#rtEvidence" id="rtRefLink"></a>
   </div>
  </section>
@@ -47,9 +50,3 @@
   <a href="https://github.com/@SNR_REPO@/actions/workflows/conjectures.yml" data-en="Type checks ↗">类型检查 ↗</a>
  </div>
 </details>
-<dialog id="rtDialog">
- <h2 id="rtDialogTitle"></h2>
- <p id="rtDialogNote"></p>
- <div id="rtDialogContent"></div>
- <div class="rtActions"><button type="button" id="rtDismiss" data-en="Close">关闭</button><a id="rtContinue" class="btn primary" target="_blank" rel="noopener noreferrer" data-en="Continue to GitHub ↗">前往 GitHub 确认 ↗</a></div>
-</dialog>
