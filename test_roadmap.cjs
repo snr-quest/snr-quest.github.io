@@ -13,13 +13,21 @@ assert.equal(new Set(ids).size,ids.length);
 assert.match(read("index.html"),/class="btn primary rmHome" href="numerical\/index\.html"/);
 // The homepage must reflect the same catalog and verified Issues as the detailed roadmap.
 const home=read("index.html");
-const {atlas,ranking}=JSON.parse(home.match(/<script>const DATA=(.*?);<\/script>/)[1]);
+const {atlas,atlasMeta,ranking}=JSON.parse(home.match(/<script>const DATA=(.*?);<\/script>/)[1]);
+const atlasFile=json(catalog.atlas);
+assert.equal(catalog.atlas,"atlas.json");
+assert.deepEqual(atlasFile.paths,atlas);
+assert.deepEqual({canvas:atlasFile.canvas,core:atlasFile.core,layout:atlasFile.layout},atlasMeta);
+assert.ok(!fs.readFileSync("home.js","utf8").includes("const layout="));
+const allMapNodes=[];
 const receipts=json("receipts.json");
 const verified=Object.keys(receipts).filter(id=>receipts[id].status==="verified");
 assert.deepEqual(atlas.map(p=>p.id),book.paths.map(p=>p.id));
 assert.deepEqual(atlas.flatMap(p=>p.projects.map(r=>r.id)),ids);
 let total=0;
 for(const path of atlas){
+  assert.match(path.color,/^#[0-9a-f]{6}$/i,path.id);
+  assert.equal(path.anchor.length,2,path.id);
   for(const project of path.projects){
     const target=book.projects.find(p=>p.id===project.id);
     assert.equal(target.path,path.id);
@@ -27,6 +35,8 @@ for(const path of atlas){
     assert.equal(project.full_code,target.code);
     assert.equal(project.code,target.code.split("-").slice(0,3).join("-"));
     assert.match(project.code,/^(?:C-(?:SD|MA|SP)|L-FL)-\d{3}[A-Z]?$/);
+    assert.equal(project.pos.length,2,project.id);
+    allMapNodes.push(project);
     assert.deepEqual(target.title,project.title);
     const archived={"crb-design-v2":"crb-array-v1","nf-design-v2":"nf-assumptions-v1"}[project.id];
     const issues=verified.filter(n=>receipts[n].task===project.id||archived&&receipts[n].task===archived||
@@ -34,6 +44,22 @@ for(const path of atlas){
     assert.equal(project.verified,issues.length);
     assert.deepEqual(project.recent,issues.slice(0,4));
     total+=project.verified;
+  }
+  for(const conj of path.conjectures||[]){
+    assert.equal(conj.pos.length,2,conj.id);
+    allMapNodes.push(conj);
+  }
+}
+for(const node of allMapNodes){
+  const [x,y]=node.pos;
+  assert.ok(x>=atlasMeta.layout.margin.x&&x<=atlasMeta.canvas.width-atlasMeta.layout.margin.x,node.id);
+  assert.ok(y>=atlasMeta.layout.margin.y&&y<=atlasMeta.canvas.height-atlasMeta.layout.margin.y,node.id);
+  assert.ok(Math.hypot(x-atlasMeta.core.x,y-atlasMeta.core.y)>=atlasMeta.core.radius+32,node.id);
+}
+for(let i=0;i<allMapNodes.length;i++){
+  for(let j=i+1;j<allMapNodes.length;j++){
+    const a=allMapNodes[i].pos,b=allMapNodes[j].pos;
+    assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>=70,`${allMapNodes[i].id} vs ${allMapNodes[j].id}`);
   }
 }
 assert.equal(total,verified.length);

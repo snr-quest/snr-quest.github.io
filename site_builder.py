@@ -768,6 +768,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
     catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,*map(conjectures.links,conjectures.TARGETS)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
+                 atlas="atlas.json",
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="C-SP-001-Error-Sensing-Collision",task=sensing.TASK,page="signal/",
                    board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
@@ -835,8 +836,12 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
            dict(repo=repo),numerical=True)
     render(site/"formalization",fill(read("formalization.html"),**formal_counts),
            dict(repo=repo),formal_hub=True)
+    atlas_cfg = roadmap.load_atlas_config()
+    home_atlas = roadmap.home_map(routes,receipts or {},targets,atlas_cfg)
+    write(site/"atlas.json",encode(roadmap.atlas_document(home_atlas,atlas_cfg)))
     home = fill(read("home.html"), WAVE=art.wave())
-    render(site,home,dict(repo=repo,atlas=roadmap.home_map(routes,receipts or {},targets),
+    render(site,home,dict(repo=repo,atlas=home_atlas,
+                          atlasMeta=dict(canvas=atlas_cfg["canvas"],core=atlas_cfg["core"],layout=atlas_cfg["layout"]),
                           ranking=report["ranking"],
                           problems=[dict(task=p["task"],title=p["title"]) for p in report["problems"]],
                           snapshot=report["snapshot"]))

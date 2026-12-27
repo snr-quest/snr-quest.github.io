@@ -1,13 +1,7 @@
 "use strict";
-// Each branch groups projects by question. Lines do not imply proof dependencies.
-const layout={
-  beams:    ["#006451",[142,131],[76,57],[208,57],[76,193],[208,193]],
-  layers:   ["#874d00",[410,99],[338,36],[482,36],[489,161]],
-  location: ["#135e96",[678,131],[612,57],[744,57],[612,193],[744,193]],
-  recovery: ["#6443a0",[179,348],[68,280],[179,274],[286,286],[64,416],[179,418],[294,416]],
-  design:   ["#a23f30",[615,352],[575,269],[705,275],[498,411],[615,411],[732,411]]
-};
+// Branch structure and node positions are loaded from DATA.atlas and DATA.atlasMeta (atlas.json).
 const atlas=DATA.atlas;
+const atlasMeta=DATA.atlasMeta||{canvas:{width:820,height:470},core:{x:389,y:239,radius:66},layout:{node_radius:28}};
 const allProjects=atlas.flatMap(path=>path.projects);
 const allConjectures=atlas.flatMap(path=>path.conjectures||[]);
 const totalVerified=projects=>projects.reduce((n,x)=>n+x.verified,0);
@@ -20,24 +14,29 @@ function svgElement(parent,tag,attrs){
   return part;
 }
 function place(item,[x,y]){
-  item.style.left=x/8.2+"%";
-  item.style.top=y/4.7+"%";
+  item.style.left=x/(atlasMeta.canvas.width/100)+"%";
+  item.style.top=y/(atlasMeta.canvas.height/100)+"%";
 }
 function buildMap(){
+  const {canvas,core}=atlasMeta;
+  const nodeRadius=atlasMeta.layout?.node_radius||28;
+  if($("mapSvg"))$("mapSvg").setAttribute("viewBox","0 0 "+canvas.width+" "+canvas.height);
+  if($("mapCoreGroup"))$("mapCoreGroup").setAttribute("transform","translate("+core.x+" "+core.y+")");
   note("pathCount",atlas.length);
   note("projectCount",allProjects.length);
   note("conjectureCount",allConjectures.length);
   note("receiptCount",totalVerified(allProjects));
   atlas.forEach((path,index)=>{
-    const [color,[x,y],...points]=layout[path.id];
+    const color=path.color;
+    const [x,y]=path.anchor;
     const branch=svgElement($("mapLines"),"g",{stroke:color});
     // Render a bundle of signal traces around each branch.
-    const dx=x-389,dy=y-239,len=Math.hypot(dx,dy);
+    const dx=x-core.x,dy=y-core.y,len=Math.hypot(dx,dy)||1;
     for(let k=-7;k<=7;k++){
-      let d="M389 239";
+      let d="M"+core.x+" "+core.y;
       for(let j=1;j<=48;j++){
         const a=j/48,offset=Math.sin(a*Math.PI)*(k*2.6*Math.cos(6*a)+9*Math.sin(5*a));
-        d+="L"+(389+a*dx-dy/len*offset).toFixed(1)+" "+(239+a*dy+dx/len*offset).toFixed(1);
+        d+="L"+(core.x+a*dx-dy/len*offset).toFixed(1)+" "+(core.y+a*dy+dx/len*offset).toFixed(1);
       }
       svgElement(branch,"path",{d,opacity:k===0 ? .65 : .21,"stroke-width":k===0?1.3:.85});
       if(!k){
@@ -69,12 +68,12 @@ function buildMap(){
     }
     add(null,[x,y]);
     [...path.projects,...(path.conjectures||[])].forEach((project,i)=>{
-      const [u,v]=points[i];
+      const [u,v]=project.pos||[x+48*Math.cos(i),y+48*Math.sin(i)];
       const curve="M"+x+" "+y+" Q"+(x+(u-x)*.76)+" "+(y+(v-y)*.35)+" "+u+" "+v;
       const edge=svgElement(branch,"path",{d:curve,"stroke-width":1.25,opacity:.62});
       if(project.conjecture)edge.setAttribute("stroke-dasharray","4 4");
-      svgElement(branch,"circle",{cx:u,cy:v,r:28,"stroke-dasharray":"1 5","stroke-width":2,opacity:.56});
-      add(project,points[i]);
+      svgElement(branch,"circle",{cx:u,cy:v,r:nodeRadius,"stroke-dasharray":"1 5","stroke-width":2,opacity:.56});
+      add(project,[u,v]);
     });
   });
   currentItem=mapItems.find(i=>i.project);

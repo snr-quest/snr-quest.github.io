@@ -74,6 +74,34 @@ class BoardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             leaderboard([a,c])
 
+    def test_atlas_auto_layout_and_overrides(self):
+        import copy, math, roadmap
+        cfg = roadmap.load_atlas_config()
+        core = cfg["core"]
+        margin = cfg["layout"]["margin"]
+        for count in (1, 2, 5, 7, 8, 9):
+            pts = roadmap.auto_positions(cfg["branches"]["recovery"], count, cfg["canvas"], core, cfg["layout"])
+            self.assertEqual(len(pts), count)
+            for x, y in pts:
+                self.assertTrue(margin["x"] <= x <= cfg["canvas"]["width"] - margin["x"])
+                self.assertTrue(margin["y"] <= y <= cfg["canvas"]["height"] - margin["y"])
+                self.assertGreaterEqual(math.hypot(x - core["x"], y - core["y"]), core["radius"] + cfg["layout"]["core_clearance"] - 0.1)
+        custom = copy.deepcopy(cfg)
+        custom["branches"]["beams"]["positions"]["custom-x1"] = [99, 77]
+        custom["extra_nodes"] = [dict(
+            id="L-CD-099-Extra-Test", path="beams", page="formal/chains.html",
+            title=["测试扩展", "Extra test"], why=["测试", "Test"], conjecture=True, formula="x = 1"
+        )]
+        sample_index = {"custom-x1": dict(
+            code="C-MA-099-Custom", path="beams", page="audits/", title=["标题", "Title"], background=["背景", "Why"]
+        )}
+        atlas = roadmap.home_map(sample_index, {}, config=custom)
+        beams = next(p for p in atlas if p["id"] == "beams")
+        self.assertEqual(beams["projects"][0]["pos"], [99.0, 77.0])
+        self.assertEqual(beams["conjectures"][0]["id"], "L-CD-099-Extra-Test")
+        self.assertEqual(beams["conjectures"][0]["code"], "L-CD-099")
+        self.assertEqual(len(beams["conjectures"][0]["pos"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

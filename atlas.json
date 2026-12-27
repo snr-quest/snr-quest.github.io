@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 820,
+    "height": 470
+  },
+  "core": {
+    "x": 389,
+    "y": 239,
+    "radius": 66
+  },
+  "layout": {
+    "margin": {
+      "x": 54,
+      "y": 36
+    },
+    "core_clearance": 42,
+    "node_radius": 28
+  },
+  "branches": {
+    "beams": {
+      "color": "#006451",
+      "anchor": [142, 131],
+      "span_x": 132,
+      "row_offsets": [-74, 62],
+      "positions": {}
+    },
+    "layers": {
+      "color": "#874d00",
+      "anchor": [410, 99],
+      "span_x": 144,
+      "row_offsets": [-63, 62],
+      "bottom_shift_x": 79,
+      "positions": {}
+    },
+    "location": {
+      "color": "#135e96",
+      "anchor": [678, 131],
+      "span_x": 132,
+      "row_offsets": [-74, 62],
+      "positions": {}
+    },
+    "recovery": {
+      "color": "#6443a0",
+      "anchor": [179, 348],
+      "span_x": 115,
+      "row_offsets": [-70, 69],
+      "arc_y": -6,
+      "positions": {}
+    },
+    "design": {
+      "color": "#a23f30",
+      "anchor": [615, 352],
+      "span_x": 117,
+      "row_offsets": [-80, 59],
+      "top_shift_x": 25,
+      "positions": {}
+    }
+  },
+  "extra_nodes": []
+}

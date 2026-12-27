@@ -1,6 +1,69 @@
 """Render bilingual research context from the same project registry as the agent catalog."""
 from html import escape
+import json
+import math
+from pathlib import Path
 from research_paths import BRIEFS, DISCOVERY_BRIEFS, PATHS, PROOF_STEPS
+
+ATLAS_CONFIG = Path(__file__).resolve().parent / "atlas.json"
+
+
+def load_atlas_config(path=None):
+    target = Path(path) if path is not None else ATLAS_CONFIG
+    cfg = json.loads(target.read_text(encoding="utf-8"))
+    for key in ("canvas", "core", "layout", "branches"):
+        if key not in cfg:
+            raise ValueError("Missing atlas config section: " + key)
+    return cfg
+
+
+def auto_positions(branch_cfg, count, canvas, core, layout_cfg):
+    """Compute non-overlapping node coordinates for any node count on a branch."""
+    if count <= 0:
+        return []
+    ax, ay = branch_cfg["anchor"]
+    span = branch_cfg.get("span_x", 124)
+    dy_top, dy_bot = branch_cfg.get("row_offsets", (-72, 66))
+    arc = branch_cfg.get("arc_y", 0)
+    top_dx = branch_cfg.get("top_shift_x", 0)
+    bot_dx = branch_cfg.get("bottom_shift_x", 0)
+    if count <= 2:
+        rows = [(count, dy_top, top_dx)]
+    elif count <= 8:
+        top_n = 2 if count <= 4 else count // 2
+        bot_n = count - top_n
+        rows = [(top_n, dy_top, top_dx), (bot_n, dy_bot, bot_dx)]
+    else:
+        n_rows = math.ceil(count / 4)
+        rows = []
+        rem = count
+        for r in range(n_rows):
+            cnt = math.ceil(rem / (n_rows - r))
+            rem -= cnt
+            t = r / max(n_rows - 1, 1)
+            rows.append((cnt, dy_top + t * (dy_bot - dy_top), 0))
+    margin = layout_cfg["margin"]
+    min_core = core["radius"] + layout_cfg["core_clearance"]
+    pts = []
+    for row_idx, (cnt, dy, dx_shift) in enumerate(rows):
+        step = min(span, (canvas["width"] * 0.34) / max(cnt - 1, 1)) if cnt > 1 else 0
+        for i in range(cnt):
+            x = ax + dx_shift + (i - (cnt - 1) / 2) * step
+            y = ay + dy
+            if arc and cnt >= 3:
+                norm = abs(i - (cnt - 1) / 2) / ((cnt - 1) / 2)
+                y += arc * (1 - norm) * (1 if row_idx == 0 else -1)
+            cdx, cdy = x - core["x"], y - core["y"]
+            cdist = math.hypot(cdx, cdy)
+            if cdist < min_core:
+                if cdist < 1e-6:
+                    cdx, cdy, cdist = 0.0, -1.0, 1.0
+                x = core["x"] + cdx / cdist * min_core
+                y = core["y"] + cdy / cdist * min_core
+            x = max(margin["x"], min(canvas["width"] - margin["x"], x))
+            y = max(margin["y"], min(canvas["height"] - margin["y"], y))
+            pts.append([round(x, 1), round(y, 1)])
+    return pts
 
 
 def tr(words):
@@ -212,8 +275,9 @@ def attach(folder, index, example, site):
         dest.write_text(source.replace(marker,briefing(row,index,example,site)),encoding="utf-8",newline="\n")
 
 
-def home_map(index,receipts,open_targets=()):
+def home_map(index,receipts,open_targets=(),config=None):
     """Only a verified Issue is counted. The map shows contributions, not completion."""
+    cfg=config if config is not None else load_atlas_config()
     issues={key:[] for key in index}
     legacy={"crb-array-v1":"crb-design-v2","nf-assumptions-v1":"nf-design-v2"}
     # The certificate pilot is a set of additional goals within FL-003.
@@ -223,6 +287,7 @@ def home_map(index,receipts,open_targets=()):
             issues[parent.get(record["task"],record["task"])].append(int(number))
     result=[]
     for slug,(name,question,goal,_) in PATHS.items():
+        branch_cfg=cfg["branches"][slug]
         projects=[]
         for key,row in index.items():
             if row["path"]!=slug:
@@ -235,6 +300,38 @@ def home_map(index,receipts,open_targets=()):
         conjectures=[dict(id=item["id"],code=short_code(item["id"]),full_code=item["id"],page=item["page"],title=item["title"],
                           why=item["summary"],formula=item["formula"],conjecture=True)
                      for item in open_targets if item["path"]==slug]
+        for extra in cfg.get("extra_nodes",()):
+            if extra.get("path")!=slug:
+                continue
+            item=dict(id=extra["id"],code=extra.get("code") or short_code(extra["id"]),
+                      full_code=extra.get("full_code") or extra["id"],page=extra["page"],
+                      title=extra["title"],why=extra["why"])
+            if extra.get("conjecture"):
+                item["conjecture"]=True
+                if extra.get("formula"):
+                    item["formula"]=extra["formula"]
+                conjectures.append(item)
+            else:
+                item.update(verified=extra.get("verified",0),includes_history=bool(extra.get("includes_history",False)),
+                            recent=list(extra.get("recent",())),practice=bool(extra.get("practice",False)))
+                projects.append(item)
+        positions=branch_cfg.get("positions",{})
+        auto_nodes=[]
+        for node in (*projects,*conjectures):
+            manual=positions.get(node["id"]) or positions.get(node["code"])
+            if manual is not None:
+                node["pos"]=[round(float(manual[0]),1),round(float(manual[1]),1)]
+            else:
+                auto_nodes.append(node)
+        for node,pt in zip(auto_nodes,auto_positions(branch_cfg,len(auto_nodes),cfg["canvas"],cfg["core"],cfg["layout"])):
+            node["pos"]=pt
         result.append(dict(id=slug,name=name,question=question,goal=goal,
+                           color=branch_cfg["color"],anchor=list(branch_cfg["anchor"]),
                            projects=projects,conjectures=conjectures))
     return result
+
+
+def atlas_document(atlas,config=None):
+    cfg=config if config is not None else load_atlas_config()
+    return dict(version=cfg.get("version",1),canvas=cfg["canvas"],core=cfg["core"],
+                layout=cfg["layout"],paths=atlas)
