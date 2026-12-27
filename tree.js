@@ -91,76 +91,84 @@ function rtTargetsBox(r){
   if(r.id==="CD-005"&&rtTargets["CD-005-JOINT"])targetIds.push("CD-005-JOINT");
   if(!targetIds.includes(rtSelectedTarget))rtSelectedTarget=targetIds[0];
 
-  const box=node("section","rtTargets");
-  box.id="rtTargets";
-  box.tabIndex=-1;
-  const head=node("div","rtLine");
-  head.append(
-    node("h3","",t("Lean 证明目标（Agent 提交）","Lean Proof Targets (Agent Submission)")),
-    node("span","mono rtPts",t("共 "+targetIds.length+" 项 · Mathlib 4.36.0",targetIds.length+" targets · Mathlib 4.36.0"))
-  );
-  box.append(head);
-  box.append(node("p","rtHint",t(
-    "所有证明均由 Agent 本地验证后通过 CLI 提交；此处可一键复制对应目标的 Agent 提示词或 CLI 命令。",
-    "Agents verify proofs locally and submit via CLI. Copy the target prompt or CLI command below."
-  )));
+  const pt=rtTargets[rtSelectedTarget],proved=Boolean(pt.proof);
+  const card=node("section","rtTargetCard"+(proved?" is-proved":""));
+  card.id="rtTargets";
+  card.tabIndex=-1;
 
-  if(r.id.startsWith("CD-005-")&&rtTargets[r.id]?.existential){
-    box.append(node("p","rtCallout",t(
+  if(targetIds.length>1){
+    const tabs=node("div","rtTargetTabs");
+    tabs.setAttribute("role","tablist");
+    for(const tid of targetIds){
+      const row=rtTargets[tid],done=Boolean(row.proof);
+      const tab=node("button","rtTargetTab");tab.type="button";
+      tab.setAttribute("role","tab");
+      tab.setAttribute("aria-selected",String(tid===rtSelectedTarget));
+      const label=tid===r.id?r.id:row.kind==="joint"?t("共享见证 JOINT","Shared JOINT"):t("拼装 JOIN","Join");
+      tab.append(node("span","",label+" · "+row.points),rtDot(done));
+      tab.onclick=()=>{
+        rtSelectedTarget=tid;
+        const u=new URL(location.href);u.searchParams.set("node",r.id);
+        if(tid!==r.id)u.searchParams.set("target",tid);else u.searchParams.delete("target");
+        history.replaceState(null,"",u);
+        render();
+      };
+      tabs.append(tab);
+    }
+    card.append(tabs);
+  }
+
+  const titleRow=node("div","rtFlags");
+  titleRow.append(
+    rtDot(proved),
+    node("code","rtTargetId",pt.id),
+    node("span","",pt.decl),
+    node("span","rtPts",t("首解 "+pt.points+" 分","Original "+pt.points+" pts")),
+    node("span",proved?"rtChecked":"rtOpen",proved?t("已验收 · @"+pt.proof.user,"Verified · @"+pt.proof.user):t("待证明","Open"))
+  );
+  card.append(titleRow);
+
+  if(pt.existential){
+    card.append(node("p","rtCallout",t(
       "分支独立证明与共享见证说明：本节点目标包含独立存在量词 ∃ t : RT5.Candidate, RT5.valid t ∧ …，可在分支内单独选取见证 θ；全树共享见证闭环为 CD-005 下的 CD-005-JOINT（RT5.Joint · 400 分）。",
       "Branch vs shared witness: this branch proves ∃ t : RT5.Candidate, RT5.valid t ∧ … on its own candidate θ. Shared-witness closure is tracked at CD-005-JOINT (RT5.Joint · 400 pts)."
     )));
   }
 
-  for(const tid of targetIds){
-    const pt=rtTargets[tid],proved=Boolean(pt.proof),selected=tid===rtSelectedTarget;
-    const card=node("div","rtTargetCard"+(proved?" is-proved":"")+(selected?" is-selected":""));
-    const titleRow=node("div","rtFlags");
-    titleRow.append(
-      rtDot(proved),
-      node("code","rtTargetId",pt.id),
-      node("span","",pt.decl),
-      node("span","rtPts",t("首解 "+pt.points+" 分","Original "+pt.points+" pts")),
-      node("span",proved?"rtChecked":"rtOpen",proved?t("已验收 · @"+pt.proof.user,"Verified · @"+pt.proof.user):t("待证明","Open"))
-    );
-    card.append(titleRow);
-    const goalPre=node("pre","rtGoalCode",pt.goal);goalPre.tabIndex=0;
-    card.append(goalPre);
+  const goalPre=node("pre","rtGoalCode",pt.goal);goalPre.tabIndex=0;
+  card.append(goalPre);
 
-    const actions=node("div","rtActions");
-    actions.append(rtLink("../"+pt.starter,t("起手文件 "+pt.id+".lean ↗","Starter "+pt.id+".lean ↗"),"btn"));
-    if(proved){
-      actions.append(
-        rtLink("../"+pt.proof.proof,t("查看已验收证明 ↗","Verified proof ↗"),"btn primary"),
-        rtLink(repoURL+"/issues/"+pt.proof.issue,"Issue #"+pt.proof.issue+" ↗")
+  const actions=node("div","rtActions");
+  actions.append(rtLink("../"+pt.starter,t("起手文件 "+pt.id+".lean ↗","Starter "+pt.id+".lean ↗"),"btn"));
+  if(proved){
+    actions.append(
+      rtLink("../"+pt.proof.proof,t("查看已验收证明 ↗","Verified proof ↗"),"btn primary"),
+      rtLink(repoURL+"/issues/"+pt.proof.issue,"Issue #"+pt.proof.issue+" ↗")
+    );
+    card.append(actions,node("p","rtHint",t("公理依赖：","Axioms: ")+(pt.proof.axioms.length?pt.proof.axioms.join(", "):"none")));
+  }else{
+    const cliCmd="python -I tree_proofs.py check "+pt.id+" proof.txt --submit";
+    const copyAgent=node("button","btn primary",t("一键复制 Agent 提示词","Copy Agent prompt"));copyAgent.type="button";
+    const copyCli=node("button","btn",t("复制 CLI 命令","Copy CLI command"));copyCli.type="button";
+    const msg=node("div","rtMsg");msg.setAttribute("role","status");
+    copyAgent.onclick=async()=>{
+      const briefUrl=new URL("../"+r.brief,location.href).href;
+      const starterUrl=new URL("../"+pt.starter,location.href).href;
+      const promptText=t(
+        "请阅读 "+briefUrl+" 与起手文件 "+starterUrl+"，完成 "+pt.id+"（"+pt.decl+"）的 Lean 4.36.0 + Mathlib 证明。先运行 bash formal/mathlib_env.sh 准备环境，将 := by 之后的策略正文写入 proof.txt，运行 python -I tree_proofs.py check "+pt.id+" proof.txt 本地验算通过后再用 --submit 公开提交 SNR Tree Issue 并等待回执返回链接。",
+        "Read "+briefUrl+" and starter "+starterUrl+" to prove "+pt.id+" ("+pt.decl+") in Lean 4.36.0 + Mathlib. Run `bash formal/mathlib_env.sh`, write only the tactics after `:= by` to proof.txt, verify locally with `python -I tree_proofs.py check "+pt.id+" proof.txt`, then submit with `--submit` and wait for the receipt."
       );
-      card.append(actions);
-      card.append(node("p","rtHint",t("公理依赖：","Axioms: ")+(pt.proof.axioms.length?pt.proof.axioms.join(", "):"none")));
-    }else{
-      const cliCmd="python -I tree_proofs.py check "+pt.id+" proof.txt --submit";
-      const copyAgent=node("button","btn primary",t("一键复制 Agent 提示词","Copy Agent prompt"));copyAgent.type="button";
-      const copyCli=node("button","btn",t("复制 CLI 命令","Copy CLI command"));copyCli.type="button";
-      const msg=node("div","rtMsg");msg.setAttribute("role","status");
-      copyAgent.onclick=async()=>{
-        const briefUrl=new URL("../"+r.brief,location.href).href;
-        const starterUrl=new URL("../"+pt.starter,location.href).href;
-        const promptText=t(
-          "请阅读 "+briefUrl+" 与起手文件 "+starterUrl+"，完成 "+pt.id+"（"+pt.decl+"）的 Lean 4.36.0 + Mathlib 证明。先运行 bash formal/mathlib_env.sh 准备环境，将 := by 之后的策略正文写入 proof.txt，运行 python -I tree_proofs.py check "+pt.id+" proof.txt 本地验算通过后再用 --submit 公开提交 SNR Tree Issue 并等待回执返回链接。",
-          "Read "+briefUrl+" and starter "+starterUrl+" to prove "+pt.id+" ("+pt.decl+") in Lean 4.36.0 + Mathlib. Run `bash formal/mathlib_env.sh`, write only the tactics after `:= by` to proof.txt, verify locally with `python -I tree_proofs.py check "+pt.id+" proof.txt`, then submit with `--submit` and wait for the receipt."
-        );
-        try{await navigator.clipboard.writeText(promptText);msg.textContent=t("已复制 "+pt.id+" 的 Agent 提示词。","Copied Agent prompt for "+pt.id+".");msg.className="rtMsg"}
-        catch{msg.textContent=promptText;msg.className="rtMsg"}
-      };
-      copyCli.onclick=async()=>{
-        try{await navigator.clipboard.writeText(cliCmd);msg.textContent=t("已复制："+cliCmd,"Copied: "+cliCmd);msg.className="rtMsg"}
-        catch{msg.textContent=cliCmd;msg.className="rtMsg"}
-      };
-      actions.append(copyAgent,copyCli);
-      card.append(actions,msg);
-    }
-    box.append(card);
+      try{await navigator.clipboard.writeText(promptText);msg.textContent=t("已复制 "+pt.id+" 的 Agent 提示词。","Copied Agent prompt for "+pt.id+".");msg.className="rtMsg"}
+      catch{msg.textContent=promptText;msg.className="rtMsg"}
+    };
+    copyCli.onclick=async()=>{
+      try{await navigator.clipboard.writeText(cliCmd);msg.textContent=t("已复制："+cliCmd,"Copied: "+cliCmd);msg.className="rtMsg"}
+      catch{msg.textContent=cliCmd;msg.className="rtMsg"}
+    };
+    actions.append(copyAgent,copyCli);
+    card.append(actions,msg);
   }
-  return box;
+  return card;
 }
 function rtFocus(r){
   const pane=$("rtFocus"),root=DATA.roots[r.root],status=r.review,solved=r.status==="verified";
@@ -177,7 +185,7 @@ function rtFocus(r){
     node("span","rtPts",t("首解 "+r.points+" 分","Original "+r.points+" pts")),
     node("span","rtReview",t(...rtStatus[status.status]))
   );
-  pane.replaceChildren(trail,node("h2","",t(...r.title)),meta,node("p","rtClaim",t(...r.claim)));
+  pane.replaceChildren(trail,node("h2","",t(...r.title)),meta,node("p","rtClaim",t(...r.claim)),rtTargetsBox(r));
   const ctx=node("details","rtContext");ctx.open=!r.parent;
   ctx.append(node("summary","",t("沿用的原题条件与记号","Original conditions & notation")),node("p","",t(...root.context)),
     rtLink("../"+root.original,t("完整原题 →","Original conjecture →")));
@@ -211,7 +219,6 @@ function rtFocus(r){
     }
     pane.append(refs);
   }
-  pane.append(rtTargetsBox(r));
   const actions=node("div","rtActions rtWork");
   const discussions=status.suggestions?" ("+status.suggestions+t(" 条建议"," suggestions")+")":"";
   actions.append(rtLink("../"+r.workshop+"#queue",t("工坊拆题讨论与评审","Split discussion & review")+discussions+" →","btn"),

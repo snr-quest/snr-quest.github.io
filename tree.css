@@ -68,11 +68,14 @@
 .rtContext p{margin:9px 0}
 .rtLean{margin-top:18px;border-bottom:0;padding-bottom:0}
 .rtLean pre,.rtGoalCode{font:13px/1.55 var(--mono);background:#eff4f0;color:#16483f;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.rtTargets{margin-top:18px;display:flex;flex-direction:column;gap:10px}
-.rtTargets h3{font-size:16px;margin:0}
-.rtTargetCard{padding:14px 16px;border:1px solid #cddbd1;border-radius:12px;background:#fafdfb}
-.rtTargetCard.is-selected{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea)}
+.rtTargetCard{margin:14px 0 18px;padding:14px 16px;border:1px solid #cddbd1;border-radius:12px;background:#fafdfb}
 .rtTargetCard.is-proved{background:#f2faf4;border-color:#7ebe9d}
+.rtTargetTabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #d4e2d8}
+.rtTargetTab{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #c3d6ca;background:#fff;color:#2c5248;font:600 12px/1.3 var(--mono);cursor:pointer}
+.rtTargetTab:hover{border-color:var(--sea)}
+.rtTargetTab[aria-selected="true"]{background:#104940;border-color:#104940;color:#fff}
+.rtTargetTab[aria-selected="true"] .rtDot{border-color:#c5f591;background:transparent}
+.rtTargetTab[aria-selected="true"] .rtDot.is-proved{background:#c5f591;border-color:#c5f591}
 .rtTargetId{font:700 13px/1.3 var(--mono);color:var(--ink)}
 .rtChildChip,.rtJoinTag{display:inline-flex;align-items:center;gap:6px}
 .rtJoinTag{font:600 12px var(--mono);color:#2d5349}
