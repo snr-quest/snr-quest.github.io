@@ -22,8 +22,6 @@ body.workshop header .workshop-link,body.desk header .desk-link{color:var(--sea)
 }
 @media(max-width:385px){body header nav{font-size:10.5px}}
 .catalog .intro .join-actions{flex-wrap:wrap;gap:10px}
-.rmHome:hover,.rmHome:focus-visible{background:#03493f;color:white}
-.rmHome{display:inline-flex;color:white}
 .rmEyebrow,.rmRouteCode{font:600 12px/1.4 var(--mono);color:var(--sea);letter-spacing:.06em}
 .rmBrief,.rmLead,.rmRoute,.rmIndex{--rm-muted:#e8f1e9;--rm-dark:#103c38}
 .rmBrief{margin-top:21px;border:1px solid #c8d9ce;background:white;border-radius:16px;overflow:hidden}

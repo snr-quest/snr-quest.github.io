@@ -10,7 +10,7 @@ const ids=book.projects.map(x=>x.id);
 const registered=[...catalog.problems,...catalog.audits,...catalog.signal_processing,...catalog.formalizations];
 assert.deepEqual([...ids].sort(),[...registered.map(r=>r.task||r.project),"del16-w68-v1"].sort());
 assert.equal(new Set(ids).size,ids.length);
-assert.match(read("index.html"),/class="btn primary rmHome" href="numerical\/index\.html"/);
+assert.ok(!read("index.html").includes("rmHome"));
 // The homepage must reflect the same catalog and verified Issues as the detailed roadmap.
 const home=read("index.html");
 const {atlas,atlasMeta,ranking}=JSON.parse(home.match(/<script>const DATA=(.*?);<\/script>/)[1]);
