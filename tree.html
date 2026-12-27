@@ -38,7 +38,7 @@
  <ol>
   <li data-en="Only a Maintainer can initiate or revise a split. A node gets one set of 2–4 children and one version history. Count the root as level 1. Level 5 is terminal.">只有 Maintainer 能发起或修订拆分。每个节点只有一组 2–4 个子题，共用一条版本历史。根为第 1 层，第 5 层不能再拆。</li>
   <li data-en="An independent reviewer must explain why every child is easier, including the hardest, and identify what remains to recover the parent. Splitting into a warm-up and the original difficulty fails. Reaching level 5 needs two independent reviews.">独立评审须逐项解释哪里降难、最难的一支是否仍与原题等难，以及合并时还缺什么。一个简单练习加一个等价难题不能通过。拆到第 5 层须两人独立同意。</li>
-  <li data-en="A different Maintainer who neither contributed nor reviewed publishes the design. The children and their joins remain open Lean statements. Only types are checked. Prerequisite counts do not measure proof progress. No new scores or proof submissions here.">归档由未参与出题和本版评审的另一名 Maintainer 完成。子题与组合命题都仅做 Lean 类型检查，仍待证明。前置引理数量不换算成证明进度。这里不计分，暂不接收证明投稿。</li>
+  <li data-en="A different Maintainer who neither contributed nor reviewed publishes the design. All nodes, joins and CD-005’s RT5.Joint accept Lean 4.36.0 + Mathlib proof submissions (SNR Tree) via public GitHub Issues and earn Original points upon first sandbox verification. Prerequisite counts remain advisory and do not discharge open goals.">归档由未参与出题和本版评审的另一名 Maintainer 完成。所有节点、组合条件以及 CD-005 的共享见证目标 RT5.Joint 均已开放 Lean 4.36.0 + Mathlib 证明提交（SNR Tree），通过 Actions 沙箱自动验算后计入原创积分。前置引理数量仅作参考，不替代正式证明。</li>
  </ol>
  <div class="rtActions">
   <a href="index.json" data-en="Tree data · JSON">研究树 · JSON</a>
@@ -47,3 +47,9 @@
   <a href="https://github.com/@SNR_REPO@/actions/workflows/conjectures.yml" data-en="Type checks ↗">类型检查 ↗</a>
  </div>
 </details>
+<dialog id="rtDialog">
+ <h2 id="rtDialogTitle"></h2>
+ <p id="rtDialogNote"></p>
+ <div id="rtDialogContent"></div>
+ <div class="rtActions"><button type="button" id="rtDismiss" data-en="Close">关闭</button><a id="rtContinue" class="btn primary" target="_blank" rel="noopener noreferrer" data-en="Continue to GitHub ↗">前往 GitHub 确认 ↗</a></div>
+</dialog>

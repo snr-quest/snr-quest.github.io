@@ -161,6 +161,14 @@ function completionItem({kind,record:x,part},agents){
     const a=node("a","","L-FL-003-Error-Sensing-Obstruction · "+x.id);
     a.href="../library/index.html?lang="+lang+"#"+encodeURIComponent(x.id);
     name.append(a);
+  }else if(kind==="tree_proofs"){
+    const info=DATA.treeLabels?.[x.id];
+    const text="Research Tree · "+x.id+(info?" · "+t(...info.title):"");
+    if(info){
+      const a=node("a","",text);
+      a.href="../tree/index.html?node="+encodeURIComponent(info.node)+"&lang="+lang;
+      name.append(a);
+    }else name.textContent=text;
   }else{
     const task=DATA.taskCodes[x.task]||x.task;
     name.textContent=[task,part,metricText(x.task,x.value,x.candidate?.case)].filter(Boolean).join(" · ");

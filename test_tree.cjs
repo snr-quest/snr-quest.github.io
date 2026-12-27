@@ -23,6 +23,15 @@ for(const file of [page,"workshop/index.html","library/index.html"]){
   assert.doesNotMatch(html,/@SNR_REPO@|@SNR_SITE@|@JOIN_URL@/);
   for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);
 }
+assert.ok(read(page).includes('id="rtDialog"'));
+assert.equal(Object.keys(tree.proof_targets).length,22);
+for(const [tid,pt] of Object.entries(tree.proof_targets)){
+  assert.match(pt.basis,/^[0-9a-f]{64}$/);
+  assert.ok(pt.points>0,tid);
+  assert.ok(read(pt.starter).includes(pt.goal),tid);
+}
+assert.equal(tree.roots["CD-005"].joint_target.id,"CD-005-JOINT");
+assert.equal(tree.roots["CD-005"].joint_target.points,400);
 for(const [src,digest] of Object.entries(tree.sha256)){
   assert.equal(digest,createHash("sha256").update(read(src)).digest("hex"));
   assert.equal(read(src),fs.readFileSync(src,"utf8").replace(/\r\n/g,"\n"));
@@ -34,7 +43,14 @@ for(const [key,c] of Object.entries(tree.roots)){
   const target=json(c.original.replace(/\.html$/,".json"));
   assert.equal(target.target,tree.nodes[key].target);
   assert.equal(target.research_tree.root,key);
-  assert.ok(read(target.page).includes("../"+tree.nodes[key].page));
+  assert.ok(read(target.page).includes('class="btn rtBtn" href="../'+tree.nodes[key].page+'"'));
+  assert.ok(read(target.page).includes('id="copyPromptTop"')&&read(target.page).includes('id="copyTarget"'));
+  assert.ok(read(target.page).includes("Copy Agent prompt")&&read(target.page).includes("一键复制 Agent 提示词"));
+  for(const tok of ["__HERO_AGENT__","__AGENT_NOTE__","__COPY_ZH__","__COPY_EN__"])assert.ok(!read(target.page).includes(tok));
+  const targetData=embedded(target.page);
+  assert.equal(targetData.treeCase,key);
+  assert.ok(targetData.treeBrief.endsWith("tree/"+key+".txt"));
+  assert.ok(targetData.treeIndex.endsWith("tree/index.json"));
   assert.ok(read(target.join).includes(tree.nodes[key].brief));
   assert.ok(read(route.join).includes(tree.nodes[key].brief));
   const summary=book.research_tree.roots.find(x=>x.id===key);
@@ -47,7 +63,9 @@ for(const [key,c] of Object.entries(tree.roots)){
 const plans=workshop.treeNodes;
 assert.equal(plans.length,Object.keys(tree.nodes).length);
 for(const [key,n] of Object.entries(tree.nodes)){
-  assert.equal(n.status,"open");assert.equal(n.points,0);assert.equal(n.submissions,false);
+  assert.equal(n.status,"open");assert.equal(n.submissions,true);assert.ok(n.points>0,key);
+  assert.match(n.proof_basis,/^[0-9a-f]{64}$/);
+  assert.ok(read(n.starter).includes(n.proof_goal),key);
   const plan=plans.find(p=>p.id==="tree:"+key);
   assert.equal(plan.basis,n.basis);
   assert.equal(plan.level,n.level);
@@ -69,6 +87,9 @@ for(const [key,n] of Object.entries(tree.nodes)){
     assert.ok(lean.includes("#check "+n.split.join+"\n"));
     assert.ok(read(n.brief).includes(n.split.join));
     assert.ok(n.children.length>=2&&n.children.length<=4);
+    assert.equal(n.split.join_id,key+"-JOIN");
+    assert.ok(n.split.join_points>0,key);
+    assert.ok(read(n.split.join_starter).includes(n.split.join),key);
   }
   for(const id of n.prerequisites){
     assert.ok(!tree.nodes[id]);
@@ -106,5 +127,7 @@ for(const task of ed.tasks){
 }
 assert.deepEqual(tree.compiler_uses,book.edges.filter(e=>e.kind==="lean"&&e.target.startsWith("ED")));
 assert.ok(!book.edges.some(e=>e.kind==="prerequisite"));
+const timing=read("formal/timing.html");
+assert.ok(timing.includes("Copy agent link")&&!timing.includes('id="copyPromptTop"'));
 console.log("Research Tree · "+plans.length+" open nodes, "+ed.contributions.length+" verified prerequisites, "+
   tree.compiler_uses.length+" direct uses. Workshop, Library and Lean manifests agree.");

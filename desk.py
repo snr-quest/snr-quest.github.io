@@ -16,7 +16,7 @@ def original_points(key):
     return 0 if key in PRACTICE else LEVEL_POINTS[LEMMAS[key]["level"]]
 
 
-def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None,transfers=None):
+def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None,transfers=None,tree_proofs=None):
     """Replay eligible originals, direct proof reuse and the OFDM warmup."""
     people, problems = {}, []
     def owner(row):
@@ -108,6 +108,14 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None
             award(c,"reuse",AWARDS["reuse"],task=PROJECT,lemma=key,certificate=c["sha256"],
                   upstream=[c["project"]+" "+c["candidate"]["case"]],
                   upstream_issues=[c["issue"]],downstream=row["issue"])
+    if tree_proofs:
+        import tree_proofs as tp
+        for key, row in sorted(tree_proofs.items(), key=lambda t: t[1]["issue"]):
+            if key not in tp.TARGETS or row.get("status") != "verified" or row.get("task") != tp.PROJECT:
+                raise ValueError("Unverified Research Tree proof")
+            pts = tp.POINTS[key]
+            if pts:
+                award(row, "original", pts, task=tp.PROJECT, lemma=key)
     branch_count=sum(len(r["history"]) for r in region["cases"]) if region else 0
     audits=audits or []
     improvements=sum(len(track["history"]) for track in audits)

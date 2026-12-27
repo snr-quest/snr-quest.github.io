@@ -1,6 +1,8 @@
 .openTarget .formal-link{color:var(--sea);font-weight:750}
 .openTarget .cdIntro{padding-top:30px}
 .openTarget .cdLinks .btn.primary{background:var(--sea);color:white}
+.openTarget .cdLinks .btn.rtBtn,.openTarget .cdLinks .btn.agentBtn{border:1.5px solid var(--sea);background:#edf6f2;color:var(--sea);text-decoration:none;cursor:pointer}
+.openTarget .cdLinks .btn.rtBtn:hover,.openTarget .cdLinks .btn.agentBtn:hover{background:#dfeee7}
 .openTarget .cdIntro h1,.openTarget .cdHead h2{text-wrap:balance}
 .openTarget .cdPanel,.openTarget .openSection{scroll-margin-top:20px;margin-bottom:32px}
 .openTarget .cdHead h2{margin:0}
@@ -28,7 +30,8 @@
 .openTarget details{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 .openTarget summary{cursor:pointer;font-weight:620}
 .openTarget pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;background:#f3f8f6;border-radius:10px;font-size:13px;line-height:1.6}
-.openTarget #copyStatus:not(:empty){margin-top:12px;overflow-wrap:anywhere;font-size:14px}
+.openTarget .copyStatus:not(:empty){margin-top:12px;overflow-wrap:anywhere;font-size:14px}
+.openTarget #copyManual{width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f3f8f6;color:var(--ink);font:13px/1.55 var(--mono);resize:vertical}
 .openTarget a{overflow-wrap:anywhere}
 .openSources{padding-left:20px;font-size:15px;line-height:1.75}
 .openSources a{color:var(--sea);text-underline-offset:3px}

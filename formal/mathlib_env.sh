@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Prepare a read-only Mathlib v4.36.0 + compiled ResearchTree .olean directory.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")" && pwd)"
+target="${SNR_MATHLIB_HOME:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/snr-mathlib-4.36.0}"
+mkdir -p "$target"
+
+if [[ -f "$target/lean_path.txt" && -f "$target/objects/ResearchTree.olean" ]]; then
+  echo "Reusing cached Mathlib + ResearchTree environment at $target"
+  if [[ -n "${GITHUB_ENV:-}" ]]; then
+    echo "SNR_MATHLIB_HOME=$target" >> "$GITHUB_ENV"
+  fi
+  exit 0
+fi
+
+if [[ -n "${SNR_LEAN_HOME:-}" && -d "$SNR_LEAN_HOME/bin" ]]; then
+  export PATH="$SNR_LEAN_HOME/bin:$PATH"
+fi
+
+rm -rf "$target/mathlib" "$target/objects"
+echo "Building Mathlib v4.36.0 environment at $target"
+git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$target/mathlib"
+cd "$target/mathlib"
+test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+files=(ChainGap BitBudget ResearchTree)
+for f in "${files[@]}"; do
+  cp "$root/$f.lean" .
+done
+
+mapfile -t modules < <(
+  {
+    awk '$1=="import" && $2 ~ /^Mathlib\./ {print $2}' "${files[@]/%/.lean}"
+    printf '%s\n' \
+      Mathlib.Tactic.Linarith \
+      Mathlib.Tactic.Positivity \
+      Mathlib.Tactic.Ring \
+      Mathlib.Tactic.FieldSimp \
+      Mathlib.Tactic.GCongr
+  } | sort -u
+)
+test "${#modules[@]}" -gt 0
+lake exe cache get "${modules[@]}"
+
+mkdir -p "$target/objects"
+mathlib_path="$(lake env printenv LEAN_PATH)"
+export LEAN_PATH="$target/objects:$mathlib_path"
+for f in "${files[@]}"; do
+  echo "Compiling $f.lean"
+  lean -j2 -o "$target/objects/$f.olean" "$f.lean"
+done
+
+python3 -I - "$target" "${SNR_LEAN_HOME:-}" "$LEAN_PATH" <<'PY'
+import os
+from pathlib import Path
+import sys
+
+target = Path(sys.argv[1]).resolve()
+lean_home = Path(sys.argv[2]).resolve() if sys.argv[2] else None
+raw_paths = [p for p in sys.argv[3].split(":") if p]
+rels = []
+for p in raw_paths:
+    resolved = Path(p).resolve()
+    try:
+        rel = resolved.relative_to(target).as_posix()
+        if rel not in rels:
+            rels.append(rel)
+    except ValueError:
+        if lean_home and (resolved == lean_home or lean_home in resolved.parents):
+            continue
+        raise SystemExit(f"Unexpected external LEAN_PATH entry: {p}")
+(target / "lean_path.txt").write_text(":".join(rels) + "\n", encoding="utf-8")
+PY
+
+rm -rf "$target/mathlib/.git"
+if [[ -n "${GITHUB_ENV:-}" ]]; then
+  echo "SNR_MATHLIB_HOME=$target" >> "$GITHUB_ENV"
+fi

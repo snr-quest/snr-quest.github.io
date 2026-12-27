@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       seal: ${{ steps.workshop.outputs.seal }}
-    timeout-minutes: 14
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,17 +87,34 @@ jobs:
         run: |
           needed=$(python3 -I formal.py plan "$RUNNER_TEMP/inbox.json")
           echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - name: Detect active Research Tree Lean proofs
+        id: tree_formal
+        run: |
+          needed=$(python3 -I tree_proofs.py plan "$RUNNER_TEMP/inbox.json")
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        if: steps.formal.outputs.needed == 'true'
+        if: steps.formal.outputs.needed == 'true' || steps.tree_formal.outputs.needed == 'true'
         with:
           path: ${{ runner.temp }}/lean-4.36.0-linux.tar.zst
           key: lean-linux-4.36.0-2b7ab1ed8b92
       - name: Prepare pinned Lean and isolated runtime
-        if: steps.formal.outputs.needed == 'true'
+        if: steps.formal.outputs.needed == 'true' || steps.tree_formal.outputs.needed == 'true'
         run: bash formal/toolchain.sh
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        if: steps.tree_formal.outputs.needed == 'true'
+        with:
+          path: ${{ runner.temp }}/mathlib-ci
+          key: mathlib-tree-v4.36.0-${{ hashFiles('formal/ChainGap.lean', 'formal/BitBudget.lean', 'formal/ResearchTree.lean', 'formal/mathlib_env.sh') }}
+      - name: Prepare pinned Mathlib runtime for Research Tree proofs
+        if: steps.tree_formal.outputs.needed == 'true'
+        shell: bash
+        run: SNR_MATHLIB_HOME="$RUNNER_TEMP/mathlib-ci" bash formal/mathlib_env.sh
       - name: Check reference proof, all goals and a negative control
         if: steps.formal.outputs.needed == 'true'
         run: python3 -I formal.py ci
+      - name: Check Research Tree target declarations and controls
+        if: steps.tree_formal.outputs.needed == 'true'
+        run: python3 -I tree_proofs.py ci
       - name: Verify submissions and render all boards
         run: python3 -I board.py build --archive "$RUNNER_TEMP/archive.json" --issues "$RUNNER_TEMP/inbox.json" --comments "$RUNNER_TEMP/activity.json" --lean
       - name: Replay Research Library certificates and Lean examples

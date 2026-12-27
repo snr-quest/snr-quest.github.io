@@ -46,13 +46,35 @@
 .rtFlags{gap:6px}
 .rtFlags span,.rtLemma small{font-size:12px;font-weight:600;line-height:1.45;background:#f1f4f2;color:#455e57;padding:3px 8px;border-radius:6px}
 .rtFlags .rtOpen{background:#edf1ff;color:#374a7b}
+.rtFlags .rtChecked,.rtSolved .rtDone{background:#e4f3e5;color:#165d4b}
+.rtFlags .rtPts{background:#edf3ed;color:#1c4b41;font-family:var(--mono)}
 .rtFlags .rtReview{background:#fbefdc;color:#885020}
+.rtPoint.rtSolved{border-color:#74b397;background:#f3faf4}
+.rtPoint.rtSolved:before{background:#238567;border-color:#155846}
 .rtClaim{margin:15px 0;font-size:16px;line-height:1.75}
 .rtContext{border:solid var(--line);border-width:1px 0;padding:12px 0}
 .researchTree summary{font-weight:650;color:var(--sea);cursor:pointer}
 .rtContext p{margin:9px 0}
 .rtLean{margin-top:18px;border-bottom:0;padding-bottom:0}
-.rtLean pre{font:13px/1.55 var(--mono);background:#eff4f0;color:#16483f;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rtLean pre,.rtGoalCode{font:13px/1.55 var(--mono);background:#eff4f0;color:#16483f;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rtSubmit{margin-top:18px;padding:16px;border:1px solid #c9dcd0;border-radius:12px;background:#f7fbf8}
+.rtSubmit h3{font-size:16px;margin:0}
+.rtCallout{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#fff7e6;border:1px solid #eed7a1;color:#6c4914;font-size:13px;line-height:1.6}
+.rtPick{display:flex;flex-direction:column;gap:6px;margin:12px 0 8px;font-size:13px;font-weight:600;color:var(--slate)}
+.rtPick select,.rtSubmitForm textarea,.rtAgentRow input,#rtDialog textarea{width:100%;font:inherit;border:1px solid #b9cdc0;border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink)}
+.rtGoalCode{margin:10px 0}
+.rtHint{margin:8px 0;font-size:12.5px;color:var(--slate);line-height:1.55}
+.rtSubmitForm{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.rtSubmitForm textarea,#rtDialog textarea{font:13px/1.5 var(--mono);resize:vertical}
+.rtAgentRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate)}
+.rtAgentRow input{max-width:140px}
+.rtMsg{font-size:13px;color:#165d4b;min-height:18px}
+.rtMsg.bad{color:#a1261b}
+#rtDialog{border:1px solid var(--line);border-radius:14px;padding:22px;max-width:640px;width:calc(100vw - 32px)}
+#rtDialog::backdrop{background:#0b231d66}
+#rtDialog h2{margin:0 0 8px;font-size:18px}
+#rtDialog p{margin:0 0 12px;font-size:14px;color:var(--slate)}
+#rtDialog .rtActions{margin-top:14px;justify-content:flex-end}
 .rtBlock{margin-top:18px}
 .rtBlock h3{font-size:15px;margin:0 0 4px}
 .rtBlock p{font-size:14.5px;color:#344e48;line-height:1.65}

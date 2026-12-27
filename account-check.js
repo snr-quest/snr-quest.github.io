@@ -62,7 +62,7 @@ function metricText(task,value,caseId){
 // share a single timeline across the repository, including archived tracks.
 function recentCompletions(book){
   const byOwner=new Map();
-  for(const kind of ["results","proofs","transfers"]){
+  for(const kind of ["results","proofs","transfers","tree_proofs"]){
     for(const record of book[kind]||[]){
       if(record.status&&record.status!=="verified")continue;
       const {owner_id,task,candidate:c,id}=record;

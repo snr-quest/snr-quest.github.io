@@ -10,6 +10,7 @@ from collections import Counter
 import conjectures
 import ed_tasks
 from activity import REPO
+import tree_proofs
 from tree_spec import ROOTS, CONTEXT, NODES, SPLITS
 
 BASE = Path(__file__).resolve().parent
@@ -18,7 +19,8 @@ SOURCE = "formal/ResearchTree.lean"
 PREFIX = "tree:"
 RULES = dict(root_level=1, max_depth=MAX_DEPTH, min_children=2, max_children=4,
              split_role="maintainer", split_limit=1, votes=1, level_five_votes=2,
-             points=0, submissions=False, verification="statement_typecheck_only")
+             points="scored", submissions=True, verification="lean_mathlib_sandbox",
+             project=tree_proofs.PROJECT, prefix=tree_proofs.PREFIX)
 
 
 def canonical(text):
@@ -78,9 +80,18 @@ def validate(nodes, splits, roots=ROOTS):
         lineage = [*path, key]
         require(key == lineage[0] or key.startswith(lineage[0] + "-"), "Cross-tree child")
         plan = plans.get(key, {})
+        meta = tree_proofs.TARGETS.get(key)
+        extra = dict(
+            points=meta["points"],
+            submissions=True,
+            proof_basis=tree_proofs.target_basis(key),
+            proof_goal=meta["goal"],
+            existential=meta["existential"],
+            starter="tree/starters/" + key + ".lean",
+        ) if meta else dict(points=0, submissions=False)
         tree[key] = dict(table[key], root=lineage[0], parent=parents.get(key), path=lineage,
                          level=len(lineage), children=plan.get("children", []), split=plan or None,
-                         status="open", points=0, submissions=False)
+                         status="open", **extra)
         for c in tree[key]["children"]:
             visit(c, lineage)
     for root in roots:
@@ -191,10 +202,20 @@ def workshop_projects():
             for k,n in tree.items()]
 
 
-def manifest(book, workshop):
+def manifest(book, workshop, tree_wins=None):
     drafts = {t["target"]: t for t in workshop["threads"] if t["target"].startswith(PREFIX)}
     suggestions = Counter(s["target"] for s in workshop.get("suggestions", []))
     proven = {r["id"]: r for r in book["lemmas"] if r["id"] in ed_tasks.TASKS}
+    tree_wins = tree_wins or {}
+
+    def proof_record(target_id):
+        win = tree_wins.get(target_id)
+        if not win:
+            return None
+        return dict(id=target_id, issue=win["issue"], user=win["user"], owner_id=win["owner_id"],
+                    agent=win.get("agent"), digest=win["digest"], axioms=win.get("axioms", []),
+                    points=tree_proofs.POINTS[target_id], proof="tree/proofs/" + target_id + ".lean")
+
     nodes, prerequisites, links = {}, {}, []
     for key, n in registry().items():
         review = dict(status="proposed" if n["split"] else "unsplit", approvals=0,
@@ -210,7 +231,23 @@ def manifest(book, workshop):
                 if "publication" in v and v.get("plan", {}).get("basis") == n["basis"]:
                     review["release"] = v["publication"]["issue"]
                     break
-        nodes[key] = dict(n, review=review)
+        node_proof = proof_record(key)
+        split_data = n["split"]
+        if split_data:
+            jid = tree_proofs.join_id(key)
+            join_proof = proof_record(jid)
+            split_data = dict(
+                split_data,
+                join_id=jid,
+                join_points=tree_proofs.POINTS[jid],
+                join_basis=tree_proofs.target_basis(jid),
+                join_goal=tree_proofs.TARGETS[jid]["goal"],
+                join_starter="tree/starters/" + jid + ".lean",
+                proof=join_proof,
+                status="verified" if join_proof else "open",
+            )
+        nodes[key] = dict(n, split=split_data, proof=node_proof,
+                          status="verified" if node_proof else "open", review=review)
         for e in n["prerequisites"]:
             links.append(dict(source=e, target=key, kind="prerequisite"))
     for e, task in ed_tasks.TASKS.items():
@@ -218,21 +255,44 @@ def manifest(book, workshop):
                                 library="library/index.html?lemma="+e+"#records",
                                 nodes=[r["target"] for r in links if r["source"] == e],
                                 evidence=proven.get(e))
+    proof_targets = {}
+    for tid, row in tree_proofs.TARGETS.items():
+        pr = proof_record(tid)
+        proof_targets[tid] = dict(
+            id=tid, root=row["root"], node=row["node"], kind=row["kind"],
+            decl=row["decl"], goal=row["goal"], points=row["points"],
+            existential=row["existential"], title=list(row["title"]),
+            basis=tree_proofs.target_basis(tid),
+            starter="tree/starters/" + tid + ".lean",
+            proof=pr, status="verified" if pr else "open",
+        )
     uses = [r for r in book["edges"] if r["kind"] == "lean" and r["target"] in proven]
     roots, cards = {}, []
     for key, project_id in ROOTS.items():
         route = conjectures.links(project_id)
-        roots[key] = dict(project=project_id, context=CONTEXT[key], original=route["page"],
+        root_entry = dict(project=project_id, context=CONTEXT[key], original=route["page"],
                           source=route["statement"], joint="RT5.Joint" if key == "CD-005" else None)
+        if key == "CD-005":
+            root_entry["joint_target"] = proof_targets["CD-005-JOINT"]
+        roots[key] = root_entry
         subtree = [r for r in nodes.values() if r["root"] == key]
+        root_targets = [t for t in proof_targets.values() if t["root"] == key]
         refs = sorted({e for r in subtree for e in r["prerequisites"]})
         cards.append(dict(id=key, title=nodes[key]["title"], page=nodes[key]["page"],
                           depth=max(n["level"] for n in subtree), nodes=len(subtree),
+                          solved_targets=sum(1 for t in root_targets if t["proof"]),
+                          total_targets=len(root_targets),
                           prerequisites=refs, verified=sum(e in proven for e in refs),
                           direct_uses=sum(edge["target"] in refs for edge in uses)))
-    library = dict(manifest="tree/index.json", roots=cards, links=links)
+    tree_proof_list = [dict(t["proof"], node=t["node"], kind=t["kind"], title=t["title"])
+                       for t in proof_targets.values() if t["proof"]]
+    library = dict(manifest="tree/index.json", roots=cards, links=links, proofs=tree_proof_list)
+    proof_limits = dict(max_bytes=tree_proofs.MAX_BYTES, max_lines=tree_proofs.MAX_LINES,
+                        max_line_len=tree_proofs.MAX_LINE_LEN, project=tree_proofs.PROJECT,
+                        prefix=tree_proofs.PREFIX, forbidden=sorted(tree_proofs.FORBIDDEN))
     tree = dict(version=1, revision=book["revision"], repo=book["repo"], rules=RULES,
-                roots=roots, nodes=nodes, prerequisites=prerequisites, compiler_uses=uses,
+                roots=roots, nodes=nodes, proof_targets=proof_targets, proof_limits=proof_limits,
+                prerequisites=prerequisites, compiler_uses=uses,
                 library="library/index.json", workshop="workshop.json", source=SOURCE,
                 sha256={src:sha256(source_text(src).encode()).hexdigest()
                         for src in [SOURCE, *[r["source"] for r in roots.values()]]})
@@ -242,9 +302,8 @@ def manifest(book, workshop):
 def brief(data, key, site):
     lines = ["SNR Quest · Research Tree · " + (key or "index"), "Revision " + data["revision"],
              "Repository · https://github.com/" + REPO + ".git",
-             "Open conjectures and proposed obligations. Type checking a statement does not prove it.",
-             "Read only, zero points. No proof submissions, automatic posts or new branches.",
-             "Only maintainers can propose a split. Use up to five levels counting the root.",
+             "Lean 4.36.0 + Mathlib proof submissions open for nodes, joins and RT5.Joint (SNR Tree | tree-v1).",
+             "First verified proof earns Original points. Only maintainers can propose a split.",
              site+"tree/index.json", site+data["library"]]
     if key is None:
         for root in data["roots"]:
@@ -252,19 +311,29 @@ def brief(data, key, site):
         return "\n".join(lines)
     row = data["nodes"][key]
     case = data["roots"][row["root"]]
+    pt = data["proof_targets"][key]
     lines += ["", " → ".join(row["path"]), row["target"]+" · "+row["title"][1],
               case["context"][1], row["claim"][1], "Reduction · "+row["reduction"][1],
               "Unresolved risk · "+row["risk"][1], "Review status · "+row["review"]["status"],
-              "Proposal SHA-256 · "+row["basis"], site+row["page"], site+row["workshop"]+"#queue"]
+              "Proof status · "+row["status"]+" · Original "+str(row["points"])+" pts",
+              "Proof goal · "+pt["goal"],
+              "Proof starter · "+site+pt["starter"],
+              "Check command · python -I tree_proofs.py check "+key+" proof.txt --submit",
+              "Proposal SHA-256 · "+row["basis"],
+              "Proof basis · "+pt["basis"],
+              site+row["page"], site+row["workshop"]+"#queue"]
     if case["joint"]:
-        lines.append("Keep a single common witness across the entire tree · "+case["joint"])
+        jt = data["proof_targets"]["CD-005-JOINT"]
+        lines.append("Shared witness target · CD-005-JOINT ("+jt["goal"]+" · "+str(jt["points"])+" pts) · "+site+jt["starter"])
     for k in row["path"][:-1]:
         ancestor = data["nodes"][k]
         lines.append("Parent obligation · "+ancestor["target"]+" · "+ancestor["claim"][1])
         lines.append("Pending join · "+ancestor["split"]["join"]+" · "+site+ancestor["brief"])
     if row["split"]:
         plan=row["split"]
-        lines += ["", "Unproved join · "+plan["join"], plan["assembly"][1], plan["hardest"][1]]
+        jp = data["proof_targets"][plan["join_id"]]
+        lines += ["", "Assembly join · "+plan["join_id"]+" ("+plan["join"]+" · "+str(jp["points"])+" pts) · "+plan["status"],
+                  "Join starter · "+site+jp["starter"], plan["assembly"][1], plan["hardest"][1]]
         for child in row["children"]:
             c=data["nodes"][child]
             lines.append(c["target"]+" · "+c["claim"][1]+" · "+site+c["brief"])
@@ -276,7 +345,7 @@ def brief(data, key, site):
             status="verified #"+str(evidence["issue"]) if evidence else "no verified record in this snapshot"
             lines.append(ref+" · "+lemma["title"][1]+" · "+status+" · "+site+lemma["page"])
     lines += ["\nStatement excerpts · unproved", *row["declarations"]]
-    lines.append("\nLean 4.36.0 · fetch both original modules before ResearchTree.lean")
+    lines.append("\nLean 4.36.0 + Mathlib v4.36.0 · prepare environment via: bash formal/mathlib_env.sh")
     for src, checksum in data["sha256"].items():
         lines.append(checksum+"  "+site+src)
     return "\n".join(lines)

@@ -6,12 +6,15 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+import desk
+import identity
 from identity import Registry
 from test_identity import ADMIN, approve, request
 from test_workshop import SPEC, event, roles, thread, statuses
 import library
 import research_tree as rt
 from tree_spec import NODES, SPLITS, ROOTS
+import tree_proofs as tp
 import workshop as ws
 
 ROOT = "tree:CD-004"
@@ -44,9 +47,9 @@ def archive(rows,n,uid):
     return event(n,uid,"publish",**version(rows),approval=thread(rows)["approval"])
 
 
-def manifests(rows=(),proofs=None):
+def manifests(rows=(),proofs=None,tree_wins=None):
     book=library.manifest({}, {}, proofs or {}, "test/repo", "preview")
-    data,links=rt.manifest(book,Registry(rows).workshop.export())
+    data,links=rt.manifest(book,Registry(rows).workshop.export(),tree_wins)
     return data,book,links
 
 
@@ -54,18 +57,28 @@ class Structure(unittest.TestCase):
     def test_proposals_are_open_and_prerequisites_are_external(self):
         data,book,index=manifests()
         self.assertEqual(len(data["nodes"]),15)
+        self.assertEqual(len(data["proof_targets"]),22)
         self.assertEqual(len(data["prerequisites"]),16)
         self.assertEqual(len(SPLITS),6)
         self.assertFalse(set(data["prerequisites"]) & set(data["nodes"]))
         self.assertFalse(any(c["verified"] for c in index["roots"]))
+        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,12])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0])
         self.assertEqual(data["roots"]["CD-005"]["joint"],"RT5.Joint")
+        self.assertEqual(data["roots"]["CD-005"]["joint_target"]["id"],"CD-005-JOINT")
+        self.assertEqual(data["roots"]["CD-005"]["joint_target"]["points"],400)
         self.assertFalse(data["compiler_uses"])
         for n in data["nodes"].values():
             self.assertEqual(n["status"],"open")
-            self.assertFalse(n["submissions"] or n["points"])
+            self.assertTrue(n["submissions"])
+            self.assertGreater(n["points"],0)
             self.assertEqual(n["level"],len(n["path"]))
             self.assertEqual(n["review"]["status"],"proposed" if n["children"] else "unsplit")
             self.assertIn(n["target"],rt.brief(data,n["id"],"https://example.org/"))
+            self.assertIn(n["starter"],rt.brief(data,n["id"],"https://example.org/"))
+            if n["split"]:
+                self.assertEqual(n["split"]["join_id"],tp.join_id(n["id"]))
+                self.assertGreater(n["split"]["join_points"],0)
 
     def test_duplicate_parent_or_child_rejected(self):
         for spare in (SPLITS[0],dict(SPLITS[0],parent="CD-004-L0"),
@@ -207,6 +220,106 @@ class Reviews(unittest.TestCase):
             self.assertEqual(statuses(rows,16,17,18,19),["not_ready","conflict","reviewed","published"])
             leaf.update(level=5,votes=1)
             self.assertEqual(statuses(roles()+[proposal(key=LEAF,children=CHILDREN)],14),["invalid"])
+
+
+class TreeProofs(unittest.TestCase):
+    def test_sanitizer_and_payload(self):
+        good = "\n".join([
+            "intro h1 h2",
+            "obtain ⟨s0, a, b, h⟩ := h1",
+            "refine ⟨⟨s0, a, b⟩, ?_, ?_, ?_⟩",
+            "linarith",
+        ])
+        self.assertEqual(tp.clean(good), good)
+        p = tp.payload("CD-005-JOIN", good)
+        item = dict(number=10, state="open", user=dict(id=21, login="alice", type="User"), **p)
+        self.assertEqual(tp.parse(item), ("CD-005-JOIN", tp.target_basis("CD-005-JOIN"), good))
+        with self.assertRaises(ValueError):
+            tp.parse(dict(item, title=item["title"] + "x"))
+        for bad in (
+            "",
+            " intro x",
+            "sorry",
+            "admit",
+            "axiom foo : False",
+            "#eval 1",
+            "#check RT5.Joint",
+            "run_tac skip",
+            "native_decide",
+            "import Mathlib",
+            'exact "bad"',
+            "intro x -- comment",
+            "intro x\n/- block -/",
+            "x" * (tp.MAX_LINE_LEN + 1),
+            "\n".join(["skip"] * (tp.MAX_LINES + 1)),
+        ):
+            with self.assertRaises(ValueError):
+                tp.clean(bad)
+
+    def test_source_wrapper_and_targets(self):
+        self.assertEqual(len(tp.TARGETS), 22)
+        self.assertEqual(tp.TARGETS["CD-005-S"]["goal"], "∃ t : RT5.Candidate, RT5.valid t ∧ RT5.Switch t")
+        self.assertFalse(tp.TARGETS["CD-005"]["existential"])
+        self.assertFalse(tp.TARGETS["CD-005-JOINT"]["existential"])
+        self.assertFalse(tp.TARGETS["CD-004-U"]["existential"])
+        src4 = tp.source("CD-004-JOIN", "intro h\nexact h")
+        self.assertIn("open LCD004_RFChainGap RT4", src4)
+        self.assertIn("theorem verified_goal : RT4.RootJoin := by", src4)
+        src5 = tp.source("CD-005-SL", "sorry_or_tactic")
+        self.assertIn("open LCD005_SamplingPhaseTransition RT5", src5)
+        self.assertIn("∃ t : RT5.Candidate, RT5.valid t ∧ RT5.LeftWins t", src5)
+        self.assertIn("-- Note: branch witnesses are independent here", tp.starter("CD-005-XL"))
+
+    def test_ledger_scoring_and_manifests(self):
+        def mk_issue(n, uid, tid, proof="intro h\nexact h", basis=None, agent=None, state="open"):
+            post = tp.payload(tid, proof, basis=basis)
+            if agent is not None:
+                post["title"] = f"SNR Agent #{agent} | " + post["title"]
+            return dict(number=n, state=state, user=dict(id=uid, login=f"u{uid}", type="User"), **post)
+
+        agent_rec = dict(number=5, state="open", user=dict(id=11, login="u11", type="User"),
+                         **identity.payload("agent", dict(name="prover", model="lean-v1")))
+        posts = [
+            agent_rec,
+            mk_issue(6, 10, "CD-005-SL", basis="0" * 64),
+            mk_issue(7, 11, "CD-005-SL", agent=5, state="closed"),
+            mk_issue(8, 12, "CD-005-SL"),
+            mk_issue(9, 13, "CD-005-SL"),
+            mk_issue(10, 11, "CD-005-S-JOIN", agent=5),
+            mk_issue(11, 12, "CD-005-JOINT"),
+        ]
+        reg = Registry(posts)
+        self.assertEqual(len(reg.submissions), 5)
+        pending_wins, pending_rec = tp.ledger(reg.submissions, enabled=False)
+        self.assertFalse(pending_wins)
+        self.assertEqual(pending_rec["6"]["status"], "stale")
+        self.assertEqual(pending_rec["8"]["status"], "pending")
+
+        with patch.object(tp, "run_lean", return_value=dict(status="verified", axioms=sorted(tp.STANDARD))) as run:
+            wins, rec = tp.ledger(reg.submissions, enabled=True)
+            self.assertEqual(run.call_count, 3)
+            self.assertEqual(rec["6"]["status"], "stale")
+            self.assertEqual(rec["8"]["status"], "verified")
+            self.assertEqual(rec["9"]["status"], "duplicate")
+            self.assertEqual(rec["9"]["first"], 8)
+            self.assertEqual(rec["10"]["status"], "verified")
+            self.assertEqual(rec["10"]["agent"], 5)
+            self.assertEqual(rec["11"]["status"], "verified")
+
+        boards = {"pilot64-v1": dict(repo="", baseline={"mu_worst": 1}, entries=[])}
+        report = desk.summarize(boards, tree_proofs=wins)
+        by_id = {r["owner_id"]: r for r in report["ranking"]}
+        self.assertEqual(by_id[12]["points"], tp.POINTS["CD-005-SL"] + tp.POINTS["CD-005-JOINT"])
+        self.assertEqual(by_id[12]["breakdown"]["original"], 550)
+        self.assertEqual(by_id[11]["points"], tp.POINTS["CD-005-S-JOIN"])
+
+        data, _, index = manifests(tree_wins=wins)
+        self.assertEqual(data["nodes"]["CD-005-SL"]["status"], "verified")
+        self.assertEqual(data["nodes"]["CD-005-SL"]["proof"]["issue"], 8)
+        self.assertEqual(data["nodes"]["CD-005-S"]["split"]["status"], "verified")
+        self.assertEqual(data["roots"]["CD-005"]["joint_target"]["status"], "verified")
+        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3])
+        self.assertEqual(len(index["proofs"]), 3)
 
 
 if __name__=="__main__":

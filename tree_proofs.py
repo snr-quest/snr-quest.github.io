@@ -1,0 +1,466 @@
+"""Sandboxed Lean 4.36.0 + Mathlib proof verification for CD-004 and CD-005 Research Tree targets."""
+import argparse
+from functools import lru_cache
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import activity
+from score import read_object
+from tree_spec import NODES, SPLITS
+
+ROOT = Path(__file__).resolve().parent
+PROJECT = "tree-v1"
+PREFIX = "SNR Tree | "
+MAX_BYTES = 32768
+MAX_BODY_BYTES = 40960
+MAX_LINES = 600
+MAX_LINE_LEN = 400
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+EXTRA_IMPORTS = (
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.Positivity",
+    "Mathlib.Tactic.Ring",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.GCongr",
+)
+FORBIDDEN = frozenset({
+    "sorry", "admit", "axiom", "unsafe", "opaque", "partial", "extern",
+    "implemented_by", "run_cmd", "run_tac", "elab", "macro", "syntax",
+    "declare_syntax_cat", "initialize", "builtin_initialize", "import",
+    "set_option", "attribute", "namespace", "section", "end",
+    "theorem", "lemma", "def", "structure", "inductive", "class",
+    "instance", "native_decide", "local", "scoped", "open", "universe",
+    "variable", "export", "mutual", "deriving", "macro_rules",
+    "elab_rules", "notation", "prefix", "infix", "infixl", "infixr",
+    "postfix", "Lean", "IO", "System",
+})
+TOKEN = re.compile(r"#?[A-Za-z_][A-Za-z0-9_']*")
+
+NODE_POINTS = {
+    "CD-004": 500,
+    "CD-004-U": 200,
+    "CD-004-L": 200,
+    "CD-004-U0": 150,
+    "CD-004-UD": 150,
+    "CD-004-L0": 150,
+    "CD-004-LD": 150,
+    "CD-005": 500,
+    "CD-005-S": 200,
+    "CD-005-X": 200,
+    "CD-005-B": 200,
+    "CD-005-SL": 150,
+    "CD-005-SR": 150,
+    "CD-005-XL": 150,
+    "CD-005-XH": 150,
+}
+
+JOIN_POINTS = {
+    "CD-004-JOIN": 100,
+    "CD-004-U-JOIN": 80,
+    "CD-004-L-JOIN": 80,
+    "CD-005-JOIN": 100,
+    "CD-005-S-JOIN": 80,
+    "CD-005-X-JOIN": 80,
+}
+
+
+def join_id(parent_id):
+    return f"{parent_id}-JOIN"
+
+
+def _build_targets():
+    targets = {}
+    node_map = {n["id"]: n for n in NODES}
+    for n in NODES:
+        key = n["id"]
+        root = "CD-004" if key.startswith("CD-004") else "CD-005"
+        decl = n["target"]
+        existential = root == "CD-005" and key != "CD-005"
+        goal = f"∃ t : RT5.Candidate, RT5.valid t ∧ {decl} t" if existential else decl
+        targets[key] = dict(
+            id=key,
+            root=root,
+            node=key,
+            kind="node",
+            decl=decl,
+            goal=goal,
+            existential=existential,
+            points=NODE_POINTS[key],
+            title=tuple(n["title"]),
+        )
+        if key == "CD-005":
+            targets["CD-005-JOINT"] = dict(
+                id="CD-005-JOINT",
+                root="CD-005",
+                node="CD-005",
+                kind="joint",
+                decl="RT5.Joint",
+                goal="RT5.Joint",
+                existential=False,
+                points=400,
+                title=("CD-005 共享见证联合命题", "CD-005 shared-witness joint obligation"),
+            )
+    for s in SPLITS:
+        parent = s["parent"]
+        root = "CD-004" if parent.startswith("CD-004") else "CD-005"
+        jid = join_id(parent)
+        decl = s["join"]
+        ptitle = node_map[parent]["title"]
+        targets[jid] = dict(
+            id=jid,
+            root=root,
+            node=parent,
+            kind="join",
+            decl=decl,
+            goal=decl,
+            existential=False,
+            points=JOIN_POINTS[jid],
+            title=(f"{parent} 组合条件 · {ptitle[0]}", f"{parent} assembly · {ptitle[1]}"),
+        )
+    return targets
+
+
+TARGETS = _build_targets()
+POINTS = {k: v["points"] for k, v in TARGETS.items()}
+
+
+def _source_text(relpath):
+    return (ROOT / relpath).read_text(encoding="utf-8").rstrip() + "\n"
+
+
+@lru_cache(maxsize=None)
+def target_basis(key):
+    if key not in TARGETS:
+        raise ValueError("Unknown Research Tree target")
+    data = [
+        key,
+        TARGETS[key]["goal"],
+        _source_text("formal/ResearchTree.lean"),
+        _source_text("formal/ChainGap.lean"),
+        _source_text("formal/BitBudget.lean"),
+    ]
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def clean(proof):
+    """Reject commands, comments, strings, sorry/axioms and oversized proofs."""
+    if type(proof) is not str or not 0 < len(proof.encode("utf-8")) <= MAX_BYTES:
+        raise ValueError(f"Expected a proof body of 1 to {MAX_BYTES} UTF-8 bytes")
+    proof = proof.replace("\r\n", "\n").strip("\n").rstrip(" \n")
+    lines = proof.split("\n")
+    if not proof or lines[0].startswith(" ") or len(lines) > MAX_LINES:
+        raise ValueError(f"Start at column one and use at most {MAX_LINES} lines")
+    if any((ord(c) < 32 and c != "\n") or ord(c) == 127 for c in proof):
+        raise ValueError("Control characters are not permitted")
+    if '"' in proof or "--" in proof or "/-" in proof or "-/" in proof:
+        raise ValueError("Comments and string literals are not permitted")
+    for n, line in enumerate(lines, 1):
+        if len(line) > MAX_LINE_LEN:
+            raise ValueError(f"Line {n}: exceeds {MAX_LINE_LEN} characters")
+        for token in TOKEN.findall(line):
+            if token.startswith("#") or token in FORBIDDEN:
+                raise ValueError(f"Line {n}: forbidden token in proof body: {token}")
+    return proof
+
+
+def payload(key, proof, basis=None):
+    if type(key) is not str or key not in TARGETS:
+        raise ValueError("Unknown Research Tree target")
+    if basis is None:
+        basis = target_basis(key)
+    if type(basis) is not str or not re.fullmatch(r"[0-9a-f]{64}", basis):
+        raise ValueError("Expected 64-char hex basis digest")
+    obj = {"basis": basis, "id": key, "project": PROJECT, "proof": clean(proof)}
+    body = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:20]
+    return dict(title=f"{PREFIX}{PROJECT} | {key} | {digest}", body=body)
+
+
+def parse(item):
+    raw = item.get("body")
+    if type(raw) is not str or len(raw.encode("utf-8")) > MAX_BODY_BYTES:
+        raise ValueError("Invalid record size")
+    data = json.loads(raw, object_pairs_hook=read_object)
+    if type(data) is not dict or set(data) != {"basis", "id", "project", "proof"}:
+        raise ValueError("Invalid Research Tree proof record")
+    if data["project"] != PROJECT or data["id"] not in TARGETS:
+        raise ValueError("Unknown project or target")
+    expected = payload(data["id"], data["proof"], data["basis"])
+    if item.get("title") != expected["title"]:
+        raise ValueError("Fingerprint mismatch")
+    return data["id"], data["basis"], clean(data["proof"])
+
+
+def source(key, proof):
+    """Wrap the tactic body in a closed target theorem importing compiled Mathlib & ResearchTree."""
+    row = TARGETS[key]
+    imports = "\n".join(f"import {mod}" for mod in ("ResearchTree", *EXTRA_IMPORTS))
+    if row["root"] == "CD-004":
+        opens = "open Real Filter\nopen scoped Topology\nopen LCD004_RFChainGap RT4"
+    else:
+        opens = "open Real Filter MeasureTheory\nopen scoped Topology\nopen LCD005_SamplingPhaseTransition RT5"
+    body = "\n".join("  " + line if line else "" for line in proof.splitlines())
+    goal = row["goal"]
+    return f"""{imports}
+
+noncomputable section
+{opens}
+
+namespace SNR_TreeProof
+theorem verified_goal : {goal} := by
+{body}
+end SNR_TreeProof
+
+#check (SNR_TreeProof.verified_goal : {goal})
+#print axioms SNR_TreeProof.verified_goal
+"""
+
+
+def starter(key):
+    row = TARGETS[key]
+    cmd = f"python -I tree_proofs.py check {key} proof.txt"
+    notes = [
+        f"-- SNR Quest · Research Tree · {key}",
+        f"-- {row['title'][1]} ({POINTS[key]} Original pts on first verified proof)",
+        f"-- Goal: {row['goal']}",
+    ]
+    if row["existential"]:
+        notes.append("-- Note: branch witnesses are independent here; shared-witness closure is CD-005-JOINT (RT5.Joint).")
+    notes.extend([
+        "-- Replace `skip` with your tactic proof. Put only the tactic body (starting at column 1) into proof.txt.",
+        f"-- Local check:  {cmd}",
+        f"-- Public submit: {cmd} --submit",
+    ])
+    return "\n".join(notes) + "\n" + source(key, "skip")
+
+
+def _local_lean_path(mathlib_home):
+    path_file = Path(mathlib_home) / "lean_path.txt"
+    if not path_file.is_file():
+        raise ValueError("Missing lean_path.txt in SNR_MATHLIB_HOME. Run: bash formal/mathlib_env.sh")
+    entries = [p.strip() for p in path_file.read_text(encoding="utf-8").strip().split(":") if p.strip()]
+    return os.pathsep.join(str(Path(mathlib_home) / rel) for rel in entries)
+
+
+def run_lean(text, name="SNR_TreeProof.verified_goal", *, diagnostic=False):
+    import mw_check
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        home = os.environ.get("SNR_LEAN_HOME")
+        mathlib = os.environ.get("SNR_MATHLIB_HOME")
+        if not home or not Path(home, "bin", "lean").is_file():
+            raise RuntimeError("Lean CI sandbox is not configured")
+        if not mathlib or not Path(mathlib, "lean_path.txt").is_file():
+            raise RuntimeError("Mathlib CI cache is not configured")
+        rels = [p.strip() for p in Path(mathlib, "lean_path.txt").read_text(encoding="utf-8").strip().split(":") if p.strip()]
+        container_path = ":".join(f"/mathlib/{rel}" for rel in rels)
+        image = (ROOT / "formal" / "image.txt").read_text(encoding="utf-8").strip()
+        command = [
+            "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
+            "--user=65534:65534", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+            "--pids-limit=64", "--cpus=1", "--memory=2048m", "--memory-swap=2048m",
+            "--mount", f"type=bind,src={home},dst=/lean,readonly",
+            "--mount", f"type=bind,src={mathlib},dst=/mathlib,readonly",
+            "-e", f"LEAN_PATH={container_path}",
+            "-i", image, "/lean/bin/lean",
+        ]
+        env = None
+    else:
+        command = mw_check.compiler()
+        env = os.environ.copy()
+        if os.environ.get("SNR_TREE_LEAN_PATH"):
+            env["LEAN_PATH"] = os.environ["SNR_TREE_LEAN_PATH"]
+        elif os.environ.get("SNR_MATHLIB_HOME"):
+            env["LEAN_PATH"] = _local_lean_path(os.environ["SNR_MATHLIB_HOME"])
+        else:
+            default_mathlib = Path(tempfile.gettempdir()) / "snr-mathlib-4.36.0"
+            if (default_mathlib / "lean_path.txt").is_file():
+                env["LEAN_PATH"] = _local_lean_path(default_mathlib)
+            else:
+                raise ValueError("Set SNR_MATHLIB_HOME or run: bash formal/mathlib_env.sh")
+    full_cmd = command + ["--stdin", "-j1", "-M1536", "-T800000"]
+    with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryFile() as log:
+        try:
+            proc = subprocess.run(full_cmd, input=text.encode("utf-8"), stdout=log, stderr=log,
+                                  cwd=folder, env=env, timeout=90)
+        except subprocess.TimeoutExpired:
+            return dict(status="timeout")
+        log.seek(0)
+        output = log.read(65537).decode("utf-8", "replace")
+    if proc.returncode in (125, 126, 127) and os.getenv("GITHUB_ACTIONS") == "true":
+        raise RuntimeError("Lean container failed to start")
+    dep = mw_check.axiom_report(output, name)
+    if proc.returncode or len(output) > 65536 or dep is None or "warning:" in output or "sorryAx" in output:
+        return dict(status="rejected", **({"diagnostic": output[:3000]} if diagnostic else {}))
+    return dict(status="verified", axioms=dep)
+
+
+def verify(key, proof, diagnostic=False):
+    if key not in TARGETS:
+        return dict(status="rejected", **({"diagnostic": "Unknown target"} if diagnostic else {}))
+    try:
+        cleaned = clean(proof)
+    except ValueError as exc:
+        return dict(status="rejected", **({"diagnostic": str(exc)} if diagnostic else {}))
+    return run_lean(source(key, cleaned), diagnostic=diagnostic)
+
+
+def ledger(issues, enabled=False):
+    from identity import actor
+    winners, receipts = {}, {}
+    attempts = 0
+    start = time.monotonic()
+    for item in sorted(issues, key=lambda i: i["number"]):
+        if not item.get("title", "").startswith(PREFIX):
+            continue
+        number = item["number"]
+        rec = receipts[str(number)] = {"status": "invalid"}
+        try:
+            uid, user = actor(item.get("user"))
+            key, basis, proof = parse(item)
+        except (ValueError, RecursionError, OverflowError):
+            continue
+        digest = item["title"].split()[-1]
+        rec.update(task=PROJECT, id=key, owner_id=uid, agent=item.get("agent"), digest=digest, basis=basis)
+        if basis != target_basis(key):
+            rec.update(status="stale")
+            continue
+        if key in winners:
+            rec.update(status="duplicate", first=winners[key]["issue"])
+            continue
+        if not enabled:
+            rec.update(status="pending")
+            continue
+        if attempts >= 16 or time.monotonic() - start > 300:
+            rec.update(status="deferred")
+            continue
+        attempts += 1
+        result = verify(key, proof)
+        rec.update(result)
+        if result["status"] == "verified":
+            winners[key] = dict(rec, issue=number, user=user, proof=proof, points=POINTS[key])
+    return winners, receipts
+
+
+def need_lean(inbox):
+    if os.getenv("GITHUB_EVENT_NAME") != "issues":
+        return True
+    from identity import Registry
+    pages = json.loads(Path(inbox).read_bytes())
+    reg = Registry(item for page in pages for item in page)
+    return any(i["title"].startswith(PREFIX) for i in reg.submissions)
+
+
+def ci_checks():
+    """Verify every target goal typechecks as Prop in Mathlib and check positive/negative controls."""
+    checks = []
+    for tid, row in TARGETS.items():
+        ident = "goal_" + re.sub(r"[^A-Za-z0-9]", "_", tid)
+        checks.append(f"def {ident} : Prop := {row['goal']}\n#check ({ident} : Prop)")
+    decl_text = "\n".join([
+        "import ResearchTree",
+        *(f"import {mod}" for mod in EXTRA_IMPORTS),
+        "noncomputable section",
+        "open Real Filter MeasureTheory",
+        "open scoped Topology",
+        "open LCD004_RFChainGap LCD005_SamplingPhaseTransition RT4 RT5",
+        *checks,
+        "namespace SNR_TreeProof",
+        "theorem smoke : ∀ (a b : ℝ), a + b = b + a := by",
+        "  intro a b",
+        "  ring",
+        "end SNR_TreeProof",
+        "#check (SNR_TreeProof.smoke : ∀ (a b : ℝ), a + b = b + a)",
+        "#print axioms SNR_TreeProof.smoke",
+    ])
+    res = run_lean(decl_text, "SNR_TreeProof.smoke", diagnostic=True)
+    if res["status"] != "verified":
+        raise RuntimeError(f"Research Tree goal declaration check failed: {res}")
+    if verify("CD-004-JOIN", "rfl")["status"] != "rejected":
+        raise RuntimeError("Expected invalid rfl proof on CD-004-JOIN to fail")
+    for bad in ("sorry", "axiom", "#eval 1", "run_tac skip"):
+        if verify("CD-005-JOIN", bad)["status"] != "rejected":
+            raise RuntimeError(f"Expected forbidden proof `{bad}` to fail")
+    print(f"Mathlib checked {len(TARGETS)} Research Tree goals, positive smoke and negative controls.", flush=True)
+
+
+def published():
+    import quest
+    data = quest.public("tree/index.json")
+    if data.get("repo") != activity.REPO or "proof_targets" not in data:
+        raise ValueError("Unexpected Research Tree manifest")
+    return {k for k, v in data["proof_targets"].items() if v.get("proof")}
+
+
+def submit(key, proof, agent, wait):
+    import quest
+    from identity import actor
+    if key in published():
+        return dict(status="duplicate", id=key)
+    uid, _ = actor(quest.github("user"))
+    data = quest.tagged(payload(key, proof), agent, uid)
+    item = quest.github(activity.ISSUES, data=data)
+    n = item["number"]
+    digest = data["title"].split()[-1]
+    receipt = {"issue": f"https://github.com/{activity.REPO}/issues/{n}", "id": key, "digest": digest}
+    print(json.dumps(dict(receipt, status="submitted")), flush=True)
+    status = quest.wait_for(n, digest, wait)
+    return dict(receipt, status=status)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    cmds = parser.add_subparsers(dest="action", required=True)
+    start = cmds.add_parser("start", help="Print a self-contained Lean + Mathlib starter")
+    start.add_argument("id", choices=list(TARGETS))
+    check = cmds.add_parser("check", help="Check a tactic body locally or submit on GitHub")
+    check.add_argument("id", choices=list(TARGETS))
+    check.add_argument("file", type=Path)
+    check.add_argument("--submit", action="store_true", help="Publish one locally verified proof on GitHub")
+    check.add_argument("--agent", type=int, help="Your Agent registration Issue number")
+    check.add_argument("--wait", type=int, default=180)
+    cmds.add_parser("ci", help="Check all Research Tree target declarations with Lean + Mathlib")
+    plan = cmds.add_parser("plan")
+    plan.add_argument("inbox", type=Path)
+    args = parser.parse_args()
+    if args.action == "plan":
+        print("true" if need_lean(args.inbox) else "false")
+    elif args.action == "ci":
+        ci_checks()
+    elif args.action == "start":
+        print(starter(args.id))
+    elif args.action == "check":
+        if args.agent is not None and not args.submit:
+            parser.error("--agent requires --submit")
+        if not 0 <= args.wait <= 600:
+            parser.error("--wait must be 0..600 seconds")
+        with args.file.open("rb") as f:
+            proof = f.read(MAX_BYTES + 4).decode("utf-8-sig")
+        result = verify(args.id, proof, diagnostic=True)
+        if result["status"] != "verified" or not args.submit:
+            print(json.dumps(dict(result, id=args.id, points=POINTS[args.id], public=False),
+                             ensure_ascii=False, indent=2))
+            if result["status"] != "verified":
+                raise SystemExit(1)
+            return
+        res = submit(args.id, proof, args.agent, args.wait)
+        print(json.dumps(res, ensure_ascii=False))
+        if res["status"] not in ("verified", "pending", "duplicate"):
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, RecursionError) as exc:
+        raise SystemExit(str(exc)) from None

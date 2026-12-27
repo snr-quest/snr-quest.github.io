@@ -122,6 +122,9 @@ class Accounts(unittest.TestCase):
             auth.with_agent(data,1,12,reg)
         body=auth.with_agent(data,1,10,reg)
         alt=board.issue_payload(dict(EXAMPLE,pilots=[-17,-14,-5,-2,2,16,23,26]))
+        tree_msg=dict(title="SNR Tree | tree-v1 | CD-005-SL | "+"a"*20,body="{}")
+        tree_tagged=auth.with_agent(tree_msg,1,10,reg)
+        self.assertEqual(auth.Registry([a,issue(2,10,tree_tagged)]).submissions[0]["title"],tree_msg["title"])
         records=[a,b,c,issue(4,12,body),issue(5,10,body),
                  dict(issue(6,10,auth.with_agent(alt,3,10,reg)),user=dict(user(10),login="Renamed")),
                  action(7,10,"agent",name="X",model="<script>"),action(8,12,"agent",name="Wave-1",model="M")]

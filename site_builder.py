@@ -200,7 +200,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         nav = ""
         theme, code = "catalog", read("home.js")
     libraries = []
-    if workshop:
+    if workshop or tree:
         libraries=["account-check.js"]
     elif account:
         libraries=["metrics.js","checks.js","branch-check.js","hunt-check.js","crb-check.js","assumption-check.js","design-check.js","senf-check.js","ris-check.js","airy-check.js","sensing-check.js","energy-check.js","account-check.js"]
@@ -492,30 +492,55 @@ def publish_targets(site,repo,revision):
         track_link=('<a href="edges.html" data-en="L-FL-005-Conjecture-Prerequisite-Lemmas · Scored prerequisite lemmas →">'
                     'L-FL-005-Conjecture-Prerequisite-Lemmas · 计分前置引理 →</a>' if ("L-FL-005-Conjecture-Prerequisite-Lemmas","formal/edges.html") in spec["related"] else "")
         if case:
-            track_link=(f'<a href="../tree/index.html?node={case}" data-en="Research Tree · View proposed subproblems →">'
-                        '研究树 · 查看子题与组合条件 →</a>') + track_link
+            track_link=(f'<a class="btn rtBtn" href="../tree/index.html?node={case}" data-en="Research Tree · Subproblems &amp; proofs →">'
+                        '研究树 · 子题与证明提交 →</a>') + track_link
             path=site/route["join"]
-            write(path, path.read_text(encoding="utf-8")+f"\nProposed subproblems (read only) · {SITE}tree/{case}.txt")
+            write(path, path.read_text(encoding="utf-8")
+                  + f"\nResearch Tree subproblems & scored Lean+Mathlib proof submissions · {SITE}tree/{case}.txt"
+                  + "\nPrepare Mathlib: bash formal/mathlib_env.sh · Check & submit: python -I tree_proofs.py check <TARGET_ID> proof.txt --submit")
+            hero_agent='<button class="btn agentBtn" id="copyPromptTop" type="button" data-en="Copy Agent prompt">一键复制 Agent 提示词</button>'
+            copy_zh,copy_en="一键复制 Agent 提示词","Copy Agent prompt"
+            agent_note='<p data-en="The file defines the open conjecture in Lean 4.36.0 + Mathlib. Its Research Tree nodes, assembly joins and shared-witness targets now accept scored proof submissions via SNR Tree Issues and CI sandbox verification.">文件用 Prop 定义猜想。其研究树节点、组合条件及共享见证目标已开放 Lean 4.36.0 + Mathlib 计分证明提交，通过 SNR Tree Issue 触发 Actions 沙箱自动验算。</p>'
+        else:
+            hero_agent='<a href="#agents" data-en="Agent brief ↓">Agent 指令 ↓</a>'
+            copy_zh,copy_en="复制 Agent 链接","Copy agent link"
+            agent_note='<p data-en="The file defines a proposition. CI checks its type and dependencies only. The conjecture remains open. No scoring or automated submissions.">文件用 Prop 定义猜想。CI 只检查类型和依赖，命题本身仍待证明。本题不计分，未开放自动投稿。</p>'
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
             FORMULA=escape(spec["formula"]),CLAIM=pair(spec["claim"]),BOUNDARY=pair(spec["boundary"]),
             DIAGRAM=target_figure(key),MODEL=model,FIELD=pair(spec["bridge"][:2]),BRIDGE=pair(spec["bridge"][2:]),
-            RELATED=related,TRACK_LINK=track_link,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,
+            RELATED=related,TRACK_LINK=track_link,HERO_AGENT=hero_agent,AGENT_NOTE=agent_note,
+            COPY_ZH=copy_zh,COPY_EN=copy_en,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,
             TARGET=spec["target"],DEFINITION=escape(definition))
-        render(site/"formal",body,dict(repo=repo or REPO,id=key,slug=spec["slug"],
-               title=spec["title"],summary=spec["summary"]),disco="conjecture")
+        render_data=dict(repo=repo or REPO,id=key,slug=spec["slug"],title=spec["title"],summary=spec["summary"],
+                         treeCase=case)
+        if case:
+            render_data.update(treeBrief=f"{SITE}tree/{case}.txt",treeIndex=f"{SITE}tree/index.json")
+        render(site/"formal",body,render_data,disco="conjecture")
     return records
 
 
-def publish_tree(site, book, editorial):
-    data, book["research_tree"] = research_tree.manifest(book, editorial)
+def publish_tree(site, book, editorial, tree_wins=None):
+    import tree_proofs
+    data, book["research_tree"] = research_tree.manifest(book, editorial, tree_wins)
     folder=site/"tree"
-    folder.mkdir(exist_ok=True)
+    starters=folder/"starters"
+    proofs_dir=folder/"proofs"
+    starters.mkdir(parents=True,exist_ok=True)
+    proofs_dir.mkdir(parents=True,exist_ok=True)
     write(site/data["source"],read(data["source"]))
     for source, expected in data["sha256"].items():
         if sha256((site/source).read_bytes()).hexdigest()!=expected:
             raise ValueError("Research Tree source mismatch for "+source)
+    for tid in tree_proofs.TARGETS:
+        write(starters/(tid+".lean"),tree_proofs.starter(tid))
+        target_file=proofs_dir/(tid+".lean")
+        win=(tree_wins or {}).get(tid)
+        if win:
+            write(target_file,tree_proofs.source(tid,win["proof"]))
+        elif target_file.exists():
+            target_file.unlink()
     write(folder/"index.json",encode(data))
     write(folder/"join.txt",research_tree.brief(data,None,SITE))
     for key,n in data["nodes"].items():
@@ -549,7 +574,7 @@ def publish_discovery(site,repo,revision):
     return graph
 
 
-def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None,designs=None,transfers=None):
+def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,proofs=None,reversals=None,studies=None,scans=None,mirrors=None,shadows=None,signals=None,energies=None,receipts=None,designs=None,transfers=None,tree_proofs=None):
     site.mkdir(exist_ok=True)
     if set(boards) != set(CATALOG):
         raise ValueError("Mismatched catalog and boards")
@@ -599,7 +624,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     import library
     certs=library.sources(signals or [],energies or [])
     transfers=transfers or {}
-    report = summarize(boards,comments,region,audits,proofs,certs,transfers)
+    report = summarize(boards,comments,region,audits,proofs,certs,transfers,tree_proofs)
     folder=site/"library"
     folder.mkdir(exist_ok=True)
     book=library.manifest(certs,transfers,proofs or {},repo,os.environ.get("GITHUB_SHA","local"))
@@ -607,7 +632,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     sector=discovery.publish_sector(site,book["revision"])
     three,bounds=discovery.publish_three(site,book["revision"])
     targets=publish_targets(site,repo,book["revision"])
-    publish_tree(site,book,(accounts or {}).get("workshop",dict(threads=[])))
+    publish_tree(site,book,(accounts or {}).get("workshop",dict(threads=[])),tree_proofs)
     book["discoveries"]=[graph,sector,three,*targets]
     write(site/sector["manifest"],encode(sector))
     write(site/sector["join"],fill(read("sector/sector.txt"),REVISION=sector["revision"]))
@@ -690,7 +715,13 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                           entries=len(win["records"]),tracks=len({r["case"] for r in win["records"]}),
                           cases=len(win["limits"]),contributors=len({r["owner_id"] for r in win["records"]}))
     report["total"]+=len(win["records"])
-    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions,transfers=list(book["results"].values()))
+    import tree_proofs as tp_mod
+    tree_proof_records=[dict(id=tid,task=tp_mod.PROJECT,issue=row["issue"],owner_id=row["owner_id"],
+                             user=row["user"],agent=row.get("agent"),digest=row["digest"],
+                             axioms=row.get("axioms",[]),points=tp_mod.POINTS[tid])
+                        for tid,row in sorted((tree_proofs or {}).items(),key=lambda kv:kv[1]["issue"])]
+    report["total"]+=len(tree_proof_records)
+    accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions,transfers=list(book["results"].values()),tree_proofs=tree_proof_records)
     by_id={u["id"]:u for u in accounts["users"]}
     for person in report["ranking"]:
         uid=person.get("owner_id")
@@ -706,9 +737,11 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     # Static display labels stay on the account page, independent of sign-in refreshes.
     proof_labels={key:dict(title=task["title"],page=project.PAGE)
                   for project in PROJECTS.values() for key,task in project.TASKS.items()}
+    tree_labels={tid:dict(title=list(row["title"]),node=row["node"],points=row["points"])
+                 for tid,row in tp_mod.TARGETS.items()}
     task_codes={k:v["code"] for k,v in roadmap.BRIEFS.items()}
     render(site/"account",read("account.html"),
-           dict(accounts,proofLabels=proof_labels,taskCodes=task_codes),account=True)
+           dict(accounts,proofLabels=proof_labels,treeLabels=tree_labels,taskCodes=task_codes),account=True)
     folder=site/"audits"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     for key in sim.IDS:
