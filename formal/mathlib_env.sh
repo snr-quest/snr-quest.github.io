@@ -8,6 +8,7 @@ mkdir -p "$target"
 
 if [[ -f "$target/lean_path.txt" && -f "$target/objects/ResearchTree.olean" ]]; then
   echo "Reusing cached Mathlib + ResearchTree environment at $target"
+  chmod -R a+rX "$target"
   if [[ -n "${GITHUB_ENV:-}" ]]; then
     echo "SNR_MATHLIB_HOME=$target" >> "$GITHUB_ENV"
   fi
@@ -74,6 +75,7 @@ for p in raw_paths:
 PY
 
 rm -rf "$target/mathlib/.git"
+chmod -R a+rX "$target"
 if [[ -n "${GITHUB_ENV:-}" ]]; then
   echo "SNR_MATHLIB_HOME=$target" >> "$GITHUB_ENV"
 fi
