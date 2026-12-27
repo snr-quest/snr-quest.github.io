@@ -103,3 +103,6 @@
 .homeBoard .pointRules{margin-top:14px}
 @media(max-width:740px){.homeBoard{padding:18px 16px}}
 @media(max-width:650px){.homeBoard{padding:16px}}
+.openRoutes{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;font-size:14px;padding:14px 22px;border-top:1px solid var(--line)}
+#atlas .openRoutes a{color:var(--sea);font-weight:600}
+#atlas .openRoutes a:first-child{color:var(--ink)}

@@ -1,7 +1,7 @@
 <section class="numIntro">
  <div class="kicker" data-en="Pillar 02 &nbsp; / &nbsp; Formalization · Lean 4.36.0">主线 02 &nbsp; / &nbsp; 形式化 · Lean 4.36.0</div>
  <h1 data-en="Formalization · Lean 4">形式化 · Lean 4</h1>
- <p data-en="Machine-checked Lean 4.36.0 proofs split into scored Lean Std community lemmas, zero-point certificate reuse, and read-only Mathlib references. Click any card to open its statements and verifier.">将 Lean 4.36.0 机器证明分为三类：计分社区 Lean Std 引理、零分跨项目证书复用、以及只读 Mathlib 参考证明。点击卡片查看具体命题与验算方式。</p>
+ <p data-en="Choose a scored community lemma, reuse a certificate, inspect a reference proof or take on an open conjecture. In the last group, Lean checks the statement only.">这里有计分社区引理、跨项目证书复用、参考证明和开放猜想。开放猜想仅检查 Lean 命题定义，证明仍待完成。</p>
  <div class="proofLinks">
   <a href="../numerical/index.html" data-en="Numerical Verification →">数值验证 →</a>
   <a href="../problems.json" data-en="Catalog · JSON">目录 · JSON</a>
@@ -10,10 +10,11 @@
 
 <div class="pillarBar">
  <div class="pillarTabs" role="group" aria-label="Formalization subcategory filter">
-  <button type="button" data-group="all" aria-pressed="true" data-en="All (7)">全部 (7)</button>
+  <button type="button" data-group="all" aria-pressed="true" data-en="All (9)">全部 (9)</button>
   <button type="button" data-group="community" aria-pressed="false" data-en="2.1 Community lemmas (3)">2.1 社区引理 (3)</button>
   <button type="button" data-group="reuse" aria-pressed="false" data-en="2.2 Certificate reuse (1)">2.2 证书复用 (1)</button>
   <button type="button" data-group="reference" aria-pressed="false" data-en="2.3 Reference proofs (3)">2.3 参考证明 (3)</button>
+  <button type="button" data-group="conjectures" aria-pressed="false" data-en="2.4 Open conjectures (2)">2.4 开放猜想 (2)</button>
  </div>
 </div>
 
@@ -81,4 +82,11 @@
    <div class="catFoot"><span data-en="Sector.lean">Sector.lean</span><span data-en="Inspect lemmas →">查看引理 →</span></div>
   </a>
  </div>
+</section>
+
+<section class="subGroup" data-section="conjectures" id="conjectures">
+ <div class="subHead">
+  <h4><span class="subIdx">2.4</span><span data-en="Open conjectures · Lean statements only">开放猜想 · 仅形式化命题</span></h4>
+ </div>
+ <div class="catGrid">__OPEN_TARGETS__</div>
 </section>

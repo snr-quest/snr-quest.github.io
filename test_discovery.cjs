@@ -96,3 +96,32 @@ for(const n of [4,5,8,16,32,64,128]){
 }
 assert.ok(Math.abs(response3(32,-.626)[1]-.73353395023)<1e-10);
 console.log("CD-003 kit, 56 bound pairs and boundary chart checked.");
+
+for(const [idx,id,manifestPath,target] of [
+  [3,"CD-004","formal/chains.json","CD004.Conjecture"],
+  [4,"CD-005","formal/sampling.json","CD005.Conjecture"]
+]){
+  const m=json(manifestPath);
+  assert.equal(m.id,id);
+  assert.equal(m.kind,"lean_conjecture");
+  assert.equal(m.status,"open_conjecture");
+  assert.equal(m.points,0);
+  assert.equal(m.proven,false);
+  assert.equal(m.submissions,false);
+  assert.equal(m.target,target);
+  assert.deepEqual(m,json("library/index.json").discoveries[idx]);
+  assert.equal(m.manifest,json("problems.json").discoveries[idx].manifest);
+  for(const [p,digest] of Object.entries(m.sha256)){
+    assert.equal(require("node:crypto").createHash("sha256").update(bytes(p)).digest("hex"),digest);
+  }
+  const page=read(m.page);
+  assert.ok(page.includes(target));
+  assert.ok(page.includes("../formalization/index.html?group=conjectures"));
+  assert.ok(page.includes("conjectures.yml"));
+  const brief=read(m.join);
+  assert.ok(brief.includes(target)&&brief.includes("replay_conjectures.sh"));
+  assert.ok(read("formalization/index.html").includes("../"+m.page));
+  const lean=read(m.statement);
+  assert.ok(lean.includes("def Conjecture : Prop")&&lean.includes("#check "+target));
+}
+console.log("CD-004 and CD-005 manifests, Lean statements, briefs and links checked.");

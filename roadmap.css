@@ -3,7 +3,7 @@ body header nav{gap:clamp(12px,1.5vw,26px)}
 body header .brand,body header nav>a{white-space:nowrap}
 body.catalog header .home-link,
 body.numerical header .numerical-link,body.audits header .numerical-link,body.signal-lab header .numerical-link,body.disco.discovery header .numerical-link,body.branches header .numerical-link,body.detail header .numerical-link,
-body.formalHub header .formal-link,body.formal header .formal-link,body.focusLab header .formal-link,body.library header .formal-link,
+body.formalHub header .formal-link,body.formal header .formal-link,body.focusLab header .formal-link,body.library header .formal-link,body.openTarget header .formal-link,
 body.workshop header .workshop-link,body.desk header .desk-link{color:var(--sea);font-weight:750}
 @media(min-width:966px) and (max-width:1290px){
  body header nav a[href^="#"],body header #source span{display:none}

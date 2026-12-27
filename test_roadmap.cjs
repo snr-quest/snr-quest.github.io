@@ -78,8 +78,8 @@ if(scan.length){
 }else{
   assert.equal(book.example,null);
 }
-assert.equal(book.discoveries.length,3);
-assert.deepEqual(book.discoveries.map(d=>d.id),["CD-001","CD-002","CD-003"]);
+assert.equal(book.discoveries.length,5);
+assert.deepEqual(book.discoveries.map(d=>d.id),["CD-001","CD-002","CD-003","CD-004","CD-005"]);
 for(const d of book.discoveries){
   bilingual(d,["title","summary","status"]);
   assert.ok(read(d.page).trim()&&read(d.manifest).trim()&&read(d.join).trim(),d.id);
@@ -88,7 +88,7 @@ assert.deepEqual(Object.keys(catalog.taxonomy),["numerical","formal"]);
 assert.equal(catalog.taxonomy.numerical.page,"numerical/");
 assert.equal(catalog.taxonomy.formal.page,"formalization/");
 assert.equal(catalog.taxonomy.numerical.groups.length,4);
-assert.equal(catalog.taxonomy.formal.groups.length,3);
+assert.equal(catalog.taxonomy.formal.groups.length,4);
 for(const pillar of Object.values(catalog.taxonomy)){
   bilingual(pillar,["title"]);
   for(const g of pillar.groups){
@@ -102,6 +102,8 @@ assert.ok(!home.includes('class="roadmap-link"'));
 assert.ok(!home.includes('class="library-link"'));
 assert.ok(!home.includes('id="problems"'));
 assert.ok(!home.includes('href="#guideHome"'));
+assert.ok(home.includes('formal/chains.html'));
+assert.ok(home.includes('formal/sampling.html'));
 const atlasPos=home.indexOf('id="atlas"'),contribPos=home.indexOf('id="contributors"'),guidePos=home.indexOf('id="guideHome"');
 assert.ok(atlasPos>0&&contribPos>atlasPos&&guidePos>contribPos);
 assert.deepEqual(ranking,json("desk.json").ranking);
@@ -120,8 +122,8 @@ for(const link of ["../array27-v1/index.html","../labs451-v1/index.html","../del
                    "../signal/energy.html","../signal/index.html","../discovery/three.html","../discovery/sector.html","../discovery/index.html"])
   assert.ok(numPage.includes(link),link);
 const formalPage=read("formalization/index.html");
-for(const g of ["community","reuse","reference"])
+for(const g of ["community","reuse","reference","conjectures"])
   assert.ok(formalPage.includes('data-group="'+g+'"')&&formalPage.includes('data-section="'+g+'"'),g);
-for(const link of ["../formal/index.html","../formal/crb.html","../formal/sensing.html","../library/index.html#LR01","../formal/focusing.html","../formal/sensing.html#method","../discovery/sector.html#review"])
+for(const link of ["../formal/index.html","../formal/crb.html","../formal/sensing.html","../library/index.html#LR01","../formal/focusing.html","../formal/sensing.html#method","../discovery/sector.html#review","../formal/chains.html","../formal/sampling.html"])
   assert.ok(formalPage.includes(link),link);
 console.log("Taxonomy:",book.paths.length,"paths,",ids.length,"bilingual projects and numerical/formalization hubs checked.");

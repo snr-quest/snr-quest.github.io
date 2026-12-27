@@ -1,5 +1,7 @@
 """Bilingual scientific briefs keyed by the published task IDs. See roadmap.py for rendering."""
 
+from conjectures import briefs as conjecture_briefs
+
 # Each path connects distinct tests of a question. Links indicate a reading order.
 PATHS = {
     "beams": (
@@ -309,6 +311,7 @@ DISCOVERY_BRIEFS = {
         title=("三路固定接收的四点猜想", "Four-point conjecture for three-output array reception"),
         summary=("推广到三路接收：证明了 w>3/2 对 N>4 严格失败，在临界点 w=3/2 给出显式复相位构造达 75%（直接相邻相加会失效），并用 56 份有理数证书将 0<w<1.5 的上下界差压至 ≤2.24×10⁻⁹；一般证明仍开放。",
                  "Extends to three outputs: proves failure for w>3/2 when N>4, gives an explicit complex-phase receiver achieving 75% at w=3/2 where adjacent sums dip, and encloses 56 instances for 0<w<1.5 within ≤2.24×10⁻⁹; general proof remains open.")),
+    **conjecture_briefs(),
 }
 
 

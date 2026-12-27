@@ -1,0 +1,35 @@
+.openTarget .formal-link{color:var(--sea);font-weight:750}
+.openTarget .cdIntro{padding-top:30px}
+.openTarget .cdPanel,.openTarget .openSection{scroll-margin-top:20px;margin-bottom:32px}
+.openTarget .cdHead h2{margin:0}
+.openTarget .openFormula{margin:20px 0 12px;font:650 clamp(17px,2.35vw,26px)/1.55 var(--mono);letter-spacing:-.04em;color:var(--sea);overflow-wrap:anywhere}
+.openDiagram{display:grid;gap:10px;margin:18px 0;padding:18px 20px;background:#f3f8f6;border-radius:13px}
+.openDiagram>div{display:grid;grid-template-columns:clamp(122px,20vw,200px) 1fr minmax(68px,auto);gap:16px;align-items:center;font-size:14px}
+.openDiagram b{text-align:right;font-family:var(--mono);color:var(--sea)}
+.openDiagram .measure{display:flex;justify-content:center;align-items:center;height:32px;background:#e3ede9;border-radius:4px}
+.openDiagram i{display:block;background:var(--sea);height:15px}
+.openDiagram .split{gap:25%}
+.openDiagram .band i{width:25%}
+.openDiagram .short i{height:24px;width:28%}
+.openDiagram .long i{height:8px;width:84%}
+.openDiagram small{color:var(--slate);line-height:1.6}
+.openModel{margin:14px 0;display:grid;grid-template-columns:minmax(128px,20%) 1fr;line-height:1.8}
+.openModel dt,.openModel dd{padding:14px 0;border-top:1px solid var(--line);margin:0}
+.openModel dt{font-weight:650;padding-right:12px}
+.openModel dd{color:var(--slate)}
+.openTarget details{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.openTarget summary{cursor:pointer;font-weight:620}
+.openTarget pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;background:#f3f8f6;border-radius:10px;font-size:13px;line-height:1.6}
+.openTarget #copyStatus:not(:empty){margin-top:12px;overflow-wrap:anywhere;font-size:14px}
+.openTarget a{overflow-wrap:anywhere}
+.openSources{padding-left:20px;font-size:15px;line-height:1.75}
+.openSources a{color:var(--sea);text-underline-offset:3px}
+@media(max-width:620px){
+  .openDiagram{padding:13px}
+  .openDiagram>div{grid-template-columns:1fr auto;gap:5px 10px}
+  .openDiagram .measure{grid-column:1/-1;grid-row:2}
+  .openModel{grid-template-columns:1fr}
+  .openModel dt{padding-bottom:4px}
+  .openModel dd{padding-top:0;border-top:none}
+  .openTarget .cdLinks{gap:12px 16px}
+}

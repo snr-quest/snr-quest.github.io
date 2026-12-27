@@ -10,6 +10,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import art
 import roadmap
 import discovery
+import conjectures
+from hashlib import sha256
 from activity import REPO, SITE
 from catalog import CATALOG
 from research import TASKS
@@ -91,13 +93,18 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
     if disco=="three":
         prompt_file="three.txt"
     segment="discovery/" if disco else "library/" if library else "signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
+    if disco=="conjecture":
+        segment,prompt_file="formal/",data["slug"]+".txt"
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     project=bool(task or pool or audit or formal or signal)
     if project:
         pos=body.index("</div>")+6 if body.startswith('<div class="labTabs"') else 0
         body=body[:pos]+"\n<!--research-brief-->\n"+body[pos:]
-    if disco=="three":
+    if disco=="conjecture":
+        title,desc=data["id"]+" · "+data["title"][1],data["summary"][1]
+        theme,code,nav="disco openTarget",read("formal/open.js"),""
+    elif disco=="three":
         title,desc="CD-003 · Four-point conjecture","Can four directions certify optimal three-output reception over an entire sector?"
         theme,code,nav="disco discovery",read("three/chart.js"),""
     elif disco=="sector":
@@ -223,6 +230,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         style=read("discovery/style.css")
         if disco=="three":
             style+="\n"+read("three/style.css")
+        if disco=="conjecture":
+            style+="\n"+read("formal/open.css")
         page=page.replace("</style>",style+"</style>",1)
     if library:
         page=page.replace("</style>",read("library.css")+"</style>",1)
@@ -250,6 +259,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         page=page.replace("</style>",read("hunt.css")+"</style>",1)
     page=page.replace("</style>",read("roadmap.css")+"</style>",1)
     filename="three.html" if disco=="three" else "sector.html" if disco=="sector" else "focusing.html" if disco=="lab" else "energy.html" if energy else AUDIT_PAGES[audit][0] if audit else data["page"] if formal else "index.html"
+    if disco=="conjecture":
+        filename=data["slug"]+".html"
     write(site/filename,page)
 
 
@@ -394,6 +405,70 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
 
 
 
+def target_cards():
+    cards=[]
+    for key,spec in conjectures.TARGETS.items():
+        route=conjectures.links(key)
+        cards.append(f"""<a class="catCard" href="../{route['page']}">
+          <div class="catTop"><span class="catCode">{key} · MATHLIB</span>
+            <span class="badge conjecture" data-en="Open conjecture">开放猜想</span></div>
+          <strong>{pair(spec['title'])}</strong>
+          <p>{pair(spec['summary'])}</p>
+          <div class="catFoot"><span>{spec['module']}.lean</span>
+            <span data-en="Read statement →">查看命题 →</span></div>
+        </a>""")
+    return "".join(cards)
+
+
+def target_figure(key):
+    if key=="CD-004":
+        rows=[(("连续覆盖","Contiguous"),"band","1×"),(("等宽分离","Separated"),"band split","2×")]
+        note=("示意图 · 总宽相同。数字为额外链数主项的预测比例，分别取 ν = 0 和 ν = 1。",
+              "Illustration · Same total width. Predicted leading excess for ν = 0 and ν = 1, relative to the contiguous case.")
+    else:
+        rows=[(("窄带侧","Narrower side"),"short","S × B"),(("宽带侧","Wider side"),"long","≈ 3S × B/3")]
+        note=("示意图 · 宽度为采样点数，高度为每点位数。面积表示相同的比特预算。",
+              "Illustration · Width shows samples and height shows bits per sample. Equal area represents the same budget.")
+    bars=""
+    for name,style,value in rows:
+        blocks="<i></i>"*(2 if key=="CD-004" else 1)
+        bars+=f'<div>{pair(name)}<span class="measure {style}" aria-hidden="true">{blocks}</span><b>{value}</b></div>'
+    return bars+"<small>"+pair(note)+"</small>"
+
+
+def publish_targets(site,repo,revision):
+    """Publish definitions only. Keep these separate from the scored Lean task protocol."""
+    records=[]
+    for key,spec in conjectures.TARGETS.items():
+        route=conjectures.links(key)
+        src=read(route["statement"])
+        write(site/route["statement"],src)
+        digest=sha256((site/route["statement"]).read_bytes()).hexdigest()
+        record={**route,**spec,"revision":revision,"version":1,"lean":"4.36.0","mathlib":discovery.MATHLIB,
+                "proven":False,"verification":"statement_typecheck_only","submissions":False,
+                "sha256":{route["statement"]:digest},"languages":["zh","en"]}
+        records.append(record)
+        write(site/route["manifest"],encode(record))
+        write(site/route["join"],fill(read("formal/open.txt"),
+            ID=key,REVISION=revision,PAGE=route["page"],MANIFEST=route["manifest"],
+            SOURCE=route["statement"],MATHLIB=discovery.MATHLIB,TARGET=spec["target"],
+            TITLE=spec["title"][1],SUMMARY=spec["summary"][1],FORMULA=spec["formula"],
+            CLAIM=spec["claim"][1],BOUNDARY=spec["boundary"][1]))
+        definition=src[src.index("def Conjecture : Prop"):].split("\nend ",1)[0].strip()
+        model="".join(f"<dt>{pair(row[:2])}</dt><dd>{pair(row[2:])}</dd>" for row in spec["model"])
+        related="".join(f'<a href="../{p}">{label} →</a>' for label,p in spec["related"])
+        sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
+        body=fill(read("formal/open.html"),
+            ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
+            FORMULA=escape(spec["formula"]),CLAIM=pair(spec["claim"]),BOUNDARY=pair(spec["boundary"]),
+            DIAGRAM=target_figure(key),MODEL=model,FIELD=pair(spec["bridge"][:2]),BRIDGE=pair(spec["bridge"][2:]),
+            RELATED=related,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,
+            TARGET=spec["target"],DEFINITION=escape(definition))
+        render(site/"formal",body,dict(repo=repo or REPO,id=key,slug=spec["slug"],
+               title=spec["title"],summary=spec["summary"]),disco="conjecture")
+    return records
+
+
 def publish_discovery(site,repo,revision):
     graph, examples = discovery.publish(site,revision)
     folder = site/"discovery"
@@ -477,7 +552,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     graph = publish_discovery(site,repo,book["revision"])
     sector=discovery.publish_sector(site,book["revision"])
     three,bounds=discovery.publish_three(site,book["revision"])
-    book["discoveries"]=[graph,sector,three]
+    targets=publish_targets(site,repo,book["revision"])
+    book["discoveries"]=[graph,sector,three,*targets]
     write(site/sector["manifest"],encode(sector))
     write(site/sector["join"],fill(read("sector/sector.txt"),REVISION=sector["revision"]))
     ref=sector["revision"] if re.fullmatch("[0-9a-f]{40}",sector["revision"]) else "main"
@@ -666,7 +742,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     from proof_projects import PROJECTS
     labs=[dict(project=p.PROJECT,page="formal/"+p.PAGE,manifest="formal/"+p.MANIFEST,
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
-    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
+    catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,*map(conjectures.links,conjectures.TARGETS)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
@@ -699,7 +775,9 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                              dict(id="reuse",title=["2.2 跨项目证书复用","2.2 Certificate-to-Lean reuse"],
                                   items=["LR01"]),
                              dict(id="reference",title=["2.3 参考形式化证明（Mathlib）","2.3 Reference formalizations (Mathlib)"],
-                                  items=["FL-004","SensingTheorem.lean","Sector.lean"])])))
+                                  items=["FL-004","SensingTheorem.lean","Sector.lean"]),
+                             dict(id="conjectures",title=["2.4 开放猜想","2.4 Open conjectures"],
+                                  items=list(conjectures.TARGETS))])))
     write(site/"problems.json",encode(catalog))
     routes=roadmap.routes(catalog)
     disc_list=roadmap.discoveries(catalog)
@@ -722,7 +800,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                 RIS=str(report["ris"]["entries"]),AIRY=str(report["airy"]["entries"]),
                 SIGNAL=str(report["signal"]["entries"]),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]),PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
-    formal_counts=dict(ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
+    formal_counts=dict(OPEN_TARGETS=target_cards(),ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
                        CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                        FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])))
     render(site/"numerical",fill(read("numerical.html"),CARDS="".join(num_cards),**counts),
