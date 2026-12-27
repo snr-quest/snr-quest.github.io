@@ -1,10 +1,12 @@
-name: Check CD-004 & CD-005 · open Lean conjectures
+name: Check open Lean conjectures · statements only
 "on":
   push:
     branches: [main]
     paths:
       - 'formal/ChainGap.lean'
       - 'formal/BitBudget.lean'
+      - 'formal/TimingRadius.lean'
+      - 'formal/EigenfilterTraining.lean'
       - formal/replay_conjectures.sh
       - formal/toolchain.sh
       - conjectures.py
@@ -28,7 +30,7 @@ jobs:
           key: lean-linux-4.36.0-2b7ab1ed8b92
       - name: Install pinned Lean
         run: SNR_REFERENCE_ONLY=1 bash formal/toolchain.sh
-      - name: Check CD-004 and CD-005 Lean statements and axioms
+      - name: Check open Lean statements and axiom dependencies
         shell: bash
         run: |
           export PATH="$SNR_LEAN_HOME/bin:$PATH"

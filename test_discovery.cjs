@@ -99,7 +99,9 @@ console.log("CD-003 kit, 56 bound pairs and boundary chart checked.");
 
 for(const [idx,id,manifestPath,target] of [
   [3,"CD-004","formal/chains.json","CD004.Conjecture"],
-  [4,"CD-005","formal/sampling.json","CD005.Conjecture"]
+  [4,"CD-005","formal/sampling.json","CD005.Conjecture"],
+  [5,"CD-006","formal/timing.json","CD006.Conjecture"],
+  [6,"CD-007","formal/eigenfilter.json","CD007.Conjecture"]
 ]){
   const m=json(manifestPath);
   assert.equal(m.id,id);
@@ -107,6 +109,7 @@ for(const [idx,id,manifestPath,target] of [
   assert.equal(m.status,"open_conjecture");
   assert.equal(m.points,0);
   assert.equal(m.proven,false);
+  assert.equal(m.verification,"statement_typecheck_only");
   assert.equal(m.submissions,false);
   assert.equal(m.target,target);
   assert.deepEqual(m,json("library/index.json").discoveries[idx]);
@@ -120,8 +123,25 @@ for(const [idx,id,manifestPath,target] of [
   assert.ok(page.includes("conjectures.yml"));
   const brief=read(m.join);
   assert.ok(brief.includes(target)&&brief.includes("replay_conjectures.sh"));
+  assert.ok(brief.includes(m.sha256[m.statement])&&brief.includes(m.formula));
+  for(const model of m.model)assert.ok(brief.includes(model[3]),id);
+  assert.equal(page.includes('href="edges.html"'),m.related.some(([code])=>code==="FL-005"));
+  for(const [,destination] of m.related)assert.ok(bytes(destination).length,destination);
+  assert.ok(!page.includes("__TRACK_LINK__"));
   assert.ok(read("formalization/index.html").includes("../"+m.page));
   const lean=read(m.statement);
   assert.ok(lean.includes("def Conjecture : Prop")&&lean.includes("#check "+target));
+  assert.ok(lean.includes("#print axioms "+target));
+  assert.doesNotMatch(lean,/^\s*(?:axiom|theorem|lemma|example)\b|\b(?:sorry|admit)\b/m);
+  assert.equal(lean,fs.readFileSync(m.statement,"utf8").replace(/\r\n/g,"\n"));
+  if(m.example){
+    assert.ok(page.includes('class="openExample"'));
+    assert.ok(!page.includes('class="measure short"'));
+    assert.equal(m.related.some(([code])=>code==="FL-005"),false);
+    for(const row of m.example.rows){
+      assert.equal(row.length,m.example.columns.length);
+      assert.ok(page.includes(row.map(x=>"<td>"+x+"</td>").join("")));
+    }
+  }
 }
-console.log("CD-004 and CD-005 manifests, Lean statements, briefs and links checked.");
+console.log("CD-004 through CD-007 manifests, Lean statements, briefs and links checked.");

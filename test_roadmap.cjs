@@ -78,8 +78,7 @@ if(scan.length){
 }else{
   assert.equal(book.example,null);
 }
-assert.equal(book.discoveries.length,5);
-assert.deepEqual(book.discoveries.map(d=>d.id),["CD-001","CD-002","CD-003","CD-004","CD-005"]);
+assert.deepEqual(book.discoveries.map(d=>d.id),["CD-001","CD-002","CD-003","CD-004","CD-005","CD-006","CD-007"]);
 for(const d of book.discoveries){
   bilingual(d,["title","summary","status"]);
   assert.ok(read(d.page).trim()&&read(d.manifest).trim()&&read(d.join).trim(),d.id);
@@ -102,8 +101,11 @@ assert.ok(!home.includes('class="roadmap-link"'));
 assert.ok(!home.includes('class="library-link"'));
 assert.ok(!home.includes('id="problems"'));
 assert.ok(!home.includes('href="#guideHome"'));
-assert.ok(home.includes('formal/chains.html'));
-assert.ok(home.includes('formal/sampling.html'));
+const openTargets=catalog.discoveries.filter(d=>d.kind==="lean_conjecture");
+const formalGroups=catalog.taxonomy.formal.groups;
+assert.deepEqual(formalGroups.find(g=>g.id==="conjectures").items,openTargets.map(d=>d.id));
+assert.equal(openTargets.length,4);
+for(const d of openTargets)assert.ok(home.includes('href="'+d.page+'"'),d.id);
 const atlasPos=home.indexOf('id="atlas"'),contribPos=home.indexOf('id="contributors"'),guidePos=home.indexOf('id="guideHome"');
 assert.ok(atlasPos>0&&contribPos>atlasPos&&guidePos>contribPos);
 assert.deepEqual(ranking,json("desk.json").ranking);
@@ -122,6 +124,13 @@ for(const link of ["../array27-v1/index.html","../labs451-v1/index.html","../del
                    "../signal/energy.html","../signal/index.html","../discovery/three.html","../discovery/sector.html","../discovery/index.html"])
   assert.ok(numPage.includes(link),link);
 const formalPage=read("formalization/index.html");
+const formalCount=formalGroups.reduce((sum,g)=>sum+g.items.length,0);
+assert.ok(formalPage.includes(`All (${formalCount})`)&&formalPage.includes(`全部 (${formalCount})`));
+assert.ok(formalPage.includes(`Open conjectures (${openTargets.length})`)&&formalPage.includes(`开放猜想 (${openTargets.length})`));
+for(const d of openTargets){
+  assert.ok(formalPage.includes('href="../'+d.page+'"'),d.id);
+  assert.ok(!numPage.includes('href="../'+d.page+'"'),d.id);
+}
 for(const g of ["community","reuse","reference","conjectures"])
   assert.ok(formalPage.includes('data-group="'+g+'"')&&formalPage.includes('data-section="'+g+'"'),g);
 for(const link of ["../formal/index.html","../formal/crb.html","../formal/sensing.html","../formal/edges.html","../library/index.html#LR01","../formal/focusing.html","../formal/sensing.html#method","../discovery/sector.html#review","../formal/chains.html","../formal/sampling.html"])

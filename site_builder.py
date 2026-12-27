@@ -426,14 +426,24 @@ def target_cards():
 
 
 def target_figure(key):
+    example=conjectures.TARGETS[key].get("example")
+    if example:
+        headers="".join(f'<th scope="col">{pair(col)}</th>' for col in example["columns"])
+        rows="".join("<tr>"+"".join(f"<td>{escape(str(cell))}</td>" for cell in row)+"</tr>"
+                     for row in example["rows"])
+        return (f'<table class="openExample"><caption>{pair(example["caption"])}</caption>'
+                f'<thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table>'
+                f'<small>{pair(example["note"])}</small>')
     if key=="CD-004":
         rows=[(("连续覆盖","Contiguous"),"band","1×"),(("等宽分离","Separated"),"band split","2×")]
         note=("示意图 · 总宽相同。数字为额外链数主项的预测比例，分别取 ν = 0 和 ν = 1。",
               "Illustration · Same total width. Predicted leading excess for ν = 0 and ν = 1, relative to the contiguous case.")
-    else:
+    elif key=="CD-005":
         rows=[(("窄带侧","Narrower side"),"short","S × B"),(("宽带侧","Wider side"),"long","≈ 3S × B/3")]
         note=("示意图 · 宽度为采样点数，高度为每点位数。面积表示相同的比特预算。",
               "Illustration · Width shows samples and height shows bits per sample. Equal area represents the same budget.")
+    else:
+        raise ValueError("Missing illustration for "+key)
     bars=""
     for name,style,value in rows:
         blocks="<i></i>"*(2 if key=="CD-004" else 1)
@@ -456,18 +466,21 @@ def publish_targets(site,repo,revision):
         write(site/route["manifest"],encode(record))
         write(site/route["join"],fill(read("formal/open.txt"),
             ID=key,REVISION=revision,PAGE=route["page"],MANIFEST=route["manifest"],
-            SOURCE=route["statement"],MATHLIB=discovery.MATHLIB,TARGET=spec["target"],
+            SOURCE=route["statement"],DIGEST=digest,MATHLIB=discovery.MATHLIB,TARGET=spec["target"],
+            MODEL="\n".join(f"- {row[1]}. {row[3]}" for row in spec["model"]),
             TITLE=spec["title"][1],SUMMARY=spec["summary"][1],FORMULA=spec["formula"],
             CLAIM=spec["claim"][1],BOUNDARY=spec["boundary"][1]))
         definition=src[src.index("def Conjecture : Prop"):].split("\nend ",1)[0].strip()
         model="".join(f"<dt>{pair(row[:2])}</dt><dd>{pair(row[2:])}</dd>" for row in spec["model"])
         related="".join(f'<a href="../{p}">{label} →</a>' for label,p in spec["related"])
+        track_link=('<a href="edges.html" data-en="FL-005 · Scored prerequisite lemmas →">'
+                    'FL-005 · 计分前置引理 →</a>' if ("FL-005","formal/edges.html") in spec["related"] else "")
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
             FORMULA=escape(spec["formula"]),CLAIM=pair(spec["claim"]),BOUNDARY=pair(spec["boundary"]),
             DIAGRAM=target_figure(key),MODEL=model,FIELD=pair(spec["bridge"][:2]),BRIDGE=pair(spec["bridge"][2:]),
-            RELATED=related,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,
+            RELATED=related,TRACK_LINK=track_link,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,
             TARGET=spec["target"],DEFINITION=escape(definition))
         render(site/"formal",body,dict(repo=repo or REPO,id=key,slug=spec["slug"],
                title=spec["title"],summary=spec["summary"]),disco="conjecture")
@@ -806,7 +819,10 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                 RIS=str(report["ris"]["entries"]),AIRY=str(report["airy"]["entries"]),
                 SIGNAL=str(report["signal"]["entries"]),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]),PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
-    formal_counts=dict(OPEN_TARGETS=target_cards(),ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
+    formal_groups=catalog["taxonomy"]["formal"]["groups"]
+    formal_counts=dict(OPEN_TARGETS=target_cards(),OPEN_COUNT=str(len(conjectures.TARGETS)),
+                       FORMAL_COUNT=str(sum(len(group["items"]) for group in formal_groups)),
+                       ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
                        ED_PROOFS=str(len(cd_lab["contributions"])),ED_TOTAL=str(len(cd_lab["tasks"])),
                        CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                        FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])))
