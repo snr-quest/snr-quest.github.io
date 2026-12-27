@@ -1,4 +1,4 @@
-SNR Quest | MA-001 | Local practice only
+SNR Quest | C-MA-001-Multi-Layer-Reflections | Local practice only
 Expected revision: __REVISION__
 Read @SNR_SITE@audits/SIM.md
 Clone https://github.com/@SNR_REPO@.git in a fresh folder and check the revision.

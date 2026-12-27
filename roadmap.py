@@ -8,6 +8,10 @@ def tr(words):
     return f'<span data-en="{en}">{zh}</span>'
 
 
+def short_code(code):
+    return "-".join(code.split("-")[:3])
+
+
 def label(zh,en):
     return tr((zh,en))
 
@@ -60,7 +64,7 @@ def evidence(item,compact=False):
     gap=f'{item["gap"]:.3f}'
     main=f'{item["main"]:.3f}'
     url=escape(item["url"])
-    title=f'<a href="{url}">MA-006 · {escape(item["case"])} · #{item["issue"]} ↗</a>'
+    title=f'<a href="{url}">C-MA-006-Sidelobe-Underestimate · {escape(item["case"])} · #{item["issue"]} ↗</a>'
     context=label("同一组激励，球面波模型与 ETH 全波仿真，各自按峰值归一化。",
                   "Same excitation, spherical model vs. ETH full-wave simulation. Each profile uses its own peak.")
     if compact:
@@ -96,7 +100,7 @@ def overview(index,example,disc=()):
         cross=""
         if slug=="beams" and disc:
             trail=" → ".join(f'<a href="../{escape(d["page"])}">{escape(d["id"])}</a>' for d in disc)
-            cross=f'<div class="rmCross"><strong>{label("延伸发现","Cross-disciplinary")}</strong><span><a href="../audits/airy.html">MA-008</a> → {trail}</span></div>'
+            cross=f'<div class="rmCross"><strong>{label("延伸发现","Cross-disciplinary")}</strong><span><a href="../audits/airy.html">C-MA-008</a> → {trail}</span></div>'
         sections.append(f'''<section class="rmRoute" id="{slug}">
           <div class="rmEyebrow">0{n} &nbsp; / &nbsp; {tr(name)}</div>
           <h2>{tr(question)}</h2><p>{tr(goal)}</p>
@@ -118,11 +122,11 @@ def overview(index,example,disc=()):
         sections.append(f'''<section class="rmRoute" id="discoveries">
           <div class="rmEyebrow">CD &nbsp; / &nbsp; {label("跨学科发现","Cross-disciplinary discoveries")}</div>
           <h2>{label("从工程审查生长出的投影边界与连续扇区猜想","Projection bounds and continuous-sector conjectures grown from audits")}</h2>
-          <p>{label("这些参考研究不计积分，把 MA-008 的信道投影思想推广到固定前端的子空间保留率理论。",
-                     "These unscored reference studies carry the channel-projection idea from MA-008 into fixed-front-end subspace retention theory.")}</p>
+          <p>{label("这些参考研究不计积分，把 C-MA-008 的信道投影思想推广到固定前端的子空间保留率理论。",
+                     "These unscored reference studies carry the channel-projection idea from C-MA-008 into fixed-front-end subspace retention theory.")}</p>
           <ul>{"".join(drows)}</ul>
-          <div class="rmNext"><strong>{label("待解决","Still open")}</strong>{label("独立复核 CD-002 与 CD-003 的解析推导，补齐 CD-003 在 0<w<1.5 的一般证明及更高路数 K≥4 的临界边界。",
-                                                                             "Independently verify CD-002 and CD-003 derivations, close the general 0<w<1.5 proof in CD-003, and characterize higher-K critical widths.")}</div>
+          <div class="rmNext"><strong>{label("待解决","Still open")}</strong>{label("独立复核 C-CD-002-Two-Output-Sector 与 C-CD-003-Three-Output-Sector 的解析推导，补齐 C-CD-003-Three-Output-Sector 在 0<w<1.5 的一般证明及更高路数 K≥4 的临界边界。",
+                                                                             "Independently verify C-CD-002-Two-Output-Sector and C-CD-003-Three-Output-Sector derivations, close the general 0<w<1.5 proof in C-CD-003-Three-Output-Sector, and characterize higher-K critical widths.")}</div>
         </section>''')
     disc_count=f' &nbsp; · &nbsp; {len(disc)} {label("项跨学科发现","discoveries")}' if disc else ""
     return f'''<div class="rmLead">
@@ -223,12 +227,12 @@ def home_map(index,receipts,open_targets=()):
         for key,row in index.items():
             if row["path"]!=slug:
                 continue
-            code=row["code"].split(" · ")[-1]
-            projects.append(dict(id=key,code=code,page=row["page"],title=row["title"],
+            code=short_code(row["code"])
+            projects.append(dict(id=key,code=code,full_code=row["code"],page=row["page"],title=row["title"],
                                  why=row["background"],verified=len(issues[key]),
                                  includes_history=key in legacy.values(),recent=sorted(issues[key],reverse=True)[:4],
                                  practice=key in {"sim-v1","pilot64-v1"}))
-        conjectures=[dict(id=item["id"],code=item["id"],page=item["page"],title=item["title"],
+        conjectures=[dict(id=item["id"],code=short_code(item["id"]),full_code=item["id"],page=item["page"],title=item["title"],
                           why=item["summary"],formula=item["formula"],conjecture=True)
                      for item in open_targets if item["path"]==slug]
         result.append(dict(id=slug,name=name,question=question,goal=goal,

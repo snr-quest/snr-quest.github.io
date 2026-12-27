@@ -13,9 +13,9 @@ MATHLIB = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 LEAN = "formal/RobustFocusing.lean"
 KIT = ("screen_ma008.py", "check_ma008_bank.py", "ma008_bank.npz", "profiles.json",
        "MA008-theory.zh.md", "ma008_projection.py", "README.md")
-LINKS = dict(id="CD-001", page="discovery/", manifest="discovery/index.json",
+LINKS = dict(id="C-CD-001-Robust-Focusing", page="discovery/", manifest="discovery/index.json",
              join="discovery/join.txt", lab="formal/focusing.html",
-             library="library/#CD-001", audit="audits/airy.html")
+             library="library/#C-CD-001-Robust-Focusing", audit="audits/airy.html")
 RESULTS = {
     "efficiency": ("只知道标称效率与输入重叠时，输出能量还有多少？",
                    "How much energy survives given only nominal efficiency and input overlap?"),
@@ -54,18 +54,18 @@ def profiles():
     data = json.loads((ROOT/"discovery/profiles.json").read_bytes())
     cases = dict(airy.ARCHIVE,uniform=airy.DEMO)
     if data.keys()!=cases.keys():
-        raise ValueError("CD-001 case mismatch")
+        raise ValueError("C-CD-001-Robust-Focusing case mismatch")
     for key,d in data.items():
         if d["amps"]!=cases[key]["amps"]:
-            raise ValueError("CD-001 taper mismatch")
+            raise ValueError("C-CD-001-Robust-Focusing taper mismatch")
         for overlap,lo,full,hi,ppm in zip(d["overlap"],d["lo"],d["full"],d["hi"],
                                          airy.coverage(d["amps"],"R80"),strict=True):
             if not (0<=overlap<=full+1e-10 and 0<=lo<=full+1e-10<=hi+2e-10<=2.000001
                     and abs(full*1e6-ppm)<2):
-                raise ValueError("CD-001 bound or MA-008 replay mismatch")
+                raise ValueError("C-CD-001-Robust-Focusing bound or C-MA-008 replay mismatch")
             for n in (70,75,80,83):
                 if (full>=n/100)!=(ppm>=n*10000):
-                    raise ValueError("Threshold disagrees with MA-008")
+                    raise ValueError("Threshold disagrees with C-MA-008")
     return data
 
 
@@ -76,20 +76,20 @@ def publish(site, revision):
     rows = declarations()
     data = profiles()
     files = {}
-    with ZipFile(folder/"CD-001.zip","w") as archive:
+    with ZipFile(folder/"C-CD-001-Robust-Focusing.zip","w") as archive:
         for src in [LEAN, "formal/replay_focusing.sh", *("discovery/"+f for f in KIT)]:
             raw = (ROOT/src).read_bytes()
             (site/src).write_bytes(raw)
             files[src] = sha256(raw).hexdigest()
             archive.writestr(ZipInfo(Path(src).name),raw,compress_type=ZIP_DEFLATED)
-    files["discovery/CD-001.zip"] = sha256((folder/"CD-001.zip").read_bytes()).hexdigest()
+    files["discovery/C-CD-001-Robust-Focusing.zip"] = sha256((folder/"C-CD-001-Robust-Focusing.zip").read_bytes()).hexdigest()
     graph = dict(**LINKS, revision=revision, kind="reference", points=0,
         source=dict(doi="10.1103/PhysRevResearch.4.033217", location="Theorem 1, Eq. (8), App. A.3",
                     relation="pure-state specialization motivates efficiency"),
         mapping={"F":"|<x,y>|^2", "A":"2 T* T - I", "eta":"||T y||^2"},
         assumptions=["unit inputs", "same linear T per target", "operator norm <= 1 for efficiency",
                      "unit output direction aligned with nominal uniform response for anchored screen"],
-        project="FL-004", proof=LEAN, lean="4.36.0", mathlib=MATHLIB, results=rows,
+        project="L-FL-004-Hilbert-Robust-Focusing", proof=LEAN, lean="4.36.0", mathlib=MATHLIB, results=rows,
         numeric=dict(project=airy.TASK,grid_sha256=airy.SHA,offset_mm=airy.OFFSETS,
                      samples=91,guard=1e-10,formal=False,baseline_issues=list(airy.ARCHIVE),
                      artifacts=[dict(path="discovery/ma008_bank.npz",uses=["projected","anchored"]),
@@ -101,13 +101,13 @@ def publish(site, revision):
     return graph, data
 
 
-SECTOR = dict(id="CD-002",page="discovery/sector.html",manifest="discovery/sector.json",
-              join="discovery/sector.txt",library="library/#CD-002",lab="formal/Sector.lean")
+SECTOR = dict(id="C-CD-002-Two-Output-Sector",page="discovery/sector.html",manifest="discovery/sector.json",
+              join="discovery/sector.txt",library="library/#C-CD-002-Two-Output-Sector",lab="formal/Sector.lean")
 
 
 def publish_sector(site,revision):
     folder=site/"discovery"
-    bundle="discovery/CD-002.zip"
+    bundle="discovery/C-CD-002-Two-Output-Sector.zip"
     checks={}
     with ZipFile(site/bundle,"w") as archive:
         for name in ("PROOF.md","PROOF.zh.md","sector_conjecture.py","sector_numeric.py",
@@ -120,7 +120,7 @@ def publish_sector(site,revision):
             archive.writestr(ZipInfo(name),data,compress_type=ZIP_DEFLATED)
     checks[bundle]=sha256((site/bundle).read_bytes()).hexdigest()
     return dict(**SECTOR,revision=revision,kind="reference",points=0,
-                status="candidate_proof_pending_independent_review",inspired_by="CD-001",
+                status="candidate_proof_pending_independent_review",inspired_by="C-CD-001-Robust-Focusing",
                 claim="f(t) >= f(0) for N >= 3 and |t| <= w <= 1, w > 0",
                 model="Centered narrowband far-field ULA, white noise, unconstrained complex rank-two projection",
                 proof="discovery/PROOF.md",formal=False,lean="4.36.0",mathlib=MATHLIB,
@@ -128,14 +128,14 @@ def publish_sector(site,revision):
                 finite_checks=[*range(3,65),128],bundle=bundle,sha256=checks)
 
 
-THREE = dict(id="CD-003",page="discovery/three.html",manifest="discovery/three.json",
-             join="discovery/three.txt",library="library/#CD-003")
+THREE = dict(id="C-CD-003-Three-Output-Sector",page="discovery/three.html",manifest="discovery/three.json",
+             join="discovery/three.txt",library="library/#C-CD-003-Three-Output-Sector")
 
 
 def publish_three(site,revision):
     folder=site/"discovery/three"
     folder.mkdir(parents=True,exist_ok=True)
-    bundle="discovery/CD-003.zip"
+    bundle="discovery/C-CD-003-Three-Output-Sector.zip"
     checks={}
     with ZipFile(site/bundle,"w") as archive:
         for name in ("K3.zh.md","README.md","critical.png","bounds.csv","certificates.json",
@@ -148,7 +148,7 @@ def publish_three(site,revision):
     with (folder/"bounds.csv").open(encoding="utf8",newline="") as f:
         rows=list(csv.DictReader(f))
     return dict(**THREE,revision=revision,kind="reference",points=0,status="open_conjecture",
-                inspired_by="CD-002",formal=False,
+                inspired_by="C-CD-002-Two-Output-Sector",formal=False,
                 question="For each N >= 5 and 0 < w < 1.5, do some four directions determine the sector optimum?",
                 model="Narrowband single far-field path, calibrated ULA, white noise, unconstrained complex rank-three projection",
                 draft="discovery/three/K3.zh.md",review="independent_review_pending",

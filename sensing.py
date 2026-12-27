@@ -1,4 +1,4 @@
-"""SP-001 v2. Audit Theorem 3 on finite observations. See SENSING.md."""
+"""C-SP-001-Error-Sensing-Collision v2. Audit Theorem 3 on finite observations. See SENSING.md."""
 from functools import lru_cache
 from hashlib import sha256
 import json

@@ -1,4 +1,4 @@
-"""Independent local Simpson integration for an MA-002 witness. No posting."""
+"""Independent local Simpson integration for an C-MA-002-Cell-Area-Approximation witness. No posting."""
 import argparse
 import cmath
 import json

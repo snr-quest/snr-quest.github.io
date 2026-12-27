@@ -23,9 +23,9 @@
 .mapCluster button{position:absolute;transform:translate(-50%,-50%);color:var(--route);line-height:1.2}
 .mapCluster .mapGroup{background:white;padding:6px 12px;font-size:clamp(12px,1.8cqw,14px);border-radius:16px;border:1px solid color-mix(in srgb,var(--route) 48%,transparent)}
 .mapCluster.currentRoute .mapGroup,.mapCluster .mapGroup:hover{background:color-mix(in srgb,var(--route) 10%,white);border-color:var(--route)}
-.mapProject,.mapProject:hover{width:10%;height:14%;padding:0;border:none;background:none;font:600 clamp(11px,1.6cqw,13px) var(--mono)}
+.mapProject,.mapProject:hover{width:10%;height:14%;padding:0;border:none;background:none;font:600 clamp(10.5px,1.45cqw,12.5px) var(--mono)}
 .mapPoint,.mapName,.mapPoint:after{position:absolute;transform:translate(-50%,-50%);left:50%;top:50%}
-.mapName{top:91%;padding:1px 4px;background:#f6faf7;border-radius:4px;color:var(--ink);letter-spacing:.015em}
+.mapName{top:91%;padding:1px 4px;background:#f6faf7;border-radius:4px;color:var(--ink);letter-spacing:.015em;white-space:nowrap}
 .mapPoint{height:4cqw;width:4cqw;border-radius:50%;background:white;border:1px solid var(--route);box-shadow:0 2px 7px #24493c14;transition:box-shadow .2s}
 .mapPoint:after{content:"";width:38%;height:38%;border:1.8px solid currentColor;border-radius:50%}
 .hasReceipt .mapPoint:after{background:var(--route)}
@@ -39,7 +39,7 @@
 .mapKey .keyConjecture i{border-style:dashed;border-radius:2px;transform:rotate(45deg) scale(.88)}
 .mapDetail{padding:clamp(18px,2vw,29px);display:flex;flex-direction:column;border-left:1px solid var(--line);background:white}
 .mapBreadcrumb{gap:8px;justify-content:space-between;flex-wrap:wrap;color:var(--slate);font-size:12px}
-#mapCode{font:600 14px var(--mono);color:var(--active);letter-spacing:.025em}
+#mapCode{font:600 13.5px var(--mono);color:var(--active);letter-spacing:.02em;overflow-wrap:anywhere}
 #mapQuestion{margin:21px 0 12px;font-size:clamp(21px,1.86vw,26px);letter-spacing:-.022em;line-height:1.29;text-wrap:pretty}
 #mapWhy{font-size:14px;line-height:1.65;color:#344e4b;text-wrap:pretty;margin-bottom:21px}
 .mapGo{gap:9px;margin-top:auto;flex-wrap:wrap}
@@ -83,7 +83,7 @@
  .mapGroup:before,.mapGroup:after{content:"";flex:1;height:1px;background:currentColor;opacity:.45}
  .mapCluster.currentRoute .mapGroup,.mapCluster .mapGroup:hover{color:var(--route);background:none}
  .mapCluster.currentRoute .mapGroup:before,.mapCluster.currentRoute .mapGroup:after{opacity:1}
- .mapProject,.mapProject:hover{flex:1 1 64px;min-width:60px;padding:5px 0;height:43px;display:grid;place-items:center;gap:6px}
+ .mapProject,.mapProject:hover{flex:1 1 76px;min-width:74px;padding:5px 0;height:43px;display:grid;place-items:center;gap:6px}
  .mapPoint,.mapName{position:relative;transform:none;left:auto;top:auto}
  .isConjecture .mapPoint{transform:rotate(45deg) scale(.88)}
  .mapPoint{width:15px;height:15px}

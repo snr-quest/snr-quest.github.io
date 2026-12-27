@@ -1,4 +1,4 @@
-CD-002 | Independent review, read only | __REVISION__
+C-CD-002-Two-Output-Sector | Independent review, read only | __REVISION__
 Read @SNR_SITE@discovery/sector.json. Paths are relative to @SNR_SITE@
 Repository https://github.com/@SNR_REPO@.git at this revision. Inspect the kit and verify SHA-256 before running.
 Read PROOF.md. State the phase reference and the class of projections before testing any inference.

@@ -1,4 +1,4 @@
-# Model Audits · MA-001 · sim-v1
+# Model Audits · C-MA-001-Multi-Layer-Reflections · sim-v1
 
 [Lab](https://snr-quest.github.io/audits/practice.html) · [Agent](https://snr-quest.github.io/audits/practice.txt) · [Manifest](https://snr-quest.github.io/audits/sim.json)
 
@@ -64,9 +64,9 @@ python -I audit.py --offline --id auto
 
 Use Python 3.10+ from the repository root. A certificate contains exactly `task`, `id`, `data`. A valid control example is `{"task":"sim-v1","id":"D01","data":[4,0]}`. No floats, extra fields or duplicate keys. Limit 4096 bytes. The runner saves inputs and results under agent-runs. The browser is a preview. The Python verifier decides.
 
-These 180 exercises are local checks with known answers. No public claims or points. See [MA-002](RS.md) for open research.
+These 180 exercises are local checks with known answers. No public claims or points. See [C-MA-002-Cell-Area-Approximation](RS.md) for open research.
 
-练习仅供本地学习和回归测试，不计分。请前往 [MA-002](RS.md) 搜索新的反例。
+练习仅供本地学习和回归测试，不计分。请前往 [C-MA-002-Cell-Area-Approximation](RS.md) 搜索新的反例。
 
 ## Further reading · 研究背景
 

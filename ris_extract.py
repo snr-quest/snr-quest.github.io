@@ -1,4 +1,4 @@
-"""Rebuild MA-007's compact, integer, 3-bit slice from Zenodo 19847860 v1.
+"""Rebuild C-MA-007-RIS-Mirror-Beam's compact, integer, 3-bit slice from Zenodo 19847860 v1.
 Original measurements and simulation by Luis Pessoa, Sergio Matos and Tung Phan.
 See RIS.md for attribution and transformations. Requires NumPy and SciPy.
 """

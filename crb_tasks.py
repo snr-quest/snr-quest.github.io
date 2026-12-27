@@ -1,4 +1,4 @@
-"""FL-002. Independent fixed goals. See CRB.md for the modelling assumptions."""
+"""L-FL-002-Near-Field-CRB. Independent fixed goals. See CRB.md for the modelling assumptions."""
 from pathlib import Path
 
 PROJECT = "crb-v1"

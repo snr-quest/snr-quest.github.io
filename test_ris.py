@@ -1,4 +1,4 @@
-"""MA-007. Exercise challenge submission without posting to GitHub."""
+"""C-MA-007-RIS-Mirror-Beam. Exercise challenge submission without posting to GitHub."""
 from argparse import Namespace
 from pathlib import Path
 import sys

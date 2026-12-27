@@ -1,4 +1,4 @@
-# SP-001 · 有限个残差样本能否保证恢复？
+# C-SP-001-Error-Sensing-Collision · 有限个残差样本能否保证恢复？
 
 [原文 Error Sensing，定理 3 与证明](https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4) · [交互实验](https://snr-quest.github.io/signal/) · [有理数检查](https://github.com/snr-quest/snr-quest.github.io/blob/main/sensing_certificate.py)
 
@@ -64,7 +64,7 @@
 
 ## 4　Lean 复核范围
 
-[FL-003 的 28 条社区命题](https://snr-quest.github.io/formal/sensing.html) · [实数参考证明](https://snr-quest.github.io/formal/SensingReference.lean) · [参考证明的 Actions 记录](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
+[L-FL-003-Error-Sensing-Obstruction 的 28 条社区命题](https://snr-quest.github.io/formal/sensing.html) · [实数参考证明](https://snr-quest.github.io/formal/SensingReference.lean) · [参考证明的 Actions 记录](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
 
 参考文件将频带坐标、投影单元坐标都换元到 [−1,1]。频率为 vⱼ + δr，单元内时刻为 t + sh/2。这里的 `cell` 只用来计算位于单元中心的采样残差。不能将任意 t 处的滑动平均当作原文的分段常值投影。
 

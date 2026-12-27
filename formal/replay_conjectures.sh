@@ -29,7 +29,7 @@ import sys
 text = Path(sys.argv[1]).read_text(encoding="utf-8")
 if "warning:" in text or "sorryAx" in text:
     raise SystemExit("Warnings or sorryAx in Lean output")
-targets = {"CD004.Conjecture", "CD005.Conjecture", "CD006.Conjecture", "CD007.Conjecture"}
+targets = {"LCD004_RFChainGap.Conjecture", "LCD005_SamplingPhaseTransition.Conjecture", "LCD006_AsyncTimingCorrection.Conjecture", "LCD007_EigenfilterTrainingLaw.Conjecture"}
 for target in targets:
     if f"{target} : Prop" not in text:
         raise SystemExit(f"Missing #check Prop output for {target}")

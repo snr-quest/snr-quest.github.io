@@ -1,4 +1,4 @@
-name: Check CD-002 · three-point receiver
+name: Check C-CD-002-Two-Output-Sector · three-point receiver
 "on":
   push:
     branches: [main]

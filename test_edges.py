@@ -1,4 +1,4 @@
-"""CD-004 and CD-005 Std prerequisite lemma track, dependency isolation and claims."""
+"""L-CD-004-RF-Chain-Gap and L-CD-005-Sampling-Phase-Transition Std prerequisite lemma track, dependency isolation and claims."""
 from datetime import datetime, timezone
 from pathlib import Path
 import sys

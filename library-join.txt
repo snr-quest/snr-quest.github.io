@@ -1,4 +1,4 @@
-SNR Quest · Research Library · SP-001 / SP-002 → FL-003
+SNR Quest · Research Library · C-SP-001-Error-Sensing-Collision / C-SP-002-Window-Energy-Recovery → L-FL-003-Error-Sensing-Obstruction
 Revision __REVISION__
 Manifest @SNR_SITE@library/index.json
 Protocol @SNR_SITE@library/LIBRARY.md

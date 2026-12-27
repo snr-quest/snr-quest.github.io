@@ -38,4 +38,4 @@ const parse=s=>parseSession({...item,body:"SNRQ1 | cd-v1 | "+s+" | 0/1 | running
 assert.equal(parse("lemma 1").seed,"ED01");
 assert.equal(parse("lemma 16").seed,"ED16");
 for(const s of ["lemma 17","lemma 0","case 1","seed 1"])assert.equal(parse(s),null);
-console.log("FL-005 prerequisite lemma prompts, tasks, claims and attribution passed");
+console.log("L-FL-005-Conjecture-Prerequisite-Lemmas prerequisite lemma prompts, tasks, claims and attribution passed");

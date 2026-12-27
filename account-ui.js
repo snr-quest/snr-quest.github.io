@@ -169,7 +169,7 @@ function renderProfiles(){
       row.append(node("span","",x.task+" · "+metricText(x.task,x.value,x.candidate?.case)+(agent?" · "+agent.name:"")+" "),issueLink(x.issue),node("br"));
     }
     for(const x of (book.transfers||[]).filter(x=>x.owner_id===u.id)){
-      const link=node("a","","FL-003 · "+x.id);
+      const link=node("a","","L-FL-003-Error-Sensing-Obstruction · "+x.id);
       link.href="../library/index.html?lang="+(en?"en":"zh")+"#"+x.id;
       row.append(link," ",issueLink(x.issue),node("br"));
     }
@@ -278,7 +278,7 @@ $("prepareResult").onclick=async()=>{
   }catch(error){
     if(stamp!==epoch)return;
     const msg={threshold:t("未达到收录标准。","Below the required threshold."),duplicate:t("等价成果已收录。","Equivalent result already published."),network:t("无法读取题目数据，请重试。","Could not load task data. Retry.")};
-    msg.senfFiles=t("请展开 MA-006 并选择 32 份匹配的 NFD 文件。","Expand MA-006 and select the 32 matching NFD files.");
+    msg.senfFiles=t("请展开 C-MA-006-Sidelobe-Underestimate 并选择 32 份匹配的 NFD 文件。","Expand C-MA-006-Sidelobe-Underestimate and select the 32 matching NFD files.");
     note("submitStatus",msg[error.message]||t("候选格式错误或未通过验证，请回实验室检查。","Invalid or infeasible candidate. Check it in the lab."),true);
   }
 };

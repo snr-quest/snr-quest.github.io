@@ -58,4 +58,4 @@ for(const r of [32,64,128]){
   }
 }
 assert.ok(Math.abs(nfVariance(nfInfo(book.demo.b,32,"decay"))*1e6-472.098209)<1e-5);
-console.log("MA-004 case files, controls, claims and integer replay passed");
+console.log("C-MA-004-Amplitude-Phase-Shortcuts case files, controls, claims and integer replay passed");

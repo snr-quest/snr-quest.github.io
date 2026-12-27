@@ -1,4 +1,4 @@
-"""MA-002. Certificate verifier for a reversal under tied source-cell subdivision."""
+"""C-MA-002-Cell-Area-Approximation. Certificate verifier for a reversal under tied source-cell subdivision."""
 import cmath
 from functools import lru_cache
 import hashlib
@@ -41,7 +41,7 @@ def baseline(layer):
 
 
 def manifest(rows):
-    return dict(task=TASK,audit="MA-002",paper=PAPER,equations=[1,2,3,4],
+    return dict(task=TASK,audit="C-MA-002-Cell-Area-Approximation",paper=PAPER,equations=[1,2,3,4],
                 scope=SCOPE,protocol="RS.md",join="join.txt",grids=GRIDS,
                 scale=SCALE,drift_ppm=DRIFT_PPM,min_ppm=MIN_PPM,tracks=rows,
                 entries=sum(len(row["history"]) for row in rows),

@@ -1,4 +1,4 @@
-"""MA-006. Download the pinned SENF slice, search for a sidelobe, or replay a candidate."""
+"""C-MA-006-Sidelobe-Underestimate. Download the pinned SENF slice, search for a sidelobe, or replay a candidate."""
 import argparse
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-SNR Quest | Model Audits | MA-002 | sim-rs-v1
+SNR Quest | Model Audits | C-MA-002-Cell-Area-Approximation | sim-rs-v1
 Expected revision: __REVISION__
 Project https://github.com/@SNR_REPO@
 Protocol @SNR_SITE@audits/RS.md

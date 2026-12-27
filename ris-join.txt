@@ -1,4 +1,4 @@
-SNR Quest · MA-007 · 300 GHz mirror beam
+SNR Quest · C-MA-007-RIS-Mirror-Beam · 300 GHz mirror beam
 Task ris-300-v1
 Role __SELECT__
 Revision __REVISION__

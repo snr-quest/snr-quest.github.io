@@ -1,4 +1,4 @@
-# CD-002 · Three points for a two-channel receiver
+# C-CD-002-Two-Output-Sector · Three points for a two-channel receiver
 
 **Candidate proof for independent review, 2026-12-26.** No priority claim. Two conditional algebraic steps are checked in Lean. The full analytical argument below still needs independent scrutiny.
 
@@ -15,7 +15,7 @@ Set $K(t)=\sin(\pi t)/(N\sin(\pi t/N))$ with $K(0)=1$, $q=K(w)$, $d=K(2w)$, $Z=3
 $$\max_{\dim U=2}\min_{|t|\le w}\|P_Ua(t)\|^2
 =f(0)=f(\pm w)=2(1+q)^2/Z.$$
 
-Energy equals the SNR fraction relative to full matched combining under the stated assumptions. This is a separate ideal array problem inspired by CD-001. It does not assume that an occluded near field follows a single steering vector.
+Energy equals the SNR fraction relative to full matched combining under the stated assumptions. This is a separate ideal array problem inspired by C-CD-001-Robust-Focusing. It does not assume that an occluded near field follows a single steering vector.
 
 ## 2 · The three-point upper bound
 

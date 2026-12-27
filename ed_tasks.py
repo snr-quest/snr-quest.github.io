@@ -1,4 +1,4 @@
-"""FL-005. Scored Std prerequisite lemmas extracted from CD-004 and CD-005."""
+"""L-FL-005-Conjecture-Prerequisite-Lemmas. Scored Std prerequisite lemmas extracted from L-CD-004-RF-Chain-Gap and L-CD-005-Sampling-Phase-Transition."""
 from pathlib import Path
 
 PROJECT = "cd-v1"
@@ -6,14 +6,14 @@ MANIFEST = "edges.json"
 DEFS = "ConjectureEdges.lean"
 PAGE = "edges.html"
 JOIN = "edges.txt"
-TITLE = "CD-004 & CD-005 · Prerequisite Lemmas"
+TITLE = "L-CD-004-RF-Chain-Gap & L-CD-005-Sampling-Phase-Transition · Prerequisite Lemmas"
 NAMESPACE = "EdgesStd"
 BASE = (Path(__file__).parent / "formal" / "WirelessMathlib" / DEFS).read_text(encoding="utf8").rstrip()
 GROUPS = [
-    ["CD-004 · 柯西核分离与秩一消元", "CD-004 · Cauchy kernel separation"],
-    ["CD-004 · 加权谱下界与 Schur 补", "CD-004 · Weighted spectral lower bounds"],
-    ["CD-005 · 线性重构上界与同码下界", "CD-005 · Linear recovery & zero-cell bounds"],
-    ["CD-005 · 木板覆盖与任意阈值转移", "CD-005 · Plank avoidance & threshold transfer"],
+    ["L-CD-004-RF-Chain-Gap · 柯西核分离与秩一消元", "L-CD-004-RF-Chain-Gap · Cauchy kernel separation"],
+    ["L-CD-004-RF-Chain-Gap · 加权谱下界与 Schur 补", "L-CD-004-RF-Chain-Gap · Weighted spectral lower bounds"],
+    ["L-CD-005-Sampling-Phase-Transition · 线性重构上界与同码下界", "L-CD-005-Sampling-Phase-Transition · Linear recovery & zero-cell bounds"],
+    ["L-CD-005-Sampling-Phase-Transition · 木板覆盖与任意阈值转移", "L-CD-005-Sampling-Phase-Transition · Plank avoidance & threshold transfer"],
 ]
 TASKS = {}
 

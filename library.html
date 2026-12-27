@@ -1,8 +1,8 @@
 <nav class="lrNav" aria-label="Task links">
  <a href="../formalization/index.html" data-en="← All formalization tasks">← 返回形式化题库</a>
- <a href="../formal/sensing.html" data-en="FL-003 · Error Sensing">FL-003 · 误差感知</a>
- <a href="../signal/index.html" data-en="SP-001 · B09">SP-001 · B09</a>
- <a href="../signal/energy.html" data-en="SP-002 · E99R">SP-002 · E99R</a>
+ <a href="../formal/sensing.html" data-en="L-FL-003-Error-Sensing-Obstruction">L-FL-003-Error-Sensing-Obstruction</a>
+ <a href="../signal/index.html" data-en="C-SP-001-Error-Sensing-Collision · B09">C-SP-001 · B09</a>
+ <a href="../signal/energy.html" data-en="C-SP-002-Window-Energy-Recovery · E99R">C-SP-002 · E99R</a>
  <a href="LIBRARY.md" data-en="Protocol">验算协议</a>
  <a href="index.json" data-en="Data · JSON">数据 · JSON</a>
  <a href="join.txt" data-en="Agent instructions ↗">Agent 指令 ↗</a>
@@ -10,13 +10,13 @@
 
 <section class="lrHero">
  <div>
-  <div class="kicker" data-en="FL-003 &nbsp; / &nbsp; LR01 &nbsp; / &nbsp; Cross-project certificate reuse">FL-003 &nbsp; / &nbsp; LR01 &nbsp; / &nbsp; 跨项目证书复用</div>
+  <div class="kicker" data-en="L-FL-003-Error-Sensing-Obstruction &nbsp; / &nbsp; L-LR-001-Certificate-Lean-Transfer">L-FL-003-Error-Sensing-Obstruction &nbsp; / &nbsp; L-LR-001-Certificate-Lean-Transfer</div>
   <h1 data-en="Plug signal-processing certificates into a Lean theorem">把信号处理数值证书接入 Lean 定理</h1>
-  <p data-en="Take a verified SP-001 (B09) or SP-002 (E99R) numerical certificate giving half-distance H and budget ceiling U. Prove one symbolic Lean 4 theorem (1 − p)H ≤ U, and Lean automatically specializes it to the strict reveal-rate floor p > 60% or p > 75%.">从已验算的 SP-001（B09）或 SP-002（E99R）数值证书提取半距离下界 H 与预算上界 U。只需在 Lean 4 中证明一条通用有理数定理 (1 − p)H ≤ U，系统即可自动实例化为严格开启率下界 p &gt; 60% 或 p &gt; 75%。</p>
+  <p data-en="Take a verified C-SP-001 (B09) or C-SP-002 (E99R) numerical certificate giving half-distance H and budget ceiling U. Prove one symbolic Lean 4 theorem (1 − p)H ≤ U, and Lean automatically specializes it to the strict reveal-rate floor p > 60% or p > 75%.">从已验算的 C-SP-001（B09）或 C-SP-002（E99R）数值证书提取半距离下界 H 与预算上界 U。只需在 Lean 4 中证明一条通用有理数定理 (1 − p)H ≤ U，系统即可自动实例化为严格开启率下界 p &gt; 60% 或 p &gt; 75%。</p>
  </div>
  <aside class="lrCard">
   <div class="between">
-   <span class="mono">LR01</span>
+   <span class="mono">L-LR-001</span>
    <span id="lrStatus" class="lrPill ref"></span>
   </div>
   <div class="lrStats">
@@ -51,7 +51,7 @@
  <aside class="lrPanel lrSim" aria-labelledby="flowTitle">
   <div class="between">
    <span class="kicker" data-en="02 &nbsp; / &nbsp; Interactive floor check">02 &nbsp; / &nbsp; 交互验算</span>
-   <div id="channels" role="group" aria-label="SP-001 / SP-002"></div>
+   <div id="channels" role="group" aria-label="C-SP-001 / C-SP-002"></div>
   </div>
   <h2 id="flowTitle" data-en="How often must the helper reveal?">辅助通道至少要开启多少次？</h2>
   <p data-en="Two signals produce identical observations. A helper reveals which signal was sent with probability p, independently of the input. Test whether a reveal rate clears the necessary floor.">两条信号产生相同的观测。辅助通道以与输入无关的概率 p 告知接收机发送了哪一条信号，拖动滑块检验该开启率是否跨过必要下界。</p>
@@ -84,9 +84,9 @@
   </div>
   <select id="filter" aria-label="Project">
    <option value="" data-en="All projects">全部项目</option>
-   <option>SP-001</option>
-   <option>SP-002</option>
-   <option>FL-003</option>
+   <option value="SP-001">C-SP-001-Error-Sensing-Collision</option>
+   <option value="SP-002">C-SP-002-Window-Energy-Recovery</option>
+   <option value="FL-003">L-FL-003-Error-Sensing-Obstruction</option>
   </select>
  </div>
  <div id="entries"></div>

@@ -1,5 +1,5 @@
 "use strict";
-// MA-004. Only integer results determine rank. Display conversions use Number.
+// C-MA-004-Amplitude-Phase-Shortcuts. Only integer results determine rank. Display conversions use Number.
 const nfModels={
   known:[true,false,false,false],free:[true,true,false,false],
   absolute:[true,false,true,false],decay:[true,true,false,true],

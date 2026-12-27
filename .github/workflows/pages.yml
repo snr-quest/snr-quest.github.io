@@ -39,15 +39,15 @@ jobs:
       - run: python3 -I test_assumptions.py
       - name: Certify design optimization against exhaustive small arrays and independent gradients
         run: python3 -I test_design.py
-      - name: Check SP-001 rational bounds, finite collisions and paired submissions
+      - name: Check C-SP-001-Error-Sensing-Collision rational bounds, finite collisions and paired submissions
         run: |
           python3 -I sensing_certificate.py
           python3 -I test_sensing.py
-      - name: Check SP-002 rational certificates, ownership and search
+      - name: Check C-SP-002-Window-Energy-Recovery rational certificates, ownership and search
         run: python3 -I test_energy.py
-      - name: Check MA-008 energy bounds, search and replay
+      - name: Check C-MA-008-Occluded-Robust-Focusing energy bounds, search and replay
         run: python3 -I test_airy.py
-      - name: Check MA-007 data, challenges and replay
+      - name: Check C-MA-007-RIS-Mirror-Beam data, challenges and replay
         run: python3 -I test_ris.py
       - name: Cache pinned ETH SENF port responses
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
@@ -103,7 +103,7 @@ jobs:
         run: python3 -I test_library.py --site
       - name: Check research paths, audience links and verified example
         run: node test_roadmap.cjs
-      - name: Check CD-003 continuous bounds against the public table
+      - name: Check C-CD-003-Three-Output-Sector continuous bounds against the public table
         run: python3 -I three/verify.py
       - run: node test_discovery.cjs
       - run: node test_formal.cjs
@@ -113,18 +113,18 @@ jobs:
       - run: node test_assumptions.cjs
       - name: Replay v2 array decisions and information loss with BigInt
         run: node test_design.cjs
-      - name: Independently recompute MA-006 from the raw fields
+      - name: Independently recompute C-MA-006-Sidelobe-Underestimate from the raw fields
         run: node test_senf.cjs
-      - name: Replay MA-007 decisions and all 21 common shifts in JavaScript
+      - name: Replay C-MA-007-RIS-Mirror-Beam decisions and all 21 common shifts in JavaScript
         run: node test_ris.cjs
-      - name: Independently replay MA-008 and check all audit navigation
+      - name: Independently replay C-MA-008-Occluded-Robust-Focusing and check all audit navigation
         run: node test_airy.cjs
-      - name: Reintegrate SP-001 inputs and replay quantization independently
+      - name: Reintegrate C-SP-001-Error-Sensing-Collision inputs and replay quantization independently
         run: |
           python3 -I sensing_replay.py
           python3 -I sensing_precision.py
           node test_sensing.cjs
-      - name: Replay SP-002 energy integrals, sampled residuals and recovery bounds
+      - name: Replay C-SP-002-Window-Energy-Recovery energy integrals, sampled residuals and recovery bounds
         run: |
           python3 -I window_replay.py
           node test_energy.cjs

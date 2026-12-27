@@ -1,4 +1,4 @@
-"""Exact rational inequalities for the SP-001 reference pair. See SENSING.md."""
+"""Exact rational inequalities for the C-SP-001-Error-Sensing-Collision reference pair. See SENSING.md."""
 from fractions import Fraction as F
 
 
@@ -35,4 +35,4 @@ def reference():
 
 
 if __name__=="__main__":
-    print("SP-001 reference inequalities",reference())
+    print("C-SP-001-Error-Sensing-Collision reference inequalities",reference())

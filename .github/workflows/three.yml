@@ -1,4 +1,4 @@
-name: Check CD-003 four-direction certificates
+name: Check C-CD-003-Three-Output-Sector four-direction certificates
 "on":
   push:
     branches: [main]

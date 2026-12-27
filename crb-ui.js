@@ -49,7 +49,7 @@ $("swap").onclick=()=>{[pair.a,pair.b]=[pair.b,pair.a];move=null;render()};
 $("loadRef").onclick=()=>loadPair(track,true);
 $("loadBest").onclick=()=>loadPair(track);
 const crLink=$("joinLink").href;
-const scope=()=>"MA-003 · R = "+track.distance+"λ · ";
+const scope=()=>"C-MA-003-Quadratic-Wavefront-Loss · R = "+track.distance+"λ · ";
 $("joinCopy").onclick=()=>copyClaim(crLink,scope(),scope()+joinPrompt(crLink));
 $("copyLocal").onclick=()=>copyClaim(crLink,scope(),scope()+t("请读 "+crLink+" 并在本地寻找更大的反转幅度，返回候选 JSON 和验算结果。禁止认领或公开提交。","Read "+crLink+" and search locally for a stronger reversal. Return candidate JSON and verification. No claims or public writes."));
 loadPair(track);

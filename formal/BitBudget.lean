@@ -3,7 +3,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-CD-005. Definitions and an open proposition, without a proof.
+L-CD-005-Sampling-Phase-Transition. Definitions and an open proposition, without a proof.
 Use the positive-frequency half of a real spectrum. The negative half is
 its conjugate reflection, hence real parts and dω/π below. Only samples of
 the centered residual are digitized. There is no side channel to the decoder.
@@ -12,7 +12,7 @@ the centered residual are digitized. There is no side channel to the decoder.
 noncomputable section
 open Real MeasureTheory
 
-namespace CD005
+namespace LCD005_SamplingPhaseTransition
 
 def band (s : ℝ) : Set ℝ := Set.Icc ((1/8-s)*π) ((1/8+s)*π)
 
@@ -76,6 +76,6 @@ def Conjecture : Prop :=
     sideLimit s₀ a (· < ·) ∧ sideLimit s₀ b (· > ·) ∧
     29/10 < b/a ∧ b/a < 31/10
 
-end CD005
-#check CD005.Conjecture
-#print axioms CD005.Conjecture
+end LCD005_SamplingPhaseTransition
+#check LCD005_SamplingPhaseTransition.Conjecture
+#print axioms LCD005_SamplingPhaseTransition.Conjecture

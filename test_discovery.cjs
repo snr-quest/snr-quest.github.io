@@ -43,7 +43,8 @@ assert.deepEqual([a.overlap,a.lower,a.upper,a.full,b.lower,b.upper,b.full],[0,57
 assert.equal(a.row.indexOf("pass"),34);
 const near=screen({lo:[.8],hi:[.8],full:[.8],overlap:[.8]},.8);
 assert.equal(near.row[0],"unknown");
-console.log("CD-001 dependencies, artifacts and all 20 comparison cases verified.");
+assert.ok(g.sha256["discovery/C-CD-001-Robust-Focusing.zip"]);
+console.log("C-CD-001-Robust-Focusing dependencies, artifacts and all 20 comparison cases verified.");
 
 const sector=json("discovery/sector.json"),sectorHTML=read(sector.page);
 assert.deepEqual(sector,json("library/index.json").discoveries[1]);
@@ -65,7 +66,8 @@ for (const n of [3,4,8,16,32,64,128]){
   }
 }
 assert.ok(tools.response(4,1.5,1)<0.30);
-console.log("CD-002 artifacts and two-channel responses checked.");
+assert.ok(sector.sha256["discovery/C-CD-002-Two-Output-Sector.zip"]);
+console.log("C-CD-002-Two-Output-Sector artifacts and two-channel responses checked.");
 
 const three=json("discovery/three.json"),threeHTML=read(three.page);
 assert.deepEqual(three,json("library/index.json").discoveries[2]);
@@ -95,13 +97,14 @@ for(const n of [4,5,8,16,32,64,128]){
   }
 }
 assert.ok(Math.abs(response3(32,-.626)[1]-.73353395023)<1e-10);
-console.log("CD-003 kit, 56 bound pairs and boundary chart checked.");
+assert.ok(three.sha256["discovery/C-CD-003-Three-Output-Sector.zip"]);
+console.log("C-CD-003-Three-Output-Sector kit, 56 bound pairs and boundary chart checked.");
 
 for(const [idx,id,manifestPath,target] of [
-  [3,"CD-004","formal/chains.json","CD004.Conjecture"],
-  [4,"CD-005","formal/sampling.json","CD005.Conjecture"],
-  [5,"CD-006","formal/timing.json","CD006.Conjecture"],
-  [6,"CD-007","formal/eigenfilter.json","CD007.Conjecture"]
+  [3,"L-CD-004-RF-Chain-Gap","formal/chains.json","LCD004_RFChainGap.Conjecture"],
+  [4,"L-CD-005-Sampling-Phase-Transition","formal/sampling.json","LCD005_SamplingPhaseTransition.Conjecture"],
+  [5,"L-CD-006-Async-Timing-Correction","formal/timing.json","LCD006_AsyncTimingCorrection.Conjecture"],
+  [6,"L-CD-007-Eigenfilter-Training-Law","formal/eigenfilter.json","LCD007_EigenfilterTrainingLaw.Conjecture"]
 ]){
   const m=json(manifestPath);
   assert.equal(m.id,id);
@@ -125,7 +128,7 @@ for(const [idx,id,manifestPath,target] of [
   assert.ok(brief.includes(target)&&brief.includes("replay_conjectures.sh"));
   assert.ok(brief.includes(m.sha256[m.statement])&&brief.includes(m.formula));
   for(const model of m.model)assert.ok(brief.includes(model[3]),id);
-  assert.equal(page.includes('href="edges.html"'),m.related.some(([code])=>code==="FL-005"));
+  assert.equal(page.includes('href="edges.html"'),m.related.some(([code])=>code==="L-FL-005-Conjecture-Prerequisite-Lemmas"));
   for(const [,destination] of m.related)assert.ok(bytes(destination).length,destination);
   assert.ok(!page.includes("__TRACK_LINK__"));
   assert.ok(read("formalization/index.html").includes("../"+m.page));
@@ -137,11 +140,11 @@ for(const [idx,id,manifestPath,target] of [
   if(m.example){
     assert.ok(page.includes('class="openExample"'));
     assert.ok(!page.includes('class="measure short"'));
-    assert.equal(m.related.some(([code])=>code==="FL-005"),false);
+    assert.equal(m.related.some(([code])=>code==="L-FL-005-Conjecture-Prerequisite-Lemmas"),false);
     for(const row of m.example.rows){
       assert.equal(row.length,m.example.columns.length);
       assert.ok(page.includes(row.map(x=>"<td>"+x+"</td>").join("")));
     }
   }
 }
-console.log("CD-004 through CD-007 manifests, Lean statements, briefs and links checked.");
+console.log("L-CD-004-RF-Chain-Gap through L-CD-007-Eigenfilter-Training-Law manifests, Lean statements, briefs and links checked.");

@@ -11,7 +11,7 @@ vm.runInContext(["ris-check","account-check"].map(f=>fs.readFileSync(f+".js","ut
 const js=x=>JSON.parse(JSON.stringify(x));
 (async()=>{
   assert.equal(createHash("sha256").update(read(book.data)).digest("hex"),book.sha256);
-  assert.ok(read(task.page).includes("MA-007")&&read("index.html").includes(task.page));
+  assert.ok(read(task.page).includes("C-MA-007-RIS-Mirror-Beam")&&read("index.html").includes(task.page));
   assert.ok(read("audits/index.html").includes("ris.html")&&read(task.join).includes("--role auto"));
   for(const role of ["challenger"])assert.ok(read(task.roles[role]).includes("--role "+role));
   assert.equal(book.points,0);
@@ -78,5 +78,5 @@ const js=x=>JSON.parse(JSON.stringify(x));
     assert.equal(r.role,"challenger");
     replay.records.push(r);
   }
-  console.log("MA-007 checked simulation, measured S21, challenge validation, accounts and activity.");
+  console.log("C-MA-007-RIS-Mirror-Beam checked simulation, measured S21, challenge validation, accounts and activity.");
 })().catch(err=>{console.error(err);process.exitCode=1});

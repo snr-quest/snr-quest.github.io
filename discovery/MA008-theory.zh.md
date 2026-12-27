@@ -1,4 +1,4 @@
-# MA-008 跨学科发现 CD-001 · 用一个参考场方向给多组激励做上下界
+# C-MA-008-Occluded-Robust-Focusing 跨学科发现 C-CD-001-Robust-Focusing · 用一个参考场方向给多组激励做上下界
 
 **研究问题**　固定一个目标的线性传播算子。能否事先保存少量信息，在后来更改激励幅度、相位或可见端口时，证明哪些方案必定达标、哪些必定失败？这里给出一种单方向投影证书。所有定理都是已知数学原理的应用或直接推论。没有主张新颖性。
 
@@ -81,9 +81,9 @@ lake env lean RobustFocusing.lean
 
 6 个导出结果的公理报告由 GitHub Actions 在 replay_focusing.sh 中生成。只出现 propext、Classical.choice、Quot.sound。论文等价变换、秩一取等构造、端口掩码的生成方式、最长段程序的正确性和数值实验未形式化。
 
-## 5　用 MA-008 检查界是否有用
+## 5　用 C-MA-008-Occluded-Robust-Focusing 检查界是否有用
 
-取 [ETH SENF 障碍物仿真](https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/) 的 128 份端口数据。由 [MA-008 固定代码](https://github.com/snr-quest/snr-quest.github.io/blob/9d0c936bc4684ae74b14425b1cb9f0a01a540f9f/airy_extract.py) 核对 SHA-256 并重建每个位置的六分量场矩阵。对每点取标称等权聚焦作为固定参考，五档偏差只改变估计掩码。
+取 [ETH SENF 障碍物仿真](https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/) 的 128 份端口数据。由 [C-MA-008-Occluded-Robust-Focusing 固定代码](https://github.com/snr-quest/snr-quest.github.io/blob/9d0c936bc4684ae74b14425b1cb9f0a01a540f9f/airy_extract.py) 核对 SHA-256 并重建每个位置的六分量场矩阵。对每点取标称等权聚焦作为固定参考，五档偏差只改变估计掩码。
 
 **#35 的 R80**　在 [原幅度方案](https://github.com/snr-quest/snr-quest.github.io/issues/35) 上重新测试 80% 门槛。只看该方案标称效率和激励重叠时，通用下界为 0 个达标点。使用每点固定的等权参考投影，57 个点通过、34 个点排除，最长段第 34 至 90 号点，零起算。段内最低效率的下界为 80.0781%，全场复算为 80.0796%。作为对照，均匀权重的固定投影只能给出 24 到 27 点的区间，全场复算为 24 点。仅由两组区间即可保证 #35 比等权至少多覆盖 30 个连续采样点，完整复算的长度差为 33 点。
 

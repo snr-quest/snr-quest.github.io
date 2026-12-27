@@ -1,7 +1,7 @@
 import Std
 
 /-!
-FL-005. Standalone Lean Std building blocks for CD-004 and CD-005 prerequisites.
+L-FL-005-Conjecture-Prerequisite-Lemmas. Standalone Lean Std building blocks for L-CD-004-RF-Chain-Gap and L-CD-005-Sampling-Phase-Transition prerequisites.
 Exact rational and list definitions avoid Mathlib dependencies so community
 proofs can run inside the isolated Std verifier.
 -/

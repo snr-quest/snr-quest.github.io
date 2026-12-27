@@ -1,4 +1,4 @@
-name: Verify SP-001 in Lean
+name: Verify C-SP-001-Error-Sensing-Collision in Lean
 "on":
   push:
     branches: [main]

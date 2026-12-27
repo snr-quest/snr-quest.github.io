@@ -1,4 +1,4 @@
-SNR Quest · MA-008 · Robust focusing under blockage
+SNR Quest · C-MA-008-Occluded-Robust-Focusing · Robust focusing under blockage
 Task airy-128-v1
 Role __SELECT__
 Revision __REVISION__

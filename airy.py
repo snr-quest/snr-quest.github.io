@@ -1,4 +1,4 @@
-"""MA-008. Optimize nominal or five-mask common coverage on the same SENF ray."""
+"""C-MA-008-Occluded-Robust-Focusing. Optimize nominal or five-mask common coverage on the same SENF ray."""
 from hashlib import sha256
 import json
 from math import gcd
@@ -18,12 +18,12 @@ PREFERRED = frozenset(k for k in LIMITS if k.startswith("R"))
 SHA = "a301b74f3d3e7f6655edfe6a2077454d1170c2d909edb4f88aecbac6eee612c9"
 raw = Path(__file__).with_name("airy-metrics.json").read_bytes()
 if sha256(raw).hexdigest()!=SHA:
-    raise RuntimeError("MA-008 metrics changed. Verify against ETH SENF before publishing.")
+    raise RuntimeError("C-MA-008-Occluded-Robust-Focusing metrics changed. Verify against ETH SENF before publishing.")
 DATA = json.loads(raw)
 ROWS = DATA["rows"]
 OFFSETS = DATA["offset_mm"]
 if OFFSETS!=[-40,-20,0,20,40] or len(ROWS)!=91:
-    raise RuntimeError("Unexpected MA-008 stress grid")
+    raise RuntimeError("Unexpected C-MA-008-Occluded-Robust-Focusing stress grid")
 MIN_UPPER = 2000000
 DEMO = dict(task=TASK,role="challenger",case="H80",amps=[1]*8)
 
@@ -31,7 +31,7 @@ DEMO = dict(task=TASK,role="challenger",case="H80",amps=[1]*8)
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
             or x["case"] not in LIMITS or x.get("role")!="challenger"):
-        raise ValueError("Expected an MA-008 case and role")
+        raise ValueError("Expected an C-MA-008-Occluded-Robust-Focusing case and role")
     if (set(x)!={"task","role","case","amps"} or type(x["amps"]) is not list
             or len(x["amps"])!=8 or any(type(v) is not int or not 1<=v<=16 for v in x["amps"])
             or gcd(*x["amps"])!=1):

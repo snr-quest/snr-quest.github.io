@@ -1,7 +1,7 @@
 """Public labels and sources, in Chinese and English."""
 CATALOG = {
     "array27-v1": dict(
-        theme="teal", number="01", field="marks", symbol="L",
+        theme="teal", number="C-SD-001-Difference-Basis-Span", field="marks", symbol="L",
         topic=["阵列设计", "Array design"],
         title=["27 阵元连续差分阵列", "27-element sparse array"],
         short=["用 27 个阵元覆盖从 1 到孔径的每个整数间距，尽量拉长阵列。", "Cover every integer spacing with 27 sensors while maximizing the aperture."],
@@ -17,7 +17,7 @@ CATALOG = {
         sources=[["Wichmann · W(4,8)", "https://mathworld.wolfram.com/WichmannRuler.html"],
                  ["Schwartau et al. · IEEE OJAP", "https://doi.org/10.1109/OJAP.2020.3043541"]]),
     "labs451-v1": dict(
-        theme="blue", number="02", field="sequence", symbol="E",
+        theme="blue", number="C-SD-002-LABS-Sidelobe-Energy", field="sequence", symbol="E",
         topic=["波形设计", "Waveform design"],
         title=["451 位低自相关序列", "451-bit low-autocorrelation sequence"],
         short=["设计一条二相序列，降低信号与自身错位副本的相关能量。", "Minimize the total sidelobe energy of a 451-bit sequence across all nonzero shifts."],
@@ -33,7 +33,7 @@ CATALOG = {
         sources=[["Pšeničnik, Bošković, Popić & Brest · Table 3", "https://arxiv.org/pdf/2607.09688#page=11"],
                  ["CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"]]),
     "del16-v1": dict(
-        theme="orange", number="03", field="words", symbol="M",
+        theme="orange", number="C-SD-003-Two-Deletion-Code", field="words", symbol="M",
         topic=["纠错编码", "Coding theory"],
         title=["16 位双删除纠错码", "16-bit two-deletion code"],
         short=["尽量多选码字，让接收端在任意两位丢失后仍能唯一解码。", "Pack more codewords while keeping messages distinguishable after any two deletions."],
@@ -49,7 +49,7 @@ CATALOG = {
         sources=[["kgrey · EinsteinArena #2778", "https://einsteinarena.com/problems/two-deletion-code-16"],
                  ["Weindel & Heckel · Table 2", "https://arxiv.org/pdf/2504.00613v2#page=10"]]),
     "pilot64-v1": dict(
-        theme="teal", number="00", field="pilots", symbol="μ",
+        theme="teal", number="C-SD-000-OFDM-Pilot-Erasure", field="pilots", symbol="μ",
         topic=["入门练习", "Practice"],
         title=["OFDM 导频布局", "OFDM pilot placement"],
         short=["从 52 个子载波中选出 8 个导频，降低丢失任意一个后的最坏相关性。", "Pick 8 pilots from 52 tones and reduce the worst correlation after losing one pilot."])

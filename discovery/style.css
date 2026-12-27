@@ -38,7 +38,7 @@
 .cdMap span{font-size:14px;color:var(--slate)}
 .disco .cdScope{border-left:3px solid #da9f38;padding-left:14px}
 .cdProof{margin:14px 0}
-.cdProof:target,#CD-001:target{border-color:var(--sea)}
+.cdProof:target,#C-CD-001-Robust-Focusing:target{border-color:var(--sea)}
 .cdProof pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 var(--mono);margin:14px 0 0;padding:16px;background:#f4f7f4;border-radius:10px}
 @media(max-width:700px){
  .disco .cdIntro{padding:27px 0 20px}

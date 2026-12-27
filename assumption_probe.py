@@ -1,4 +1,4 @@
-"""MA-004 independent numerical check: complex samples and a full Fisher matrix."""
+"""C-MA-004-Amplitude-Phase-Shortcuts independent numerical check: complex samples and a full Fisher matrix."""
 from cmath import exp
 from math import cos, fsum, hypot, isclose, pi, sin
 

@@ -1,9 +1,9 @@
 <section class="cdIntro">
- <div class="kicker">Cross-Disciplinary Discovery / CD-002</div>
+ <div class="kicker">Cross-Disciplinary Discovery / C-CD-002-Two-Output-Sector</div>
  <h1 data-en="Can three directions protect an entire sector?">只看三个方向，能保证整个扇区的接收效果吗？</h1>
  <p data-en="A receiver must choose two fixed outputs before it knows the arrival angle. A candidate proof says that adding the center steering vector to each edge vector gives the best worst-case signal retention.">接收机还不知道信号从哪个方向来，就得固定两路输出。我们提出一种构造，把中心导向向量分别加到左右端点导向向量上，再正交归一化。候选证明表明，这样可以使最坏方向的信号保留率达到最优。</p>
  <p class="cdScope" data-en="Three-point conjecture · Candidate proof awaiting independent review. Two conditional lemmas checked in Lean. No priority claim or points.">两路接收的三点猜想 · 已有候选证明，待独立复核。Lean 核验了两个条件引理。未确认首创性，本案例不计分。</p>
- <div class="cdLinks"><a href="#argument" data-en="Proof outline ↓">证明思路 ↓</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/sector/PROOF.zh.md">中文推导 ↗</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/sector/PROOF.md">English proof ↗</a><a href="#prior" data-en="Prior art">文献查重</a><a href="sector.txt" data-en="Agent review ↗">Agent 复核 ↗</a><a href="index.html" data-en="CD-001 · Focusing">CD-001 · 鲁棒聚焦</a><a href="three.html" data-en="CD-003 · Four-point conjecture →">CD-003 · 三路接收的四点猜想 →</a></div>
+ <div class="cdLinks"><a href="#argument" data-en="Proof outline ↓">证明思路 ↓</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/sector/PROOF.zh.md">中文推导 ↗</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/sector/PROOF.md">English proof ↗</a><a href="#prior" data-en="Prior art">文献查重</a><a href="sector.txt" data-en="Agent review ↗">Agent 复核 ↗</a><a href="index.html" data-en="C-CD-001-Robust-Focusing · Focusing">C-CD-001-Robust-Focusing · 鲁棒聚焦</a><a href="three.html" data-en="C-CD-003-Three-Output-Sector · Four-point conjecture →">C-CD-003-Three-Output-Sector · 三路接收的四点猜想 →</a></div>
 </section>
 <section class="cdPanel" id="sector">
  <div class="cdHead">
@@ -22,7 +22,7 @@
  <h2 data-en="One fixed two-dimensional subspace">事先选定一个二维子空间</h2>
  <p data-en="Take a calibrated uniform linear array of N ≥ 3 identical elements, one narrowband far-field path and 0 &lt; w ≤ 1. Allow arbitrary complex orthonormal weights and optimal downstream combining at each direction. The steering vector is phase-referenced to the array center before addition.">假设 N ≥ 3 个相同阵元构成已校准均匀线阵，单径、窄带、远场，0 &lt; w ≤ 1。前端可任意复加权并正交归一，后端按方向最佳合并。相加前，导向向量以阵列中心为相位参考。</p>
  <div class="cdEq">aₙ(t) = exp(2πi(n − (N−1)/2)t/N) / √N &nbsp; · &nbsp; n = 0,…,N−1<br>S = span{a(−w) + a(0), a(0) + a(w)}<br>f(t) = ‖Pₛ a(t)‖²</div>
- <p data-en="Claim · For every |t| ≤ w, f(t) ≥ f(0) = f(±w). No fixed two-dimensional receiver can improve that minimum. This does not assume constant-modulus phase shifters or describe the occluded field in MA-008.">命题是对所有 |t| ≤ w，均有 f(t) ≥ f(0) = f(±w)，且任何固定二维接收子空间都无法提高这一最低值。这里没有恒模相移器约束，也不能直接推广至 MA-008 的遮挡近场。</p>
+ <p data-en="Claim · For every |t| ≤ w, f(t) ≥ f(0) = f(±w). No fixed two-dimensional receiver can improve that minimum. This does not assume constant-modulus phase shifters or describe the occluded field in C-MA-008-Occluded-Robust-Focusing.">命题是对所有 |t| ≤ w，均有 f(t) ≥ f(0) = f(±w)，且任何固定二维接收子空间都无法提高这一最低值。这里没有恒模相移器约束，也不能直接推广至 C-MA-008-Occluded-Robust-Focusing 的遮挡近场。</p>
  <h2 data-en="How the three-point bound becomes a sector guarantee">从三点上界走向连续保证</h2>
  <div class="cdMap">
   <div><b data-en="1 · Quantum information">1 · 量子信息</b><span data-en="Mix the three steering states with carefully chosen probabilities. The two largest eigenvalues bound any receiver’s minimum. Our candidate meets this bound at all three points.">把三个方向按特定概率混合。混合矩阵最大的两个特征值之和限制任何方案的最低保留率。候选子空间在三点同时达到上界。</span></div>
@@ -44,5 +44,5 @@
  <h2 data-en="Check the step between samples">检查采样点之间的推理</h2>
  <p data-en="Start with the passage from paired array elements to the continuous function F. Check every derivative and endpoint, find a prior proof, or give a rigorous in-domain counterexample. The review brief runs locally and submits nothing.">从阵元配对到连续函数 F 的推导入手，检查求导、端点和奇偶阵元数，也可寻找已有证明或给出范围内的严格反例。复核指令仅供本地使用，不自动提交。</p>
  <p data-en="Integer Bernstein checks cover N = 3…64 and 128. Lean checks only the final algebra in the slope estimate and the ordered sum, conditional on hypotheses. The array identities and the trigonometric steps remain outside Lean.">整数 Bernstein 检验覆盖 N = 3 至 64 以及 128。Lean 只核验斜率估计末尾的代数不等式和单调加权求和，均有前提。阵列恒等式和三角函数推导尚未形式化。</p>
- <div class="cdLinks"><a class="btn primary" href="CD-002.zip" data-en="Review kit ↓">下载复核包 ↓</a><a href="sector.txt" data-en="Agent brief">Agent 指令</a><a href="../formal/Sector.lean">Sector.lean</a><a href="../numerical/index.html?group=conjectures" data-en="Conjectures &amp; bounds">猜想与证书</a><a href="sector.json">JSON</a><a href="https://github.com/@SNR_REPO@/actions/workflows/sector.yml">Actions ↗</a></div>
+ <div class="cdLinks"><a class="btn primary" href="C-CD-002-Two-Output-Sector.zip" data-en="Review kit ↓">下载复核包 ↓</a><a href="sector.txt" data-en="Agent brief">Agent 指令</a><a href="../formal/Sector.lean">Sector.lean</a><a href="../numerical/index.html?group=conjectures" data-en="Conjectures &amp; bounds">猜想与证书</a><a href="sector.json">JSON</a><a href="https://github.com/@SNR_REPO@/actions/workflows/sector.yml">Actions ↗</a></div>
 </section>

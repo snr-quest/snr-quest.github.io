@@ -1,4 +1,4 @@
-"""Independent SP-001 replay by direct integration of the signal and cell means."""
+"""Independent C-SP-001-Error-Sensing-Collision replay by direct integration of the signal and cell means."""
 import json
 from math import cos, sin, pi, fsum, sqrt, floor
 from pathlib import Path
@@ -65,4 +65,4 @@ if __name__=="__main__":
                 and proof["checks"][0]==r["samples"]
                 and r["first"]==(r["samples"]+1)//2+next(i for i,v in enumerate(proof["probes"]) if v)):
             raise SystemExit("Independent replay failed")
-    print("SP-001 verified both norms and extra probes for",len(board["records"])+1,"pairs including the control")
+    print("C-SP-001-Error-Sensing-Collision verified both norms and extra probes for",len(board["records"])+1,"pairs including the control")

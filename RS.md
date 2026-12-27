@@ -1,4 +1,4 @@
-# MA-002 · SIM diffraction ranking reversals · sim-rs-v1
+# C-MA-002-Cell-Area-Approximation · SIM diffraction ranking reversals · sim-rs-v1
 
 [Interactive lab](https://snr-quest.github.io/audits/) · [Agent](https://snr-quest.github.io/audits/join.txt) · [Records and integer weights](https://snr-quest.github.io/audits/rs.json)
 

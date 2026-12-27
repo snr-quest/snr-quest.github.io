@@ -1,6 +1,6 @@
 > **Archive · v1 排序任务已停止收件。** [Current design-loss protocol](DESIGN.md). Only local replay and verification of historical submissions remain active.
 
-# Near-field localization · FL-002 and MA-003
+# Near-field localization · L-FL-002-Near-Field-CRB and C-MA-003-Quadratic-Wavefront-Loss
 
 [Proofs](https://snr-quest.github.io/formal/crb.html) · [Array comparison](https://snr-quest.github.io/audits/crb.html) · [Search prompt](https://snr-quest.github.io/audits/crb.txt) · [Proof prompt](https://snr-quest.github.io/formal/crb.txt)
 
@@ -28,13 +28,13 @@ The last equality requires positive definite information. Summation runs over ac
 
 Run `python -I s01_wavefront.py` to reproduce the eight-sensor uniform-array sanity check with analytic and finite-difference steering derivatives. At R = 10λ the order of 0° and +30° flips. At 20λ it agrees. The scored problem below holds the angle fixed and changes layouts instead.
 
-## FL-002 · Algebra
+## L-FL-002-Near-Field-CRB · Algebra
 
 [Estimation.lean](https://snr-quest.github.io/formal/Estimation.lean) supplies independent rational algebra definitions. Jets encode a value and one supplied variation. Sine, cosine, reciprocal and Gaussian information rules are assumptions. There is no formal derivation here of calculus on the reals, probability, the statistical CRB inequality, the numerical implementation or physical validity. A separate [worked example](https://snr-quest.github.io/formal/S01Fisher.lean) proves the quadratic determinant, joint angle entry and two-sensor degeneracy.
 
 The 12 fixed tasks cover conditional derivations and stability. They are reproducible exercises. Open means awaiting a community proof on this site. For a nonsingular second-order model write the angle column as p x + g x² and the range column as b x². For sums s, t, u of powers 2, 3, 4, projecting out the range column gives angular information proportional to p²(s − t²/u). CR12 gives a sufficient gap condition for retaining a ranking. See the [Lean guide](https://snr-quest.github.io/formal/GUIDE.md).
 
-## MA-003 · Fixed protocol crb-array-v1
+## C-MA-003-Quadratic-Wavefront-Loss · Fixed protocol crb-array-v1
 
 For each of R/λ = 32, 64, 128 at θ = +30°, choose layouts A and B. Each uses 12 distinct sites among 0…32 at half-wavelength pitch, with both endpoints mandatory. Each list is strictly increasing. The layouts may share sites. The aim is to increase the smaller of two relative reductions in C. Both must be positive.
 

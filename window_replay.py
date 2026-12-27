@@ -144,4 +144,4 @@ if __name__=="__main__":
         checks=replay(x)
         if min(checks[:2])*1000000//(1000000+x["shape"][2])<r["energy"]:
             raise SystemExit("Energy floor failed")
-    print("SP-002 replay:",len(rows),"waveforms and dimension certificates checked")
+    print("C-SP-002-Window-Energy-Recovery replay:",len(rows),"waveforms and dimension certificates checked")

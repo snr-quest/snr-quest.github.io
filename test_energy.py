@@ -1,4 +1,4 @@
-"""No publication. Exercise the SP-002 concentration, replay, identity and challenge submissions."""
+"""No publication. Exercise the C-SP-002-Window-Energy-Recovery concentration, replay, identity and challenge submissions."""
 from argparse import Namespace
 from pathlib import Path
 import sys

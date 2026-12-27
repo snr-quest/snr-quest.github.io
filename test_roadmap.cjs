@@ -24,6 +24,9 @@ for(const path of atlas){
     const target=book.projects.find(p=>p.id===project.id);
     assert.equal(target.path,path.id);
     assert.equal(target.page,project.page);
+    assert.equal(project.full_code,target.code);
+    assert.equal(project.code,target.code.split("-").slice(0,3).join("-"));
+    assert.match(project.code,/^(?:C-(?:SD|MA|SP)|L-FL)-\d{3}[A-Z]?$/);
     assert.deepEqual(target.title,project.title);
     const archived={"crb-design-v2":"crb-array-v1","nf-design-v2":"nf-assumptions-v1"}[project.id];
     const issues=verified.filter(n=>receipts[n].task===project.id||archived&&receipts[n].task===archived||
@@ -78,7 +81,7 @@ if(scan.length){
 }else{
   assert.equal(book.example,null);
 }
-assert.deepEqual(book.discoveries.map(d=>d.id),["CD-001","CD-002","CD-003","CD-004","CD-005","CD-006","CD-007"]);
+assert.deepEqual(book.discoveries.map(d=>d.id),["C-CD-001-Robust-Focusing","C-CD-002-Two-Output-Sector","C-CD-003-Three-Output-Sector","L-CD-004-RF-Chain-Gap","L-CD-005-Sampling-Phase-Transition","L-CD-006-Async-Timing-Correction","L-CD-007-Eigenfilter-Training-Law"]);
 for(const d of book.discoveries){
   bilingual(d,["title","summary","status"]);
   assert.ok(read(d.page).trim()&&read(d.manifest).trim()&&read(d.join).trim(),d.id);
@@ -115,6 +118,8 @@ for(const d of openTargets){
   const branch=atlas.find(p=>p.id===spec.path);
   const node=branch&&branch.conjectures.find(c=>c.id===d.id);
   assert.ok(node,d.id);
+  assert.equal(node.full_code,d.id);
+  assert.equal(node.code,d.id.split("-").slice(0,3).join("-"));
   assert.equal(node.page,d.page);
   assert.equal(node.conjecture,true);
   bilingual(node,["title","why"]);
@@ -125,7 +130,7 @@ assert.deepEqual(ranking,json("desk.json").ranking);
 const libPage=read("library/index.html");
 for(const token of ['../formalization/index.html','../signal/index.html','../signal/energy.html','id="LR01"','id="leanCode"','id="flow"','id="helpRate"','id="entries"'])
   assert.ok(libPage.includes(token),token);
-for(const legacy of ['id="CD-001"','id="CD-002"','id="CD-003"'])
+for(const legacy of ['id="CD-001"','id="CD-002"','id="CD-003"','id="C-CD-001-Robust-Focusing"','id="C-CD-002-Two-Output-Sector"','id="C-CD-003-Three-Output-Sector"'])
   assert.ok(!libPage.includes(legacy),legacy);
 const deskHeader=read("desk/index.html").match(/<header>[\s\S]*?<\/header>/)[0];
 assert.ok(!deskHeader.includes('href="#contributors"'));

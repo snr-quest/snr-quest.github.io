@@ -2,7 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/- Two conditional steps from CD-002. The array identities and trigonometric
+/- Two conditional steps from C-CD-002-Two-Output-Sector. The array identities and trigonometric
    hypotheses are established on paper only. No numerical data enter Lean. -/
 namespace Sector
 

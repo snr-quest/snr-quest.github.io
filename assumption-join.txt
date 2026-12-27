@@ -1,4 +1,4 @@
-SNR Quest · MA-004 · Cost of simplified design
+SNR Quest · C-MA-004-Amplitude-Phase-Shortcuts · Cost of simplified design
 Revision __REVISION__
 Task nf-design-v2
 Case __SELECT__

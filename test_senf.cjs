@@ -17,7 +17,7 @@ vm.runInContext(fs.readFileSync("senf-check.js","utf8")+"\n"+fs.readFileSync("ac
   assert.equal(files.length,32);
   assert.equal(book.cases.length,4);
   assert.equal(book.records.length,desk.senf.entries);
-  assert.ok(read(task.page).includes("MA-006")&&read(task.join).includes("--case auto"));
+  assert.ok(read(task.page).includes("C-MA-006-Sidelobe-Underestimate")&&read(task.join).includes("--case auto"));
   assert.ok(read("index.html").includes(task.page)&&read("audits/index.html").includes("senf.html"));
   assert.ok(!fs.readdirSync("_site",{recursive:true}).some(f=>f.endsWith(".nfd")));
   const ports=await context.senfRead(files,book.sha256);

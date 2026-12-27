@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-CD-006 · Error correction for asynchronous multilateration.
+L-CD-006-Async-Timing-Correction · Error correction for asynchronous multilateration.
 Time is expressed in distance units. Rows label receivers and columns
 label events. All entries are observed. Only the true joint geometry is
 subject to an almost-everywhere qualifier. This file states an open problem.
@@ -14,7 +14,7 @@ noncomputable section
 open MeasureTheory
 open scoped Classical
 
-namespace CD006
+namespace LCD006_AsyncTimingCorrection
 
 abbrev Point (d : ℕ) := Fin d → ℝ
 abbrev Layout (k d : ℕ) := Fin k → Point d
@@ -53,6 +53,6 @@ def Conjecture : Prop :=
     2 * (e : ℤ) < redundancy d m n →
     ∀ᵐ g : Layout m d × Layout n d ∂volume, uniquePositions g.1 g.2 e
 
-end CD006
-#check CD006.Conjecture
-#print axioms CD006.Conjecture
+end LCD006_AsyncTimingCorrection
+#check LCD006_AsyncTimingCorrection.Conjecture
+#print axioms LCD006_AsyncTimingCorrection.Conjecture

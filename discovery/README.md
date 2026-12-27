@@ -1,4 +1,4 @@
-# CD-001 · Quantum measurement bounds and robust focusing
+# C-CD-001-Robust-Focusing · Quantum measurement bounds and robust focusing
 
 [Interactive case](https://snr-quest.github.io/discovery/) · [中文推导](MA008-theory.zh.md) · [Proof browser](https://snr-quest.github.io/formal/focusing.html)
 
@@ -23,7 +23,7 @@ With Python 3.10+ and NumPy run
     python check_ma008_bank.py
     python screen_ma008.py 13 11 8 3 8 9 14 13
 
-Each integer between 1 and 16 drives 16 consecutive ports. The NPZ holds the nominal complex drive, five visibility masks, projected row and residual gain per sample. The JSON contains worst-mask efficiencies for each taper, rounded to 12 decimals. Index 0 is the first of 91 samples. The 1e-10 dead band is a numerical precaution. Rounding is not certified. For a scored submission use the original MA-008 fixed-point checker.
+Each integer between 1 and 16 drives 16 consecutive ports. The NPZ holds the nominal complex drive, five visibility masks, projected row and residual gain per sample. The JSON contains worst-mask efficiencies for each taper, rounded to 12 decimals. Index 0 is the first of 91 samples. The 1e-10 dead band is a numerical precaution. Rounding is not certified. For a scored submission use the original C-MA-008-Occluded-Robust-Focusing fixed-point checker.
 
 With Lean 4.36.0, Lake, Git and Python on Linux run the following from the kit (downloads pinned Mathlib). The six results cover analytical implications only. The source mapping, physical assumptions, code, numerical inputs and contiguous-run aggregation are outside Lean.
 

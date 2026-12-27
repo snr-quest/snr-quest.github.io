@@ -1,8 +1,8 @@
-# SP-002 · How much signal is inside the observation window?
+# C-SP-002-Window-Energy-Recovery · How much signal is inside the observation window?
 
 [Experiment](https://snr-quest.github.io/signal/energy.html) · [Tasks](https://snr-quest.github.io/signal/sp-002.json) · [Agent](https://snr-quest.github.io/signal/energy.txt) · [Error Sensing, Theorem 3, p. 4](https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4)
 
-**三档都存在反例，但两种范数要分开看。** 窗口是首末采样点之间的连续时间区间。Q 研究均匀相位和指定量化器下仅凭 61 个码能否保证采样精度。R 研究量化前残差完全相同的两个信号能否突破全时域误差界。R 允许重建误差集中在窗口外。这里改变了 SP-001 的信号族与频带，尚未证明在同一个高能量信号对上两种误差同时超界。
+**三档都存在反例，但两种范数要分开看。** 窗口是首末采样点之间的连续时间区间。Q 研究均匀相位和指定量化器下仅凭 61 个码能否保证采样精度。R 研究量化前残差完全相同的两个信号能否突破全时域误差界。R 允许重建误差集中在窗口外。这里改变了 C-SP-001-Error-Sensing-Collision 的信号族与频带，尚未证明在同一个高能量信号对上两种误差同时超界。
 
 | Minimum η | Q case | η lower | Failure probability lower | R case | η lower | Whole-line gap lower |
 |---|---|---:|---:|---|---:|---:|
@@ -28,7 +28,7 @@ The optional --track flag posts a public claim on #3, updates it and releases it
 
 ## Shared model and continuous concentration
 
-Adopt the [SP-001 finite reading](https://snr-quest.github.io/signal/SENSING.md) with M = 61, B = 9, T = 2π/3, h = π/24 and T/h = 16. Observe the center residual rₘ = f(mT) − mean of f over [mT−h/2,mT+h/2], m = −30,…,30, or its code. Use centered cells and no noise or dither. W = 30T = 20π. Require each signal individually to satisfy
+Adopt the [C-SP-001-Error-Sensing-Collision finite reading](https://snr-quest.github.io/signal/SENSING.md) with M = 61, B = 9, T = 2π/3, h = π/24 and T/h = 16. Observe the center residual rₘ = f(mT) − mean of f over [mT−h/2,mT+h/2], m = −30,…,30, or its code. Use centered cells and no noise or dither. W = 30T = 20π. Require each signal individually to satisfy
 
     η(f) = ∫[−W,W] |f(t)|² dt / ∫ℝ |f(t)|² dt ≥ level / 100.
 
@@ -93,4 +93,4 @@ Submit one JSON object up to 1024 UTF-8 bytes, no duplicate or extra keys. Issue
 
 ## Research Library
 
-E99R · FL-003 LR01. A new input satisfying H > 4U can enter the Research Library after independent replay even without a new board record. H is the whole-line half-distance lower bound and U the budget ceiling. Numerical submission alone earns no points.
+E99R · L-FL-003-Error-Sensing-Obstruction LR01. A new input satisfying H > 4U can enter the Research Library after independent replay even without a new board record. H is the whole-line half-distance lower bound and U the budget ceiling. Numerical submission alone earns no points.

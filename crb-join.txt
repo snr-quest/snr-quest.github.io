@@ -1,4 +1,4 @@
-SNR Quest · MA-003 · Cost of simplified design
+SNR Quest · C-MA-003-Quadratic-Wavefront-Loss · Cost of simplified design
 Revision __REVISION__
 Task crb-design-v2
 Case __SELECT__

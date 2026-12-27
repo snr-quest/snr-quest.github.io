@@ -34,7 +34,8 @@ nav a{font-weight:500}
 .fig svg{max-height:113px}
 .content{padding:19px 23px 21px;display:flex;flex-direction:column;flex:1}
 .content .between{color:var(--accent)}
-.tag,.starter{font:650 12px/1.5 var(--mono);letter-spacing:.8px;text-transform:uppercase}
+.tag,.starter{font:650 12px/1.5 var(--mono);letter-spacing:.8px}
+.starter{text-transform:uppercase}
 .content h3,.begin strong{font-size:21px;line-height:1.32;letter-spacing:-.4px}
 .content h3{margin:8px 0}
 .content p,.begin p,.steps p,.policy{font-size:14px;line-height:1.65;text-wrap:pretty}
@@ -169,8 +170,8 @@ footer{border-top:1px solid var(--line)}
 .subDeckAfter{margin-top:15px}
 .catCard{display:flex;flex-direction:column;gap:9px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);text-decoration:none;transition:transform .16s,border-color .16s,box-shadow .16s}
 .catCard:hover{transform:translateY(-2px);border-color:var(--sea);box-shadow:0 7px 18px #183f3210}
-.catTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.catCode{font:650 12px var(--mono);color:var(--sea);letter-spacing:.04em}
+.catTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.catCode{font:650 12px var(--mono);color:var(--sea);letter-spacing:.04em;overflow-wrap:anywhere}
 .badge{font:600 11px var(--mono);padding:3px 8px;border-radius:999px;white-space:nowrap}
 .badge.scored{background:#daf3d5;color:#174f2b}
 .badge.open{background:#e1f1ec;color:#115349}

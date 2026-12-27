@@ -1,6 +1,6 @@
-# CD-003 · Three outputs, four directions
+# C-CD-003-Three-Output-Sector · Three outputs, four directions
 
-[Interactive case](https://snr-quest.github.io/discovery/three.html) · [Detailed mathematical draft in Chinese](K3.zh.md) · [Predecessor CD-002](https://snr-quest.github.io/discovery/sector.html)
+[Interactive case](https://snr-quest.github.io/discovery/three.html) · [Detailed mathematical draft in Chinese](K3.zh.md) · [Predecessor C-CD-002-Two-Output-Sector](https://snr-quest.github.io/discovery/sector.html)
 
 **Open conjecture.** For every $N\ge5$ and $0<w<3/2$, do some four spatial frequencies determine the exact optimum over the entire sector? Requiring them to be $-w,-b,b,w$ is a stronger conjecture. The arguments below are research drafts awaiting independent review. No formal proof or priority claim.
 

@@ -1,4 +1,4 @@
-SNR Quest · MA-006 · Hidden sidelobes
+SNR Quest · C-MA-006-Sidelobe-Underestimate · Hidden sidelobes
 Task senf-lobes-v1
 Case __SELECT__
 Revision __REVISION__

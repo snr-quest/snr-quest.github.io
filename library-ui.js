@@ -1,5 +1,6 @@
 "use strict";
 const records=[...DATA.certificates,...DATA.references];
+const projectLabel=p=>({"SP-001":"C-SP-001-Error-Sensing-Collision","SP-002":"C-SP-002-Window-Energy-Recovery","FL-003":"L-FL-003-Error-Sensing-Obstruction"}[p]||p);
 function pickInitial(){
   const byHash=records.find(c=>c.sha256===location.hash.slice(1));
   if(byHash)return byHash;
@@ -74,9 +75,9 @@ function drawTheorem(){
     badge.textContent=t("待证书 · 练习 0 分","Needs certificate · 0 pts");
   }
   const banner=$("lrActiveBanner");banner.replaceChildren();
-  const who=c.issue?(c.project+" · "+c.candidate.case+" · #"+c.issue+" · @"+c.user)
-    :(c.project+" · "+c.candidate.case+" · "+t("参考算例","Reference example"));
-  const stateTag=c.eligible?t("可用于 LR01","Eligible for LR01"):c.issue?t("未达应用门槛","Below gate"):t("未公开编号 · 仅示例","No Issue · Demo only");
+  const who=c.issue?(projectLabel(c.project)+" · "+c.candidate.case+" · #"+c.issue+" · @"+c.user)
+    :(projectLabel(c.project)+" · "+c.candidate.case+" · "+t("参考算例","Reference example"));
+  const stateTag=c.eligible?t("可用于 L-LR-001","Eligible for L-LR-001"):c.issue?t("未达应用门槛","Below gate"):t("未公开编号 · 仅示例","No Issue · Demo only");
   banner.append(
     node("strong","",who),
     node("span","mono","H = "+c.half+" · U = "+c.rhs+" · p ≥ "+pct(c)),
@@ -90,7 +91,7 @@ function drawTheorem(){
     const spec=DATA.lanes[lane],pool=ready.filter(x=>x.candidate.case===lane);
     const line=node("div","libLane"+(lane===c.candidate.case?" is-lane":""));
     line.append(
-      link(sourcePage(lane),spec.project+" · "+lane+" ↗"),
+      link(sourcePage(lane),projectLabel(spec.project)+" · "+lane+" ↗"),
       node("span","",metric(lane)),
       node("strong","mono",(spec.den-spec.num)+"H > "+spec.den+"U → p > "+(100*spec.num/spec.den)+"%"),
       node("small","",pool.length+t(" 份达标证书"," eligible"))
@@ -148,7 +149,7 @@ function drawFlow(){
   $("channels").replaceChildren();
   for(const ref of DATA.references){
     const key=ref.candidate.case;
-    const button=node("button","",ref.project+" · "+key);button.type="button";
+    const button=node("button","",projectLabel(ref.project)+" · "+key);button.type="button";
     button.setAttribute("aria-pressed",String(key===lane));
     button.onclick=()=>{
       const best=DATA.certificates.find(x=>x.candidate.case===key&&x.eligible)||DATA.certificates.find(x=>x.candidate.case===key)||ref;
@@ -162,12 +163,12 @@ function drawFlow(){
     const div=node("div","libStep");
     div.append(node("span","",title),node("strong","",value),node("small","",desc),a);flow.append(div);
   }
-  step(c.project+" · "+(c.issue?"#"+c.issue:t("参考构造","Reference")),c.candidate.case,metric(lane),
+  step(projectLabel(c.project)+" · "+(c.issue?"#"+c.issue:t("参考构造","Reference")),c.candidate.case,metric(lane),
        link(c.issue?issue(c.issue):sourcePage(lane),c.issue?"@"+c.user+" ↗":t("查看信号族 ↗","Signal family ↗")));
   step(t("数值证书 · 微单位","Certificate · micro-units"),"H = "+c.half,t("半距离下界，预算上界 U = ","Half-distance floor, budget ceiling U = ")+c.rhs,
        link(c.sha256+".json",c.sha256.slice(0,12)+"… ↗"));
   const r=DATA.results[k],solved=r?.sha256===c.sha256;
-  step("FL-003 · "+(c.issue?k:t("示例","Example")),"p ≥ "+pct(c),t("必要下界 1 − U/H，向下取整","Necessary floor 1 − U/H, rounded down"),
+  step("L-FL-003 · "+(c.issue?"L-LR-001":t("示例","Example")),"p ≥ "+pct(c),t("必要下界 1 − U/H，向下取整","Necessary floor 1 − U/H, rounded down"),
        c.issue?(solved?link(k+".lean",t("下载已验收证明 ↗","Accepted proof ↗")):link("#LR01",t("代入上方定理 ↑","Shown in theorem ↑"))):
        link("Example"+lane+".lean",t("整数算例 · Lean ↗","Integer example · Lean ↗")));
   slider();
@@ -177,7 +178,7 @@ function drawRecords(){
   function row(project,title,desc,links,isActive=false){
     if(filter&&project!==filter)return;
     const el=node("div","libEntry"+(isActive?" is-active":"")),body=node("div",""),buttons=node("div","libActions");
-    body.append(node("span","mono",project+"   /   "+title),node("small","",desc));buttons.append(...links);
+    body.append(node("span","mono",projectLabel(project)+"   /   "+title),node("small","",desc));buttons.append(...links);
     el.append(body,buttons);list.append(el);
   }
   for(const c of records){
@@ -187,7 +188,7 @@ function drawRecords(){
     view.onclick=()=>{selectCert(c);history.replaceState(null,"","#"+c.sha256);$("LR01").scrollIntoView()};
     const who=c.issue?"@"+c.user+" · #"+c.issue:t("参考 · 不计分","Reference · unscored");
     const used=DATA.results[c.goal]?.sha256===c.sha256;
-    const state=c.issue?(used?t("已复用","Reused"):c.eligible?t("可用于 LR01","Eligible"):t("未达门槛","Below threshold")):t("整数算例","Integer example");
+    const state=c.issue?(used?t("已复用","Reused"):c.eligible?t("可用于 L-LR-001","Eligible"):t("未达门槛","Below threshold")):t("整数算例","Integer example");
     row(c.project,c.candidate.case+" · "+who+(c.issue?(c.record?t(" · 刷新纪录"," · Record"):t(" · 仅入库"," · Library only")):""),
       metric(c.candidate.case)+" · "+state+" · H="+c.half+", U="+c.rhs+" · "+c.sha256.slice(0,12)+"…",
       [view,link(c.sha256+".json","JSON ↗"),c.issue?link(issue(c.issue),"#"+c.issue+" ↗"):link("Example"+c.candidate.case+".lean","Lean ↗")],

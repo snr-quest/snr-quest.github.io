@@ -1,4 +1,4 @@
-"""MA-004. Reproduce a control, audit one comparison or check one pair of arrays."""
+"""C-MA-004-Amplitude-Phase-Shortcuts. Reproduce a control, audit one comparison or check one pair of arrays."""
 import argparse
 import json
 from pathlib import Path

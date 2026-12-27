@@ -3,7 +3,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"
-echo "Checking CD-002 in $tmp"
+echo "Checking C-CD-002-Two-Output-Sector in $tmp"
 git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
 cd "$tmp/mathlib"
 test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842

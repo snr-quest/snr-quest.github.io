@@ -1,4 +1,4 @@
-"""MA-001. Trusted SIM benchmark, closed-form verifier and data-only ledger."""
+"""C-MA-001-Multi-Layer-Reflections. Trusted SIM benchmark, closed-form verifier and data-only ledger."""
 import cmath
 from functools import lru_cache
 import math
@@ -105,7 +105,7 @@ def verify(obj):
 
 
 def manifest(results):
-    return dict(task=TASK, audit="MA-001", evidence="synthetic", kinds=KINDS,
+    return dict(task=TASK, audit="C-MA-001-Multi-Layer-Reflections", evidence="synthetic", kinds=KINDS,
                 total=len(IDS), verified=len(results), results=results,
                 scale=SCALE, epsilon=EPS, phase=PHASE, order=STATES,
                 cases=[dict(case=i, p=indices(i)[0]/8, k=indices(i)[1]/8, iq=channels(i))

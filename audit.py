@@ -1,4 +1,4 @@
-"""MA-001 practice only, entirely offline. For open research use hunt.py."""
+"""C-MA-001-Multi-Layer-Reflections practice only, entirely offline. For open research use hunt.py."""
 import argparse
 import json
 import math

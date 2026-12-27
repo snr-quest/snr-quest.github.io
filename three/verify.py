@@ -1,4 +1,4 @@
-"""CD-003. Exact rational bounds on a continuous sector. Python 3.10+."""
+"""C-CD-003-Three-Output-Sector. Exact rational bounds on a continuous sector. Python 3.10+."""
 from math import comb, factorial
 from fractions import Fraction as F
 import csv, json, sys

@@ -1,12 +1,12 @@
-<div class="cdLinks"><b data-en="CD-001 · Focusing">CD-001 · 鲁棒聚焦</b><a href="sector.html" data-en="CD-002 · Three-point conjecture →">CD-002 · 两路接收的三点猜想 →</a><a href="three.html" data-en="CD-003 · Four-point conjecture →">CD-003 · 三路接收的四点猜想 →</a><a href="../formalization/index.html?group=conjectures" data-en="CD-004 &amp; CD-005 · Open Lean conjectures →">CD-004 与 CD-005 · Lean 开放猜想 →</a></div>
+<div class="cdLinks"><b data-en="C-CD-001-Robust-Focusing · Focusing">C-CD-001-Robust-Focusing · 鲁棒聚焦</b><a href="sector.html" data-en="C-CD-002-Two-Output-Sector · Three-point conjecture →">C-CD-002-Two-Output-Sector · 两路接收的三点猜想 →</a><a href="three.html" data-en="C-CD-003-Three-Output-Sector · Four-point conjecture →">C-CD-003-Three-Output-Sector · 三路接收的四点猜想 →</a><a href="../formalization/index.html?group=conjectures" data-en="L-CD-004–007 · Open Lean conjectures →">L-CD-004–007 · Lean 开放猜想 →</a></div>
 <section class="cdIntro">
- <div class="kicker">Cross-Disciplinary Discovery / CD‑001</div>
+ <div class="kicker">Cross-Disciplinary Discovery / C-CD-001-Robust-Focusing</div>
  <h1 data-en="Can quantum fidelity tell us when a beam loses focus?">量子保真度能告诉我们波束何时失焦吗？</h1>
  <p data-en="A transmitter estimates the edge of an obstacle incorrectly. Can it still focus? Start with an inequality from quantum information, then see what changes when we keep one row of the channel per target.">发射机把障碍物的边缘估错了，还能聚焦吗？先借用量子信息中的不等式，再看每个目标多保留一行信道信息，能多判断出什么。</p>
- <div class="cdLinks"><a href="../audits/airy.html" data-en="MA-008 · Experiment">MA-008 · 原实验</a><a href="#mapping" data-en="The transfer ↓">跨学科推导 ↓</a><a href="../formal/focusing.html" data-en="FL-004 · Lean proofs">FL-004 · 形式化证明</a><a href="../numerical/index.html?group=conjectures" data-en="Conjectures &amp; bounds">猜想与证书</a><a href="join.txt" data-en="For agents ↗">Agent 指令 ↗</a></div>
+ <div class="cdLinks"><a href="../audits/airy.html" data-en="C-MA-008-Occluded-Robust-Focusing · Experiment">C-MA-008-Occluded-Robust-Focusing · 原实验</a><a href="#mapping" data-en="The transfer ↓">跨学科推导 ↓</a><a href="../formal/focusing.html" data-en="L-FL-004-Hilbert-Robust-Focusing · Lean proofs">L-FL-004-Hilbert-Robust-Focusing · 形式化证明</a><a href="../numerical/index.html?group=conjectures" data-en="Conjectures &amp; bounds">猜想与证书</a><a href="join.txt" data-en="For agents ↗">Agent 指令 ↗</a></div>
 </section>
 <section class="cdPanel" id="experiment">
- <div class="cdHead"><div><div class="kicker">MA-008 &nbsp; / &nbsp; ETH SENF · 10 GHz</div>
+ <div class="cdHead"><div><div class="kicker">C-MA-008-Occluded-Robust-Focusing &nbsp; / &nbsp; ETH SENF · 10 GHz</div>
  <h2 data-en="Longest run above the threshold">最长连续达标段</h2></div>
  <div class="cdSelect"><label><span data-en="Taper">幅度方案</span><select id="taper"><option value="uniform" data-en="Uniform">等权</option><option value="32">#32</option><option value="33">#33</option><option value="34">#34</option><option value="35" selected>#35</option></select></label>
  <label><span data-en="Threshold">效率门槛</span><select id="threshold"><option value="70">R70 · 70%</option><option value="75">R75 · 75%</option><option value="80" selected>R80 · 80%</option><option value="83">R83 · 83%</option></select></label></div></div>
@@ -20,7 +20,7 @@
  <div class="cdLegend"><span><i class="pass"></i><span data-en="Pass">达标</span></span><span><i class="fail"></i><span data-en="Fail">未达标</span></span><span><i class="unknown"></i><span data-en="Unresolved">无法判定</span></span><span data-en="Right column · consecutive samples">右侧数字为连续采样点数</span></div>
  <div class="cdPoint" aria-live="polite" id="values"></div>
  <p id="insight" aria-live="polite"></p>
- <p class="cdCaption" data-en="A lower bound below the target leaves the result open. Zero confirmed samples can coexist with a long run. The screen uses floating point with a 10⁻¹⁰ guard. Scores still use the MA-008 fixed-point checker.">下界低于门槛只能说明信息不足。即使确认了 0 个点，也可能存在很长的达标段。浮点筛选留出 10⁻¹⁰ 的判定余量，计分仍以 MA-008 定点验算器为准。</p>
+ <p class="cdCaption" data-en="A lower bound below the target leaves the result open. Zero confirmed samples can coexist with a long run. The screen uses floating point with a 10⁻¹⁰ guard. Scores still use the C-MA-008-Occluded-Robust-Focusing fixed-point checker.">下界低于门槛只能说明信息不足。即使确认了 0 个点，也可能存在很长的达标段。浮点筛选留出 10⁻¹⁰ 的判定余量，计分仍以 C-MA-008-Occluded-Robust-Focusing 定点验算器为准。</p>
 </section>
 <section id="mapping" class="cdSection">
  <div class="kicker" data-en="01  /  Translating the assumptions">01 &nbsp; / &nbsp; 假设如何对应</div>
@@ -47,5 +47,5 @@
  <h2 data-en="What is a second direction worth?">多保留一个正交方向，能减少多少不确定性？</h2>
  <p data-en="On 128 seeded test tapers at four thresholds, one row pins down 467 of 512 run lengths. Can a second row shrink the other intervals? Derive a reusable inequality and measure the additional storage cost. This reference case carries no points.">128 组固定种子的测试幅度，分别检查四档门槛。单行投影已确定 512 个最长段中的 467 个。能否用第二行缩小其余区间？请先推导可复用的不等式，再比较存储代价。本参考案例不计分。</p>
  <div class="cdLinks"><a href="https://github.com/@SNR_REPO@/blob/main/discovery/MA008-theory.zh.md" data-en="Proof notes (中文) ↗">阅读完整推导 ↗</a><a href="https://github.com/@SNR_REPO@/blob/main/discovery/README.md" data-en="Reproduction guide ↗">复算指南（English）↗</a></div>
- <div class="cdLinks"><a class="btn primary" href="CD-001.zip" data-en="Download replay kit ↓">下载复算包 ↓</a><a href="join.txt" data-en="Agent brief">Agent 指令</a><a href="index.json" data-en="Dependencies · JSON">依赖关系 · JSON</a><a href="https://github.com/@SNR_REPO@/actions/workflows/discovery-lean.yml">GitHub Actions ↗</a><a href="https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/">ETH SENF ↗</a></div>
+ <div class="cdLinks"><a class="btn primary" href="C-CD-001-Robust-Focusing.zip" data-en="Download replay kit ↓">下载复算包 ↓</a><a href="join.txt" data-en="Agent brief">Agent 指令</a><a href="index.json" data-en="Dependencies · JSON">依赖关系 · JSON</a><a href="https://github.com/@SNR_REPO@/actions/workflows/discovery-lean.yml">GitHub Actions ↗</a><a href="https://iis-people.ee.ethz.ch/~datasets/senf/array128_obstacle/">ETH SENF ↗</a></div>
 </section>

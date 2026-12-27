@@ -1,4 +1,4 @@
-# MA-006 · Hidden sidelobes · 近场波束中的隐藏旁瓣
+# C-MA-006-Sidelobe-Underestimate · Hidden sidelobes · 近场波束中的隐藏旁瓣
 
 [Interactive audit](https://snr-quest.github.io/audits/senf.html) · [Agent instructions](https://snr-quest.github.io/audits/senf.txt) · [Manifest](https://snr-quest.github.io/audits/senf.json) · [Receipts](https://snr-quest.github.io/receipts.json)
 

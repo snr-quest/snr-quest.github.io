@@ -1,4 +1,4 @@
-"""SP-002. Two finite observation tests at fixed continuous energy floors."""
+"""C-SP-002-Window-Energy-Recovery. Two finite observation tests at fixed continuous energy floors."""
 from fractions import Fraction as F
 from functools import lru_cache
 from hashlib import sha256
@@ -50,7 +50,7 @@ def root(x,scale=S):
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
             or x["case"] not in LIMITS or x.get("role")!="challenger"):
-        raise ValueError("Expected SP-002 case and role")
+        raise ValueError("Expected C-SP-002-Window-Energy-Recovery case and role")
     a=x.get("shape")
     if (set(x)!={"task","case","role","shape"} or type(a) is not list or len(a)!=3
             or any(type(i) is not int for i in a) or not 18000<=a[0]<=29000

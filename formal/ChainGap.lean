@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-CD-004. The target below is a proposition definition only.
+L-CD-004-RF-Chain-Gap. The target below is a proposition definition only.
 A fixed list of arbitrary complex beams represents its span. The approximating
 coefficients can change with the direction. Squared distance to that span is
 the relative matched-reception loss for a unit steering vector in white noise.
@@ -12,7 +12,7 @@ noncomputable section
 open Filter Real
 open scoped Topology
 
-namespace CD004
+namespace LCD004_RFChainGap
 
 /-- One period is 4m DFT bins. The two closed intervals have width m each. -/
 def covered (m g : ℕ) (t : ℝ) : Prop :=
@@ -44,6 +44,6 @@ def Conjecture : Prop :=
       Tendsto (fun m : ℕ => ((K m : ℝ) - 2 * (m:ℝ)) / Real.log (2 * (m:ℝ)) ^ 2)
         atTop (𝓝 ((1 + 2 * ν - ν ^ 2) / (2 * π ^ 2)))
 
-end CD004
-#check CD004.Conjecture
-#print axioms CD004.Conjecture
+end LCD004_RFChainGap
+#check LCD004_RFChainGap.Conjecture
+#print axioms LCD004_RFChainGap.Conjecture

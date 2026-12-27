@@ -1,4 +1,4 @@
-"""MA-003. Search for a change of preferred sparse array and certify its margin."""
+"""C-MA-003-Quadratic-Wavefront-Loss. Search for a change of preferred sparse array and certify its margin."""
 import argparse
 from bisect import bisect_left
 from fractions import Fraction
@@ -80,7 +80,7 @@ REFERENCES = {
 def score(obj):
     if (type(obj) is not dict or set(obj)!={"task","distance","a","b"} or obj["task"]!=TASK
             or type(obj["distance"]) is not int or obj["distance"] not in RANGES):
-        raise ValueError("Expected a fixed MA-003 track and two arrays")
+        raise ValueError("Expected a fixed C-MA-003-Quadratic-Wavefront-Loss track and two arrays")
     for sites in (obj["a"],obj["b"]):
         if (type(sites) is not list or len(sites)!=SIZE or
                 any(type(x) is not int or not 0<=x<=32 for x in sites) or

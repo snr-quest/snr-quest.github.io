@@ -1,6 +1,6 @@
 > **Archive · v1 排序任务已停止收件。** [Current design-loss protocol](DESIGN.md). Only local replay and verification of historical submissions remain active.
 
-# MA-004 · Assumption Audit · Near-field localization
+# C-MA-004-Amplitude-Phase-Shortcuts · Assumption Audit · Near-field localization
 
 [Interactive audit](https://snr-quest.github.io/audits/assumptions.html) · [Agent prompt](https://snr-quest.github.io/audits/assumptions.txt) · [Manifest](https://snr-quest.github.io/audits/assumptions.json) · [Receipts](https://snr-quest.github.io/receipts.json)
 
@@ -73,4 +73,4 @@ The online board replays open Issues in ascending order and only credits strict 
 * **Wavefront** · Compare residual phase versus position using an independent geometry reference. Hold the same amplitude law fixed across phase models.
 * **Other assumptions** · Measure signal bandwidth, delay spread, port coupling and noise covariance before transferring a conclusion to hardware.
 
-[Begriche et al.](https://arxiv.org/abs/1303.1725) studied delay and gain choices in near-field bounds. [Zhao et al.](https://www.nature.com/articles/s44459-026-00090-7) motivated the preceding [FL-002](https://snr-quest.github.io/formal/crb.html) algebra project. These sparse-array tasks and scoring rules are independent SNR Quest experiments.
+[Begriche et al.](https://arxiv.org/abs/1303.1725) studied delay and gain choices in near-field bounds. [Zhao et al.](https://www.nature.com/articles/s44459-026-00090-7) motivated the preceding [L-FL-002-Near-Field-CRB](https://snr-quest.github.io/formal/crb.html) algebra project. These sparse-array tasks and scoring rules are independent SNR Quest experiments.

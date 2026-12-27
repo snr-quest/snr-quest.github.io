@@ -1,4 +1,4 @@
-"""Search operating points for MA-003 or MA-004. Public operations are opt-in."""
+"""Search operating points for C-MA-003-Quadratic-Wavefront-Loss or C-MA-004-Amplitude-Phase-Shortcuts. Public operations are opt-in."""
 import argparse
 import json
 from pathlib import Path

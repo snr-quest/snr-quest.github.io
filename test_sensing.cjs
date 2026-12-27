@@ -3,7 +3,7 @@ const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/st
 const {webcrypto}=require("node:crypto");
 const {parseSession}=require("./sessions.js");
 const read=f=>fs.readFileSync("_site/"+f,"utf8"),load=f=>JSON.parse(read(f));
-const catalog=load("problems.json"),task=catalog.signal_processing.find(a=>a.id==="SP-001");
+const catalog=load("problems.json"),task=catalog.signal_processing.find(a=>a.id==="C-SP-001-Error-Sensing-Collision");
 const book=load(task.board),desk=load("desk.json").signal;
 const account=load("accounts.json"),receipts=load("receipts.json");
 const ctx=vm.createContext({crypto:webcrypto,TextEncoder});
@@ -85,5 +85,5 @@ const js=x=>JSON.parse(JSON.stringify(x));
     assert.equal(r.role,"challenger");
     replay.records.push(r);
   }
-  console.log("SP-001 exact finite collision, dual bounds, records, challenge validation and navigation passed.");
+  console.log("C-SP-001-Error-Sensing-Collision exact finite collision, dual bounds, records, challenge validation and navigation passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});

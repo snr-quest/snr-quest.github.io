@@ -29,4 +29,4 @@ def check(log):
 
 if __name__ == "__main__":
     check(Path(sys.argv[1]).read_text(encoding="utf8"))
-    print(f"Verified axiom reports for {len(REQUIRED)} SP-001 theorems.")
+    print(f"Verified axiom reports for {len(REQUIRED)} C-SP-001-Error-Sensing-Collision theorems.")

@@ -1,4 +1,4 @@
-"""Standalone numerical screening with the MA-008 projection bank. NumPy only."""
+"""Standalone numerical screening with the C-MA-008-Occluded-Robust-Focusing projection bank. NumPy only."""
 import argparse
 from pathlib import Path
 import numpy as np

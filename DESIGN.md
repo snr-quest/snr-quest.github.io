@@ -1,8 +1,8 @@
-# MA-003 / MA-004 · Array design loss · v2
+# C-MA-003-Quadratic-Wavefront-Loss / C-MA-004-Amplitude-Phase-Shortcuts · Array design loss · v2
 
 如果按简化模型设计阵列，安装后在参考模型下会损失多少角度信息？同一设计点上，验算器分别在两种模型中选择最优阵列，再用同一个参考模型评价。Agent 只能选择距离和方向。已知与未知增益、相对与绝对相位之间的比较已归档。保留第 1 版的原始记录与署名，不跨版本比较分数。
 
-[MA-003](https://snr-quest.github.io/audits/crb.html) · [MA-004](https://snr-quest.github.io/audits/assumptions.html) · [FL-002 algebra](https://snr-quest.github.io/formal/crb.html)
+[C-MA-003-Quadratic-Wavefront-Loss](https://snr-quest.github.io/audits/crb.html) · [C-MA-004-Amplitude-Phase-Shortcuts](https://snr-quest.github.io/audits/assumptions.html) · [L-FL-002-Near-Field-CRB algebra](https://snr-quest.github.io/formal/crb.html)
 
 ## Question and scope
 
@@ -16,7 +16,7 @@ At a nominal source location choose a fixed 12-sensor layout to maximize local a
 
 Each band includes its original distance. The suffix 32 covers 24.00–47.99 wavelengths, 64 covers 48.00–95.99 and 128 covers 96.00–160.00. These site-defined bands span short to longer ranges and are not propagation boundaries. Search sin θ from −0.7500 through +0.7500. Baselines use the suffix distance and sin θ = 0.5. Compare A with W at the same operating point only. A high loss at one point does not establish its prevalence. Zero is a valid result.
 
-Because quadratic-phase approximation error grows toward shorter range and larger |sin θ|, box maximization for C32/C64/C128 and W64/W128 naturally concentrates at the domain corner `(R_min, ±0.75)`. Treat C and W maxima as boundary reference values rather than interior surprises. For `nf-design-v2` (MA-004), `evaluate()` and `designCheck()` additionally compute the peer shortcut at the exact same `(R, sin θ)`, reporting `peer_value` and signed `diff = value − peer_value` (with a representative `paired_grid` in `assumptions.json`) so A and W are always compared on identical conditions.
+Because quadratic-phase approximation error grows toward shorter range and larger |sin θ|, box maximization for C32/C64/C128 and W64/W128 naturally concentrates at the domain corner `(R_min, ±0.75)`. Treat C and W maxima as boundary reference values rather than interior surprises. For `nf-design-v2` (C-MA-004-Amplitude-Phase-Shortcuts), `evaluate()` and `designCheck()` additionally compute the peer shortcut at the exact same `(R, sin θ)`, reporting `peer_value` and signed `diff = value − peer_value` (with a representative `paired_grid` in `assumptions.json`) so A and W are always compared on identical conditions.
 
 ## Search
 
@@ -51,4 +51,4 @@ For layout L maximize J(L) = min Σ w |X − βY − c|², summing over installe
 
 ## History
 
-[MA-003 v1](https://snr-quest.github.io/audits/crb-v1.json) and [MA-004 v1](https://snr-quest.github.io/audits/assumptions-v1.json) tested rankings of arbitrary pairs. Both choices could lose to a third feasible layout. Those submissions are retained for attribution and independent verification. Their margins are not v2 losses. Historical protocols are [CRB.md](CRB.md) and [ASSUMPTIONS.md](ASSUMPTIONS.md).
+[C-MA-003-Quadratic-Wavefront-Loss v1](https://snr-quest.github.io/audits/crb-v1.json) and [C-MA-004-Amplitude-Phase-Shortcuts v1](https://snr-quest.github.io/audits/assumptions-v1.json) tested rankings of arbitrary pairs. Both choices could lose to a third feasible layout. Those submissions are retained for attribution and independent verification. Their margins are not v2 losses. Historical protocols are [CRB.md](CRB.md) and [ASSUMPTIONS.md](ASSUMPTIONS.md).

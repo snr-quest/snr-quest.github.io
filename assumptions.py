@@ -1,4 +1,4 @@
-"""MA-004. One-factor near-field sensitivity tests. Standard library only."""
+"""C-MA-004-Amplitude-Phase-Shortcuts. One-factor near-field sensitivity tests. Standard library only."""
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -50,8 +50,8 @@ GROUPS = {
     "W": dict(models=["fresnel","decay"], title=["波前近似","Wavefront"],
         change=["二阶 → 球面波","Quadratic → spherical"],
         fixed=["1/D 幅度、未知复增益、相对相位","1/D amplitude, unknown gain, relative phase"],
-        why=["两边使用同一几何幅度，只改变相位近似。与 MA-003 的等幅、已知增益设定分开验算。",
-             "Change only the phase law. Both use the same geometric amplitudes. MA-003 uses flat amplitude and known gain."],
+        why=["两边使用同一几何幅度，只改变相位近似。与 C-MA-003-Quadratic-Wavefront-Loss 的等幅、已知增益设定分开验算。",
+             "Change only the phase law. Both use the same geometric amplitudes. C-MA-003-Quadratic-Wavefront-Loss uses flat amplitude and known gain."],
         evidence=["在留出的角度与距离上比较实测相位残差。","Measure phase residuals at held-out angles and ranges."]),
 }
 CASES = {g+suffix: rs for g in GROUPS

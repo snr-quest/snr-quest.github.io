@@ -1,4 +1,4 @@
-"""Build MA-008's derived response matrices from ETH SENF. No NFDs are published."""
+"""Build C-MA-008-Occluded-Robust-Focusing's derived response matrices from ETH SENF. No NFDs are published."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256

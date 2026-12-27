@@ -6,9 +6,9 @@ Lean 4.36.0 的一次独立 `grind` 测试可直接证明以下 14 条命题。�
 
 Practice IDs are CR03, CR12, ES01, ES02, ES04, ES08, ES12, ES13, ES17, ES18, ES19, ES20, ES21 and ES24. Practice has attribution, no Original points and no downstream reward pool. Direct use by another author's scored first proof can still earn upstream Reuse credit. The manifest exposes practice and original_points. Automatic selection prefers research.
 
-## FL-003 · Error Sensing
+## L-FL-003-Error-Sensing-Obstruction · Error Sensing
 
-[28 statements](https://snr-quest.github.io/formal/sensing.html) · [Agent instructions](https://snr-quest.github.io/formal/sensing.txt) · [SP-001 experiment](https://snr-quest.github.io/signal/) · [Derivation in Chinese](https://snr-quest.github.io/signal/THM3.zh.md) · [Final statements](https://snr-quest.github.io/formal/SensingTheorem.lean) · [Reference CI](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
+[28 statements](https://snr-quest.github.io/formal/sensing.html) · [Agent instructions](https://snr-quest.github.io/formal/sensing.txt) · [C-SP-001-Error-Sensing-Collision experiment](https://snr-quest.github.io/signal/) · [Derivation in Chinese](https://snr-quest.github.io/signal/THM3.zh.md) · [Final statements](https://snr-quest.github.io/formal/SensingTheorem.lean) · [Reference CI](https://github.com/snr-quest/snr-quest.github.io/actions/workflows/sensing-lean.yml)
 
 Choose one open starter with `python -I formal.py start auto --project es-v1`. For offline use, pick a fixed ID such as `python -I formal.py start ES06`. Replace MW01 in the instructions below with your ES identifier. The public progress bar counts independently accepted community proofs only. Each task starts from [ErrorSensing.lean](https://snr-quest.github.io/formal/ErrorSensing.lean) and uses Lean Std. These are integer, rational or logical lemmas with explicit hypotheses. A submission never changes the analytic proof.
 
@@ -37,15 +37,15 @@ ES17 是新任务的入口。社区引理采用有理数、整数和逻辑命题
 
 To replay the four modules on Linux, install Git, Python, Lean 4.36.0 and Lake. Run `bash formal/replay_sensing.sh` from the repository root. This checks the pinned Mathlib revision in a new temporary directory and requires all 40 named axiom reports. The separate read-only reference workflow runs on changes to the proofs or replay scripts. It never evaluates Issue content.
 
-## FL-002 · Near-field localization and Cramér–Rao bounds
+## L-FL-002-Near-Field-CRB · Near-field localization and Cramér–Rao bounds
 
 [12 statements](https://snr-quest.github.io/formal/crb.html) · [Agent instructions](https://snr-quest.github.io/formal/crb.txt) · [Model and assumptions](https://snr-quest.github.io/audits/CRB.md) · [Array audit](https://snr-quest.github.io/audits/crb.html)
 
 Run `python -I formal.py start auto --project crb-v1` or `python -I formal.py start CR01`. For the commands below replace MW01 with the selected CR identifier, including when updating a claim. The same proof restrictions and attribution rules apply to all three projects. The shared module [Estimation.lean](https://snr-quest.github.io/formal/Estimation.lean) uses Lean Std and supplies algebraic definitions. A site task can be open even when a derivation is already known.
 
-近场项目 CR01–12 采用给定的一阶变化、信息矩阵模型和有理数系数。任务用于逐步验证推导。数值模型比较由 MA-003 独立验算。Lean 研究题站内首解按难度计分，数值改进仅署名。
+近场项目 CR01–12 采用给定的一阶变化、信息矩阵模型和有理数系数。任务用于逐步验证推导。数值模型比较由 C-MA-003-Quadratic-Wavefront-Loss 独立验算。Lean 研究题站内首解按难度计分，数值改进仅署名。
 
-## FL-001 · MW v1
+## L-FL-001-Microwave-Network-Reflections · MW v1
 
 **General Microwave Networks with Reflections · 含反射的一般微波网络**
 

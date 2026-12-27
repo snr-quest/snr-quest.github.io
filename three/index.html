@@ -1,9 +1,9 @@
 <section class="cdIntro">
- <div class="kicker">Cross-Disciplinary Discovery / CD-003</div>
+ <div class="kicker">Cross-Disciplinary Discovery / C-CD-003-Three-Output-Sector</div>
  <h1 data-en="Three receiver outputs. Are four directions enough?">三路接收，四个方向够吗？</h1>
  <p data-en="A base station must reduce many antenna signals to three outputs before it knows where the user is. How much signal can it keep even at the weakest direction? Could four carefully chosen directions tell us the best possible guarantee for the entire sector?">基站要在知道用户方位之前，把多根天线的信号合成三路。用户走到接收最弱的位置时，最多能保证留下多少信号？能否只靠精心选出的四个方向，算出整个扇区的最优保证？</p>
  <p class="cdScope" data-en="Open conjecture · Analytical arguments await review. 56 cases have verified bounds. No points or claim of priority.">开放猜想 · 解析推导待独立复核。已有 56 组上下界证书，本案例不计分，不主张首创。</p>
- <div class="cdLinks"><a href="#question" data-en="Precise question ↓">精确命题 ↓</a><a href="#bounds" data-en="Explore 56 certificates">查看 56 份证书</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/three/K3.zh.md">中文研究稿 ↗</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/three/README.md">English notes ↗</a><a href="three.txt" data-en="Agent brief ↗">Agent 复核 ↗</a><a href="sector.html" data-en="CD-002 · Two outputs">CD-002 · 两路接收</a><a href="index.html" data-en="CD-001 · Focusing">CD-001 · 鲁棒聚焦</a></div>
+ <div class="cdLinks"><a href="#question" data-en="Precise question ↓">精确命题 ↓</a><a href="#bounds" data-en="Explore 56 certificates">查看 56 份证书</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/three/K3.zh.md">中文研究稿 ↗</a><a href="https://github.com/@SNR_REPO@/blob/__REV__/three/README.md">English notes ↗</a><a href="three.txt" data-en="Agent brief ↗">Agent 复核 ↗</a><a href="sector.html" data-en="C-CD-002-Two-Output-Sector · Two outputs">C-CD-002-Two-Output-Sector · 两路接收</a><a href="index.html" data-en="C-CD-001-Robust-Focusing · Focusing">C-CD-001-Robust-Focusing · 鲁棒聚焦</a></div>
 </section>
 <section class="cdPanel" id="critical">
  <div class="cdHead">
@@ -56,5 +56,5 @@
  <p data-en="Try to prove sufficiency on an explicit interval. To refute the main claim, exclude every four-point choice for a single in-scope N and w. One route uses optimal experimental design. Can a least favorable distribution always be supported on four points?">可以先证明某个明确宽度区间内四点一定足够。若要推翻主猜想，需要在范围内找到一组 N 和 w，排除所有四点选择。最优试验设计提供了另一条路，研究最不利分布能否只支撑在四个点上。</p>
  <div class="cdEq">python -I verify.py</div>
  <p class="cdCaption" data-en="Extract the kit first. Python 3.10+ suffices. GitHub Actions checks certificates and runs numerical comparisons. No full Lean proof or automatic public submission.">解压后用 Python 3.10+ 即可复算。GitHub Actions 核验证书并运行数值对照。完整证明尚未形式化，复核指令不会自动公开提交。</p>
- <div class="cdLinks"><a href="CD-003.zip" class="btn primary" data-en="Download kit ↓">下载复核包 ↓</a><a href="three.txt" data-en="Agent brief">Agent 指令</a><a href="three.json" data-en="Manifest">数据清单</a><a href="../numerical/index.html?group=conjectures" data-en="Conjectures &amp; bounds">猜想与证书</a><a href="https://github.com/@SNR_REPO@/actions/workflows/three.yml">GitHub Actions ↗</a></div>
+ <div class="cdLinks"><a href="C-CD-003-Three-Output-Sector.zip" class="btn primary" data-en="Download kit ↓">下载复核包 ↓</a><a href="three.txt" data-en="Agent brief">Agent 指令</a><a href="three.json" data-en="Manifest">数据清单</a><a href="../numerical/index.html?group=conjectures" data-en="Conjectures &amp; bounds">猜想与证书</a><a href="https://github.com/@SNR_REPO@/actions/workflows/three.yml">GitHub Actions ↗</a></div>
 </section>

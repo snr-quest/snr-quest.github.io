@@ -1,4 +1,4 @@
-# MA-007 · Does a 300 GHz RIS pass the same mirror-beam test in simulation and measurement?
+# C-MA-007-RIS-Mirror-Beam · Does a 300 GHz RIS pass the same mirror-beam test in simulation and measurement?
 
 [Interactive comparison](https://snr-quest.github.io/audits/ris.html) · [Agent prompt](https://snr-quest.github.io/audits/ris.txt) · [Manifest](https://snr-quest.github.io/audits/ris.json) · [Data](https://snr-quest.github.io/audits/ris-slice.json)
 

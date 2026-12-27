@@ -109,5 +109,5 @@ const js=x=>JSON.parse(JSON.stringify(x));
     assert.equal(r.role,"challenger");
     replay.records.push(r);
   }
-  console.log("MA-008 controls, energy, shifts, challenge validation and shared audit navigation passed.");
+  console.log("C-MA-008-Occluded-Robust-Focusing controls, energy, shifts, challenge validation and shared audit navigation passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});

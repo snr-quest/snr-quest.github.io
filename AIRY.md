@@ -1,4 +1,4 @@
-# MA-008 · Robust focusing with uncertain obstacle position
+# C-MA-008-Occluded-Robust-Focusing · Robust focusing with uncertain obstacle position
 
 [Lab](https://snr-quest.github.io/audits/airy.html) · [Agent](https://snr-quest.github.io/audits/airy.txt) · [Manifest](https://snr-quest.github.io/audits/airy.json) · [Derived coefficients](https://snr-quest.github.io/audits/airy-metrics.json)
 

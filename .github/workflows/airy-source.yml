@@ -1,4 +1,4 @@
-name: Reproduce MA-008 from ETH SENF
+name: Reproduce C-MA-008-Occluded-Robust-Focusing from ETH SENF
 "on":
   push:
     branches: [main]

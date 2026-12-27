@@ -1,4 +1,4 @@
-"""FL-003. Agent statements use Std. The trusted real-valued proof is separate."""
+"""L-FL-003-Error-Sensing-Obstruction. Agent statements use Std. The trusted real-valued proof is separate."""
 from pathlib import Path
 
 PROJECT, NAMESPACE = "es-v1", "Sensing"

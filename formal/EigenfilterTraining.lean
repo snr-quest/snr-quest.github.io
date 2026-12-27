@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Def
 
 /-!
-CD-007 · A fifth-power training law for empirical eigenfilters.
+L-CD-007-Eigenfilter-Training-Law · A fifth-power training law for empirical eigenfilters.
 One record of a proper complex stationary Gaussian process, with known mean zero.
 The conjecture concerns relative excess output-power loss. Both limit claims
 are open. No random-matrix approximation or rate estimate is assumed.
@@ -17,7 +17,7 @@ noncomputable section
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped Topology ContDiff ComplexConjugate
 
-namespace CD007
+namespace LCD007_EigenfilterTrainingLaw
 
 abbrev Record := ℕ → ℂ
 abbrev Lag := ℤ → ℂ
@@ -97,6 +97,6 @@ def Conjecture : Prop :=
         TendstoInDistribution (Ω := fun _ : ℕ => Record)
           (losses f w T) atTop (id : ℝ → ℝ) (fun _ => μ) (law c : Measure ℝ))
 
-end CD007
-#check CD007.Conjecture
-#print axioms CD007.Conjecture
+end LCD007_EigenfilterTrainingLaw
+#check LCD007_EigenfilterTrainingLaw.Conjecture
+#print axioms LCD007_EigenfilterTrainingLaw.Conjecture

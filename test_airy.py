@@ -1,4 +1,4 @@
-"""No publication. Exercise the MA-008 board, client and frozen intervals."""
+"""No publication. Exercise the C-MA-008-Occluded-Robust-Focusing board, client and frozen intervals."""
 from argparse import Namespace
 from pathlib import Path
 import sys

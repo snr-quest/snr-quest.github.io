@@ -1,9 +1,9 @@
 """Public Lean targets. All descriptions, cards and agent briefs refer to the same definitions."""
 
 TARGETS = {
-    "CD-004": dict(
-        slug="chains", module="ChainGap", target="CD004.Conjecture",
-        path="beams", from_id="CD-003",
+    "L-CD-004-RF-Chain-Gap": dict(
+        slug="chains", module="ChainGap", target="LCD004_RFChainGap.Conjecture",
+        path="beams", from_id="C-CD-003-Three-Output-Sector",
         title=("多扇区接收的额外射频链猜想", "Extra RF chains for separated sectors"),
         question=("同样的覆盖宽度，分成两段要多几条射频链？",
                   "How many extra RF chains does a gap cost?"),
@@ -28,17 +28,17 @@ TARGETS = {
         boundary=("固定百分比损失、只测整数方向或用平均增益都会改变命题。单个有限阵列的误差无法判定这个极限。",
                   "A fixed percentage tolerance, an integer-only grid or an average-gain criterion changes the question. One finite array cannot decide the limit."),
         bridge=("阵列信号处理 × 算子谱理论", "Array processing × spectral theory",
-                "CD-003 固定接收路数，研究哪些方向决定性能。这里固定逐方向性能门槛，反过来问最少需要多少路。多频带逼近中的维数界有机会在两个问题间复用。",
-                "CD-003 fixes the output count and asks which directions determine performance. Here a uniform performance target sets the required dimension. Bounds for multiband approximation could be useful across both questions."),
-        related=[("FL-005", "formal/edges.html"), ("CD-003", "discovery/three.html"), ("CD-002", "discovery/sector.html")],
+                "C-CD-003-Three-Output-Sector 固定接收路数，研究哪些方向决定性能。这里固定逐方向性能门槛，反过来问最少需要多少路。多频带逼近中的维数界有机会在两个问题间复用。",
+                "C-CD-003-Three-Output-Sector fixes the output count and asks which directions determine performance. Here a uniform performance target sets the required dimension. Bounds for multiband approximation could be useful across both questions."),
+        related=[("L-FL-005-Conjecture-Prerequisite-Lemmas", "formal/edges.html"), ("C-CD-003-Three-Output-Sector", "discovery/three.html"), ("C-CD-002-Two-Output-Sector", "discovery/sector.html")],
         sources=[
             ("RF Chain Count to Mitigate Beam Split in Wideband Hybrid Arrays", "https://arxiv.org/abs/2610.05876"),
             ("ROAST · Rapid Orthogonal Approximate Slepian Transform", "https://arxiv.org/abs/1712.04613"),
             ("Multiband signal approximations · Zhu & Wakin", "https://arxiv.org/abs/1507.00029"),
         ],
     ),
-    "CD-005": dict(
-        slug="sampling", module="BitBudget", target="CD005.Conjecture",
+    "L-CD-005-Sampling-Phase-Transition": dict(
+        slug="sampling", module="BitBudget", target="LCD005_SamplingPhaseTransition.Conjecture",
         path="recovery", from_id="error-sensing-v2",
         title=("有限精度采样的相变猜想", "A phase transition in finite-precision sampling"),
         question=("带宽只变一点，最优采样点数会跃升到三倍吗？",
@@ -67,17 +67,17 @@ TARGETS = {
         boundary=("数值区间是猜想的可检验目标。有限预算的切换点可以不同。本题单独规定频带、单位能量球和量化器，未对原论文定理 3 作出裁决。",
                   "The intervals specify a conjectured target. Finite budgets may switch elsewhere. This model fixes its own band, energy ball and quantizer. It makes no claim about Theorem 3 of Error Sensing."),
         bridge=("信号恢复 × 随机矩阵与势论", "Signal recovery × random matrices and potential theory",
-                "SP-001 和 SP-002 问哪些信号会留下相同数据。这里问怎样分配采集资源以减小这种歧义。随机矩阵中随参数突变的最优分布提供了类比。量化格与同码信号的定义也值得和 FL-003 对照。",
-                "SP-001 and SP-002 ask which signals can look identical. This question asks how to allocate acquisition resources to reduce ambiguity. Parameter-driven changes of equilibrium distributions offer a mathematical analogy. Compare the quantizer and collision definitions with FL-003."),
-        related=[("FL-005", "formal/edges.html"), ("SP-001", "signal/index.html"), ("SP-002", "signal/energy.html"), ("FL-003", "formal/sensing.html")],
+                "C-SP-001-Error-Sensing-Collision 和 C-SP-002-Window-Energy-Recovery 问哪些信号会留下相同数据。这里问怎样分配采集资源以减小这种歧义。随机矩阵中随参数突变的最优分布提供了类比。量化格与同码信号的定义也值得和 L-FL-003-Error-Sensing-Obstruction 对照。",
+                "C-SP-001-Error-Sensing-Collision and C-SP-002-Window-Energy-Recovery ask which signals can look identical. This question asks how to allocate acquisition resources to reduce ambiguity. Parameter-driven changes of equilibrium distributions offer a mathematical analogy. Compare the quantizer and collision definitions with L-FL-003-Error-Sensing-Obstruction."),
+        related=[("L-FL-005-Conjecture-Prerequisite-Lemmas", "formal/edges.html"), ("C-SP-001-Error-Sensing-Collision", "signal/index.html"), ("C-SP-002-Window-Energy-Recovery", "signal/energy.html"), ("L-FL-003-Error-Sensing-Obstruction", "formal/sensing.html")],
         sources=[
             ("Error Sensing · Theorem 3", "https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4"),
             ("Sharp Rates for Optimal Recovery of Bandlimited Functions from Localized Oversampling", "https://arxiv.org/abs/2611.11461"),
             ("Thinning the circular unitary ensemble · Charlier & Claeys", "https://arxiv.org/abs/1604.08399"),
         ],
     ),
-    "CD-006": dict(
-        slug="timing", module="TimingRadius", target="CD006.Conjecture",
+    "L-CD-006-Async-Timing-Correction": dict(
+        slug="timing", module="TimingRadius", target="LCD006_AsyncTimingCorrection.Conjecture",
         path="location", from_id="arXiv:2401.05025",
         title=("异步定位的时间戳纠错猜想", "Error correction in asynchronous multilateration"),
         question=("21 个时间戳里错了一个，位置还唯一吗？",
@@ -112,17 +112,17 @@ TARGETS = {
         boundary=("单个对称布局出现歧义不足以推翻猜想。反例需覆盖正测度的真实布局集合。这里讨论精确数据的可辨识性，未给出有噪声时的精度或求解算法。",
                   "One ambiguous symmetric layout does not refute the claim. Failure must occur on a positive-measure set of true geometries. The question concerns exact identifiability, without an accuracy guarantee under dense noise or a recovery algorithm."),
         bridge=("定位几何 × 纠错编码", "Localization geometry × coding theory",
-                "把所有物理上可行的时间表看作码字。改变发射位置后，即使重新调节所有时钟，最少要改动多少格？可以把含错观测的唯一性与删去记录后的几何刚性分开研究。FL-002 关注局部定位信息，这里追问相距很远的另一套解能否存在。",
-                "View physically possible timestamp tables as codewords. After moving an event and readjusting every clock, how many entries must change? Error correction and rigidity after erasures can be studied separately. FL-002 looks at local information. Here a competing solution may be far away."),
-        related=[("FL-002", "formal/crb.html"), ("MA-003", "audits/crb.html")],
+                "把所有物理上可行的时间表看作码字。改变发射位置后，即使重新调节所有时钟，最少要改动多少格？可以把含错观测的唯一性与删去记录后的几何刚性分开研究。L-FL-002-Near-Field-CRB 关注局部定位信息，这里追问相距很远的另一套解能否存在。",
+                "View physically possible timestamp tables as codewords. After moving an event and readjusting every clock, how many entries must change? Error correction and rigidity after erasures can be studied separately. L-FL-002-Near-Field-CRB looks at local information. Here a competing solution may be far away."),
+        related=[("L-FL-002-Near-Field-CRB", "formal/crb.html"), ("C-MA-003-Quadratic-Wavefront-Loss", "audits/crb.html")],
         sources=[
             ("Attention-based Multi-Anchor Direct-Path Detection for Robust TDoA Localization", "https://arxiv.org/abs/2612.17427"),
             ("TDOA-Based Passive Localization for Multidisjoint Sources Without Time Synchronization", "https://doi.org/10.1109/JSEN.2025.3619052"),
             ("Pseudorange Rigidity and Solvability of Cooperative GNSS Positioning · §4", "https://arxiv.org/pdf/2401.05025#page=9"),
         ],
     ),
-    "CD-007": dict(
-        slug="eigenfilter", module="EigenfilterTraining", target="CD007.Conjecture",
+    "L-CD-007-Eigenfilter-Training-Law": dict(
+        slug="eigenfilter", module="EigenfilterTraining", target="LCD007_EigenfilterTrainingLaw.Conjecture",
         path="recovery", from_id="arXiv:2612.41330",
         title=("自适应特征滤波器的五次方训练律猜想", "A fifth-power training law for empirical eigenfilters"),
         question=("滤波器长度翻倍，训练记录要长到 32 倍吗？",
@@ -159,7 +159,7 @@ TARGETS = {
         bridge=("统计信号处理 × 随机算子", "Statistical signal processing × random operators",
                 "已知协方差时，主特征向量与振动弦的模态有关。训练数据会给这个谱问题加入随机扰动。可以对照 f₁(ω) = 2 + cos ω 与 f₂(ω) = f₁(ω) − 0.2(1 − cos ω)²。两者峰高和曲率相同，远离峰顶时却不同。猜想预测在相同临界尺度下，整个损失分布趋于一致。",
                 "With known covariance, dominant eigenvectors are related to vibrating-string modes. Training introduces a random perturbation. Compare f₁(ω) = 2 + cos ω and f₂(ω) = f₁(ω) − 0.2(1 − cos ω)². They agree in peak height and curvature but differ away from the peak. The conjecture predicts the same entire limiting loss distribution at a matched critical scale."),
-        related=[("SP-002", "signal/energy.html")],
+        related=[("C-SP-002-Window-Energy-Recovery", "signal/energy.html")],
         sources=[
             ("On Dominant Eigenvectors of Toeplitz Covariance Matrices · §II and §V", "https://arxiv.org/abs/2612.41330"),
             ("Covariance matrix estimation for stationary time series", "https://arxiv.org/abs/1105.4563"),

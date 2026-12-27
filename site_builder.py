@@ -44,13 +44,13 @@ def fill(source, **values):
 
 
 AUDIT_PAGES = {
-    "practice": ("practice.html","MA-001","SIM 练习","SIM practice"),
-    "hunt": ("index.html","MA-002","衍射","Diffraction"),
-    "crb": ("crb.html","MA-003","近场阵列","Near-field arrays"),
-    "assumptions": ("assumptions.html","MA-004","假设审查","Assumption Audit"),
-    "senf": ("senf.html","MA-006","隐藏旁瓣","Hidden sidelobes"),
-    "ris": ("ris.html","MA-007","300 GHz RIS","300 GHz RIS"),
-    "airy": ("airy.html","MA-008","遮挡聚焦","Blockage"),
+    "practice": ("practice.html","C-MA-001","SIM 练习","SIM practice"),
+    "hunt": ("index.html","C-MA-002","衍射","Diffraction"),
+    "crb": ("crb.html","C-MA-003","近场阵列","Near-field arrays"),
+    "assumptions": ("assumptions.html","C-MA-004","假设审查","Assumption Audit"),
+    "senf": ("senf.html","C-MA-006","隐藏旁瓣","Hidden sidelobes"),
+    "ris": ("ris.html","C-MA-007","300 GHz RIS","300 GHz RIS"),
+    "airy": ("airy.html","C-MA-008","遮挡聚焦","Blockage"),
 }
 
 
@@ -105,20 +105,20 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc=data["id"]+" · "+data["title"][1],data["summary"][1]
         theme,code,nav="disco openTarget",read("formal/open.js"),""
     elif disco=="three":
-        title,desc="CD-003 · Four-point conjecture","Can four directions certify optimal three-output reception over an entire sector?"
+        title,desc="C-CD-003-Three-Output-Sector · Four-point conjecture","Can four directions certify optimal three-output reception over an entire sector?"
         theme,code,nav="disco discovery",read("three/chart.js"),""
     elif disco=="sector":
-        title,desc="CD-002 · Three-point conjecture","A candidate proof for two-channel array reception over a continuous sector."
+        title,desc="C-CD-002-Two-Output-Sector · Three-point conjecture","A candidate proof for two-channel array reception over a continuous sector."
         theme,code,nav="disco discovery",read("sector/chart.js"),""
     elif disco:
         lab = disco=="lab"
-        title = "Formalization Lab · FL-004" if lab else "Cross-Disciplinary Discovery"
-        desc = "Explore the connection between quantum fidelity and MA-008 robust focusing."
+        title = "Formalization Lab · L-FL-004-Hilbert-Robust-Focusing" if lab else "Cross-Disciplinary Discovery"
+        desc = "Explore the connection between quantum fidelity and C-MA-008-Occluded-Robust-Focusing."
         theme = "disco focusLab" if lab else "disco discovery"
         code = "function render(){translate()} render();" if lab else read("discovery/chart.js")
         nav = ""
     elif library:
-        title,desc="LR01 · Certificate-to-Lean reuse","Plug verified SP-001 or SP-002 numerical certificates into one symbolic Lean 4 theorem."
+        title,desc="L-LR-001-Certificate-Lean-Transfer · Certificate-to-Lean reuse","Plug verified C-SP-001-Error-Sensing-Collision or C-SP-002-Window-Energy-Recovery numerical certificates into one symbolic Lean 4 theorem."
         theme,code="library",read("library-ui.js")
         nav=""
     elif workshop:
@@ -142,11 +142,11 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme,code="account",read("account-ui.js")
         nav=""
     elif energy:
-        title,desc="SP-002 · Window energy","Does the finite-data obstruction survive at 90%, 95% and 99% energy concentration?"
+        title,desc="C-SP-002-Window-Energy-Recovery · Window energy","Does the finite-data obstruction survive at 90%, 95% and 99% energy concentration?"
         nav='<a href="#method" data-en="Protocol">验算规则</a>'
         theme,code="signal-lab crb ris energy",read("energy-ui.js")
     elif signal:
-        title,desc="Signal Processing","SP-001 · Error Sensing. Can distinct inputs give identical residuals before quantization?"
+        title,desc="Signal Processing","C-SP-001-Error-Sensing-Collision · Error Sensing. Can distinct inputs give identical residuals before quantization?"
         nav='<a href="#method" data-en="Protocol">验算规则</a>'
         theme,code="signal-lab crb ris",read("sensing-ui.js")
     elif shadow:
@@ -346,14 +346,14 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     def prompt(key):
         context = ""
         if es:
-            context = (f"SP-001 · {SITE}signal/THM3.zh.md\n"
+            context = (f"C-SP-001-Error-Sensing-Collision · {SITE}signal/THM3.zh.md\n"
                        "Solve the fixed Std statement only. The Mathlib modules provide context.")
             if key != "auto":
                 ref = reference(key)
                 context += f"\nRelated analytic theorem · {ref['theorem']} · {ref['url']}"
         if ed:
-            context=(f"CD-004 · {SITE}formal/chains.html\n"
-                     f"CD-005 · {SITE}formal/sampling.html\n"
+            context=(f"L-CD-004-RF-Chain-Gap · {SITE}formal/chains.html\n"
+                     f"L-CD-005-Sampling-Phase-Transition · {SITE}formal/sampling.html\n"
                      "Solve the fixed Std statement only. See formal/WirelessMathlib/ConjectureEdges.lean.")
         if key!="auto":
             context+=("\nPractice. No Original points." if key in PRACTICE else
@@ -383,7 +383,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         write(folder/row["prompt"],prompt(key))
         write(folder/"tasks"/(key+".json"),encode(dict(row,project=project,lean=mw_tasks.VERSION)))
     report["cd_lab" if ed else "es_lab" if es else "crb_lab" if cr else "formal"]=dict(task=project,page=module.PAGE,
-        title=["猜想前置引理 · Lean","CD-004/005 lemmas · Lean"] if ed else ["误差感知 · Lean","Error Sensing · Lean"] if es else ["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
+        title=["猜想前置引理 · Lean","L-CD-004/005 lemmas · Lean"] if ed else ["误差感知 · Lean","Error Sensing · Lean"] if es else ["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
         entries=len(contributions),total=len(tasks))
     data=dict(project=project,title=module.TITLE,repo=repo,lean=mw_tasks.VERSION,revision=revision,
               run=run if run.isdigit() else None,tasks=tasks,groups=module.GROUPS,contributions=contributions,
@@ -396,7 +396,7 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
-    data["reference_projects"]=[conjectures.links("CD-004"),conjectures.links("CD-005")] if ed else [discovery.LINKS,discovery.SECTOR]
+    data["reference_projects"]=[conjectures.links("L-CD-004-RF-Chain-Gap"),conjectures.links("L-CD-005-Sampling-Phase-Transition")] if ed else [discovery.LINKS,discovery.SECTOR]
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
     body=fill(read("formal.html"),FOCUS="",CR=active if cr else "",MW="" if cr or es or ed else active,ES=active if es else "",ED=active if ed else "",
@@ -415,7 +415,7 @@ def target_cards():
     for key,spec in conjectures.TARGETS.items():
         route=conjectures.links(key)
         cards.append(f"""<a class="catCard" href="../{route['page']}">
-          <div class="catTop"><span class="catCode">{key} · MATHLIB</span>
+          <div class="catTop"><span class="catCode">{key}</span>
             <span class="badge conjecture" data-en="Open conjecture">开放猜想</span></div>
           <strong>{pair(spec['title'])}</strong>
           <p>{pair(spec['summary'])}</p>
@@ -434,11 +434,11 @@ def target_figure(key):
         return (f'<table class="openExample"><caption>{pair(example["caption"])}</caption>'
                 f'<thead><tr>{headers}</tr></thead><tbody>{rows}</tbody></table>'
                 f'<small>{pair(example["note"])}</small>')
-    if key=="CD-004":
+    if key=="L-CD-004-RF-Chain-Gap":
         rows=[(("连续覆盖","Contiguous"),"band","1×"),(("等宽分离","Separated"),"band split","2×")]
         note=("示意图 · 总宽相同。数字为额外链数主项的预测比例，分别取 ν = 0 和 ν = 1。",
               "Illustration · Same total width. Predicted leading excess for ν = 0 and ν = 1, relative to the contiguous case.")
-    elif key=="CD-005":
+    elif key=="L-CD-005-Sampling-Phase-Transition":
         rows=[(("窄带侧","Narrower side"),"short","S × B"),(("宽带侧","Wider side"),"long","≈ 3S × B/3")]
         note=("示意图 · 宽度为采样点数，高度为每点位数。面积表示相同的比特预算。",
               "Illustration · Width shows samples and height shows bits per sample. Equal area represents the same budget.")
@@ -446,7 +446,7 @@ def target_figure(key):
         raise ValueError("Missing illustration for "+key)
     bars=""
     for name,style,value in rows:
-        blocks="<i></i>"*(2 if key=="CD-004" else 1)
+        blocks="<i></i>"*(2 if key=="L-CD-004-RF-Chain-Gap" else 1)
         bars+=f'<div>{pair(name)}<span class="measure {style}" aria-hidden="true">{blocks}</span><b>{value}</b></div>'
     return bars+"<small>"+pair(note)+"</small>"
 
@@ -473,8 +473,8 @@ def publish_targets(site,repo,revision):
         definition=src[src.index("def Conjecture : Prop"):].split("\nend ",1)[0].strip()
         model="".join(f"<dt>{pair(row[:2])}</dt><dd>{pair(row[2:])}</dd>" for row in spec["model"])
         related="".join(f'<a href="../{p}">{label} →</a>' for label,p in spec["related"])
-        track_link=('<a href="edges.html" data-en="FL-005 · Scored prerequisite lemmas →">'
-                    'FL-005 · 计分前置引理 →</a>' if ("FL-005","formal/edges.html") in spec["related"] else "")
+        track_link=('<a href="edges.html" data-en="L-FL-005-Conjecture-Prerequisite-Lemmas · Scored prerequisite lemmas →">'
+                    'L-FL-005-Conjecture-Prerequisite-Lemmas · 计分前置引理 →</a>' if ("L-FL-005-Conjecture-Prerequisite-Lemmas","formal/edges.html") in spec["related"] else "")
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
@@ -642,14 +642,14 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     sp=dict(sensing.manifest(signals or []),repo=repo,revision=cr_lab["revision"])
     sp["formalization"]="formal/sensing.json"
     sp["library"]=dict(manifest="library/index.json",goal="LR01",case="B09")
-    report["signal"]=dict(task=sensing.TASK,title=["SP-001 · 误差感知","SP-001 · Error Sensing"],
+    report["signal"]=dict(task=sensing.TASK,title=["C-SP-001-Error-Sensing-Collision · 误差感知","C-SP-001-Error-Sensing-Collision · Error Sensing"],
                           entries=len(sp["records"]),tracks=len({r["case"] for r in sp["records"]}),
                           cases=len(sp["limits"]),contributors=len({r["owner_id"] for r in sp["records"]}))
     report["total"]+=len(sp["records"])
     import window_energy
     win=dict(window_energy.manifest(energies or []),repo=repo,revision=cr_lab["revision"])
     win["library"]=dict(manifest="library/index.json",goal="LR01",case="E99R")
-    report["energy"]=dict(task=win["task"],title=["SP-002 · 窗口能量","SP-002 · Window energy"],
+    report["energy"]=dict(task=win["task"],title=["C-SP-002-Window-Energy-Recovery · 窗口能量","C-SP-002-Window-Energy-Recovery · Window energy"],
                           entries=len(win["records"]),tracks=len({r["case"] for r in win["records"]}),
                           cases=len(win["limits"]),contributors=len({r["owner_id"] for r in win["records"]}))
     report["total"]+=len(win["records"])
@@ -764,10 +764,10 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,*map(conjectures.links,conjectures.TARGETS)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
                  desk="desk.json",subtasks="branches.json",audits=tracks,
-                 signal_processing=[dict(id="SP-001",task=sensing.TASK,page="signal/",
+                 signal_processing=[dict(id="C-SP-001-Error-Sensing-Collision",task=sensing.TASK,page="signal/",
                    board="signal/sp-001.json",join=sp["join"],protocol=sp["protocol"],
                    roles=sp["roles"],entries=len(sp["records"]),points=0),
-                   dict(id="SP-002",task=win["task"],page="signal/energy.html",
+                   dict(id="C-SP-002-Window-Energy-Recovery",task=win["task"],page="signal/energy.html",
                    board="signal/sp-002.json",join=win["join"],protocol=win["protocol"],
                    roles=win["roles"],entries=len(win["records"]),points=0)],
                  formalizations=labs,formalization=dict(project=formal["project"],page="formal/",
@@ -784,7 +784,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                              dict(id="recovery",title=["1.3 有限观测与信号恢复","1.3 Finite-data signal recovery"],
                                   items=["window-energy-v1","error-sensing-v2"]),
                              dict(id="conjectures",title=["1.4 理论猜想与计算证书","1.4 Conjectures & computed bounds"],
-                                  items=["CD-003","CD-002","CD-001"])]),
+                                  items=["C-CD-003-Three-Output-Sector","C-CD-002-Two-Output-Sector","C-CD-001-Robust-Focusing"])]),
                      formal=dict(
                          page="formalization/",
                          title=["形式化 · Lean 4","Formalization · Lean 4"],
@@ -792,9 +792,9 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                              dict(id="community",title=["2.1 社区引理证明（Lean Std）","2.1 Community lemma tracks (Lean Std)"],
                                   items=["mw-v1","crb-v1","es-v1","cd-v1"]),
                              dict(id="reuse",title=["2.2 跨项目证书复用","2.2 Certificate-to-Lean reuse"],
-                                  items=["LR01"]),
+                                  items=["L-LR-001-Certificate-Lean-Transfer"]),
                              dict(id="reference",title=["2.3 参考形式化证明（Mathlib）","2.3 Reference formalizations (Mathlib)"],
-                                  items=["FL-004","SensingTheorem.lean","Sector.lean"]),
+                                  items=["L-FL-004-Hilbert-Robust-Focusing","SensingTheorem.lean","Sector.lean"]),
                              dict(id="conjectures",title=["2.4 开放猜想","2.4 Open conjectures"],
                                   items=list(conjectures.TARGETS))])))
     write(site/"problems.json",encode(catalog))

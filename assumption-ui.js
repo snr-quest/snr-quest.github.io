@@ -124,7 +124,7 @@ function render(){
   translate();switches();
   const group=DATA.groups[track.group];
   const result=assumptionCheck(pair),best=track.best?.value??track.floor;
-  note("contrast",t(...group.change));note("caseId","MA-004 / "+track.id);
+  note("contrast",t(...group.change));note("caseId","C-MA-004-Amplitude-Phase-Shortcuts / "+track.id);
   note("fixed",t("固定条件 · ","Fixed · ")+t(...group.fixed));
   note("why",t(...group.why));
   drawChart(result);drawSites();drawControl();drawEvidence();drawLive();

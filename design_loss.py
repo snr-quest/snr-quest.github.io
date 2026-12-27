@@ -1,4 +1,4 @@
-"""MA-003/004 v2. Exact combinatorial optimization on fixed-point local Fisher models."""
+"""C-MA-003 / C-MA-004 v2. Exact combinatorial optimization on fixed-point local Fisher models."""
 from functools import lru_cache
 from hashlib import sha256
 from math import asin, isclose, isqrt

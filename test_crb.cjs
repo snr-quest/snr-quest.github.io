@@ -54,4 +54,4 @@ assert.equal(parse("crb-v1 | lemma 12").seed,"CR12");
 assert.equal(parse("crb-array-v1 | seed 123").seed,123);
 assert.equal(parse("crb-v1 | lemma 13"),null);
 assert.equal(parse("crb-array-v1 | lemma 1"),null);
-console.log("FL-002 and MA-003 manifests, interval scores, proof attribution and claims passed");
+console.log("L-FL-002-Near-Field-CRB and C-MA-003-Quadratic-Wavefront-Loss manifests, interval scores, proof attribution and claims passed");

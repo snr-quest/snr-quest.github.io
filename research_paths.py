@@ -49,7 +49,7 @@ def topic(key, path, code, title, why, step, limit, action, check, related):
                        scope=limit, action=action, validation=check, related=related)
 
 
-topic("senf-lobes-v1","beams","MA-006",
+topic("senf-lobes-v1","beams","C-MA-006-Sidelobe-Underestimate",
     ("主瓣看起来很准，模型会把旁瓣低估多少？","Can an accurate main beam hide a much stronger sidelobe?"),
     ("天线对准目标用户时，旁瓣也可能照到别的用户。只看主瓣有没有对准，很容易忽略其他方向的干扰风险。",
      "A beam aimed at one user can illuminate another through a sidelobe. Checking only the intended direction can miss that risk."),
@@ -63,7 +63,7 @@ topic("senf-lobes-v1","beams","MA-006",
      "Recompute peaks and half-power errors from the ETH field files. Check the sidelobe criteria and the record for that focus."),
     "ris-300-v1")
 
-topic("ris-300-v1","beams","MA-007",
+topic("ris-300-v1","beams","C-MA-007-RIS-Mirror-Beam",
     ("仿真达标的反射面，实测也能压住镜像波束吗？","Does a surface that passes in simulation suppress the mirror beam in the lab?"),
     ("反射面把能量送往目标方向时，镜像方向也可能出现强峰。如果仿真和实测给出不同的通过结论，选型前就要复核测量条件。",
      "A reflecting surface may send energy toward a mirror direction as well as the target. A disagreement about a pass threshold can change which panel an engineer selects."),
@@ -77,7 +77,7 @@ topic("ris-300-v1","beams","MA-007",
      "Replay the frozen frontier and existing records using the minimum two-sided margin across 25 frequencies; no new submissions are accepted."),
     "airy-128-v1")
 
-topic("airy-128-v1","beams","MA-008",
+topic("airy-128-v1","beams","C-MA-008-Occluded-Robust-Focusing",
     ("遮挡位置估错了，聚焦还能覆盖多远？","How far can focusing reach with an uncertain obstacle position?"),
     ("根据遮挡位置关闭部分端口，可能在几何准确时提升聚焦效率。若估计有偏差，精心调整的幅度还能胜过等权方案吗？",
      "A visibility mask can help when geometry is known. Can a tuned taper still beat uniform weights when the obstacle estimate is wrong?"),
@@ -91,7 +91,7 @@ topic("airy-128-v1","beams","MA-008",
      "Take the lowest efficiency across offsets at each target. Require five consecutive targets and rank by common run length, then minimum efficiency."),
     "senf-lobes-v1")
 
-topic("sim-v1","layers","MA-001",
+topic("sim-v1","layers","C-MA-001-Multi-Layer-Reflections",
     ("忽略层间反射，会选错开关状态吗？","Can ignoring reflections change the best switch setting?"),
     ("波穿过一层表面后可能被下一层反射回来。多次往返会改变每个开关配置的输出，即使发射信号相同。",
      "A wave that crosses one surface can bounce back from the next. Repeated reflections change the output of each switch configuration even with the same input."),
@@ -105,7 +105,7 @@ topic("sim-v1","layers","MA-001",
      "Check values, units and rankings against the exercise. No publication or points."),
     "mw-v1")
 
-topic("sim-rs-v1","layers","MA-002",
+topic("sim-rs-v1","layers","C-MA-002-Cell-Area-Approximation",
     ("把整个单元当成一个点，会选错相位图吗？","Can treating a whole cell as a point reverse a phase choice?"),
     ("相邻两层距离很近时，一个发射单元的不同位置到接收点的传播距离不同。只算中心点可能改变相干叠加。",
      "For closely spaced layers, paths from different parts of a transmitting cell have different lengths. Using only its center can change how the fields add."),
@@ -119,7 +119,7 @@ topic("sim-rs-v1","layers","MA-002",
      "Check rankings at multiple subdivision levels, numerical drift, relative Gauss 12×12 design loss (% / dB) and the verified record for that spacing."),
     "mw-v1")
 
-topic("mw-v1","layers","FL-001",
+topic("mw-v1","layers","L-FL-001-Microwave-Network-Reflections",
     ("什么时候可以忽略微波网络中的回波？","When can a microwave cascade ignore returning waves?"),
     ("两个网络接在一起时，前一级的输出也受后一级反射影响。只把正向传输相乘，需要说明省略了什么。",
      "When two networks are connected, reflections from the second affect the first. Multiplying forward transmissions silently drops a feedback path."),
@@ -133,7 +133,7 @@ topic("mw-v1","layers","FL-001",
      "Lean checks the statement, proof and permitted dependencies. Related lemmas suggest a reading order and each task is checked independently."),
     "sim-v1")
 
-topic("crb-design-v2","location","MA-003",
+topic("crb-design-v2","location","C-MA-003-Quadratic-Wavefront-Loss",
     ("按二阶波前设计阵列，会损失多少定位信息？","How much information does a quadratic array design lose?"),
     ("阵元一旦安装，后续即使用更精确的模型处理信号，也无法移动阵元。我们想知道设计时近似波前，会留下多大代价。",
      "Once sensors are installed, better processing cannot move them. How much angular information does a wavefront approximation cost at the design stage?"),
@@ -147,7 +147,7 @@ topic("crb-design-v2","location","MA-003",
      "Recompute both global optima on the fixed grid. Beat the case record for reference information loss in parts per million."),
     "nf-design-v2")
 
-topic("nf-design-v2","location","MA-004",
+topic("nf-design-v2","location","C-MA-004-Amplitude-Phase-Shortcuts",
     ("设计时忽略幅度变化或近似相位，哪种简化代价更高？","Which design shortcut costs more, flat amplitude or quadratic phase?"),
     ("在近场，阵元离信源的距离不同。工程师可能忽略幅度差，也可能简化相位。两种简化有时会得到相同的阵列，有时会损失定位信息。",
      "Near-field sensors sit at different distances from the source. A designer can simplify amplitude or phase. Either shortcut can cost information, or leave the design unchanged."),
@@ -161,7 +161,7 @@ topic("nf-design-v2","location","MA-004",
      "Eliminate gain and range on both sides. Recompute all optima under their respective models, report same-point A, W and their gap, and keep strict case improvements."),
     "crb-v1")
 
-topic("crb-v1","location","FL-002",
+topic("crb-v1","location","L-FL-002-Near-Field-CRB",
     ("为什么某些角度精度公式里看不到距离？","Why can range disappear from an angle bound?"),
     ("近场波前会随距离改变，但在一组常用假设下，角度方差下界里的距离项可以抵消。公式的适用条件直接关系到阵列选择。",
      "A near-field wavefront varies with range, yet range can cancel from an angular variance bound. The conditions for that cancellation matter when choosing an array."),
@@ -171,25 +171,25 @@ topic("crb-v1","location","FL-002",
      "The tasks supply first-order variations and the information model. Lean checks the subsequent algebra. Physical validation requires separate evidence."),
     ("选择 CR01–CR12 中的一个引理，在给定定义和前提下提交证明体。",
      "Pick a lemma from CR01–CR12 and prove its fixed statement using the supplied definitions."),
-    ("Lean 逐项核对证明。定点优化计算由 MA-003 的独立验算器处理。",
-     "Lean checks each proof. MA-003 separately checks the fixed-point optimization."),
+    ("Lean 逐项核对证明。定点优化计算由 C-MA-003-Quadratic-Wavefront-Loss 的独立验算器处理。",
+     "Lean checks each proof. C-MA-003-Quadratic-Wavefront-Loss separately checks the fixed-point optimization."),
     "crb-design-v2")
 
-topic("error-sensing-v2","recovery","SP-001",
+topic("error-sensing-v2","recovery","C-SP-001-Error-Sensing-Collision",
     ("两条不同的信号，能留下完全相同的误差样本吗？","Can two signals leave exactly the same residual samples?"),
     ("误差感知记录信号与局部平均值的差。如果接收机只看到相同的数据，就只能给出同一个重建结果。两条原信号相距越远，至少一次重建的误差就越大。",
      "Error sensing records the difference between a signal and its local average. Identical data force a decoder to give the same reconstruction. The farther apart the inputs, the larger at least one error must be."),
     ("让有限个残差在量化前就相同，再用两信号的半距离检验定理 3 的误差界。这能把信息缺失与量化精度分开。",
      "Make a finite set of residuals agree before quantization, then compare half the input distance with the bound in Theorem 3. This isolates missing information from quantization loss."),
-    ("只检验给定有限观测和公共参数的读法。无限采样或额外先验可能区分信号。SP-002 进一步约束窗口能量。",
-     "The test assumes only finite observations and shared parameters. Extra samples or prior information may separate the inputs. SP-002 adds an energy constraint."),
+    ("只检验给定有限观测和公共参数的读法。无限采样或额外先验可能区分信号。C-SP-002-Window-Energy-Recovery 进一步约束窗口能量。",
+     "The test assumes only finite observations and shared parameters. Extra samples or prior information may separate the inputs. C-SP-002-Window-Energy-Recovery adds an energy constraint."),
     ("选择位数和采样数，搜索带限信号对，让采样均方根误差与全时域误差的下界同时超过定理右端。",
      "Select a bit depth and sample count. Find a bandlimited pair whose sample and whole-line error lower bounds both exceed the stated upper bound."),
     ("核对频带、投影和量程，独立复算两种误差，按两者中较小的超界余量比较。",
      "Check spectrum, projection and ADC range. Recompute both errors independently and rank by the smaller excess."),
     "window-energy-v1")
 
-topic("window-energy-v1","recovery","SP-002",
+topic("window-energy-v1","recovery","C-SP-002-Window-Energy-Recovery",
     ("已经看到 99% 的能量，恢复还会失败吗？","Can recovery fail with 99% of the energy in view?"),
     ("有限采样的反例可能把大部分能量藏在观测窗口外。工程上更关心的是，记录到完整脉冲的大部分能量后，恢复保证还会不会失效。",
      "A finite-sample counterexample may hide most of its energy outside the recording. A receiver designer wants to know what can still go wrong after capturing nearly the whole pulse."),
@@ -203,12 +203,12 @@ topic("window-energy-v1","recovery","SP-002",
      "Check energy and separation with rational bounds and independent quadrature. Compare records only within the same case."),
     "es-v1")
 
-topic("es-v1","recovery","FL-003",
+topic("es-v1","recovery","L-FL-003-Error-Sensing-Obstruction",
     ("数值上重合的信号，严格满足定理的前提吗？","Does a numerical collision really meet the theorem’s hypotheses?"),
     ("数值很接近可能源于舍入，信号也可能违反频带或量化条件。要对一个全称保证提出异议，必须排除这些解释。",
      "A numerical match could reflect rounding or a violation of the spectral or quantizer assumptions. An objection to a universal guarantee must rule out these possibilities."),
-    ("沿 SP-001 的 B09 构造追踪频谱、单元投影、量程和误差界，把每个环节对应到可检查的 Lean 语句。",
-     "Follow the SP-001 B09 pair through spectrum, cell projection, ADC range and error bounds. Each step points to a checkable Lean statement."),
+    ("沿 C-SP-001-Error-Sensing-Collision 的 B09 构造追踪频谱、单元投影、量程和误差界，把每个环节对应到可检查的 Lean 语句。",
+     "Follow the C-SP-001-Error-Sensing-Collision B09 pair through spectrum, cell projection, ADC range and error bounds. Each step points to a checkable Lean statement."),
     ("社区题使用 Lean 标准库。完整实数论证由独立的 Mathlib 文件检查，范围限于 B09 的有限数据命题。",
      "Community tasks use Lean Std. Separate Mathlib files check the real-valued argument for the finite B09 claim."),
     ("选择一个 ES 引理，核对相应的实数定理，完成给定的 Lean 证明体。",
@@ -217,21 +217,21 @@ topic("es-v1","recovery","FL-003",
      "Check the fixed statement and dependencies. The community count measures accepted local lemmas."),
     "error-sensing-v2")
 
-topic("cd-v1","recovery","FL-005",
-    ("大猜想暂未证明，能先把关键前置引理形式化吗？","Which prerequisite lemmas behind CD-004 and CD-005 can we formalize first?"),
-    ("CD-004 与 CD-005 的完整渐近命题涉及复分析、测度积分与极限定理，短期难以一次性收口；但其中的秩一分离、加权谱界、同码对偶与木板回避步骤全都是有限维代数与实有理不等式。",
-     "The full asymptotic statements of CD-004 and CD-005 require complex analysis and measure theory, yet their core algebraic, spectral, zero-cell duality, and plank-avoidance reductions work over finite rational lists."),
+topic("cd-v1","recovery","L-FL-005-Conjecture-Prerequisite-Lemmas",
+    ("大猜想暂未证明，能先把关键前置引理形式化吗？","Which prerequisite lemmas behind L-CD-004-RF-Chain-Gap and L-CD-005-Sampling-Phase-Transition can we formalize first?"),
+    ("L-CD-004-RF-Chain-Gap 与 L-CD-005-Sampling-Phase-Transition 的完整渐近命题涉及复分析、测度积分与极限定理，短期难以一次性收口；但其中的秩一分离、加权谱界、同码对偶与木板回避步骤全都是有限维代数与实有理不等式。",
+     "The full asymptotic statements of L-CD-004-RF-Chain-Gap and L-CD-005-Sampling-Phase-Transition require complex analysis and measure theory, yet their core algebraic, spectral, zero-cell duality, and plank-avoidance reductions work over finite rational lists."),
     ("把这 16 条前置引理拆成独立的 Lean Std 计分任务。已验算的底层引理可直接被同组下游命题复用，为开放猜想积累可靠积木。",
      "Separates 16 independent Lean Std prerequisite lemmas with open scoring and downstream reuse, building verified foundations for both open conjectures."),
-    ("Lean Std 引理只验证精确 Rat 与 List Rat 下的局部代数与对偶蕴含，不代表已证明连续积分、复解析延拓或 CD-004/005 的渐近猜想。",
-     "Each Std lemma verifies exact rational and list-level algebra or duality only; continuous integrals, analytic continuation, and the full CD-004/005 asymptotics remain open."),
-    ("打开 FL-005 选取一条未验收的 ED 引理，本地通过 Lean 4.36.0 验证后按指引提交。",
-     "Open FL-005, verify one open ED lemma locally with Lean 4.36.0, and submit when ready."),
+    ("Lean Std 引理只验证精确 Rat 与 List Rat 下的局部代数与对偶蕴含，不代表已证明连续积分、复解析延拓或 L-CD-004/005 的渐近猜想。",
+     "Each Std lemma verifies exact rational and list-level algebra or duality only; continuous integrals, analytic continuation, and the full L-CD-004/005 asymptotics remain open."),
+    ("打开 L-FL-005-Conjecture-Prerequisite-Lemmas 选取一条未验收的 ED 引理，本地通过 Lean 4.36.0 验证后按指引提交。",
+     "Open L-FL-005-Conjecture-Prerequisite-Lemmas, verify one open ED lemma locally with Lean 4.36.0, and submit when ready."),
     ("编译器在无网络只读容器中只检查标准库命题与依赖清单，仅允许常规公理；ED01 为练习题不计原创分，ED02–16 开放首解与复用计分。",
      "Isolated Lean 4.36.0 Std compilation checks axioms and direct dependencies; ED01 is unscored practice while ED02–16 earn First-Proof and Reuse awards."),
     "es-v1")
 
-topic("pilot64-v1","design","00 · OFDM",
+topic("pilot64-v1","design","C-SD-000-OFDM-Pilot-Erasure",
     ("少一个导频，还能分清两条传播路径吗？","Can we distinguish paths after one pilot disappears?"),
     ("接收机用已知导频识别不同延迟的回波。两种延迟产生的观测越相似，就越难区分。丢失一个导频可能让这种相似性骤增。",
      "A receiver uses known tones to distinguish echoes at different delays. Losing a tone can make two otherwise distinct delay signatures look alike."),
@@ -245,7 +245,7 @@ topic("pilot64-v1","design","00 · OFDM",
      "Check all eight erasures and 15 nonzero delay differences. Lower worst-case coherence is better."),
     "labs451-v1")
 
-topic("array27-v1","design","01 · Array",
+topic("array27-v1","design","C-SD-001-Difference-Basis-Span",
     ("只有 27 个阵元，能覆盖多长的连续间距？","How many consecutive spacings can 27 sensors cover?"),
     ("阵列可利用成对传感器的间距提取空间信息。把阵元拉得很开能增加孔径，但中间缺失的间距会留下观测空缺。",
      "Sensor pairs provide spatial information through their separations. Spreading sensors apart widens the aperture but may leave gaps in the available spacings."),
@@ -259,7 +259,7 @@ topic("array27-v1","design","01 · Array",
      "Enumerate 351 pairs, check all required positive differences and filter equivalent layouts."),
     "crb-design-v2")
 
-topic("labs451-v1","design","02 · LABS",
+topic("labs451-v1","design","C-SD-002-LABS-Sidelobe-Energy",
     ("能否让波形与自己的延迟副本更容易区分？","Can a waveform look less like its delayed copies?"),
     ("接收机用相关峰寻找信号到达时间。错位副本也会产生响应，较强的旁瓣可能遮住较弱的回波。",
      "A receiver locates arrivals through correlation peaks. Shifted replicas also produce responses, and strong sidelobes can mask a weaker echo."),
@@ -273,7 +273,7 @@ topic("labs451-v1","design","02 · LABS",
      "Sum squared aperiodic correlations at 450 positive shifts and exclude symmetry-equivalent results."),
     "pilot64-v1")
 
-topic("del16-v1","design","03 · Code",
+topic("del16-v1","design","C-SD-003-Two-Deletion-Code",
     ("丢失任意两位，16 位还能传多少条消息？","How many messages can 16 bits protect against two deletions?"),
     ("删除会把后面的比特向前挤，接收机连出错位置也不知道。若两个码字能变成同一条接收串，就无法保证唯一解码。",
      "A deletion shifts later bits and hides its own position. Two codewords that can produce the same received string defeat unique decoding."),
@@ -287,7 +287,7 @@ topic("del16-v1","design","03 · Code",
      "Enumerate 120 deletion pairs per word. Repeated outputs from one word are allowed, collisions between words are forbidden."),
     "del16-w68-v1")
 
-topic("del16-w68-v1","design","03 · Branches",
+topic("del16-w68-v1","design","C-SD-003B-Codebook-Branches",
     ("不重建整个码本，能多装下一条消息吗？","Can a local edit add a message to the codebook?"),
     ("完整搜索空间很大。固定参考码本中的 127 个码字后，其余候选可以分成 1,140 个互斥分支，分给不同 Agent。",
      "The full search space is large. Keeping 127 reference words fixed splits the remaining search into 1,140 disjoint branches that agents can tackle independently."),
@@ -304,23 +304,23 @@ topic("del16-w68-v1","design","03 · Branches",
 
 # One explanation per group, in the order used by the Lean project manifests.
 DISCOVERY_BRIEFS = {
-    "CD-001": dict(
+    "C-CD-001-Robust-Focusing": dict(
         path="beams",
         from_id="airy-128-v1",
         status=("参考成果 · Lean 已验", "Verified reference · Lean"),
         title=("用单个参考场投影给多组激励做上下界", "Projecting one reference field to bound many excitations"),
-        summary=("把量子测量保真度几何界映射到 MA-008：每点只保留一行等权投影与残差算子范数，即可严格筛选五档偏差下界与上界；6 条定理经 Lean 4 + Mathlib 4.36.0 验证。",
-                 "Maps quantum measurement fidelity bounds onto MA-008: one fixed uniform projection row and residual gain per target tightly screen five-offset coverage; 6 theorems verified in Lean 4 + Mathlib 4.36.0.")),
-    "CD-002": dict(
+        summary=("把量子测量保真度几何界映射到 C-MA-008-Occluded-Robust-Focusing：每点只保留一行等权投影与残差算子范数，即可严格筛选五档偏差下界与上界；6 条定理经 Lean 4 + Mathlib 4.36.0 验证。",
+                 "Maps quantum measurement fidelity bounds onto C-MA-008-Occluded-Robust-Focusing: one fixed uniform projection row and residual gain per target tightly screen five-offset coverage; 6 theorems verified in Lean 4 + Mathlib 4.36.0.")),
+    "C-CD-002-Two-Output-Sector": dict(
         path="beams",
-        from_id="CD-001",
+        from_id="C-CD-001-Robust-Focusing",
         status=("候选证明 · 待复核", "Candidate proof · review pending"),
         title=("两路固定接收的三点猜想", "Three-point conjecture for two-output array reception"),
-        summary=("受 CD-001 启发，转向理想远场均匀线阵上的两路正交固定前端。提出一般阵元数 N≥3、半宽 0<w≤1 的候选解析证明，附 63 种规模整数验证、200 组数值对照及两条条件 Lean 引理。",
-                 "Motivated by CD-001 on a calibrated far-field ULA with two fixed orthonormal front-end outputs. Presents a candidate analytic proof for all N≥3 and 0<w≤1, 63 exact integer checks, 200 numeric cross-checks, and two conditional Lean lemmas.")),
-    "CD-003": dict(
+        summary=("受 C-CD-001-Robust-Focusing 启发，转向理想远场均匀线阵上的两路正交固定前端。提出一般阵元数 N≥3、半宽 0<w≤1 的候选解析证明，附 63 种规模整数验证、200 组数值对照及两条条件 Lean 引理。",
+                 "Motivated by C-CD-001-Robust-Focusing on a calibrated far-field ULA with two fixed orthonormal front-end outputs. Presents a candidate analytic proof for all N≥3 and 0<w≤1, 63 exact integer checks, 200 numeric cross-checks, and two conditional Lean lemmas.")),
+    "C-CD-003-Three-Output-Sector": dict(
         path="beams",
-        from_id="CD-002",
+        from_id="C-CD-002-Two-Output-Sector",
         status=("开放猜想 · 56 份证书", "Open conjecture · 56 bounds"),
         title=("三路固定接收的四点猜想", "Four-point conjecture for three-output array reception"),
         summary=("推广到三路接收：证明了 w>3/2 对 N>4 严格失败，在临界点 w=3/2 给出显式复相位构造达 75%（直接相邻相加会失效），并用 56 份有理数证书将 0<w<1.5 的上下界差压至 ≤2.24×10⁻⁹；一般证明仍开放。",
@@ -364,12 +364,12 @@ PROOF_STEPS = {
         ("核对原文的误差界和量词，区分有限窗口与无限数据，也区分某个解码器失败和每个解码器都有失败输入。",
          "Read the bound with its quantifiers. Finite and infinite data differ, as do failure of one decoder and a failing input for every decoder.")],
     "cd-v1": [
-        ("把 CD-004 的柯西核分离与逐移位衰减抽象为精确有理递推，排除浮点误差对秩一展开的影响。",
-         "Express Cauchy kernel separation and factor contraction from CD-004 as exact rational recurrences, independent of floating-point rounding."),
+        ("把 L-CD-004-RF-Chain-Gap 的柯西核分离与逐移位衰减抽象为精确有理递推，排除浮点误差对秩一展开的影响。",
+         "Express Cauchy kernel separation and factor contraction from L-CD-004-RF-Chain-Gap as exact rational recurrences, independent of floating-point rounding."),
         ("把特征值下界、加权求和与 Schur 补正定性连接起来，用于控制带外能量与最小射频链维数。",
          "Link eigenvalue floors, weighted loss sums, and 2×2 Schur positivity to bound missing energy and minimum RF chain counts."),
-        ("把 CD-005 中的同码冲突、Cauchy–Schwarz、L1 放大和开零元盒转化写进一般内积型签名。",
-         "Isolate two-input collision lower bounds, Cauchy–Schwarz, L1 amplification, and open zero-cell duality behind CD-005."),
+        ("把 L-CD-005-Sampling-Phase-Transition 中的同码冲突、Cauchy–Schwarz、L1 放大和开零元盒转化写进一般内积型签名。",
+         "Isolate two-input collision lower bounds, Cauchy–Schwarz, L1 amplification, and open zero-cell duality behind L-CD-005-Sampling-Phase-Transition."),
         ("证明 Bang 木板安全边距与任意固定量化阈值下的对偶代价转移，看自由放置阈值何时无法改变主导率。",
-         "Establish the single-flip plank margin and fixed-threshold transfer behind Bang-type lower bounds in CD-005.")]
+         "Establish the single-flip plank margin and fixed-threshold transfer behind Bang-type lower bounds in L-CD-005-Sampling-Phase-Transition.")]
 }

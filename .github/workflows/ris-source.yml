@@ -1,4 +1,4 @@
-name: Reproduce MA-007 from Zenodo
+name: Reproduce C-MA-007-RIS-Mirror-Beam from Zenodo
 "on":
   push:
     branches: [main]

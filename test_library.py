@@ -60,7 +60,7 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(rec["6"]["status"],"duplicate")
             self.assertEqual(wins["LR01"]["issue"],5)
             self.assertEqual(scores(wins,{4:c}),{})
-            task=dict(code="FL-003",path=next(iter(roadmap.PATHS)),page="",title="",background="")
+            task=dict(code="L-FL-003-Error-Sensing-Obstruction",path=next(iter(roadmap.PATHS)),page="",title="",background="")
             atlas=roadmap.home_map({"es-v1":task},rec)
             self.assertEqual(atlas[0]["projects"][0]["recent"],[5])
             self.assertEqual(scores(lib.ledger([issue(5,20,post)],{4:c},True)[0],{4:c}),{})

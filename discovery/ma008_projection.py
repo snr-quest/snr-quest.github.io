@@ -1,4 +1,4 @@
-"""Rebuild the CD-001 projection bank and chart from MA-008 source fields."""
+"""Rebuild the C-CD-001-Robust-Focusing projection bank and chart from C-MA-008-Occluded-Robust-Focusing source fields."""
 import json
 from pathlib import Path
 import sys, argparse
@@ -173,6 +173,6 @@ if args.export or args.verify:
         for key,case in profiles.items():
             for name,values in case.items():
                 np.testing.assert_allclose(values,published[key][name],atol=1e-10,rtol=0)
-        print("Rebuilt CD-001 from ETH and matched the distributed bank and chart")
+        print("Rebuilt C-CD-001-Robust-Focusing from ETH and matched the distributed bank and chart")
 if args.profiles:
     args.profiles.write_text(json.dumps(profiles,indent=1)+"\n",encoding="utf8")

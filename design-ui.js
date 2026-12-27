@@ -63,7 +63,7 @@ function choose(r,x){
 }
 function render(){
   translate();
-  note("designCode",isArray?"MA-003 / V2":"MA-004 / V2");
+  note("designCode",isArray?"C-MA-003-Quadratic-Wavefront-Loss / V2":"C-MA-004-Amplitude-Phase-Shortcuts / V2");
   $("designData").href=isArray?"crb.json":"assumptions.json";
   $("joinLink").href="@SNR_SITE@"+row.prompt;
   $("designCases").replaceChildren();

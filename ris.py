@@ -1,4 +1,4 @@
-"""MA-007. Deterministic integer replay on Zenodo 19847860. See RIS.md."""
+"""C-MA-007-RIS-Mirror-Beam. Deterministic integer replay on Zenodo 19847860. See RIS.md."""
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -15,7 +15,7 @@ SLICE = Path(__file__).with_name("ris-slice.json")
 SHA = "502289fad0dcb28f854a470f59479800f4a227bf9d6a8360e443c0647c747387"
 raw = SLICE.read_bytes()
 if sha256(raw).hexdigest()!=SHA:
-    raise RuntimeError("MA-007 data mismatch. Check ris_extract.py before publishing.")
+    raise RuntimeError("C-MA-007-RIS-Mirror-Beam data mismatch. Check ris_extract.py before publishing.")
 DATA = json.loads(raw)
 GRID = DATA["GHz"]
 DEMO = dict(task=TASK,role="challenger",case="T10",start=298,end=306,left=-350,right=-250)
@@ -24,7 +24,7 @@ DEMO = dict(task=TASK,role="challenger",case="T10",start=298,end=306,left=-350,r
 def validate(x):
     if (type(x) is not dict or x.get("task")!=TASK or type(x.get("case")) is not str
             or x["case"] not in LIMITS or x.get("role")!="challenger"):
-        raise ValueError("Expected an MA-007 case and role")
+        raise ValueError("Expected an C-MA-007-RIS-Mirror-Beam case and role")
     if (set(x)!={"task","role","case","start","end","left","right"}
             or any(type(x[k]) is not int for k in ("start","end","left","right"))
             or x["start"] not in GRID or x["end"] not in GRID or x["end"]-x["start"]<4

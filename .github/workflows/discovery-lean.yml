@@ -1,4 +1,4 @@
-name: Verify CD-001 · robust focusing
+name: Verify C-CD-001-Robust-Focusing · robust focusing
 "on":
   push:
     branches: [main]

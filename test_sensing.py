@@ -1,4 +1,4 @@
-"""No publication. Exercise the SP-001 finite null directions, replay, identity and challenge submissions."""
+"""No publication. Exercise the C-SP-001-Error-Sensing-Collision finite null directions, replay, identity and challenge submissions."""
 from argparse import Namespace
 from pathlib import Path
 import sys

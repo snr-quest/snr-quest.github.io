@@ -1,4 +1,4 @@
-"""MA-006, SENF angular energy. See SENF.md for the scope of the counterexample."""
+"""C-MA-006-Sidelobe-Underestimate, SENF angular energy. See SENF.md for the scope of the counterexample."""
 from functools import lru_cache
 from hashlib import sha256
 import json

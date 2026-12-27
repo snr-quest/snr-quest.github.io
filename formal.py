@@ -162,7 +162,7 @@ def ci_checks():
     if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12","ES16","ES28","ED08")):
         raise RuntimeError("Expected an invalid proof to fail")
     if mw_check.verify("ES01","rw [ht]\ngrind")["status"]!="verified":
-        raise RuntimeError("SP-001 positive control failed")
+        raise RuntimeError("C-SP-001-Error-Sensing-Collision positive control failed")
     upstream=dict(status="verified",proof="funext m\nexact hs m.val m.property")
     check=mw_check.verify("ES16","rw [ES11 a b hs]\nspecialize h (f (readout b))\ngrind",
                           winners={"ES11":upstream},diagnostic=True)

@@ -196,7 +196,7 @@ class SimAuditTests(unittest.TestCase):
             self.assertEqual(json.loads((site/"audits/rs.json").read_bytes())["tracks"][5]["best"],19075)
             self.assertEqual(json.loads((site/"board.json").read_bytes())["entries"],[])
             self.assertEqual(len(list((site/"audits/tasks").glob("*.json"))),180)
-            self.assertIn("MA-002",(site/"audits/index.html").read_text(encoding="utf8"))
+            self.assertIn("C-MA-002-Cell-Area-Approximation",(site/"audits/index.html").read_text(encoding="utf8"))
             self.assertNotIn("--submit",(site/"audits/practice.txt").read_text(encoding="utf8"))
 
     def test_flags_and_search(self):

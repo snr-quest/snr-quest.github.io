@@ -49,4 +49,4 @@ assert.equal(parse("lemma 1").seed,"ES01");
 assert.equal(parse("lemma 16").seed,"ES16");
 assert.equal(parse("lemma 28").seed,"ES28");
 for(const s of ["lemma 29","lemma 0","case 1","seed 1"])assert.equal(parse(s),null);
-console.log("FL-003 reference, prompts, tasks, claims and attribution passed");
+console.log("L-FL-003-Error-Sensing-Obstruction reference, prompts, tasks, claims and attribution passed");

@@ -96,7 +96,7 @@ function selectItem(item){
   $("atlas").style.setProperty("--active",color);
   const isConjecture=!!project?.conjecture;
   const count=project?(project.verified||0):totalVerified(path.projects);
-  note("mapCode",project?project.code:t(...path.name));
+  note("mapCode",project?(project.full_code||project.code):t(...path.name));
   if(isConjecture){
     note("mapCount",t("开放 Lean 猜想 · 未设积分","Open Lean conjecture · Unscored"));
   }else{
@@ -198,7 +198,7 @@ function render(){
   for(const {project,path,btn} of mapItems){
     if(!project)btn.textContent=t(...path.name);
     btn.title=t(...(project?project.title:path.question));
-    btn.setAttribute("aria-label",(project?project.code:t(...path.name))+" · "+btn.title);
+    btn.setAttribute("aria-label",(project?(project.full_code||project.code):t(...path.name))+" · "+btn.title);
   }
   selectItem(currentItem);
   motion();
