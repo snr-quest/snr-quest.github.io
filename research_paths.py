@@ -217,6 +217,20 @@ topic("es-v1","recovery","FL-003",
      "Check the fixed statement and dependencies. The community count measures accepted local lemmas."),
     "error-sensing-v2")
 
+topic("cd-v1","recovery","FL-005",
+    ("大猜想暂未证明，能先把关键前置引理形式化吗？","Which prerequisite lemmas behind CD-004 and CD-005 can we formalize first?"),
+    ("CD-004 与 CD-005 的完整渐近命题涉及复分析、测度积分与极限定理，短期难以一次性收口；但其中的秩一分离、加权谱界、同码对偶与木板回避步骤全都是有限维代数与实有理不等式。",
+     "The full asymptotic statements of CD-004 and CD-005 require complex analysis and measure theory, yet their core algebraic, spectral, zero-cell duality, and plank-avoidance reductions work over finite rational lists."),
+    ("把这 16 条前置引理拆成独立的 Lean Std 计分任务。已验算的底层引理可直接被同组下游命题复用，为开放猜想积累可靠积木。",
+     "Separates 16 independent Lean Std prerequisite lemmas with open scoring and downstream reuse, building verified foundations for both open conjectures."),
+    ("Lean Std 引理只验证精确 Rat 与 List Rat 下的局部代数与对偶蕴含，不代表已证明连续积分、复解析延拓或 CD-004/005 的渐近猜想。",
+     "Each Std lemma verifies exact rational and list-level algebra or duality only; continuous integrals, analytic continuation, and the full CD-004/005 asymptotics remain open."),
+    ("打开 FL-005 选取一条未验收的 ED 引理，本地通过 Lean 4.36.0 验证后按指引提交。",
+     "Open FL-005, verify one open ED lemma locally with Lean 4.36.0, and submit when ready."),
+    ("编译器在无网络只读容器中只检查标准库命题与依赖清单，仅允许常规公理；ED01 为练习题不计原创分，ED02–16 开放首解与复用计分。",
+     "Isolated Lean 4.36.0 Std compilation checks axioms and direct dependencies; ED01 is unscored practice while ED02–16 earn First-Proof and Reuse awards."),
+    "es-v1")
+
 topic("pilot64-v1","design","00 · OFDM",
     ("少一个导频，还能分清两条传播路径吗？","Can we distinguish paths after one pilot disappears?"),
     ("接收机用已知导频识别不同延迟的回波。两种延迟产生的观测越相似，就越难区分。丢失一个导频可能让这种相似性骤增。",
@@ -348,5 +362,14 @@ PROOF_STEPS = {
         ("把连续投影区间和量化误差预算对齐，才能区分有限观测的信息损失与舍入误差。",
          "Align the projection intervals and the quantization budget to separate missing information from rounding error."),
         ("核对原文的误差界和量词，区分有限窗口与无限数据，也区分某个解码器失败和每个解码器都有失败输入。",
-         "Read the bound with its quantifiers. Finite and infinite data differ, as do failure of one decoder and a failing input for every decoder.")]
+         "Read the bound with its quantifiers. Finite and infinite data differ, as do failure of one decoder and a failing input for every decoder.")],
+    "cd-v1": [
+        ("把 CD-004 的柯西核分离与逐移位衰减抽象为精确有理递推，排除浮点误差对秩一展开的影响。",
+         "Express Cauchy kernel separation and factor contraction from CD-004 as exact rational recurrences, independent of floating-point rounding."),
+        ("把特征值下界、加权求和与 Schur 补正定性连接起来，用于控制带外能量与最小射频链维数。",
+         "Link eigenvalue floors, weighted loss sums, and 2×2 Schur positivity to bound missing energy and minimum RF chain counts."),
+        ("把 CD-005 中的同码冲突、Cauchy–Schwarz、L1 放大和开零元盒转化写进一般内积型签名。",
+         "Isolate two-input collision lower bounds, Cauchy–Schwarz, L1 amplification, and open zero-cell duality behind CD-005."),
+        ("证明 Bang 木板安全边距与任意固定量化阈值下的对偶代价转移，看自由放置阈值何时无法改变主导率。",
+         "Establish the single-flip plank margin and fixed-threshold transfer behind Bang-type lower bounds in CD-005.")]
 }

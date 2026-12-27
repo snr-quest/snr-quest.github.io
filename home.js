@@ -4,7 +4,7 @@ const layout={
   beams:    ["#006451",[142,131],[76,57],[208,57],[142,193]],
   layers:   ["#874d00",[410,99],[338,36],[482,36],[489,161]],
   location: ["#135e96",[678,131],[612,57],[744,57],[678,193]],
-  recovery: ["#6443a0",[179,352],[179,280],[109,411],[249,411]],
+  recovery: ["#6443a0",[179,352],[112,284],[246,284],[109,411],[249,411]],
   design:   ["#a23f30",[615,352],[575,269],[705,275],[498,411],[615,411],[732,411]]
 };
 const atlas=DATA.atlas;
@@ -114,7 +114,7 @@ function selectItem(item){
     $("mapHuman").href=mapURL(project.page,"humans");
     $("mapAgent").href=mapURL(project.page,"agents");
   }
-  const isFormal=project&&["mw-v1","crb-v1","es-v1"].includes(project.id);
+  const isFormal=project&&["mw-v1","crb-v1","es-v1","cd-v1"].includes(project.id);
   const numGroup=path.id==="design"?"constructions":path.id==="recovery"?"recovery":"audits";
   $("mapPath").href=isFormal?mapURL("formalization/index.html"):mapURL("numerical/index.html")+"&group="+numGroup;
   note("mapPath",isFormal?t("浏览形式化题目 →","Browse formalization →"):t("浏览数值验证同类题目 →","Browse "+path.name[1]+" →"));

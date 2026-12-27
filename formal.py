@@ -141,6 +141,7 @@ def ci_checks():
         sample=("theorem smoke (q : S) : power q.ll = q.ll*q.ll := by"
                 if module.PROJECT==PROJECT else
                 "theorem smoke (x : Rat) : sq x = x*x := by" if module.PROJECT=="es-v1" else
+                "theorem smoke (x : Rat) : sqR x = x*x := by" if module.PROJECT=="cd-v1" else
                 "theorem smoke (a b c : Rat) : gram a c b = a*b-c*c := by")
         lines.extend([sample,"  rfl","#print axioms "+ns+".smoke","end "+ns])
         checked=mw_check.run_lean("\n".join(lines),[ns+".smoke",*(ns+"."+k for k in practice)],diagnostic=True)
@@ -152,8 +153,13 @@ def ci_checks():
     if ref["status"]!="verified":
         raise RuntimeError(f"CRB reference failed: {ref}")
     print("S01 algebra checked:",ref,flush=True)
+    edges_example=(Path(__file__).parent/"formal"/"EdgesExample.lean").read_text(encoding="utf8")
+    ed_ref=mw_check.run_lean(edges_example,["EdgesExample.abs_nonneg","EdgesExample.sq_nonneg"],diagnostic=True)
+    if ed_ref["status"]!="verified":
+        raise RuntimeError(f"Edges example failed: {ed_ref}")
+    print("Edges example checked:",ed_ref,flush=True)
     print("Lean",VERSION,"checked",len(TASKS),"task signatures and a complete sample.")
-    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12","ES16","ES28")):
+    if any(mw_check.verify(key,"rfl")["status"]!="rejected" for key in ("MW11","CR12","ES16","ES28","ED08")):
         raise RuntimeError("Expected an invalid proof to fail")
     if mw_check.verify("ES01","rw [ht]\ngrind")["status"]!="verified":
         raise RuntimeError("SP-001 positive control failed")

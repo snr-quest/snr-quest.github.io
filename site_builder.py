@@ -321,8 +321,9 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
     module=PROJECTS[project]
     cr=project=="crb-v1"
     es=project=="es-v1"
-    prefix="es" if es else "crb" if cr else "mw"
-    example="SensingReference.lean" if es else "S01Fisher.lean" if cr else "WeakReflection.lean"
+    ed=project=="cd-v1"
+    prefix="ed" if ed else "es" if es else "crb" if cr else "mw"
+    example="EdgesExample.lean" if ed else "SensingReference.lean" if es else "S01Fisher.lean" if cr else "WeakReflection.lean"
     folder=site/"formal"
     (folder/"tasks").mkdir(parents=True,exist_ok=True)
     (folder/"proofs").mkdir(exist_ok=True)
@@ -350,10 +351,14 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
             if key != "auto":
                 ref = reference(key)
                 context += f"\nRelated analytic theorem · {ref['theorem']} · {ref['url']}"
+        if ed:
+            context=(f"CD-004 · {SITE}formal/chains.html\n"
+                     f"CD-005 · {SITE}formal/sampling.html\n"
+                     "Solve the fixed Std statement only. See formal/WirelessMathlib/ConjectureEdges.lean.")
         if key!="auto":
             context+=("\nPractice. No Original points." if key in PRACTICE else
                       f"\nFirst proof · {original_points(key)} Original points.")
-        defs=("WirelessMathlib/" if cr or es else "")+module.DEFS
+        defs=("WirelessMathlib/" if cr or es or ed else "")+module.DEFS
         return fill(read("formal-join.txt"),REVISION=revision,SELECT=key,DEFS=defs,
                     CONTEXT=context,
                     TITLE=module.TITLE,MANIFEST=module.MANIFEST,PROJECT=project)
@@ -377,8 +382,8 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         write(folder/row["starter"],module.source(key,"skip"))
         write(folder/row["prompt"],prompt(key))
         write(folder/"tasks"/(key+".json"),encode(dict(row,project=project,lean=mw_tasks.VERSION)))
-    report["es_lab" if es else "crb_lab" if cr else "formal"]=dict(task=project,page=module.PAGE,
-        title=["误差感知 · Lean","Error Sensing · Lean"] if es else ["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
+    report["cd_lab" if ed else "es_lab" if es else "crb_lab" if cr else "formal"]=dict(task=project,page=module.PAGE,
+        title=["猜想前置引理 · Lean","CD-004/005 lemmas · Lean"] if ed else ["误差感知 · Lean","Error Sensing · Lean"] if es else ["近场定位","Near-field CRB"] if cr else ["微波网络","Microwave networks"],
         entries=len(contributions),total=len(tasks))
     data=dict(project=project,title=module.TITLE,repo=repo,lean=mw_tasks.VERSION,revision=revision,
               run=run if run.isdigit() else None,tasks=tasks,groups=module.GROUPS,contributions=contributions,
@@ -391,10 +396,10 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
-    data["reference_projects"]=[discovery.LINKS,discovery.SECTOR]
+    data["reference_projects"]=[conjectures.links("CD-004"),conjectures.links("CD-005")] if ed else [discovery.LINKS,discovery.SECTOR]
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
-    body=fill(read("formal.html"),FOCUS="",CR=active if cr else "",MW="" if cr or es else active,ES=active if es else "",
+    body=fill(read("formal.html"),FOCUS="",CR=active if cr else "",MW="" if cr or es or ed else active,ES=active if es else "",ED=active if ed else "",
               HERO=read(prefix+"-hero.html"),SCOPE=read(prefix+"-scope.html"),
               CITATIONS=read(prefix+"-citations.html"))
     steps=roadmap.PROOF_STEPS[data["project"]]
@@ -488,7 +493,7 @@ def publish_discovery(site,repo,revision):
  <h2>{name}</h2><p>{pair(row["summary"])}</p><pre>{escape(row["statement"])}</pre>
  <div class="cdLinks">{deps}<a href="{src}">{pair(("查看证明 ↗","Proof source ↗"))}</a></div>
 </section>""")
-    tabs = fill(read("formal.html").split('<div class="proofLinks">')[0],MW="",CR="",ES="",FOCUS='aria-current="page"')
+    tabs = fill(read("formal.html").split('<div class="proofLinks">')[0],MW="",CR="",ES="",ED="",FOCUS='aria-current="page"')
     body = fill(read("discovery/lab.html"),TABS=tabs,JUMPS="".join(jumps),RESULTS="".join(cards))
     write(folder/"focusing.json",encode(graph))
     render(folder,body,dict(repo=repo),disco="lab")
@@ -587,7 +592,8 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     formal=publish_formal(site,repo,report,proofs or {})
     cr_lab=publish_formal(site,repo,report,proofs or {},"crb-v1")
     es_lab=publish_formal(site,repo,report,proofs or {},"es-v1")
-    contributions=formal["contributions"]+cr_lab["contributions"]+es_lab["contributions"]
+    cd_lab=publish_formal(site,repo,report,proofs or {},"cd-v1")
+    contributions=formal["contributions"]+cr_lab["contributions"]+es_lab["contributions"]+cd_lab["contributions"]
     import crb,assumptions,design_loss
     old_crb=dict(crb.manifest(reversals or []),archived=True)
     old_study=dict(assumptions.manifest(studies or []),archived=True)
@@ -771,7 +777,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                          title=["形式化 · Lean 4","Formalization · Lean 4"],
                          groups=[
                              dict(id="community",title=["2.1 社区引理证明（Lean Std）","2.1 Community lemma tracks (Lean Std)"],
-                                  items=["mw-v1","crb-v1","es-v1"]),
+                                  items=["mw-v1","crb-v1","es-v1","cd-v1"]),
                              dict(id="reuse",title=["2.2 跨项目证书复用","2.2 Certificate-to-Lean reuse"],
                                   items=["LR01"]),
                              dict(id="reference",title=["2.3 参考形式化证明（Mathlib）","2.3 Reference formalizations (Mathlib)"],
@@ -801,6 +807,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                 SIGNAL=str(report["signal"]["entries"]),
                 PILOT_TITLE=pair(CATALOG[PILOT]["title"]),PILOT_SHORT=pair(CATALOG[PILOT]["short"]))
     formal_counts=dict(OPEN_TARGETS=target_cards(),ES_PROOFS=str(len(es_lab["contributions"])),ES_TOTAL=str(len(es_lab["tasks"])),
+                       ED_PROOFS=str(len(cd_lab["contributions"])),ED_TOTAL=str(len(cd_lab["tasks"])),
                        CR_PROOFS=str(len(cr_lab["contributions"])),CR_TOTAL=str(len(cr_lab["tasks"])),
                        FORMAL=str(len(formal["contributions"])),GOALS=str(len(formal["tasks"])))
     render(site/"numerical",fill(read("numerical.html"),CARDS="".join(num_cards),**counts),

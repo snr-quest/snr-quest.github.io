@@ -35,6 +35,7 @@ jobs:
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
       - run: python3 -I test_es.py
+      - run: python3 -I test_edges.py
       - run: python3 -I test_assumptions.py
       - name: Certify design optimization against exhaustive small arrays and independent gradients
         run: python3 -I test_design.py
@@ -108,6 +109,7 @@ jobs:
       - run: node test_formal.cjs
       - run: node test_crb.cjs
       - run: node test_es.cjs
+      - run: node test_edges.cjs
       - run: node test_assumptions.cjs
       - name: Replay v2 array decisions and information loss with BigInt
         run: node test_design.cjs

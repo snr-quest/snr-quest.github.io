@@ -124,6 +124,6 @@ for(const link of ["../array27-v1/index.html","../labs451-v1/index.html","../del
 const formalPage=read("formalization/index.html");
 for(const g of ["community","reuse","reference","conjectures"])
   assert.ok(formalPage.includes('data-group="'+g+'"')&&formalPage.includes('data-section="'+g+'"'),g);
-for(const link of ["../formal/index.html","../formal/crb.html","../formal/sensing.html","../library/index.html#LR01","../formal/focusing.html","../formal/sensing.html#method","../discovery/sector.html#review","../formal/chains.html","../formal/sampling.html"])
+for(const link of ["../formal/index.html","../formal/crb.html","../formal/sensing.html","../formal/edges.html","../library/index.html#LR01","../formal/focusing.html","../formal/sensing.html#method","../discovery/sector.html#review","../formal/chains.html","../formal/sampling.html"])
   assert.ok(formalPage.includes(link),link);
 console.log("Taxonomy:",book.paths.length,"paths,",ids.length,"bilingual projects and numerical/formalization hubs checked.");

@@ -148,7 +148,7 @@ class LibraryTests(unittest.TestCase):
 
     def test_practice_scoring(self):
         from proof_projects import PRACTICE,TASKS
-        self.assertEqual(len(PRACTICE),14)
+        self.assertEqual(len(PRACTICE),15)
         self.assertEqual({k for k in TASKS if desk.original_points(k)==0},PRACTICE)
         self.assertNotIn(formal.choose(set(),{},"es-v1"),PRACTICE)
         def proof(n,uses):

@@ -30,7 +30,7 @@ TARGETS = {
         bridge=("阵列信号处理 × 算子谱理论", "Array processing × spectral theory",
                 "CD-003 固定接收路数，研究哪些方向决定性能。这里固定逐方向性能门槛，反过来问最少需要多少路。多频带逼近中的维数界有机会在两个问题间复用。",
                 "CD-003 fixes the output count and asks which directions determine performance. Here a uniform performance target sets the required dimension. Bounds for multiband approximation could be useful across both questions."),
-        related=[("CD-003", "discovery/three.html"), ("CD-002", "discovery/sector.html")],
+        related=[("FL-005", "formal/edges.html"), ("CD-003", "discovery/three.html"), ("CD-002", "discovery/sector.html")],
         sources=[
             ("RF Chain Count to Mitigate Beam Split in Wideband Hybrid Arrays", "https://arxiv.org/abs/2610.05876"),
             ("ROAST · Rapid Orthogonal Approximate Slepian Transform", "https://arxiv.org/abs/1712.04613"),
@@ -69,7 +69,7 @@ TARGETS = {
         bridge=("信号恢复 × 随机矩阵与势论", "Signal recovery × random matrices and potential theory",
                 "SP-001 和 SP-002 问哪些信号会留下相同数据。这里问怎样分配采集资源以减小这种歧义。随机矩阵中随参数突变的最优分布提供了类比。量化格与同码信号的定义也值得和 FL-003 对照。",
                 "SP-001 and SP-002 ask which signals can look identical. This question asks how to allocate acquisition resources to reduce ambiguity. Parameter-driven changes of equilibrium distributions offer a mathematical analogy. Compare the quantizer and collision definitions with FL-003."),
-        related=[("SP-001", "signal/index.html"), ("SP-002", "signal/energy.html"), ("FL-003", "formal/sensing.html")],
+        related=[("FL-005", "formal/edges.html"), ("SP-001", "signal/index.html"), ("SP-002", "signal/energy.html"), ("FL-003", "formal/sensing.html")],
         sources=[
             ("Error Sensing · Theorem 3", "https://eurasip.org/Proceedings/Eusipco/Eusipco2026/pdfs/0002636.pdf#page=4"),
             ("Sharp Rates for Optimal Recovery of Bandlimited Functions from Localized Oversampling", "https://arxiv.org/abs/2611.11461"),
