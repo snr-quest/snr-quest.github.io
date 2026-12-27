@@ -22,6 +22,7 @@
     <div class="atlasCounts">
       <span><b id="pathCount"></b> <span data-en="paths">条路线</span></span>
       <span><b id="projectCount"></b> <span data-en="projects">个项目</span></span>
+      <a href="formalization/index.html?group=conjectures"><b id="conjectureCount"></b> <span data-en="open conjectures">个开放猜想</span> ↗</a>
       <a href="desk/index.html"><b id="receiptCount"></b> <span data-en="verified submissions">份已验算提交</span> ↗</a>
     </div>
     <button id="mapMotion" type="button"></button>
@@ -41,7 +42,7 @@
         </svg>
         <div id="mapButtons"></div>
       </div>
-      <div class="mapKey"><span><i></i><span data-en="Has verified submissions">已有验算提交</span></span><span><i></i><span data-en="No submissions verified yet">暂无验算提交</span></span></div>
+      <div class="mapKey"><span><i></i><span data-en="Has verified submissions">已有验算提交</span></span><span><i></i><span data-en="No submissions verified yet">暂无验算提交</span></span><span class="keyConjecture"><i></i><span data-en="Open Lean conjecture">开放 Lean 猜想</span></span></div>
     </div>
     <div id="mapDetail" class="mapDetail" aria-live="polite" aria-atomic="true">
       <div class="mapBreadcrumb"><span id="mapCode"></span><span id="mapCount"></span></div>
@@ -51,13 +52,6 @@
       <div class="mapGo"><a id="mapHuman">For Humans →</a><a id="mapAgent">For Agents →</a></div>
       <a id="mapPath"></a>
     </div>
-  </div>
-  <div class="openRoutes">
-    <a href="formalization/index.html?group=conjectures" data-en="Open Lean conjectures">Lean 开放猜想</a>
-    <a href="formal/chains.html" data-en="CD-004 · RF chain count →">CD-004 · 多扇区接收 →</a>
-    <a href="formal/sampling.html" data-en="CD-005 · Sampling transition →">CD-005 · 采样相变 →</a>
-    <a href="formal/timing.html" data-en="CD-006 · Timing errors →">CD-006 · 异步定位纠错 →</a>
-    <a href="formal/eigenfilter.html" data-en="CD-007 · Eigenfilter training →">CD-007 · 滤波器训练律 →</a>
   </div>
 </section>
 <section id="contributors" class="panel homeBoard" aria-labelledby="homeBoardTitle">

@@ -831,7 +831,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     render(site/"formalization",fill(read("formalization.html"),**formal_counts),
            dict(repo=repo),formal_hub=True)
     home = fill(read("home.html"), WAVE=art.wave())
-    render(site,home,dict(repo=repo,atlas=roadmap.home_map(routes,receipts or {}),
+    render(site,home,dict(repo=repo,atlas=roadmap.home_map(routes,receipts or {},targets),
                           ranking=report["ranking"],
                           problems=[dict(task=p["task"],title=p["title"]) for p in report["problems"]],
                           snapshot=report["snapshot"]))

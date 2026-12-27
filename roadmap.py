@@ -208,7 +208,7 @@ def attach(folder, index, example, site):
         dest.write_text(source.replace(marker,briefing(row,index,example,site)),encoding="utf-8",newline="\n")
 
 
-def home_map(index,receipts):
+def home_map(index,receipts,open_targets=()):
     """Only a verified Issue is counted. The map shows contributions, not completion."""
     issues={key:[] for key in index}
     legacy={"crb-array-v1":"crb-design-v2","nf-assumptions-v1":"nf-design-v2"}
@@ -228,5 +228,9 @@ def home_map(index,receipts):
                                  why=row["background"],verified=len(issues[key]),
                                  includes_history=key in legacy.values(),recent=sorted(issues[key],reverse=True)[:4],
                                  practice=key in {"sim-v1","pilot64-v1"}))
-        result.append(dict(id=slug,name=name,question=question,goal=goal,projects=projects))
+        conjectures=[dict(id=item["id"],code=item["id"],page=item["page"],title=item["title"],
+                          why=item["summary"],formula=item["formula"],conjecture=True)
+                     for item in open_targets if item["path"]==slug]
+        result.append(dict(id=slug,name=name,question=question,goal=goal,
+                           projects=projects,conjectures=conjectures))
     return result

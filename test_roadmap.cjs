@@ -105,7 +105,20 @@ const openTargets=catalog.discoveries.filter(d=>d.kind==="lean_conjecture");
 const formalGroups=catalog.taxonomy.formal.groups;
 assert.deepEqual(formalGroups.find(g=>g.id==="conjectures").items,openTargets.map(d=>d.id));
 assert.equal(openTargets.length,4);
-for(const d of openTargets)assert.ok(home.includes('href="'+d.page+'"'),d.id);
+assert.ok(!home.includes('class="openRoutes"'));
+assert.ok(home.includes('id="conjectureCount"'));
+const libTargets=json("library/index.json").discoveries;
+const mapConjectures=atlas.flatMap(p=>p.conjectures||[]);
+assert.deepEqual(mapConjectures.map(c=>c.id).sort(),openTargets.map(d=>d.id).sort());
+for(const d of openTargets){
+  const spec=libTargets.find(x=>x.id===d.id);
+  const branch=atlas.find(p=>p.id===spec.path);
+  const node=branch&&branch.conjectures.find(c=>c.id===d.id);
+  assert.ok(node,d.id);
+  assert.equal(node.page,d.page);
+  assert.equal(node.conjecture,true);
+  bilingual(node,["title","why"]);
+}
 const atlasPos=home.indexOf('id="atlas"'),contribPos=home.indexOf('id="contributors"'),guidePos=home.indexOf('id="guideHome"');
 assert.ok(atlasPos>0&&contribPos>atlasPos&&guidePos>contribPos);
 assert.deepEqual(ranking,json("desk.json").ranking);

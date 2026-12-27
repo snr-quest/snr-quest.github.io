@@ -1,14 +1,15 @@
 "use strict";
 // Each branch groups projects by question. Lines do not imply proof dependencies.
 const layout={
-  beams:    ["#006451",[142,131],[76,57],[208,57],[142,193]],
+  beams:    ["#006451",[142,131],[76,57],[208,57],[76,193],[208,193]],
   layers:   ["#874d00",[410,99],[338,36],[482,36],[489,161]],
-  location: ["#135e96",[678,131],[612,57],[744,57],[678,193]],
-  recovery: ["#6443a0",[179,352],[112,284],[246,284],[109,411],[249,411]],
+  location: ["#135e96",[678,131],[612,57],[744,57],[612,193],[744,193]],
+  recovery: ["#6443a0",[179,348],[68,280],[179,274],[286,286],[64,416],[179,418],[294,416]],
   design:   ["#a23f30",[615,352],[575,269],[705,275],[498,411],[615,411],[732,411]]
 };
 const atlas=DATA.atlas;
 const allProjects=atlas.flatMap(path=>path.projects);
+const allConjectures=atlas.flatMap(path=>path.conjectures||[]);
 const totalVerified=projects=>projects.reduce((n,x)=>n+x.verified,0);
 const mapItems=[];
 let currentItem,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,6 +26,7 @@ function place(item,[x,y]){
 function buildMap(){
   note("pathCount",atlas.length);
   note("projectCount",allProjects.length);
+  note("conjectureCount",allConjectures.length);
   note("receiptCount",totalVerified(allProjects));
   atlas.forEach((path,index)=>{
     const [color,[x,y],...points]=layout[path.id];
@@ -60,15 +62,17 @@ function buildMap(){
       if(project){
         btn.dataset.project=project.id;
         btn.classList.toggle("hasReceipt",!!project.verified);
+        btn.classList.toggle("isConjecture",!!project.conjecture);
         btn.append(node("span","mapPoint"),node("span","mapName",project.code));
       }
       mapItems.push(item);
     }
     add(null,[x,y]);
-    path.projects.forEach((project,i)=>{
+    [...path.projects,...(path.conjectures||[])].forEach((project,i)=>{
       const [u,v]=points[i];
       const curve="M"+x+" "+y+" Q"+(x+(u-x)*.76)+" "+(y+(v-y)*.35)+" "+u+" "+v;
-      svgElement(branch,"path",{d:curve,"stroke-width":1.25,opacity:.62});
+      const edge=svgElement(branch,"path",{d:curve,"stroke-width":1.25,opacity:.62});
+      if(project.conjecture)edge.setAttribute("stroke-dasharray","4 4");
       svgElement(branch,"circle",{cx:u,cy:v,r:28,"stroke-dasharray":"1 5","stroke-width":2,opacity:.56});
       add(project,points[i]);
     });
@@ -90,15 +94,20 @@ function selectItem(item){
     other.branch.classList.toggle("currentRoute",other.branch===branch);
   }
   $("atlas").style.setProperty("--active",color);
-  const count=project?project.verified:totalVerified(path.projects);
+  const isConjecture=!!project?.conjecture;
+  const count=project?(project.verified||0):totalVerified(path.projects);
   note("mapCode",project?project.code:t(...path.name));
-  const practice=project?.practice?t("练习 · ","Practice · "):"";
-  note("mapCount",practice+t(count+" 份已验算提交",count+" verified")+((project?.includes_history||(!project&&path.id==="location"))?t("（含历史）"," incl. archive"):""));
+  if(isConjecture){
+    note("mapCount",t("开放 Lean 猜想 · 未设积分","Open Lean conjecture · Unscored"));
+  }else{
+    const practice=project?.practice?t("练习 · ","Practice · "):"";
+    note("mapCount",practice+t(count+" 份已验算提交",count+" verified")+((project?.includes_history||(!project&&path.id==="location"))?t("（含历史）"," incl. archive"):""));
+  }
   note("mapQuestion",t(...(project?project.title:path.question)));
   note("mapWhy",t(...(project?project.why:path.goal)));
   const evidence=$("mapEvidence");
   evidence.replaceChildren();
-  if(project?.recent.length&&repoURL){
+  if(project?.recent?.length&&repoURL){
     evidence.append(t("已验算","Verified"));
     for(const number of project.recent){
       const link=node("a","","#"+number);
@@ -108,16 +117,18 @@ function selectItem(item){
       evidence.append(link);
     }
     if(count>project.recent.length)evidence.append("+"+(count-project.recent.length));
+  }else if(isConjecture&&project.formula){
+    evidence.append(node("code","mapFormula",project.formula));
   }
   $("mapHuman").parentElement.hidden=!project;
   if(project){
-    $("mapHuman").href=mapURL(project.page,"humans");
-    $("mapAgent").href=mapURL(project.page,"agents");
+    $("mapHuman").href=isConjecture?mapURL(project.page)+"#humans":mapURL(project.page,"humans");
+    $("mapAgent").href=isConjecture?mapURL(project.page)+"#agents":mapURL(project.page,"agents");
   }
-  const isFormal=project&&["mw-v1","crb-v1","es-v1","cd-v1"].includes(project.id);
+  const isFormal=isConjecture||(project&&["mw-v1","crb-v1","es-v1","cd-v1"].includes(project.id));
   const numGroup=path.id==="design"?"constructions":path.id==="recovery"?"recovery":"audits";
-  $("mapPath").href=isFormal?mapURL("formalization/index.html"):mapURL("numerical/index.html")+"&group="+numGroup;
-  note("mapPath",isFormal?t("浏览形式化题目 →","Browse formalization →"):t("浏览数值验证同类题目 →","Browse "+path.name[1]+" →"));
+  $("mapPath").href=isFormal?(mapURL("formalization/index.html")+(isConjecture?"&group=conjectures":"")):mapURL("numerical/index.html")+"&group="+numGroup;
+  note("mapPath",isConjecture?t("浏览开放 Lean 猜想 →","Browse open conjectures →"):isFormal?t("浏览形式化题目 →","Browse formalization →"):t("浏览数值验证同类题目 →","Browse "+path.name[1]+" →"));
 }
 function motion(){
   $("atlas").classList.toggle("isPaused",paused);
