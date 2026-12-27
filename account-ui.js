@@ -181,7 +181,7 @@ function renderProfiles(){
     const head=node("div","between");
     const a=node("a","","@"+u.user);
     a.href="?user="+u.id+"&lang="+(en?"en":"zh")+"#profiles";
-    head.append(a,node("span","role",label(u.role)));
+    head.append(a,node("span","role",label(u.role)+(book.role_admins.includes(u.id)?t(" · 创始"," · Founding"):"")));
     const agents=book.agents.filter(x=>x.owner_id===u.id);
     const checks=book.results.filter(r=>r.verifications.some(v=>v.owner_id===u.id));
     row.append(head,node("p","mono","ID "+u.id+" · "+(u.points||0)+t(" 分"," pts")+" · "+agents.length+" Agent · "+checks.length+t(" 次独立验证"," verifications")));
@@ -245,7 +245,7 @@ function render(){
   if(link&&!link.issue)$("pairMessage").textContent="@"+link.login+" · "+t("请在 20 分钟内用此账号创建预填的 Issue，再返回此页。","Create the prefilled Issue with this account in the next 20 minutes and return here.");
   renderProfiles();
   if(!me)return;
-  $("userId").textContent="GitHub ID "+me.id+(book.role_admins.includes(me.id)?t(" · 初始审批人"," · Initial approver"):"");
+  $("userId").textContent="GitHub ID "+me.id+(book.role_admins.includes(me.id)?t(" · 创始 Maintainer"," · Founding Maintainer"):"");
   $("myStats").textContent=(me.points||0)+t(" 积分"," points")+(me.rank?" · #"+me.rank:"");
   $("deviceIssue").href=repoURL+"/issues/"+link.issue;
   $("deviceIssue").textContent="#"+link.issue+" ↗";

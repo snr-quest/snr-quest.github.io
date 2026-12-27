@@ -53,7 +53,9 @@ class Accounts(unittest.TestCase):
         self.assertEqual(book["devices"],[dict(owner_id=90,issue=1,key="f"*64)])
         self.assertEqual(receipts["1"]["status"],"bound")
         self.assertEqual(receipts["4"]["status"],"invalid")
-        self.assertEqual(book["users"][0]["role"],"researcher")
+        by_id={u["id"]:u for u in book["users"]}
+        self.assertEqual(by_id[ADMIN],dict(id=ADMIN,user="wjc1207",role="maintainer"))
+        self.assertEqual(by_id[90]["role"],"researcher")
 
     def test_login_is_not_authority(self):
         self.assertEqual(auth.PERMISSIONS["visitor"],())
@@ -83,8 +85,13 @@ class Accounts(unittest.TestCase):
                  approve(6,ADMIN,3,9,"maintainer"),approve(7,ADMIN,3,8,"maintainer"),
                  action(8,8,"invite",subject=11,role="planner"),action(9,11,"accept",invitation=8,role="planner"),request(10,14),approve(11,11,10,14)]
         reg=auth.Registry(records[::-1])
-        self.assertEqual(reg.receipts["2"]["status"],"self_review")
-        self.assertFalse(reg.can(ADMIN,"review"))
+        self.assertEqual(reg.receipts["1"]["status"],"already_granted")
+        self.assertEqual(reg.receipts["2"]["status"],"stale")
+        for permission in ("review","propose","publish","decide_role"):
+            self.assertTrue(reg.can(ADMIN,permission))
+        with patch.object(auth,"ROLE_ADMINS",(77,)):
+            self_reg=auth.Registry([request(1,77,"maintainer"),approve(2,77,1,77,"maintainer")])
+            self.assertEqual(self_reg.receipts["2"]["status"],"self_review")
         self.assertEqual(reg.receipts["4"]["status"],"forbidden")
         for key in ("5","6"):
             self.assertEqual(reg.receipts[key]["status"],"stale")
@@ -146,6 +153,14 @@ class Accounts(unittest.TestCase):
         self.assertEqual(len(book["results"][0]["reviews"]),1)
         self.assertEqual(len(book["results"][0]["verifications"]),1)
         self.assertEqual(build(records[1:])[2]["8"]["status"],"stale")
+        admin_post=issue(20,ADMIN,board.issue_payload(dict(EXAMPLE,pilots=[-17,-14,-5,-2,2,16,23,26])))
+        admin_result=build([admin_post])[1]["results"][0]
+        admin_proof=account.reproduce(admin_result)
+        admin_ref=dict(issue=20,digest=admin_proof["digest"],decision="confirm")
+        _,_,admin_receipts=build([admin_post,action(21,ADMIN,"verify",**admin_proof),
+                                  action(22,ADMIN,"review",**admin_ref)])
+        self.assertEqual(admin_receipts["21"]["status"],"self_review")
+        self.assertEqual(admin_receipts["22"]["status"],"self_review")
         with self.assertRaises(ValueError):
             account.reproduce(dict(result,value=3))
 

@@ -122,8 +122,18 @@ class WorkshopTests(unittest.TestCase):
         rows=base+[draft(11,stage="draft"),draft(12,18),draft(13,ADMIN),draft(14,target="unknown"),
                    draft(15,owner_id=2),draft(16,suggestion=1),draft(17,title="a"*(LIMITS["title"]+1)),
                    draft(18,question=" "),dict(draft(19),body='{"a":1,"a":1}')]
-        self.assertEqual(statuses(rows,*range(11,20)),["drafted","forbidden","forbidden",
+        self.assertEqual(statuses(rows,*range(11,20)),["drafted","forbidden","awaiting_review",
             "invalid","invalid","stale","invalid","invalid","invalid"])
+        admin_thread=Registry(rows).workshop.export()["threads"][1]
+        admin_ver=dict(issue=13,digest=admin_thread["versions"][-1]["digest"])
+        self.assertEqual(statuses(rows+[
+            event(22,ADMIN,"review",**admin_ver,decision="approve",reason="Self"),
+            event(23,12,"review",**admin_ver,decision="approve",reason="OK"),
+        ],22),["conflict"])
+        admin_ready=rows+[event(23,12,"review",**admin_ver,decision="approve",reason="OK")]
+        self.assertEqual(statuses(admin_ready+[
+            event(24,ADMIN,"publish",**admin_ver,approval=Registry(admin_ready).workshop.export()["threads"][1]["approval"])
+        ],24),["conflict"])
         draft_ref=dict(issue=11,digest=ref(rows)["digest"])
         rows += [event(20,12,"review",decision="approve",reason="OK",**draft_ref),
                  event(21,11,"revise",**draft_ref,**SPEC)]

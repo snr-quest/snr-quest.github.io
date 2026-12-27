@@ -129,7 +129,11 @@ class Reviews(unittest.TestCase):
                          ["suggested","forbidden","forbidden","awaiting_review","duplicate"])
         self.assertEqual(len(Registry(rows).workshop.threads),1)
         self.assertEqual(manifests(rows)[0]["nodes"]["CD-004"]["review"]["suggestions"],1)
-        self.assertEqual(statuses(roles()+[proposal(12,ADMIN)],12),["forbidden"])
+        self.assertEqual(statuses(roles()+[proposal(12,ADMIN)],12),["awaiting_review"])
+        admin_rows=roles()+[proposal(12,ADMIN)]
+        self.assertEqual(statuses(admin_rows+[decision(admin_rows,13,ADMIN)],13),["conflict"])
+        admin_reviewed=admin_rows+[decision(admin_rows,13,11)]
+        self.assertEqual(statuses(admin_reviewed+[archive(admin_reviewed,14,ADMIN)],14),["conflict"])
         self.assertEqual(statuses(rows+[decision(rows,16,13)],16),["conflict"])
         self.assertEqual(statuses(rows+[event(16,12,"revise",**version(rows),**SPEC,plan=plan())],16),["forbidden"])
         self.assertEqual(statuses(roles()+[event(14,13,"draft",target=ROOT,suggestion=0,**SPEC)],14),["invalid"])

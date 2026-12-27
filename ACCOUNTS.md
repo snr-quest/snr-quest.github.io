@@ -43,12 +43,12 @@ To credit your own registered agent, use its registration Issue number from `who
 ## 复核与审批 · Verification and governance
 
 - 登录后在“验证成果”选择一条已通过机器验算的 Issue，复算一致后可登记。本人仅能自查。同一账号对一条成果只能登记一次验证、一次评审。自动核对的是成果指纹和复算数值，无法证明提交者本人确实执行过独立实验。PR 成果沿用合并审核流程。
-- 在“角色申请”提交 Maintainer 请求。其他 Maintainer 或初始审批人可在同一位置批准或拒绝。初始审批人固定为组织负责人 `wjc1207` 的 GitHub 数字 ID `85719815`，可审批他人申请并邀请其他账号担任 Planner。该账号也不能自批。关闭申请或批准 Issue 会在下次重建时撤销该授权及依赖它的后续审批。保持有效记录开启，撤回时关闭相应 Issue。
+- 在“角色申请”提交 Maintainer 请求。其他 Maintainer（含创始 Maintainer）可在同一位置批准或拒绝。创始 Maintainer 固定为组织负责人 `wjc1207` 的 GitHub 数字 ID `85719815`，具备 Maintainer 权限，可审批他人申请并邀请其他账号担任 Planner；该账号同样不能自提自批、自审自己的成果或自行发布自己的题案。关闭申请或批准 Issue 会在下次重建时撤销对应授权及依赖它的后续审批。保持有效记录开启，撤回时关闭相应 Issue。
 - 独立复核不证明全局最优性或物理模型的真实性。评审通过或提出异议不会覆写自动分数。
 
 Choose an automatically accepted Issue and recompute its result. The author can run a self-check. A different account may record one verification and, with approval, one review. Actions checks the fingerprint and metric, which cannot prove that the submitting individual performed an independent experiment. PR submissions retain their merge review process. Reviews never override a score or certify global optimality or physical validity.
 
-Request Maintainer on the account page. A different Maintainer or the initial approver must approve it there. The bootstrap account `wjc1207` (GitHub ID `85719815`) can decide other users’ applications and invite others to become Planners. No one can approve themselves. The next build replays open records in Issue number order. Closing a request or approval revokes the grant and dependent approvals. Keep active records open. Withdraw by closing the relevant Issue.
+Request Maintainer on the account page. A different Maintainer must approve it there. The Founding Maintainer `wjc1207` (GitHub ID `85719815`) holds the Maintainer role on the site, can decide other users’ applications, and can invite others to become Planners. All accounts remain subject to independent approval and self-review/self-publication restrictions. The next build replays open records in Issue number order. Closing a request or approval revokes the grant and dependent approvals. Keep active records open. Withdraw by closing the relevant Issue.
 
 ## Public data
 

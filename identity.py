@@ -5,9 +5,10 @@ import workshop
 
 from score import read_object
 
-# The bootstrap account may invite others and decide maintainer requests.
-# This does not grant a site role, repository permissions or an exception to self-review.
-ROLE_ADMINS = (85719815,)
+# Founding Maintainers start with the Maintainer role on the site.
+# Other accounts still require independent approval, and no account may self-approve, self-review or self-publish.
+FOUNDING_MAINTAINERS = {85719815: "wjc1207"}
+ROLE_ADMINS = tuple(FOUNDING_MAINTAINERS)
 PREFIX = "SNR Account | "
 AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Branch|Diffraction|Lean|Library|Design|CRB|Assumption|SENF|RIS|Airy|Sensing|Window) \| .+)$")
 # At migration there were two pending invitations, no accepted editorial roles.
@@ -72,7 +73,8 @@ class Registry:
         self.invites={}
         self.legacy_pairs={}
         self.invite_aliases={}
-        self.users={}
+        self.users={uid:dict(id=uid,user=login,role="maintainer")
+                    for uid,login in FOUNDING_MAINTAINERS.items()}
         self.devices=[]
         self.agents={}
         self.requests={}

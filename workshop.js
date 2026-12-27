@@ -249,7 +249,7 @@ $("compose").onsubmit=e=>{
 function renderInvites(){
   $("inviteForm").hidden=!can("decide_role");
   if(!me)note("inviteStatus",t("登录后可查看邀请权限。刚绑定的账号请等网站更新后刷新。","Sign in to manage invitations. For a new device, refresh after the next site build."));
-  else if(!can("decide_role"))note("inviteStatus",t("只有 Maintainer 或初始审批人可发出邀请。","Only a Maintainer or the initial approver can issue invitations."));
+  else if(!can("decide_role"))note("inviteStatus",t("只有创始 Maintainer 或其他 Maintainer 可发出邀请。","Only a Maintainer (including the Founding Maintainer) can issue invitations."));
   else note("inviteStatus","");
   $("inviteList").replaceChildren();
   for(const r of DATA.invites){
