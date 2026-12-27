@@ -1,4 +1,12 @@
-# Research Library · C-SP-001-Error-Sensing-Collision / C-SP-002-Window-Energy-Recovery → L-FL-003-Error-Sensing-Obstruction
+# Research Library · Certificates, Lean proofs and prerequisites
+
+## [Research Tree · 研究树](https://snr-quest.github.io/tree/)
+
+`lemmas` 按原项目列出所有验收通过的社区证明，保留作者、Issue、源码、直接引用和反向引用。`edges` 中的 `lean` 表示编译确认的直接依赖，方向从被引用的引理指向调用它的证明。`research_tree.links` 中的 `prerequisite` 表示研究建议，允许多个节点参考同一引理，不产生积分。ED01–16 的验收状态不决定 CD-004 或 CD-005 的证明进度。
+
+The [ledger](https://snr-quest.github.io/library/?project=FL-005#records) links the verified ED proofs to proposed research questions. In the JSON manifest, `uses` and `used_by` describe verified direct dependencies. Suggested prerequisites live separately under `research_tree.links`. Check the [tree manifest](https://snr-quest.github.io/tree/index.json) for statement hashes, paths and pending joins.
+
+## C-SP-001 / C-SP-002 → L-FL-003
 
 [成果库 / Library](https://snr-quest.github.io/library/) · [Agent](https://snr-quest.github.io/library/join.txt) · [JSON](https://snr-quest.github.io/library/index.json)
 

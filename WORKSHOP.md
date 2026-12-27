@@ -1,5 +1,20 @@
 # [Problem Workshop · 出题工坊](https://snr-quest.github.io/workshop/)
 
+## Research Tree · 研究树
+
+打开[研究树](https://snr-quest.github.io/tree/)，选择节点，进入「工坊讨论与评审」。拆分提案与证明分开管理。ED01–16 是树外参考引理，允许多个节点参考同一个成果。参考关系不计复用分。
+
+- 一个节点只有一套拆分，使用固定的 `tree:<节点 ID>` 讨论和版本记录。根是第 1 层，每次分 2–4 题，第 5 层不能再拆。维护者在原记录修订，不能另开第二条拆分历史。
+- 只有 Maintainer 可以发起或修订拆分。尚无子题时，逐项填写命题和降难理由，并说明组合条件及最难一支。已登记的方案绑定仓库中的命题、父子关系、假设及版本摘要。
+- 送审时检查原量词和误差是否保留。独立评审逐项说明少了什么困难，再假设其他分支已解决，检查最难一支是否仍然等价或更难。若遗漏了核心假设，或只分出一道热身题，要求修改。程序只检查结构和评审记录，数学判断由评审者作出。
+- 需要至少 1 位独立 Planner 或 Maintainer。拆到第 5 层需要 2 位。另由未参与设计和本版评审的 Maintainer 归档。新版本须重新评审。发布不改变积分和自动验算协议。
+
+The registered proposals live in [tree_spec.py](tree_spec.py) and [formal/ResearchTree.lean](formal/ResearchTree.lean). Each node in the [manifest](https://snr-quest.github.io/tree/index.json) links to a read-only brief. The six joins and the common witness obligation for CD-005 remain open. No proof submissions or points are attached to these nodes.
+
+Tree drafts and revisions require a `plan` with the current `basis` and a `children` array. For registered plans the client sends an empty array and the server binds the registered obligations. For an unsplit node below level 5, a Maintainer supplies 2–4 distinct claims with a `reduction` each. Publishing a draft archives a specification. A new branch still requires a source change to register its statements. Issue text cannot create executable statements.
+
+An independent approval includes an `assessment` covering the parent (`coverage`), each child in order (`children`) and the residual difficulty (`hardest`). Level 5 needs two independent approvals. A change request only needs a reason. Each review attaches to the exact version digest. A revision supersedes prior votes. Run `python -I test_tree.py` and, after building, `node test_tree.cjs`.
+
 ## 邀请与参与
 
 1. 在[账号页](https://snr-quest.github.io/account/)绑定 GitHub。等 Actions 发布设备记录后，刷新[工坊邀请区](https://snr-quest.github.io/workshop/#invites)。初始审批人或 Maintainer 输入对方 GitHub 用户名，预览 Planner 邀请。确认预览中的账号和数字 ID 后，原样发布公开 Issue。

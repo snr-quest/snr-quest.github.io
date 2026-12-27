@@ -1,0 +1,111 @@
+.researchTree main{padding-bottom:46px;overflow-wrap:anywhere}
+.researchTree .rtIntro,.rtLine,.rtActions,.rtFlags,.rtLegend,#rtCases,.rtTab,.rtPoint,.rtSource{display:flex;gap:12px;align-items:center}
+.researchTree .rtIntro,.rtLine,.rtLegend{justify-content:space-between}
+.researchTree .rtIntro{padding:34px 0 22px;align-items:flex-end}
+.rtIntro p,.rtCaption,.rtContext,.rtBox ol{color:var(--slate);font-size:14px}
+.rtIntro p{max-width:655px}
+.rtActions,.rtFlags,.rtLine,.rtSource{flex-wrap:wrap}
+.rtActions,.rtLine>a,.rtLegend,.rtSource{font-size:13px;line-height:1.6}
+.rtActions a,.rtLine>a,.rtLegend a,.rtSource a,.rtTrail a{font-weight:600;text-decoration:none}
+.researchTree main a:hover{text-decoration:underline;text-underline-offset:3px}
+#rtCases{border-bottom:1px solid #c7d6cc;gap:18px;margin-bottom:20px}
+.rtTab{position:relative;font-size:15px;font-weight:600;padding:13px 6px;gap:10px;text-decoration:none;color:var(--slate);justify-content:center;text-align:center}
+.rtTab span,.rtTrail,.rtPoint small,.rtPoint b,.rtSource a,#rtSize,#rtEvidenceSummary{font:600 12px/1.45 var(--mono)}
+.rtTab span{border-radius:5px;background:#e4ebe5;padding:3px 7px}
+.rtTab[aria-current]{color:var(--sea)}
+.rtTab[aria-current] span{background:#c9ebd7}
+.rtTab[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--sea)}
+.rtLayout{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:20px;align-items:start}
+.rtChart,#rtFocus,.rtBox{background:#fff;border:1px solid var(--line);border-radius:16px;min-width:0;padding:24px;scroll-margin-top:15px}
+.rtChart{background-color:#edf3ed;background-image:radial-gradient(#c8d9cb .65px,transparent .65px);background-size:15px 15px;position:sticky;top:12px}
+.rtChart h2,.rtBox h2{font-size:19px;line-height:1.35}
+#rtSize,.rtLegend,.rtSource{color:var(--slate)}
+#rtGraph ul{margin:0;padding:0;list-style:none}
+#rtGraph{margin:18px 0}
+#rtGraph ul ul{margin-left:16px;padding-left:15px}
+#rtGraph li{position:relative;margin:0}
+#rtGraph li li{padding-top:9px}
+#rtGraph li li:before,#rtGraph li li:after{position:absolute;content:"";left:-16px;top:0;border-left:1.5px solid #91ae9f;bottom:0}
+#rtGraph li li:after{width:16px;bottom:auto;height:32px;border-bottom:1.5px solid #91ae9f;border-bottom-left-radius:9px}
+#rtGraph li li:last-child:before{display:none}
+.rtPoint{position:relative;z-index:1;gap:10px;min-height:46px;border-radius:9px;padding:9px 12px 9px 18px;border:1px solid #cddbd1;background:#fff;font-size:14px;line-height:1.4;font-weight:600;text-decoration:none;color:var(--ink)}
+.rtPoint:before,.rtLegend span:before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid #568876;background:white;flex-shrink:0}
+.rtPoint:before{position:absolute;left:-6px;top:17px}
+.rtPoint small{flex-shrink:0;color:#42685c}
+.rtPoint b{border-radius:6px;padding:1px 6px;background:#edf3ee;margin-left:auto;color:#42685c}
+.rtPoint:hover{border-color:var(--sea)}
+.rtPath>.rtPoint{border-color:#5e9e87;background:#e2f3e5}
+.rtPoint[aria-current]{color:white;background:#104940;border-color:#104940;box-shadow:0 3px 8px #103e3421}
+.rtPoint[aria-current] small{color:#c5f591}
+.rtPoint[aria-current]:before{background:var(--mint);border-color:#124d40}
+.rtLegend span{display:flex;align-items:center;gap:7px}
+.rtLegend{flex-wrap:wrap}
+.rtTrail{color:#638178;letter-spacing:.2px}
+.rtTrail b{color:var(--ink)}
+#rtFocus h2{font-size:clamp(22px,2.2vw,28px);line-height:1.33;letter-spacing:-.55px;margin:12px 0}
+.rtFlags{gap:6px}
+.rtFlags span,.rtLemma small{font-size:12px;font-weight:600;line-height:1.45;background:#f1f4f2;color:#455e57;padding:3px 8px;border-radius:6px}
+.rtFlags .rtOpen{background:#edf1ff;color:#374a7b}
+.rtFlags .rtReview{background:#fbefdc;color:#885020}
+.rtClaim{margin:15px 0;font-size:16px;line-height:1.75}
+.rtContext{border:solid var(--line);border-width:1px 0;padding:12px 0}
+.researchTree summary{font-weight:650;color:var(--sea);cursor:pointer}
+.rtContext p{margin:9px 0}
+.rtLean{margin-top:18px;border-bottom:0;padding-bottom:0}
+.rtLean pre{font:13px/1.55 var(--mono);background:#eff4f0;color:#16483f;border-radius:8px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rtBlock{margin-top:18px}
+.rtBlock h3{font-size:15px;margin:0 0 4px}
+.rtBlock p{font-size:14.5px;color:#344e48;line-height:1.65}
+.rtJoin{background:#eff6f2;padding:15px;border-radius:10px}
+.rtJoin .rtActions,.rtRefList,.rtWork,.rtSource{margin-top:13px}
+.rtJoin .rtActions a,.rtRefList a{border:1px solid #d0e0d5;padding:4px 8px;border-radius:6px;background:#fff;font:600 12px var(--mono)}
+.rtRisk h3{color:#944118}
+.rtWork{border-top:1px solid var(--line);padding-top:17px;margin-top:21px}
+.rtWork .primary{color:white}
+.rtWork .primary:hover{background:#03493f}
+.rtSource{font-size:12px;gap:8px}
+.rtBox{margin-top:20px}
+.rtBox .rtLine{margin:10px 0}
+#rtEvidenceSummary{margin:15px 0 10px;color:#386157}
+#rtEvidenceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rtLemma{border:1px solid var(--line);border-radius:10px;padding:14px 16px;scroll-margin-top:14px}
+.rtLemma:target{background:#edf8e8;border-color:var(--sea)}
+.rtLemma .rtLine{margin:0 0 10px}
+.rtLemma .rtLine a{font-size:15px}
+.rtLemma .rtChecked{background:#e4f3e5;color:#165d4b}
+.rtLemma .rtActions{color:var(--slate);font-size:12px;gap:6px 12px}
+.rtProof{margin-top:8px;padding-top:9px;border-top:1px dashed var(--line)}
+#rtRules ol{padding-left:18px}
+#rtRules li+li{margin-top:10px}
+#rtAlert{padding:12px;margin-bottom:15px;background:#fff1de}
+@media(max-width:970px){
+ .researchTree .rtIntro{align-items:flex-start;flex-direction:column}
+ .rtChart,#rtFocus,.rtBox{padding:18px}
+ .rtPoint{gap:7px;padding:8px 9px 8px 13px}
+ #rtGraph ul ul{margin-left:10px;padding-left:10px}
+ #rtGraph li li:before,#rtGraph li li:after{left:-11px}
+ #rtGraph li li:after{width:11px}
+ .rtLayout{gap:14px}
+}
+@media(max-width:790px),(max-height:680px){.rtChart{position:static}}
+@media(max-width:790px){
+ .rtLayout,#rtEvidenceGrid{grid-template-columns:1fr}
+ .rtChart{padding:17px}
+ .rtIntro .rtActions{gap:15px}
+ .rtTab{flex:1;flex-wrap:wrap;gap:6px;padding-inline:0;font-size:14px}
+ #rtCases{gap:10px}
+}
+@media(max-width:490px){
+ .rtTab{flex-direction:column}
+ .rtIntro .rtActions{gap:9px}
+ .rtPoint{font-size:13px}
+ .rtPoint small{font-size:11px}
+ .rtPoint b{display:none}
+ .rtChart,#rtFocus,.rtBox,.rtLemma{padding:15px}
+ .rtFlags{gap:4px}
+ .rtFlags span{font-size:11px;padding:3px 6px}
+ .rtActions{gap:8px}
+ .rtBlock p,.rtContext p{font-size:14px}
+ .rtClaim{font-size:15px}
+ .rtLemma .rtLine{gap:6px}
+}

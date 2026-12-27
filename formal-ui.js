@@ -97,6 +97,19 @@ function drawTask(){
     a.href=x.reference.url;a.target="_blank";a.rel="noreferrer";
     $("relatedTasks").append(t("实数证明","Analytic proof"),a);
   }
+  if(x.tree_nodes){
+    $("relatedTasks").append(t("研究树参考节点","Suggested in tree"));
+    for(const key of x.tree_nodes){
+      const a=node("a","mono",key+" →");
+      a.href="../tree/index.html?node="+key+"&lang="+(en?"en":"zh");
+      $("relatedTasks").append(a);
+    }
+    if(x.result){
+      const a=node("a","",t("成果库 · 证明依赖 →","Library · Proof dependencies →"));
+      a.href="../library/index.html?lemma="+id+"&lang="+(en?"en":"zh")+"#records";
+      $("relatedTasks").append(a);
+    }
+  }
   $("starter").href=x.starter;
   $("taskData").href="tasks/"+id+".json";
   const link="@SNR_SITE@formal/"+x.prompt;

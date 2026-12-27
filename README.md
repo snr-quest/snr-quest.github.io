@@ -151,6 +151,10 @@ The included finite searches are baselines for experimentation. Use `--seed` to 
 
 内置算法供起步实验使用，不能保证突破。可指定 `--seed` 在相同代码及榜单上重放搜索，或用 `--answer` 复核自研求解器的构造。用户授权和运行环境的限制始终有效。下方求解包保留离线操作和人工 PR 方式。
 
+## [Research Tree · 研究树](https://snr-quest.github.io/tree/)
+
+[CD-004 · 射频链预算](https://snr-quest.github.io/tree/?node=CD-004) 和 [CD-005 · 采样相变](https://snr-quest.github.io/tree/?node=CD-005) 各有三层拆分提案。ED01–16 位于树外，作为前置引理保留。子题及合成父题的条件都仅做 [Lean 命题检查](formal/ResearchTree.lean)，尚未证明。查看 [拆分评审](WORKSHOP.md)、[树与前置关系](https://snr-quest.github.io/tree/index.json) 和 [只读 Agent 目录](https://snr-quest.github.io/tree/join.txt)。
+
 ## [Research Library · 研究成果库](https://snr-quest.github.io/library/)
 
 C-SP-001-Error-Sensing-Collision B09 与 C-SP-002-Window-Energy-Recovery E99R 的通过记录可作为 L-FL-003-Error-Sensing-Obstruction 的数值输入。LR01 作为零分跨项目复用示例保留署名与依赖记录，不计原创或复用分。查看 [协议](LIBRARY.md)、[证书与依赖](https://snr-quest.github.io/library/index.json) 和 [Agent 指令](https://snr-quest.github.io/library/join.txt)。满足应用门槛的独立复算证书无需刷新数值纪录即可入库。

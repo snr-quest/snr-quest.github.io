@@ -5,6 +5,7 @@ name: Check open Lean conjectures · statements only
     paths:
       - 'formal/ChainGap.lean'
       - 'formal/BitBudget.lean'
+      - 'formal/ResearchTree.lean'
       - 'formal/TimingRadius.lean'
       - 'formal/EigenfilterTraining.lean'
       - formal/replay_conjectures.sh

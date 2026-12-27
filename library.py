@@ -166,10 +166,25 @@ def ledger(items,certs,enabled=False):
 
 def manifest(certs,winners,proofs,repo,revision):
     refs=[certificate(sensing.DEMO),certificate(energy.control("E99R"))]
-    from proof_projects import PRACTICE
-    es={k:dict(id=k,practice=k in PRACTICE,issue=v["issue"],user=v["user"],uses=v.get("uses",[]))
-        for k,v in proofs.items() if v["task"]=="es-v1" and v["status"]=="verified"}
-    edges=[dict(kind="lean",source=d,target=k) for k,r in es.items() for d in r["uses"]]
+    from proof_projects import PRACTICE, BY_KEY
+    from research_paths import BRIEFS
+    lemmas={}
+    for k,v in sorted(proofs.items()):
+        module = BY_KEY.get(k)
+        if not module or v["task"]!=module.PROJECT or v["status"]!="verified":
+            continue
+        code = BRIEFS[module.PROJECT]["code"]
+        lemmas[k] = dict(id=k, practice=k in PRACTICE, issue=v["issue"], user=v["user"],
+                         task=module.PROJECT, project=code[2:8], code=code, title=module.TASKS[k]["title"],
+                         page="formal/"+module.PAGE+"?id="+k, proof="formal/proofs/"+k+".lean",
+                         uses=v.get("uses",[]), used_by=[])
+    edges=[]
+    for k,r in lemmas.items():
+        for d in r["uses"]:
+            if d not in lemmas:
+                raise ValueError(f"Unverified Lean dependency {d} of {k}")
+            lemmas[d]["used_by"].append(k)
+            edges.append(dict(kind="lean",source=d,target=k))
     edges.extend(dict(kind="example",source=c["sha256"],target="Example"+c["candidate"]["case"]) for c in refs)
     results={}
     for k,r in winners.items():
@@ -178,7 +193,7 @@ def manifest(certs,winners,proofs,repo,revision):
                           source_owner_id=certs[r["source"]]["owner_id"],target_owner_id=r["owner_id"]))
     return dict(repo=repo,revision=revision,version=VERSION,project=PROJECT,goals=GOALS,lanes=LANES,
                 references=refs,certificates=list(certs.values()),results=results,edges=edges,
-                lemmas=list(es.values()),join="join.txt",protocol="LIBRARY.md")
+                lemmas=list(lemmas.values()),join="join.txt",protocol="LIBRARY.md")
 
 
 def search(case,trials,seed,exclude=()):

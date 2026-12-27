@@ -173,6 +173,20 @@ function drawFlow(){
        link("Example"+lane+".lean",t("整数算例 · Lean ↗","Integer example · Lean ↗")));
   slider();
 }
+const libQuery=new URLSearchParams(location.search);
+let selectedLemma=DATA.lemmas.find(r=>r.id===libQuery.get("lemma"));
+const projectFilter=selectedLemma?.project||libQuery.get("project");
+if(Array.from($("filter").options).some(o=>o.value===projectFilter))$("filter").value=projectFilter;
+function drawTreeLinks(){
+  const cards=$("treeCards");cards.replaceChildren();
+  for(const r of DATA.research_tree.roots){
+    const box=node("div","libEntry"),body=node("div","");
+    body.append(link("../"+r.page,r.id+" · "+t(...r.title)+" →"),
+      node("small","",r.prerequisites[0]+"–"+r.prerequisites.at(-1)+" · "+t("已验收前置引理 ","Verified prerequisites ")+
+        r.verified+"/"+r.prerequisites.length+" · "+t("实际直接引用 ","Direct proof uses ")+r.direct_uses));
+    box.append(body,link("?project=FL-005#records",t("查看证明记录 →","See proof ledger →")));cards.append(box);
+  }
+}
 function drawRecords(){
   const list=$("entries"),filter=$("filter").value;list.replaceChildren();
   function row(project,title,desc,links,isActive=false){
@@ -198,14 +212,28 @@ function drawRecords(){
     row("FL-003",r.id+" · @"+r.user,t("直接使用证书 #","Direct certificate #")+r.source+" · "+r.sha256.slice(0,12)+"…",
       [link(issue(r.source),"#"+r.source+" ↗"),link(issue(r.issue),"#"+r.issue+" ↗"),link(r.id+".lean","Lean ↗")]);
   }
-  for(const r of DATA.lemmas)row("FL-003",r.id+" · @"+r.user+(r.practice?t(" · 练习"," · Practice"):""),r.uses.length?t("直接使用 ","Directly uses ")+r.uses.join(", "):t("独立证明","Standalone proof"),[link("../formal/sensing.html?id="+r.id,r.id+" ↗"),link(issue(r.issue),"#"+r.issue+" ↗")]);
-  if(!DATA.lemmas.length)row("FL-003",t("误差感知","Error Sensing"),t("28 条既有引理，暂无社区证明。相关链接不产生复用积分。","28 existing lemmas. No community proofs yet. Related links earn no credit."),[link("../formal/sensing.html",t("查看引理 →","Browse lemmas →"))]);
+  const ordered=selectedLemma?[selectedLemma,...DATA.lemmas.filter(r=>r!==selectedLemma)]:DATA.lemmas;
+  for(const r of ordered){
+    const refs=DATA.research_tree.links.filter(e=>e.source===r.id);
+    const links=[link("../"+r.page,r.id+" ↗"),link(issue(r.issue),"#"+r.issue+" ↗"),link("../"+r.proof,"Lean ↗")];
+    const text=[t(...r.title),r.uses.length?t("直接使用 ","Directly uses ")+r.uses.join(", "):t("独立证明","Standalone proof")];
+    if(r.used_by.length)text.push(t("被引用于 ","Used by ")+r.used_by.join(", "));
+    if(refs.length)text.push(t("供研究树参考","Suggested in the tree"));
+    for(const e of refs)links.push(link("../tree/index.html?node="+e.target,e.target+" →"));
+    row(r.project,r.id+" · @"+r.user+(r.practice?t(" · 练习"," · Practice"):""),text.join(" · "),links,r===selectedLemma);
+  }
+  if(!list.children.length)list.append(node("p","",t("当前项目暂无通过验收的证明。","No verified proofs for this project yet.")));
 }
 function selectCert(c){
   active=c;drawTheorem();drawFlow();drawRecords();
 }
-function render(){translate();drawHero();drawTheorem();drawFlow();drawRecords()}
-$("helpRate").oninput=slider;$("filter").onchange=drawRecords;
+function render(){translate();drawHero();drawTheorem();drawFlow();drawTreeLinks();drawRecords()}
+$("helpRate").oninput=slider;$("filter").onchange=()=>{
+  selectedLemma=null;
+  const u=new URL(location.href);u.searchParams.delete("lemma");
+  if($("filter").value)u.searchParams.set("project",$("filter").value);else u.searchParams.delete("project");
+  u.hash="records";history.replaceState(null,"",u);drawRecords();
+};
 render();
 if(["#LR01","#LR02"].includes(location.hash))$("LR01").scrollIntoView();
 else if(location.hash==="#goals")$("goals").scrollIntoView();

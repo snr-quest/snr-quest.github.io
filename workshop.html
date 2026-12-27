@@ -19,11 +19,25 @@
   </aside>
 </section>
 <div class="wsMeta"><a id="wsUser" href="../account/index.html" data-en="Sign in for editorial roles →">登录查看工坊权限 →</a><a href="../workshop.json">Workshop JSON ↗</a></div>
+<section class="panel wsPanel" id="treeWorkshop">
+  <div class="kicker">Research Tree &nbsp; / &nbsp; Maintainer</div>
+  <h2 data-en="Review a proposed split">评审研究树的拆分</h2>
+  <p data-en="Only Maintainers initiate splits. Reviewers check how each child reduces the difficulty and whether the children cover the parent. One plan per node. The root counts as level 1 and level 5 is terminal.">拆分由维护者发起。独立评审须逐一解释子题如何降难，并检查能否合成父题。每个节点只有一套方案。根算第 1 层，第 5 层封顶。</p>
+  <p id="treeRoles"></p>
+  <div class="wsActions">
+    <a href="../tree/index.html?node=CD-004" data-en="CD-004 · RF chain budget →">CD-004 · 射频链预算 →</a>
+    <a href="../tree/index.html?node=CD-005" data-en="CD-005 · Sampling transition →">CD-005 · 采样相变 →</a>
+    <a href="../tree/index.html#rtRules" data-en="Review rules →">评审标准 →</a>
+    <a href="../account/index.html#roles" data-en="Apply for Maintainer →">申请 Maintainer →</a>
+    <a href="#invites" data-en="Invite a Planner →">邀请 Planner →</a>
+  </div>
+</section>
 <section class="panel wsPanel" id="queue">
   <div class="wsHead">
     <h2 data-en="Discussion & versions">讨论与版本</h2>
     <select id="target" aria-label="Project"></select>
   </div>
+  <div class="wsTree" id="treeChoice" hidden></div>
   <div class="wsActions" id="filters"></div>
   <div id="records"></div>
 </section>
@@ -43,6 +57,7 @@
   <p id="editorHelp"></p>
   <form id="compose">
     <label><span data-en="Project">相关题目</span><select id="draftTarget"></select></label>
+    <div class="wsTree" id="treePlan" hidden></div>
     <div class="wsActions"><button type="button" id="useProject" data-en="Fill blank fields from the original project">用原题资料填充空白项</button><a id="seeProject" target="_blank" rel="noreferrer" data-en="Read original ↗">阅读原题 ↗</a></div>
     <div id="fields"></div>
     <div class="wsActions">

@@ -1,0 +1,282 @@
+"""Research Tree. Separate the mathematical plan, editorial decisions and proof evidence."""
+from functools import lru_cache
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import unicodedata
+from collections import Counter
+
+import conjectures
+import ed_tasks
+from activity import REPO
+from tree_spec import ROOTS, CONTEXT, NODES, SPLITS
+
+BASE = Path(__file__).resolve().parent
+MAX_DEPTH = 5
+SOURCE = "formal/ResearchTree.lean"
+PREFIX = "tree:"
+RULES = dict(root_level=1, max_depth=MAX_DEPTH, min_children=2, max_children=4,
+             split_role="maintainer", split_limit=1, votes=1, level_five_votes=2,
+             points=0, submissions=False, verification="statement_typecheck_only")
+
+
+def canonical(text):
+    return "".join(c for c in unicodedata.normalize("NFKC", text).casefold()
+                   if not c.isspace() and c not in ".,;。；，")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def bilingual(row, *keys):
+    for name in keys:
+        pair = row.get(name)
+        require(isinstance(pair, (tuple, list)) and len(pair) == 2 and
+                all(isinstance(s, str) and canonical(s) for s in pair), f"Missing {name}")
+
+
+def validate(nodes, splits, roots=ROOTS):
+    """A tree is single-parented. Prerequisites and compiler edges are never children."""
+    table, parents, plans, targets, claims = {}, {}, {}, set(), set()
+    for row in nodes:
+        key = row["id"]
+        require(re.fullmatch(r"CD-\d{3}(?:-[A-Z0-9]+)*", key) and key not in table, "Repeated or invalid node")
+        require(row["target"] and row["target"] not in targets, "Repeated formal target")
+        targets.add(row["target"])
+        bilingual(row, "title", "claim", "reduction", "risk")
+        for text in row["claim"]:
+            token = canonical(text)
+            require(token not in claims, "Repeated statement")
+            claims.add(token)
+        refs = row["prerequisites"]
+        require(len(refs) == len(set(refs)) and set(refs) <= ed_tasks.TASKS.keys(), "Invalid prerequisite")
+        table[key] = row
+    for plan in splits:
+        key, children = plan["parent"], plan["children"]
+        require(key in table and key not in plans, "Unknown or already split parent")
+        require(2 <= len(children) <= 4, "A split needs two to four children")
+        bilingual(plan, "assembly", "hardest")
+        require(plan["join"] and plan["join"] not in targets, "Repeated join")
+        targets.add(plan["join"])
+        plans[key] = plan
+        for child in children:
+            require(child in table and child not in roots and child not in parents and child != key,
+                    "Unknown, repeated or shared child")
+            parents[child] = key
+    require(set(table) - set(parents) == set(roots), "Unexpected or missing root")
+    tree = {}
+    def visit(key, path):
+        require(key not in tree, "Cycle or shared subtree")
+        require(len(path) < MAX_DEPTH, "Tree exceeds five levels including its root")
+        lineage = [*path, key]
+        require(key == lineage[0] or key.startswith(lineage[0] + "-"), "Cross-tree child")
+        plan = plans.get(key, {})
+        tree[key] = dict(table[key], root=lineage[0], parent=parents.get(key), path=lineage,
+                         level=len(lineage), children=plan.get("children", []), split=plan or None,
+                         status="open", points=0, submissions=False)
+        for c in tree[key]["children"]:
+            visit(c, lineage)
+    for root in roots:
+        visit(root, [])
+    require(len(tree) == len(table), "Unreachable cycle")
+    return tree
+
+
+def source_text(filename):
+    return (BASE / filename).read_text(encoding="utf-8").rstrip() + "\n"
+
+
+def definitions(source):
+    """Extract the verbatim declarations in these statement-only modules for side-by-side review."""
+    rows = {}
+    for match in re.finditer(r"^(?:def|structure) (\w+)\b.*?(?=\n(?:\n|end |def |/--|#)|\Z)", source, re.M | re.S):
+        require(match[1] not in rows, "Ambiguous Lean declaration")
+        rows[match[1]] = match[0].rstrip()
+    return rows
+
+
+def related_defs(local, targets):
+    """Include referenced helpers in the digest, without invalidating unrelated sibling reviews."""
+    bound = {}
+    pending = list(targets)
+    while pending:
+        key = pending.pop()
+        if key in bound:
+            continue
+        require(key in local, "Missing Lean obligation "+key)
+        bound[key] = local[key]
+        pending.extend((set(re.findall(r"\w+", local[key])) & local.keys()) - bound.keys())
+    return bound
+
+
+@lru_cache(maxsize=1)
+def registry():
+    tree = validate(NODES, SPLITS)
+    lean = source_text(SOURCE)
+    expected = {"RT5.Joint"} | {s["join"] for s in SPLITS} | {
+        n["target"] for n in NODES if n["id"] not in ROOTS}
+    for cmd in ("check", "print axioms"):
+        tags = re.findall(r"^#" + cmd + r" (\S+)$", lean, re.M)
+        require(len(tags) == len(expected) and set(tags) == expected, "Target inventory differs from Lean")
+    require(not re.search(r"\b(?:theorem|lemma|axiom|sorry|admit|unsafe|opaque|instance)\b", lean),
+            "Only statement definitions belong in this module")
+    require({ref for n in NODES for ref in n["prerequisites"]} == set(ed_tasks.TASKS),
+            "Unassigned prerequisite")
+    for root, project in ROOTS.items():
+        route = conjectures.links(project)
+        require(tree[root]["target"] == route["target"], "Broken original target")
+        ns = "RT4" if root == "CD-004" else "RT5"
+        fragment = lean.split("namespace " + ns + "\n", 1)[1].split("\nend " + ns, 1)[0]
+        original = source_text(route["statement"])
+        local = definitions(fragment)
+        original_goal = definitions(original)["Conjecture"]
+        bodies = set()
+        for n in tree.values():
+            if n["root"] != root or not n["parent"]:
+                continue
+            name = n["target"].removeprefix(ns+".")
+            require(name in local, "Missing child statement")
+            body = "".join(local[name].split(":=",1)[-1].split())
+            require(body not in bodies and "Conjecture" not in body, "Repeated or circular Lean target")
+            bodies.add(body)
+        for key, row in tree.items():
+            if row["root"] != root:
+                continue
+            require(all(ed_tasks.TASKS[e]["group"] // 2 == int(root == "CD-005")
+                        for e in row["prerequisites"]), "Prerequisite attached to the wrong case")
+            # Bind the full route, immediate child statements, join and shared definitions.
+            direct = [n for n in NODES if n["id"] in row["path"] + row["children"]]
+            names = [n["target"].removeprefix(ns+".") for n in direct if n["id"] != root]
+            declarations = [original_goal if key == root else local[row["target"].removeprefix(ns+".")]]
+            if "alongGaps" in declarations[0]:
+                declarations.append(local["alongGaps"])
+            if ns == "RT5":
+                names.extend(["valid","Joint"])
+                declarations.append(definitions(original)["sideLimit"] if key == root else local["near"])
+                declarations.extend([local["valid"],local["Joint"]])
+            if row["split"]:
+                name = row["split"]["join"].removeprefix(ns+".")
+                names.append(name)
+                declarations.append(local[name])
+            row["declarations"] = declarations
+            row["basis"] = digest([original, related_defs(local, names), CONTEXT[root],
+                                   row["path"], direct, row["split"]])
+            row["votes"] = 2 if row["level"] == MAX_DEPTH - 1 else 1
+            row["page"] = "tree/index.html?node=" + key
+            row["brief"] = "tree/" + key + ".txt"
+            row["workshop"] = "workshop/index.html?target=" + PREFIX + key
+    return tree
+
+
+def project(target):
+    if isinstance(target, str) and target.startswith(PREFIX):
+        return registry().get(target[len(PREFIX):])
+    return None
+
+
+def workshop_projects():
+    tree = registry()
+    return [dict(id=PREFIX + k, code=k, title=n["title"], page=n["page"], basis=n["basis"],
+                 level=n["level"], votes=n["votes"], question=n["claim"], scope=CONTEXT[n["root"]],
+                 protocol=SOURCE + " · " + n["target"], contribution=n["reduction"],
+                 validation=n["risk"], split=n["split"],
+                 children=[{field:tree[c][field] for field in ("id","claim","reduction")} for c in n["children"]])
+            for k,n in tree.items()]
+
+
+def manifest(book, workshop):
+    drafts = {t["target"]: t for t in workshop["threads"] if t["target"].startswith(PREFIX)}
+    suggestions = Counter(s["target"] for s in workshop.get("suggestions", []))
+    proven = {r["id"]: r for r in book["lemmas"] if r["id"] in ed_tasks.TASKS}
+    nodes, prerequisites, links = {}, {}, []
+    for key, n in registry().items():
+        review = dict(status="proposed" if n["split"] else "unsplit", approvals=0,
+                      suggestions=suggestions[PREFIX + key])
+        thread = drafts.get(PREFIX + key)
+        if thread:
+            head = thread["versions"][-1]
+            current = head.get("plan", {}).get("basis") == n["basis"]
+            review.update(issue=thread["issue"], version=len(thread["versions"]), digest=head["digest"],
+                          status=thread["status"] if current else "stale",
+                          approvals=sum(r["decision"] == "approve" for r in head["reviews"]) if current else 0)
+            for v in reversed(thread["versions"]):
+                if "publication" in v and v.get("plan", {}).get("basis") == n["basis"]:
+                    review["release"] = v["publication"]["issue"]
+                    break
+        nodes[key] = dict(n, review=review)
+        for e in n["prerequisites"]:
+            links.append(dict(source=e, target=key, kind="prerequisite"))
+    for e, task in ed_tasks.TASKS.items():
+        prerequisites[e] = dict(id=e, title=task["title"], page="formal/edges.html?id="+e,
+                                library="library/index.html?lemma="+e+"#records",
+                                nodes=[r["target"] for r in links if r["source"] == e],
+                                evidence=proven.get(e))
+    uses = [r for r in book["edges"] if r["kind"] == "lean" and r["target"] in proven]
+    roots, cards = {}, []
+    for key, project_id in ROOTS.items():
+        route = conjectures.links(project_id)
+        roots[key] = dict(project=project_id, context=CONTEXT[key], original=route["page"],
+                          source=route["statement"], joint="RT5.Joint" if key == "CD-005" else None)
+        subtree = [r for r in nodes.values() if r["root"] == key]
+        refs = sorted({e for r in subtree for e in r["prerequisites"]})
+        cards.append(dict(id=key, title=nodes[key]["title"], page=nodes[key]["page"],
+                          depth=max(n["level"] for n in subtree), nodes=len(subtree),
+                          prerequisites=refs, verified=sum(e in proven for e in refs),
+                          direct_uses=sum(edge["target"] in refs for edge in uses)))
+    library = dict(manifest="tree/index.json", roots=cards, links=links)
+    tree = dict(version=1, revision=book["revision"], repo=book["repo"], rules=RULES,
+                roots=roots, nodes=nodes, prerequisites=prerequisites, compiler_uses=uses,
+                library="library/index.json", workshop="workshop.json", source=SOURCE,
+                sha256={src:sha256(source_text(src).encode()).hexdigest()
+                        for src in [SOURCE, *[r["source"] for r in roots.values()]]})
+    return tree, library
+
+
+def brief(data, key, site):
+    lines = ["SNR Quest · Research Tree · " + (key or "index"), "Revision " + data["revision"],
+             "Repository · https://github.com/" + REPO + ".git",
+             "Open conjectures and proposed obligations. Type checking a statement does not prove it.",
+             "Read only, zero points. No proof submissions, automatic posts or new branches.",
+             "Only maintainers can propose a split. Use up to five levels counting the root.",
+             site+"tree/index.json", site+data["library"]]
+    if key is None:
+        for root in data["roots"]:
+            lines.append(root+" · "+site+data["nodes"][root]["brief"])
+        return "\n".join(lines)
+    row = data["nodes"][key]
+    case = data["roots"][row["root"]]
+    lines += ["", " → ".join(row["path"]), row["target"]+" · "+row["title"][1],
+              case["context"][1], row["claim"][1], "Reduction · "+row["reduction"][1],
+              "Unresolved risk · "+row["risk"][1], "Review status · "+row["review"]["status"],
+              "Proposal SHA-256 · "+row["basis"], site+row["page"], site+row["workshop"]+"#queue"]
+    if case["joint"]:
+        lines.append("Keep a single common witness across the entire tree · "+case["joint"])
+    for k in row["path"][:-1]:
+        ancestor = data["nodes"][k]
+        lines.append("Parent obligation · "+ancestor["target"]+" · "+ancestor["claim"][1])
+        lines.append("Pending join · "+ancestor["split"]["join"]+" · "+site+ancestor["brief"])
+    if row["split"]:
+        plan=row["split"]
+        lines += ["", "Unproved join · "+plan["join"], plan["assembly"][1], plan["hardest"][1]]
+        for child in row["children"]:
+            c=data["nodes"][child]
+            lines.append(c["target"]+" · "+c["claim"][1]+" · "+site+c["brief"])
+    if row["prerequisites"]:
+        lines.append("\nSuggested prerequisites only. They do not discharge this obligation.")
+        for ref in row["prerequisites"]:
+            lemma=data["prerequisites"][ref]
+            evidence=lemma["evidence"]
+            status="verified #"+str(evidence["issue"]) if evidence else "no verified record in this snapshot"
+            lines.append(ref+" · "+lemma["title"][1]+" · "+status+" · "+site+lemma["page"])
+    lines += ["\nStatement excerpts · unproved", *row["declarations"]]
+    lines.append("\nLean 4.36.0 · fetch both original modules before ResearchTree.lean")
+    for src, checksum in data["sha256"].items():
+        lines.append(checksum+"  "+site+src)
+    return "\n".join(lines)

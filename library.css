@@ -1,4 +1,8 @@
 .library a.btn{text-decoration:none}
+.library main{overflow-wrap:anywhere}
+.library .between,.library .libActions,.library #channels{flex-wrap:wrap}
+.lrHero>*,.lrGrid>*,.library .between>*,.library .libActions>*,.library #channels>*{min-width:0;max-width:100%}
+.library #channels button,.library .libActions .btn,.library .libActions button,.library .lrPill{white-space:normal;overflow-wrap:anywhere}
 .library a.btn.primary{color:#fff}
 .library a.btn.primary:hover{background:#06493e}
 
@@ -91,11 +95,16 @@
 .libEntry.is-active{background:#f1f8f2}
 .libEntry .mono{font:600 13px/1.4 var(--mono);color:var(--sea)}
 .libEntry small{display:block;font-size:13px;margin-top:3px}
-.libEntry .libActions{flex-shrink:0}
+.libEntry .libActions{flex-wrap:wrap;max-width:50%;justify-content:flex-end}
+.libEntry>div{min-width:0;overflow-wrap:anywhere}
+.libEntry .libActions a{white-space:nowrap}
+.library #records .between{flex-wrap:wrap;gap:12px}
+.library #records select{max-width:100%}
+@media(max-width:800px){.libEntry .libActions{max-width:100%;justify-content:flex-start}}
 .lrFootLinks{display:flex;flex-wrap:wrap;gap:14px 24px;border-top:1px solid var(--line);padding-top:16px;margin-top:8px;font-size:14px;font-weight:600}
 
 @media(max-width:940px){
- .lrHero,.lrGrid{grid-template-columns:1fr}
+ .lrHero,.lrGrid{grid-template-columns:minmax(0,1fr)}
  .lrHero{gap:18px;padding:18px 0 22px}
 }
 @media(max-width:640px){

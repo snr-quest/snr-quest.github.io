@@ -1,6 +1,9 @@
 "use strict";
 const params=new URLSearchParams(location.search);
-const project=id=>DATA.projects.find(x=>x.id===id);
+const allProjects=[...DATA.projects,...DATA.treeNodes];
+const project=id=>allProjects.find(x=>x.id===id);
+const treeOf=id=>DATA.treeNodes.find(x=>x.id===id);
+const treeThread=id=>DATA.threads.find(x=>x.target===id);
 const person=id=>DATA.users.find(x=>x.id===id);
 const selected=project(params.get("target"))?.id||"";
 const roleName=r=>r[0].toUpperCase()+r.slice(1);
@@ -58,7 +61,7 @@ function options(id,all=false){
   const select=$(id),value=select.options.length?select.value:null;
   select.replaceChildren();
   if(all)select.add(new Option(t("所有项目","All projects"),""));
-  for(const key of ["new",...DATA.projects.map(p=>p.id)])select.add(new Option(titleOf(key),key));
+  for(const key of ["new",...allProjects.map(p=>p.id)])select.add(new Option(titleOf(key),key));
   select.value=value??(selected||(all?"":"new"));
 }
 function review(thread,head){
@@ -67,11 +70,17 @@ function review(thread,head){
       "Check assumptions, significance and reproducibility. Recuse yourself if involved in the design or otherwise conflicted."));
   const reason=node("textarea");reason.rows=5;reason.maxLength=1000;
   reason.placeholder=t("写明判断依据或需要修改的地方","Explain the decision or required changes");
+  const assessment=head.plan?treeReview(head.plan):null;
   const row=node("div","wsActions");
   for(const decision of ["changes","approve"]){
     row.append(button(decision==="approve"?t("同意","Approve"):t("要求修改","Request changes"),()=>{
       if(!reason.value.trim()){reason.focus();return}
-      preview("review",{issue:thread.issue,digest:head.digest,decision,reason:reason.value.trim()});
+      const data={issue:thread.issue,digest:head.digest,decision,reason:reason.value.trim()};
+      if(assessment&&decision==="approve"){
+        data.assessment=assessment();
+        if(!data.assessment)return;
+      }
+      preview("review",data);
     }));
   }
   $("dialogContent").append(reason,row);
@@ -82,11 +91,13 @@ function versionView(v,i,total){
   const meta=node("div","wsActions");
   meta.append(t("起草","Drafted by"),credit(v),issue(v),node("code","",v.digest.slice(0,12)));
   d.append(summary,meta);
+  if(v.plan)showTreeVersion(d,v.plan);
   for(const k of Object.keys(fields).slice(1))d.append(node("h3","",t(...fields[k])),node("p","wsText",v[k]));
   for(const r of v.reviews){
     const row=node("div","wsActions");
     row.append(r.decision==="approve"?t("同意","Approved by"):t("要求修改","Changes requested by"),credit(r),issue(r));
     d.append(row,node("p","wsText",r.reason));
+    if(r.assessment)showAssessment(d,r.assessment);
   }
   if(v.publication){
     const row=node("div","wsActions");
@@ -105,7 +116,8 @@ function card(r){
   actions.append(issue(r,t("在 GitHub 讨论","Discuss on GitHub")+" #"+r.issue+" ↗"));
   if(!head){
     box.append(node("p","wsText",r.text),credit(r));
-    if(can("propose"))actions.append(button(t("采用建议起草","Draft with credit"),()=>edit(null,r)));
+    if(treeOf(r.target)?can("publish")&&!treeThread(r.target)&&treeOf(r.target).level<DATA.treeRules.max_depth:can("propose"))
+      actions.append(button(t("采用建议起草","Draft with credit"),()=>edit(null,r)));
   }else{
     if(r.suggestion){
       const row=node("div","wsActions");
@@ -115,7 +127,7 @@ function card(r){
     r.versions.forEach((v,i)=>box.append(versionView(v,i,r.versions.length)));
     const contributor=r.versions.some(v=>v.owner_id===me?.id)||!!me&&r.suggestion?.owner_id===me.id;
     const independent=!contributor&&!head.reviews.some(v=>v.owner_id===me?.id);
-    if(can("propose"))actions.append(button(t("起草新版","Revise"),()=>edit(r)));
+    if(can(treeOf(r.target)?"publish":"propose"))actions.append(button(t("起草新版","Revise"),()=>edit(r)));
     if(contributor&&can("review"))actions.append(node("span","muted",t(
       "已参与本题设计，须由他人评审。","You contributed to this problem. Another person must review it.")));
     if(independent&&can("review")&&head.stage==="review"&&!head.publication)
@@ -129,6 +141,7 @@ function card(r){
   return box;
 }
 function renderQueue(){
+  treeSelection();
   const list=[...DATA.suggestions.map(r=>({...r,status:"suggestion"})),...DATA.threads]
     .filter(r=>!$("target").value||r.target===$("target").value)
     .sort((a,b)=>(b.versions?.at(-1).issue||b.issue)-(a.versions?.at(-1).issue||a.issue));
@@ -163,14 +176,17 @@ function edit(thread=null,source=null){
   $("field-assumptions").placeholder="";
   $("draftTarget").disabled=!!thread||!!source;
   $("draftTarget").value=thread?.target||source?.target||$("target").value||"new";
+  $("treePlan").dataset.parent="";
   for(const key in fields)$("field-"+key).value=key==="change"?"":thread?.versions.at(-1)[key]||"";
   renderEditor();
+  if(treeOf($("draftTarget").value)&&!thread)$("useProject").click();
   $("editor").scrollIntoView();
 }
 function showProject(){
   const p=project($("draftTarget").value);
   $("useProject").hidden=$("seeProject").hidden=!p||!!editing;
   if(p)$("seeProject").href="../"+p.page;
+  treeEditor(treeOf($("draftTarget").value));
 }
 $("draftTarget").onchange=showProject;
 $("useProject").onclick=()=>{
@@ -178,6 +194,11 @@ $("useProject").onclick=()=>{
   if(!p||editing)return;
   const values={title:p.title[i],question:p.title[i],impact:p.contribution[i],
     verification:p.validation[i],sources:"SNR Quest · "+p.code+" · "+p.protocol};
+  if(treeOf(p.id)){
+    values.question=p.question[i];values.assumptions=p.scope[i];
+    values.verification=p.split?p.split.assembly[i]:"";
+    values.change=p.split?p.split.hardest[i]:"";
+  }
   for(const [k,value] of Object.entries(values))$("field-"+k).value||=value;
   $("field-assumptions").placeholder=p.scope[i];
 };
@@ -193,7 +214,6 @@ function renderEditor(){
     "Form preview. Sign in as a Planner or Maintainer to submit."):
     origin?"@"+origin.user+" · "+origin.text:t("草稿公开。送审创建新版本，旧版评审不沿用。","Drafts are public. Each revision needs fresh reviews.");
   for(const b of $("compose").querySelectorAll("button[value]"))b.disabled=!can("propose");
-  showProject();
   for(const [k,title] of Object.entries(fields)){
     if(!$("field-"+k)){
       const label=node("label"),control=node(k==="title"?"input":"textarea");
@@ -203,6 +223,7 @@ function renderEditor(){
     }
     $("caption-"+k).textContent=t(...title);
   }
+  showProject();
 }
 $("startDraft").onclick=()=>{
   if($("editor").hidden)edit();
@@ -213,6 +234,11 @@ $("compose").onsubmit=e=>{
   const body=editing?{issue:editing.issue,digest:editing.versions.at(-1).digest}:
     {target:$("draftTarget").value,suggestion:origin?.issue||0};
   body.stage=e.submitter?.value||"draft";
+  const p=treeOf($("draftTarget").value);
+  if(p){
+    if(!can("publish")||p.level>=DATA.treeRules.max_depth||(!editing&&treeThread(p.id)))return;
+    body.plan={basis:p.basis,children:readTreeDraft()};
+  }
   for(const k in fields){
     const input=$("field-"+k);
     if(!input.value.trim()){input.focus();return}

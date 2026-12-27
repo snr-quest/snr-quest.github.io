@@ -39,6 +39,20 @@
 .wsRecord summary{cursor:pointer;font-size:18px;font-weight:650}
 .wsRecord h3,.wsRecord p{margin-top:12px}
 .wsText{white-space:pre-wrap}
+.wsTree{background:#eff5ed;padding:18px;border-radius:12px;margin-top:14px;overflow-wrap:anywhere}
+.wsTree h3{font-size:16px;margin:0 0 5px}
+.wsTree ol{padding-left:21px;margin:10px 0}
+.wsTree li,.wsTree p{font-size:14px}
+.wsTree li+li{margin-top:10px}
+.wsTree li small{display:block;font-size:13px;color:var(--slate)}
+.wsTree code{font-size:13px;color:var(--slate)}
+.wsTree fieldset{min-width:0;border:1px solid #c3d6ce;border-radius:9px;padding:0 12px;margin:16px 0}
+.workshop #dialogContent label{display:block;overflow-wrap:anywhere;font-size:14px;margin-top:14px}
+.workshop #dialogContent textarea{font-family:inherit}
+.workshop #wsDialog[open]{max-height:90vh;overflow:auto}
+.workshop #wsDialog button{white-space:normal}
+.workshop .wsPanel,.workshop .wsIntro>*,.workshop .wsHead{min-width:0;overflow-wrap:anywhere}
+#treeRoles{margin-top:12px;font-size:14px;color:var(--slate)}
 .workshop dialog{width:min(580px,94%);border:none;padding:26px;border-radius:16px;color:var(--ink)}
 .workshop dialog::backdrop{background:#102e2e77}
 .workshop dialog textarea{font:14px/1.5 var(--mono);margin-top:16px}

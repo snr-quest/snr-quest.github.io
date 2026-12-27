@@ -1,0 +1,49 @@
+<section class="rtIntro">
+ <div>
+  <div class="kicker">SNR Quest &nbsp; / &nbsp; Research Tree</div>
+  <h1 data-en="Research Tree">研究树</h1>
+  <p data-en="Select a question to see what it removes, what could go wrong and which results could help.">选择一个节点，看看子题减少了哪些困难，可能卡在哪里，哪些成果可以借鉴。</p>
+ </div>
+ <div class="rtActions">
+  <a href="../formalization/index.html?group=conjectures" data-en="Open conjectures ↗">开放猜想 ↗</a>
+  <a href="../workshop/index.html#treeWorkshop" data-en="Workshop ↗">出题工坊 ↗</a>
+  <a href="../library/index.html#treeRefs" data-en="Library ↗">成果库 ↗</a>
+ </div>
+</section>
+<div id="rtCases" role="group" aria-label="Research trees"></div>
+<div id="rtAlert" role="status" hidden></div>
+<div class="rtLayout">
+ <section class="rtChart" aria-labelledby="rtChartLabel">
+  <div class="rtLine"><h2 id="rtChartLabel" data-en="Proposed breakdown">拆分提案</h2><span id="rtSize"></span></div>
+  <div id="rtGraph"></div>
+  <div class="rtLegend">
+   <span data-en="Open question">开放命题</span>
+   <a href="#rtEvidence" id="rtRefLink"></a>
+  </div>
+ </section>
+ <article id="rtFocus" aria-live="polite" tabindex="-1"></article>
+</div>
+<section class="rtBox" id="rtEvidence">
+ <div class="kicker">Research Library &nbsp; / &nbsp; FL-005</div>
+ <div class="rtLine">
+  <h2 data-en="Prerequisite lemmas">前置引理</h2>
+  <a href="../library/index.html?project=FL-005#records" data-en="Proof ledger →">全部证明记录 →</a>
+ </div>
+ <p class="rtCaption" data-en="These rational-number lemmas can guide research. They are outside the tree. A citation below is a direct use in a checked proof, independent of any score.">这些有理数引理位于树外，可供研究参考。下方的引用来自已验收证明的直接依赖，与是否获得积分分开记录。</p>
+ <div id="rtEvidenceSummary"></div>
+ <div id="rtEvidenceGrid"></div>
+</section>
+<details class="rtBox" id="rtRules">
+ <summary data-en="How a split is reviewed and verified">怎样评审和验收拆题？</summary>
+ <ol>
+  <li data-en="Only a Maintainer can initiate or revise a split. A node gets one set of 2–4 children and one version history. Count the root as level 1. Level 5 is terminal.">只有 Maintainer 能发起或修订拆分。每个节点只有一组 2–4 个子题，共用一条版本历史。根为第 1 层，第 5 层不能再拆。</li>
+  <li data-en="An independent reviewer must explain why every child is easier, including the hardest, and identify what remains to recover the parent. Splitting into a warm-up and the original difficulty fails. Reaching level 5 needs two independent reviews.">独立评审须逐项解释哪里降难、最难的一支是否仍与原题等难，以及合并时还缺什么。一个简单练习加一个等价难题不能通过。拆到第 5 层须两人独立同意。</li>
+  <li data-en="A different Maintainer who neither contributed nor reviewed publishes the design. The children and their joins remain open Lean statements. Only types are checked. Prerequisite counts do not measure proof progress. No new scores or proof submissions here.">归档由未参与出题和本版评审的另一名 Maintainer 完成。子题与组合命题都仅做 Lean 类型检查，仍待证明。前置引理数量不换算成证明进度。这里不计分，暂不接收证明投稿。</li>
+ </ol>
+ <div class="rtActions">
+  <a href="index.json" data-en="Tree data · JSON">研究树 · JSON</a>
+  <a href="join.txt" data-en="Agent index">Agent 目录</a>
+  <a href="../formal/ResearchTree.lean">ResearchTree.lean</a>
+  <a href="https://github.com/@SNR_REPO@/actions/workflows/conjectures.yml" data-en="Type checks ↗">类型检查 ↗</a>
+ </div>
+</details>

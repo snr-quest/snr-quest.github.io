@@ -11,6 +11,7 @@ import art
 import roadmap
 import discovery
 import conjectures
+import research_tree
 from hashlib import sha256
 from activity import REPO, SITE
 from catalog import CATALOG
@@ -62,7 +63,7 @@ def audit_tabs(active):
     return '<div class="labTabs" role="navigation" aria-label="Model Audits">'+"".join(tabs)+'</div>'
 
 
-def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, workshop=False,library=False,disco=None,numerical=False,formal_hub=False):
+def render(site, body, data, task=None, desk=False, pool=False, audit=False, account=False, formal=False, signal=False, workshop=False,library=False,disco=None,numerical=False,formal_hub=False,tree=False):
     repo = data["repo"]
     revision = os.environ.get("GITHUB_SHA", "local preview (use a published revision for public work)")
     if audit:
@@ -88,13 +89,16 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         prompt,prompt_file="energy-join.txt","energy.txt"
     elif signal:
         prompt,prompt_file="sensing-join.txt","join.txt"
-    if not account and not formal and not workshop and not library and not disco and not numerical and not formal_hub:
+    supports_join = not (account or workshop or library or disco or numerical or formal_hub or tree)
+    if supports_join and not formal:
         write(site/prompt_file, fill(read(prompt), SELECT=task or "auto", REVISION=revision))
     if disco=="three":
         prompt_file="three.txt"
     segment="discovery/" if disco else "library/" if library else "signal/" if signal else "formal/" if formal else "audits/" if audit else "branches/" if pool else task+'/' if task else ''
     if disco=="conjecture":
         segment,prompt_file="formal/",data["slug"]+".txt"
+    if tree:
+        segment="tree/"
     data["join"] = f"{SITE}{segment}{prompt_file}"
     body = body.replace("@JOIN_URL@", data["join"])
     project=bool(task or pool or audit or formal or signal)
@@ -117,13 +121,16 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         theme = "disco focusLab" if lab else "disco discovery"
         code = "function render(){translate()} render();" if lab else read("discovery/chart.js")
         nav = ""
+    elif tree:
+        title,desc="Research Tree","Explore open conjectures, proposed subproblems and the verified lemmas that could help."
+        theme,code,nav="researchTree",read("tree.js"),""
     elif library:
         title,desc="L-LR-001-Certificate-Lean-Transfer · Certificate-to-Lean reuse","Plug verified C-SP-001-Error-Sensing-Collision or C-SP-002-Window-Energy-Recovery numerical certificates into one symbolic Lean 4 theorem."
         theme,code="library",read("library-ui.js")
         nav=""
     elif workshop:
         title,desc="Problem Workshop","Suggest, draft, review and publish research questions."
-        theme,code="workshop",read("workshop.js")
+        theme,code="workshop",read("workshop-tree.js")+"\n"+read("workshop.js")
         nav=""
     elif numerical:
         title,desc="Numerical Verification","Numerical search, model audits, finite-data signal recovery and computed bounds."
@@ -221,10 +228,10 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         code+="\n"+read("brief.js")
     page = fill(read("template.html"), TITLE=escape(title), DESCRIPTION=escape(desc),
                 BODY=body, CSS=read("lab.css")+"\n"+read("catalog.css")+"\n"+read("desk.css")+"\n"+read("account.css"),
-                THEME=theme, ROOT="../" if project or desk or account or workshop or library or disco or numerical or formal_hub else "", NAV=nav,
+                THEME=theme, ROOT="../" if project or desk or not supports_join else "", NAV=nav,
                 CONNECT="connect-src 'self' https://api.github.com; " if desk or pool or audit or account or formal or workshop else "",
                 GITHUB=f'href="https://github.com/{repo}"' if repo else "hidden",
-                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if not account and not workshop and not library and not disco and not numerical and not formal_hub else ""),
+                BOARD_DATA=encode(data), COMMON=read("common.js")+("\n"+read("join.js") if supports_join else ""),
                 METRICS="\n".join(read(f) for f in libraries), APP=code)
     if disco:
         style=read("discovery/style.css")
@@ -235,6 +242,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         page=page.replace("</style>",style+"</style>",1)
     if library:
         page=page.replace("</style>",read("library.css")+"</style>",1)
+    if tree:
+        page=page.replace("</style>",read("tree.css")+"</style>",1)
     if workshop:
         page=page.replace("</style>",read("workshop.css")+"</style>",1)
     if theme=="catalog":
@@ -376,6 +385,8 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
             solution.unlink()
         row=dict(task,result=result,practice=key in PRACTICE,original_points=original_points(key),
                  starter=f"tasks/{key}.lean",prompt=f"tasks/{key}.txt")
+        if ed:
+            row["tree_nodes"]=[k for k,n in research_tree.registry().items() if key in n["prerequisites"]]
         if es:
             row["reference"]=reference(key)
         tasks.append(row)
@@ -394,6 +405,8 @@ def publish_formal(site, repo, report, proofs, project="mw-v1"):
         data["library"]="library/index.json"
         data.update(audit="../signal/sp-001.json",protocol="../signal/THM3.zh.md",
                     reference_modules=list(module.REFERENCES),reference_workflow="sensing-lean.yml",reference_dependencies="Mathlib v4.36.0")
+    if ed:
+        data.update(library="library/index.json",research_tree="tree/index.json")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
     data["reference_projects"]=[conjectures.links("L-CD-004-RF-Chain-Gap"),conjectures.links("L-CD-005-Sampling-Phase-Transition")] if ed else [discovery.LINKS,discovery.SECTOR]
@@ -462,6 +475,9 @@ def publish_targets(site,repo,revision):
         record={**route,**spec,"revision":revision,"version":1,"lean":"4.36.0","mathlib":discovery.MATHLIB,
                 "proven":False,"verification":"statement_typecheck_only","submissions":False,
                 "sha256":{route["statement"]:digest},"languages":["zh","en"]}
+        case=next((k for k,v in research_tree.ROOTS.items() if v==key),None)
+        if case:
+            record["research_tree"]=dict(page=research_tree.registry()[case]["page"],manifest="tree/index.json",root=case)
         records.append(record)
         write(site/route["manifest"],encode(record))
         write(site/route["join"],fill(read("formal/open.txt"),
@@ -475,6 +491,11 @@ def publish_targets(site,repo,revision):
         related="".join(f'<a href="../{p}">{label} →</a>' for label,p in spec["related"])
         track_link=('<a href="edges.html" data-en="L-FL-005-Conjecture-Prerequisite-Lemmas · Scored prerequisite lemmas →">'
                     'L-FL-005-Conjecture-Prerequisite-Lemmas · 计分前置引理 →</a>' if ("L-FL-005-Conjecture-Prerequisite-Lemmas","formal/edges.html") in spec["related"] else "")
+        if case:
+            track_link=(f'<a href="../tree/index.html?node={case}" data-en="Research Tree · View proposed subproblems →">'
+                        '研究树 · 查看子题与组合条件 →</a>') + track_link
+            path=site/route["join"]
+            write(path, path.read_text(encoding="utf-8")+f"\nProposed subproblems (read only) · {SITE}tree/{case}.txt")
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
@@ -485,6 +506,21 @@ def publish_targets(site,repo,revision):
         render(site/"formal",body,dict(repo=repo or REPO,id=key,slug=spec["slug"],
                title=spec["title"],summary=spec["summary"]),disco="conjecture")
     return records
+
+
+def publish_tree(site, book, editorial):
+    data, book["research_tree"] = research_tree.manifest(book, editorial)
+    folder=site/"tree"
+    folder.mkdir(exist_ok=True)
+    write(site/data["source"],read(data["source"]))
+    for source, expected in data["sha256"].items():
+        if sha256((site/source).read_bytes()).hexdigest()!=expected:
+            raise ValueError("Research Tree source mismatch for "+source)
+    write(folder/"index.json",encode(data))
+    write(folder/"join.txt",research_tree.brief(data,None,SITE))
+    for key,n in data["nodes"].items():
+        write(site/n["brief"],research_tree.brief(data,key,SITE))
+    render(folder,read("tree.html"),dict(data),tree=True)
 
 
 def publish_discovery(site,repo,revision):
@@ -571,6 +607,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     sector=discovery.publish_sector(site,book["revision"])
     three,bounds=discovery.publish_three(site,book["revision"])
     targets=publish_targets(site,repo,book["revision"])
+    publish_tree(site,book,(accounts or {}).get("workshop",dict(threads=[])))
     book["discoveries"]=[graph,sector,three,*targets]
     write(site/sector["manifest"],encode(sector))
     write(site/sector["join"],fill(read("sector/sector.txt"),REVISION=sector["revision"]))
@@ -768,6 +805,7 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                join="formal/"+p.JOIN) for p in PROJECTS.values()]
     catalog=dict(repo=repo,problems=index,discoveries=[discovery.LINKS,discovery.SECTOR,discovery.THREE,*map(conjectures.links,conjectures.TARGETS)],join="join.txt",receipts="receipts.json",accounts="accounts.json",workshop="workshop.json",roadmap="roadmap.json",
                  library=dict(page="library/",manifest="library/index.json",join="library/join.txt"),
+                 research_tree=dict(page="tree/",manifest="tree/index.json",join="tree/join.txt"),
                  atlas="atlas.json",
                  desk="desk.json",subtasks="branches.json",audits=tracks,
                  signal_processing=[dict(id="C-SP-001-Error-Sensing-Collision",task=sensing.TASK,page="signal/",
@@ -808,16 +846,19 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
     disc_list=roadmap.discoveries(catalog)
     import workshop
     projects=[{k:r[k] for k in ("id","code","title","page","contribution","validation","protocol","scope")} for r in routes.values()]
-    write(site/"workshop.json",encode(dict(editorial,repo=repo,projects=projects,limits=workshop.LIMITS)))
+    workshop_data=dict(editorial,projects=projects,limits=workshop.LIMITS,
+                       treeNodes=research_tree.workshop_projects(),treeRules=research_tree.RULES)
+    write(site/"workshop.json",encode(dict(workshop_data,repo=repo)))
     (site/"workshop").mkdir(exist_ok=True)
     access={k:accounts[k] for k in ("repo","users","devices","permissions","role_admins","invites")}
     render(site/"workshop",read("workshop.html"),
-           dict(editorial,**access,projects=projects,limits=workshop.LIMITS),workshop=True)
+           dict(workshop_data,**access),workshop=True)
     example=roadmap.finding(scan,repo)
     roadmap.attach(site,routes,example,SITE)
     shutil.rmtree(site/"roadmap",ignore_errors=True)
     paths=[dict(id=k,name=n,question=q,goal=g,open_question=o) for k,(n,q,g,o) in roadmap.PATHS.items()]
-    write(site/"roadmap.json",encode(dict(paths=paths,projects=list(routes.values()),discoveries=disc_list,example=example)))
+    write(site/"roadmap.json",encode(dict(paths=paths,projects=list(routes.values()),discoveries=disc_list,
+                                       research_tree=catalog["research_tree"],example=example)))
     (site/"numerical").mkdir(exist_ok=True)
     (site/"formalization").mkdir(exist_ok=True)
     counts=dict(PRACTICE=icon,AUDITED=str(hunt["entries"]),REVERSALS=str(len(audit_crb["records"])),

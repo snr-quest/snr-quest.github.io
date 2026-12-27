@@ -1,0 +1,110 @@
+"use strict";
+const fs=require("node:fs"),assert=require("node:assert/strict"),{createHash}=require("node:crypto");
+const read=path=>fs.readFileSync("_site/"+path,"utf8");
+const json=path=>JSON.parse(read(path));
+const embedded=path=>JSON.parse(read(path).match(/<script>const DATA=(.*?);<\/script>/)[1]);
+const catalog=json("problems.json"),route=catalog.research_tree,tree=json(route.manifest);
+const book=json(tree.library),workshop=json(tree.workshop),ed=json("formal/edges.json");
+assert.deepEqual(route,json("roadmap.json").research_tree);
+assert.equal(tree.revision,book.revision);
+assert.equal(ed.research_tree,route.manifest);
+assert.equal(book.research_tree.manifest,route.manifest);
+assert.equal(tree.rules.max_depth,5);
+assert.equal(tree.rules.split_limit,1);
+assert.deepEqual(Object.keys(tree.roots),["CD-004","CD-005"]);
+const page=route.page+"index.html";
+const live=embedded(page);
+for(const key of Object.keys(tree))assert.deepEqual(live[key],tree[key]);
+for(const p of ["formalization/index.html","workshop/index.html","formal/edges.html","library/index.html"]){
+  assert.ok(read(p).includes("tree/index.html"),p);
+}
+for(const file of [page,"workshop/index.html","library/index.html"]){
+  const html=read(file);
+  assert.doesNotMatch(html,/@SNR_REPO@|@SNR_SITE@|@JOIN_URL@/);
+  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);
+}
+for(const [src,digest] of Object.entries(tree.sha256)){
+  assert.equal(digest,createHash("sha256").update(read(src)).digest("hex"));
+  assert.equal(read(src),fs.readFileSync(src,"utf8").replace(/\r\n/g,"\n"));
+}
+const lean=read(tree.source);
+assert.doesNotMatch(lean,/^\s*(?:axiom|theorem|lemma|example|unsafe|opaque)\b|\b(?:sorry|admit)\b/m);
+assert.match(lean,/def Joint : Prop := ∃ t, valid t ∧ Switch t ∧ Localize t ∧ Budget t/);
+for(const [key,c] of Object.entries(tree.roots)){
+  const target=json(c.original.replace(/\.html$/,".json"));
+  assert.equal(target.target,tree.nodes[key].target);
+  assert.equal(target.research_tree.root,key);
+  assert.ok(read(target.page).includes("../"+tree.nodes[key].page));
+  assert.ok(read(target.join).includes(tree.nodes[key].brief));
+  assert.ok(read(route.join).includes(tree.nodes[key].brief));
+  const summary=book.research_tree.roots.find(x=>x.id===key);
+  const rows=Object.values(tree.nodes).filter(r=>r.root===key);
+  assert.equal(summary.nodes,rows.length);
+  assert.equal(summary.depth,Math.max(...rows.map(r=>r.level)));
+  assert.equal(summary.verified,summary.prerequisites.filter(id=>tree.prerequisites[id].evidence).length);
+  assert.equal(summary.direct_uses,tree.compiler_uses.filter(r=>summary.prerequisites.includes(r.target)).length);
+}
+const plans=workshop.treeNodes;
+assert.equal(plans.length,Object.keys(tree.nodes).length);
+for(const [key,n] of Object.entries(tree.nodes)){
+  assert.equal(n.status,"open");assert.equal(n.points,0);assert.equal(n.submissions,false);
+  const plan=plans.find(p=>p.id==="tree:"+key);
+  assert.equal(plan.basis,n.basis);
+  assert.equal(plan.level,n.level);
+  assert.deepEqual(plan.children.map(p=>p.id),n.children);
+  assert.match(n.basis,/^[0-9a-f]{64}$/);
+  assert.ok(read(n.brief).includes(n.target)&&read(n.brief).includes(n.basis));
+  for(const text of n.declarations){
+    assert.ok(lean.includes(text)||read(tree.roots[n.root].source).includes(text));
+    assert.ok(read(n.brief).includes(text));
+  }
+  assert.equal(n.path.length,n.level);
+  assert.equal(n.level<=tree.rules.max_depth,true);
+  if(n.parent){
+    assert.ok(tree.nodes[n.parent].children.includes(key));
+    assert.deepEqual(n.path,[...tree.nodes[n.parent].path,key]);
+    assert.ok(lean.includes("#check "+n.target+"\n"));
+  }
+  if(n.split){
+    assert.ok(lean.includes("#check "+n.split.join+"\n"));
+    assert.ok(read(n.brief).includes(n.split.join));
+    assert.ok(n.children.length>=2&&n.children.length<=4);
+  }
+  for(const id of n.prerequisites){
+    assert.ok(!tree.nodes[id]);
+    assert.ok(book.research_tree.links.some(e=>e.kind==="prerequisite"&&e.source===id&&e.target===key));
+    assert.ok(tree.prerequisites[id].nodes.includes(key));
+  }
+}
+const indexed=new Map(book.lemmas.map(r=>[r.id,r]));
+assert.equal(indexed.size,book.lemmas.length);
+const ledger=json("accounts.json");
+assert.equal(ledger.proofs.length,book.lemmas.length);
+for(const r of ledger.proofs){
+  const accepted=indexed.get(r.id);
+  assert.equal(accepted.issue,r.issue);
+  assert.equal(accepted.task,r.task);
+  assert.deepEqual(accepted.uses,r.uses||[]);
+  assert.equal(accepted.practice,r.practice);
+  assert.ok(read(accepted.proof).length);
+  assert.ok(read(accepted.page.split("?")[0]).length);
+  for(const d of accepted.uses)assert.ok(indexed.get(d).used_by.includes(r.id));
+}
+assert.equal(ed.tasks.length,Object.keys(tree.prerequisites).length);
+for(const task of ed.tasks){
+  const row=tree.prerequisites[task.id];
+  assert.deepEqual(row.nodes,task.tree_nodes);
+  assert.ok(row.nodes.length>0);
+  assert.deepEqual(row.evidence,indexed.get(task.id)||null);
+  assert.equal(!!row.evidence,!!task.result);
+  if(task.result){
+    assert.equal(row.evidence.page,row.page);
+    assert.equal(row.evidence.project,"FL-005");
+    assert.deepEqual(row.evidence.uses,task.result.uses||[]);
+    assert.equal(row.evidence.issue,task.result.issue);
+  }
+}
+assert.deepEqual(tree.compiler_uses,book.edges.filter(e=>e.kind==="lean"&&e.target.startsWith("ED")));
+assert.ok(!book.edges.some(e=>e.kind==="prerequisite"));
+console.log("Research Tree · "+plans.length+" open nodes, "+ed.contributions.length+" verified prerequisites, "+
+  tree.compiler_uses.length+" direct uses. Workshop, Library and Lean manifests agree.");
