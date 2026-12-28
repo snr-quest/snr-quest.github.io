@@ -109,7 +109,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc=data["id"]+" · "+data["title"][1],data["summary"][1]
         code=read("formal/open.js")
         if data.get("treeCase"):
-            code=read("tree-agent.js")+"\n"+read("formal/explore.js")+"\n"+code
+            example_js="formal/milac.js" if data["treeCase"]=="CD-008" else "formal/explore.js"
+            code=read("tree-agent.js")+"\n"+read(example_js)+"\n"+code
         theme,nav="disco openTarget",""
     elif disco=="three":
         title,desc="C-CD-003-Three-Output-Sector · Four-point conjecture","Can four directions certify optimal three-output reception over an entire sector?"
@@ -412,7 +413,8 @@ def publish_formal(site, repo, report, proofs, project="mw-v1", targets=()):
         data.update(library="library/index.json",research_tree="tree/index.json")
     if cr:
         data.update(audit="../audits/crb.json",protocol="../audits/DESIGN.md")
-    data["reference_projects"]=([conjecture_route(r) for r in targets if "research_tree" in r]
+    data["reference_projects"]=([conjecture_route(r) for r in targets
+                                 if r.get("research_tree",{}).get("root") in ("CD-004","CD-005")]
                                 if ed else [discovery.LINKS,discovery.SECTOR])
     write(folder/module.MANIFEST,encode(data))
     active='aria-current="page"'
@@ -504,7 +506,10 @@ def target_progress(tree,case):
         joint=targets[case+"-JOINT"]
         steps.append((joint,("同一组参数","Shared witness"),("已证","Verified") if joint["proof"] else ("待证","Open")))
     else:
-        for suffix,name in [("-U",("可行上界","Upper bound")),("-L",("必要下界","Lower bound"))]:
+        branches=([("-A",("电路方程","Circuit")),("-B",("三维刚性","Rigidity")),
+                   ("-C",("充分性","Sufficiency")),("-D",("必要性","Necessity"))] if case=="CD-008" else
+                  [("-U",("可行上界","Upper bound")),("-L",("必要下界","Lower bound"))])
+        for suffix,name in branches:
             branch=targets[case+suffix]
             steps.append((branch,name,("已证","Verified") if branch["proof"] else ("待证","Open")))
     links="".join(f'<a href="../{pt["page"].replace("&","&amp;")}"><small>{pair(title)}</small>'
@@ -514,6 +519,9 @@ def target_progress(tree,case):
           if case=="CD-005" else
           ("上界需要给出可行设计，下界要覆盖所有可行设计。组合条件单独验收。",
            "The upper bound needs a feasible design. The lower bound must cover every design. Implications are checked separately."))
+    if case=="CD-008":
+        note=("可从 A2 的端口等式或 C31 的矩阵相容性开始。四条路线均为待检验的拆分提案，组合条件与原题分别验收。",
+              "Start with A2 on port balance or C31 on compatibility. All four branches are proposals. Implications and the root are verified separately.")
     return '<div class="openProgress">'+links+'</div><div class="openNote">'+pair(note)+'</div>'
 
 
@@ -563,13 +571,17 @@ def publish_targets(site,repo,revision,tree):
         related="".join(f'<a href="../{p}">{label} →</a>' for label,p in spec["related"])
         track_link=""
         if case:
-            track_link=(f'<a class="btn rtBtn" href="../{pt["page"]}" data-en="Research Tree →">研究树与证明 →</a>'
-                        '<a href="edges.html" data-en="Prerequisite lemmas →">前置引理 →</a>')
+            track_link=f'<a class="btn rtBtn" href="../{pt["page"]}" data-en="Research Tree →">研究树与证明 →</a>'
+            if case=="CD-008":
+                track_link+=('<a href="../tree/index.html?node=CD-008-A2" data-en="A2 · Practice →">A2 · 入门练习 →</a>'
+                             '<a href="MiLACTree.lean">MiLACTree.lean ↗</a>')
+            else:
+                track_link+='<a href="edges.html" data-en="Prerequisite lemmas →">前置引理 →</a>'
             hero_agent='<button class="btn agentBtn" id="copyPromptTop" type="button" data-en="Copy Agent prompt">一键复制 Agent 提示词</button>'
             copy_zh,copy_en="一键复制 Agent 提示词","Copy Agent prompt"
             agent_note='<p>'+pair(("原题已有验收记录。此提示词仅用于阅读证明。","This root is verified. The prompt is for inspecting the accepted proof.") if verified else
-                                  ("此提示词针对原题。要做子题或组合条件，请在研究树选择对应目标。每个目标单独验算，首个通过的证明获得原创分。公开投稿须经本人授权。",
-                                   "This prompt targets the root. Choose a subproblem or an implication in the tree for its own brief. The first verified proof of each goal earns Original points. Public posting requires permission."))+'</p>'
+                                  ("此提示词针对原题。要做子题或组合条件，请在研究树选择对应目标。每个目标单独验算，计分题的首个有效证明获得原创分。公开投稿须经本人授权。",
+                                   "This prompt targets the root. Choose a subproblem or an implication in the tree for its own brief. The first verified proof of a scored goal earns Original points. Public posting requires permission."))+'</p>'
         else:
             hero_agent='<a href="#agents" data-en="Agent brief ↓">Agent 指令 ↓</a>'
             copy_zh,copy_en="复制 Agent 链接","Copy agent link"
@@ -602,7 +614,8 @@ def publish_tree(site, data, tree_wins=None):
     proofs_dir=folder/"proofs"
     starters.mkdir(parents=True,exist_ok=True)
     proofs_dir.mkdir(parents=True,exist_ok=True)
-    write(site/data["source"],read(data["source"]))
+    for source in {r["tree_source"] for r in data["roots"].values()}:
+        write(site/source,read(source))
     for source, expected in data["sha256"].items():
         if sha256((site/source).read_bytes()).hexdigest()!=expected:
             raise ValueError("Research Tree source mismatch for "+source)

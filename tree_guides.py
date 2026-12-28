@@ -1,5 +1,7 @@
 """Human context and scope checks for each existing Lean goal. No changes to theorem statements."""
 
+import milac_spec
+
 # Human question, then a boundary to keep in view when evaluating a candidate answer.
 GUIDES = {
     "CD-004": (
@@ -112,4 +114,5 @@ GUIDES = {
          "Can one threshold and one pair of sample scales satisfy basin selection, localization and budget utilization together?"),
         ("只允许一组 θ = (s₀, a, b)。三份各自带存在量词的分支证明，即使都已验收，也不能直接替代这个目标。",
          "Use one θ = (s₀, a, b). Three separately verified existential statements cannot by themselves certify one common witness.")),
+    **milac_spec.GUIDES,
 }

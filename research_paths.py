@@ -12,12 +12,12 @@ PATHS = {
         ("这些偏差会不会改变真实接收机的干扰水平或用户调度？",
          "Would these discrepancies change interference at a receiver or the users a scheduler serves?")),
     "layers": (
-        ("层间传播", "Layered surfaces"),
-        ("电磁波穿过多层表面时，哪些近似会选错配置？", "Which approximations change the settings we choose for a layered surface?"),
-        ("分开检验反射和有限单元面积的影响，明确单程级联模型的适用条件。",
-         "Separate the effects of reflections and finite cell area to identify when a one-way cascade is adequate."),
-        ("能否从可测的反射和几何参数，事先判断设计排序是否可靠？",
-         "Can measured reflections and geometry predict when the ranking of designs is reliable?")),
+        ("微波网络", "RF networks"),
+        ("连接方式和反射会怎样限制微波网络？", "How do wiring and reflections limit a microwave network?"),
+        ("检查多层表面中反射与单元面积对配置选择的影响，再研究哪些连接能让双流网络精确输出目标波束。",
+         "Test how reflections and cell area affect choices for layered surfaces, then ask which connections enable precise dual-stream beam synthesis."),
+        ("能否在布板前判断设计排序是否可靠、所需的波束能否实现？",
+         "Can we predict before layout which designs rank best and which beam pairs are attainable?")),
     "location": (
         ("近场定位", "Localization"),
         ("简化模型会让阵列损失多少定位信息？", "What does designing with a simpler model cost?"),

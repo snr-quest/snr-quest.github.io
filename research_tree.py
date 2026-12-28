@@ -11,12 +11,11 @@ import conjectures
 import ed_tasks
 from activity import REPO
 import tree_proofs
-from tree_spec import ROOTS, CONTEXT, NODES, SPLITS
+from tree_spec import ROOTS, CONTEXT, NODES, SPLITS, SOURCE, TREE_SOURCES, NAMESPACES
 from tree_guides import GUIDES
 
 BASE = Path(__file__).resolve().parent
 MAX_DEPTH = 5
-SOURCE = "formal/ResearchTree.lean"
 PREFIX = "tree:"
 RULES = dict(root_level=1, max_depth=MAX_DEPTH, min_children=2, max_children=4,
              split_role="maintainer", split_limit=1, votes=1, level_five_votes=2,
@@ -131,20 +130,22 @@ def related_defs(local, targets):
 @lru_cache(maxsize=1)
 def registry():
     tree = validate(NODES, SPLITS)
-    lean = source_text(SOURCE)
-    expected = {"RT5.Joint"} | {s["join"] for s in SPLITS} | {
-        n["target"] for n in NODES if n["id"] not in ROOTS}
-    for cmd in ("check", "print axioms"):
-        tags = re.findall(r"^#" + cmd + r" (\S+)$", lean, re.M)
-        require(len(tags) == len(expected) and set(tags) == expected, "Target inventory differs from Lean")
-    require(not re.search(r"\b(?:theorem|lemma|axiom|sorry|admit|unsafe|opaque|instance)\b", lean),
-            "Only statement definitions belong in this module")
+    modules = {src:source_text(src) for src in dict.fromkeys(TREE_SOURCES.values())}
+    for src, lean in modules.items():
+        expected = {t["decl"] for t in tree_proofs.TARGETS.values()
+                    if t["id"] not in ROOTS and TREE_SOURCES[t["root"]] == src}
+        for cmd in ("check", "print axioms"):
+            tags = re.findall(r"^#" + cmd + r" (\S+)$", lean, re.M)
+            require(len(tags) == len(expected) and set(tags) == expected, "Target inventory differs in "+src)
+        require(not re.search(r"\b(?:theorem|lemma|axiom|sorry|admit|unsafe|opaque|instance)\b", lean),
+                "Only statement definitions belong in this module")
     require({ref for n in NODES for ref in n["prerequisites"]} == set(ed_tasks.TASKS),
             "Unassigned prerequisite")
     for root, project in ROOTS.items():
         route = conjectures.links(project)
         require(tree[root]["target"] == route["target"], "Broken original target")
-        ns = "RT4" if root == "CD-004" else "RT5"
+        ns = NAMESPACES[root]
+        lean = modules[TREE_SOURCES[root]]
         fragment = lean.split("namespace " + ns + "\n", 1)[1].split("\nend " + ns, 1)[0]
         original = source_text(route["statement"])
         local = definitions(fragment)
@@ -161,12 +162,18 @@ def registry():
         for key, row in tree.items():
             if row["root"] != root:
                 continue
-            require(all(ed_tasks.TASKS[e]["group"] // 2 == int(root == "CD-005")
+            require(all(root in ("CD-004","CD-005") and ed_tasks.TASKS[e]["group"] // 2 == int(root == "CD-005")
                         for e in row["prerequisites"]), "Prerequisite attached to the wrong case")
             # Bind the full route, immediate child statements, join and shared definitions.
             direct = [n for n in NODES if n["id"] in row["path"] + row["children"]]
             names = [n["target"].removeprefix(ns+".") for n in direct if n["id"] != root]
             declarations = [original_goal if key == root else local[row["target"].removeprefix(ns+".")]]
+            if ns == "RT8":
+                # Short leaf tasks should expose their own definitions without importing siblings.
+                own = "Conjecture" if key == root else row["target"].split(".")[-1]
+                defs = {**definitions(original), **local}
+                used = related_defs(defs, [own])
+                declarations.extend(text for name,text in defs.items() if name != own and name in used)
             if "alongGaps" in declarations[0]:
                 declarations.append(local["alongGaps"])
             if ns == "RT5":
@@ -177,6 +184,12 @@ def registry():
                 name = row["split"]["join"].removeprefix(ns+".")
                 names.append(name)
                 declarations.append(local[name])
+                if ns == "RT8":
+                    children = [tree[c]["target"].split(".")[-1] for c in row["children"]]
+                    result = row["target"].removeprefix(ns+".")
+                    expected = " → ".join([*children, result])
+                    require(" ".join(local[name].split(":=",1)[1].split()) == expected,
+                            "Join premises do not match the proposed split at "+key)
             row["declarations"] = declarations
             row["basis"] = digest([original, related_defs(local, names), CONTEXT[root],
                                    row["path"], direct, row["split"]])
@@ -197,7 +210,7 @@ def workshop_projects():
     tree = registry()
     return [dict(id=PREFIX + k, code=k, title=n["title"], page=n["page"], basis=n["basis"],
                  level=n["level"], votes=n["votes"], question=n["claim"], scope=CONTEXT[n["root"]],
-                 protocol=SOURCE + " · " + n["target"], contribution=n["reduction"],
+                 protocol=TREE_SOURCES[n["root"]] + " · " + n["target"], contribution=n["reduction"],
                  validation=n["risk"], split=n["split"],
                  children=[{field:tree[c][field] for field in ("id","claim","reduction")} for c in n["children"]])
             for k,n in tree.items()]
@@ -278,7 +291,7 @@ def manifest(book, workshop, tree_wins=None):
             id=tid, root=row["root"], node=row["node"], kind=row["kind"],
             page=target_page(tid), brief="tree/"+tid+".txt",
             question=GUIDES[tid][0], scope=GUIDES[tid][1],
-            decl=row["decl"], goal=row["goal"], points=row["points"],
+            decl=row["decl"], goal=row["goal"], points=row["points"], practice=row["points"]==0,
             existential=row["existential"], title=list(row["title"]),
             basis=tree_proofs.target_basis(tid),
             starter="tree/starters/" + tid + ".lean",
@@ -289,6 +302,7 @@ def manifest(book, workshop, tree_wins=None):
     for key, project_id in ROOTS.items():
         route = conjectures.links(project_id)
         root_entry = dict(project=project_id, context=CONTEXT[key], original=route["page"],
+                          tree_source=TREE_SOURCES[key], proof_sources=list(tree_proofs.proof_sources(key)),
                           source=route["statement"], joint="RT5.Joint" if key == "CD-005" else None)
         if key == "CD-005":
             root_entry["joint_target"] = proof_targets["CD-005-JOINT"]
@@ -297,6 +311,7 @@ def manifest(book, workshop, tree_wins=None):
         root_targets = [t for t in proof_targets.values() if t["root"] == key]
         refs = sorted({e for r in subtree for e in r["prerequisites"]})
         cards.append(dict(id=key, title=nodes[key]["title"], page=nodes[key]["page"],
+                          original=route["page"], tree_source=TREE_SOURCES[key],
                           depth=max(n["level"] for n in subtree), nodes=len(subtree),
                           solved_targets=sum(1 for t in root_targets if t["proof"]),
                           total_targets=len(root_targets),
@@ -313,15 +328,15 @@ def manifest(book, workshop, tree_wins=None):
                 prerequisites=prerequisites, compiler_uses=uses,
                 library="library/index.json", workshop="workshop.json", source=SOURCE,
                 sha256={src:sha256(source_text(src).encode()).hexdigest()
-                        for src in [SOURCE, *[r["source"] for r in roots.values()]]})
+                        for src in dict.fromkeys(s for r in roots.values() for s in r["proof_sources"])})
     return tree, library
 
 
 def brief(data, key, site):
     lines = ["SNR Quest · Research Tree · " + (key or "index"), "Revision " + data["revision"],
              "Repository · https://github.com/" + REPO + ".git",
-             "Lean 4.36.0 + Mathlib · nodes, joins and RT5.Joint (SNR Tree | tree-v1).",
-             "First verified proof earns Original points. Only maintainers can propose a split.",
+             "Lean 4.36.0 + Mathlib · independent proof goals (SNR Tree | tree-v1).",
+             "First verified proof earns the listed points. Practice goals carry no points. Only maintainers can propose a split.",
              site+"tree/index.json", site+data["library"]]
     if key is None:
         lines.append("Choose one open target. Review verified targets without resubmitting.")
@@ -337,7 +352,8 @@ def brief(data, key, site):
     lines += ["", " → ".join(row["path"]), pt["decl"]+" · "+pt["title"][1], site+pt["page"],
               pt["question"][1], pt["scope"][1],
               "Exact goal · "+pt["goal"], "Target ID · "+key,
-              "Proof status · "+pt["status"]+" · Original "+str(pt["points"])+" pts",
+              "Proof status · "+pt["status"]+(" · Practice · no points" if pt["practice"] else
+                                              " · Original "+str(pt["points"])+" pts"),
               "Proof starter · "+site+pt["starter"], "Proof basis · "+pt["basis"]]
     if pt["proof"]:
         pr = pt["proof"]
@@ -388,6 +404,6 @@ def brief(data, key, site):
             lines.append(ref+" · "+lemma["title"][1]+" · "+status+" · "+site+lemma["page"])
     lines += ["\nStatement excerpts · definitions only", *row["declarations"]]
     lines.append("\nLean 4.36.0 + Mathlib v4.36.0 · source SHA-256")
-    for src, checksum in data["sha256"].items():
-        lines.append(checksum+"  "+site+src)
+    for src in case["proof_sources"]:
+        lines.append(data["sha256"][src]+"  "+site+src)
     return "\n".join(lines)

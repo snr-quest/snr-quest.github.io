@@ -1,4 +1,4 @@
-"""Sandboxed Lean 4.36.0 + Mathlib proof verification for CD-004 and CD-005 Research Tree targets."""
+"""Sandboxed Lean 4.36.0 + Mathlib proof verification for Research Tree targets."""
 import argparse
 from functools import lru_cache
 import hashlib
@@ -14,7 +14,8 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import activity
 from score import read_object
-from tree_spec import NODES, SPLITS
+from tree_spec import NODES, SPLITS, TREE_SOURCES
+import milac_spec
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = "tree-v1"
@@ -45,6 +46,7 @@ FORBIDDEN = frozenset({
 TOKEN = re.compile(r"#?[A-Za-z_][A-Za-z0-9_']*")
 
 NODE_POINTS = {
+    **milac_spec.POINTS,
     "CD-004": 500,
     "CD-004-U": 200,
     "CD-004-L": 200,
@@ -63,6 +65,7 @@ NODE_POINTS = {
 }
 
 JOIN_POINTS = {
+    **milac_spec.JOIN_POINTS,
     "CD-004-JOIN": 100,
     "CD-004-U-JOIN": 80,
     "CD-004-L-JOIN": 80,
@@ -81,7 +84,7 @@ def _build_targets():
     node_map = {n["id"]: n for n in NODES}
     for n in NODES:
         key = n["id"]
-        root = "CD-004" if key.startswith("CD-004") else "CD-005"
+        root = key[:6]
         decl = n["target"]
         existential = root == "CD-005" and key != "CD-005"
         goal = f"∃ t : RT5.Candidate, RT5.valid t ∧ {decl} t" if existential else decl
@@ -110,7 +113,7 @@ def _build_targets():
             )
     for s in SPLITS:
         parent = s["parent"]
-        root = "CD-004" if parent.startswith("CD-004") else "CD-005"
+        root = parent[:6]
         jid = join_id(parent)
         decl = s["join"]
         ptitle = node_map[parent]["title"]
@@ -140,15 +143,17 @@ def _source_text(relpath):
 def target_basis(key):
     if key not in TARGETS:
         raise ValueError("Unknown Research Tree target")
-    data = [
-        key,
-        TARGETS[key]["goal"],
-        _source_text("formal/ResearchTree.lean"),
-        _source_text("formal/ChainGap.lean"),
-        _source_text("formal/BitBudget.lean"),
-    ]
+    row = TARGETS[key]
+    data = [key, row["goal"], *(_source_text(p) for p in proof_sources(row["root"]))]
     raw = json.dumps(data, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def proof_sources(root):
+    """Ordered import closure. Do not rehash historical goals when adding another tree."""
+    originals = (("formal/MiLAC.lean",) if root == milac_spec.CASE else
+                 ("formal/ChainGap.lean", "formal/BitBudget.lean"))
+    return (TREE_SOURCES[root], *originals)
 
 
 def clean(proof):
@@ -203,9 +208,12 @@ def parse(item):
 def source(key, proof):
     """Wrap the tactic body in a closed target theorem importing compiled Mathlib & ResearchTree."""
     row = TARGETS[key]
-    imports = "\n".join(f"import {mod}" for mod in ("ResearchTree", *EXTRA_IMPORTS))
+    module = Path(TREE_SOURCES[row["root"]]).stem
+    imports = "\n".join(f"import {mod}" for mod in (module, *EXTRA_IMPORTS))
     if row["root"] == "CD-004":
         opens = "open Real Filter\nopen scoped Topology\nopen LCD004_RFChainGap RT4"
+    elif row["root"] == milac_spec.CASE:
+        opens = "open MeasureTheory\nopen scoped Matrix Classical\nopen LCD008_MiLACRigidity RT8"
     else:
         opens = "open Real Filter MeasureTheory\nopen scoped Topology\nopen LCD005_SamplingPhaseTransition RT5"
     body = "\n".join("  " + line if line else "" for line in proof.splitlines())
@@ -228,9 +236,10 @@ end SNR_TreeProof
 def starter(key):
     row = TARGETS[key]
     cmd = f"python -I tree_proofs.py check {key} proof.txt"
+    award = f"{POINTS[key]} Original pts on first verified proof" if POINTS[key] else "Practice · no points"
     notes = [
         f"-- SNR Quest · Research Tree · {key}",
-        f"-- {row['title'][1]} ({POINTS[key]} Original pts on first verified proof)",
+        f"-- {row['title'][1]} ({award})",
         f"-- Goal: {row['goal']}",
     ]
     if row["existential"]:
@@ -366,7 +375,7 @@ def ci_checks():
         ident = "goal_" + re.sub(r"[^A-Za-z0-9]", "_", tid)
         checks.append(f"def {ident} : Prop := {row['goal']}\n#check ({ident} : Prop)")
     decl_text = "\n".join([
-        "import ResearchTree",
+        *(f"import {Path(src).stem}" for src in dict.fromkeys(TREE_SOURCES.values())),
         *(f"import {mod}" for mod in EXTRA_IMPORTS),
         "noncomputable section",
         "open Real Filter MeasureTheory",

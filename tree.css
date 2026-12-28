@@ -52,6 +52,11 @@
 .rtPointMain b{flex:none;white-space:nowrap;border-radius:6px;padding:1px 6px;background:#edf3ee;margin-left:auto;color:#42685c}
 .rtPointMain>span{min-width:0;overflow-wrap:break-word}
 .rtPointSubs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 9px}
+.rtBranchToggle{margin-left:auto;border:0;border-radius:6px;padding:4px 8px;color:inherit;background:#39765d10;font:600 12px/1.4 system-ui;cursor:pointer}
+.rtBranchToggle:hover,.rtBranchToggle:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.rtPoint.is-current .rtBranchToggle{background:#ffffff1c}
+#rtGraph [hidden],#rtEvidence[hidden]{display:none}
+.rtStart{padding:12px 0;gap:7px 16px}
 .rtSubPill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid #c3d6ca;background:#f4f9f6;color:#2c5248;font:600 11.5px/1.3 var(--mono);text-decoration:none}
 .rtSubPill:hover{border-color:var(--sea);text-decoration:none!important}
 .rtSubPill.is-proved{background:#e3f4e8;border-color:#74b995;color:#145b43}

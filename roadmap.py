@@ -286,10 +286,15 @@ def home_map(index,receipts,open_targets=(),config=None):
     issues={key:[] for key in index}
     legacy={"crb-array-v1":"crb-design-v2","nf-assumptions-v1":"nf-design-v2"}
     # The certificate pilot is a set of additional goals within FL-003.
-    parent={**legacy,"fl003-transfer-v1":"es-v1","fl003-transfer-v2":"es-v1","tree-v1":"cd-v1"}
+    parent={**legacy,"fl003-transfer-v1":"es-v1","fl003-transfer-v2":"es-v1"}
+    # A tree proof belongs to the conjecture, not to the separate ED lemma project.
+    trees={item["research_tree"]["root"]:item["id"] for item in open_targets if item.get("research_tree")}
+    issues.update({item["id"]:[] for item in open_targets})
     for number,record in receipts.items():
         if record.get("status")=="verified":
-            issues[parent.get(record["task"],record["task"])].append(int(number))
+            task=record["task"]
+            owner=trees[record["id"][:6]] if task=="tree-v1" else parent.get(task,task)
+            issues[owner].append(int(number))
     result=[]
     for slug,(name,question,goal,_) in PATHS.items():
         branch_cfg=cfg["branches"][slug]
@@ -304,6 +309,7 @@ def home_map(index,receipts,open_targets=(),config=None):
                                  practice=key in {"sim-v1","pilot64-v1"}))
         conjectures=[dict(id=item["id"],code=short_code(item["id"]),full_code=item["id"],page=item["page"],title=item["title"],
                           why=item["summary"],formula=item["formula"],conjecture=True,
+                          verified=len(issues[item["id"]]),recent=sorted(issues[item["id"]],reverse=True)[:4],
                           points=item["points"],proven=item["proven"],research_tree=item.get("research_tree"))
                      for item in open_targets if item["path"]==slug]
         for extra in cfg.get("extra_nodes",()):

@@ -30,8 +30,10 @@
       "anchor": [410, 99],
       "span_x": 144,
       "row_offsets": [-63, 62],
-      "bottom_shift_x": 79,
-      "positions": {}
+      "positions": {
+        "L-FL-001": [306, 160],
+        "L-CD-008": [514, 160]
+      }
     },
     "location": {
       "color": "#135e96",

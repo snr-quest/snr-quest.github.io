@@ -7,7 +7,7 @@ echo "Checking open conjecture statements in $tmp"
 git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
 cd "$tmp/mathlib"
 test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree)
+files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree MiLAC MiLACTree)
 for f in "${files[@]}"; do
   cp "$root/$f.lean" .
 done
@@ -34,6 +34,16 @@ targets.update("RT4."+name for name in (
     "Upper","Lower","BaseUpper","BaseLower","OpenGap","CloseGap",
     "UpperJoin","LowerJoin","RootJoin"))
 targets.update("RT5."+name for name in ("SwitchJoin","LocalizeJoin","Joint","RootJoin"))
+targets.add("LCD008_MiLACRigidity.Conjecture")
+targets.update("RT8."+name for name in (
+    "Circuit", "Invertible", "Balance", "RigidityTest",
+    "ChartRank", "ChartWitness", "RankCap", "Sufficiency",
+    "FrameWitness", "TypicalRank", "FullSynthesis", "Compatibility",
+    "Independence", "SymmetricExtension", "Sparsification", "Necessity",
+    "ReflectionRank", "RegularLift", "DimensionBudget", "TangentDimension",
+    "ReflectionKernel", "InjectiveResponse", "RootJoin", "CircuitJoin",
+    "RigidityJoin", "SufficiencyJoin", "SynthesisJoin", "NecessityJoin",
+    "DimensionJoin"))
 families = {"RT5."+name for name in (
     "Switch","LeftWins","RightWins","Localize","TooFew","TooMany","Budget")}
 for name in families:

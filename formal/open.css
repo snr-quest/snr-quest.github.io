@@ -33,6 +33,38 @@
 .openExplore h3{font-size:clamp(18px,2vw,22px);line-height:1.35;letter-spacing:-.4px;margin:8px 0}
 .openTarget .openExplore p,.openExplore a{font-size:15px;line-height:1.65}
 .openExplore a{font-weight:650;text-underline-offset:3px}
+.miExample .exChoices{margin:14px 0 12px}
+.miLayout{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(0,1fr);gap:clamp(15px,3vw,32px);align-items:center}
+.miDrawing{background:radial-gradient(#cfded5 .65px,transparent .65px) 0 0/14px 14px,#f4f8f4;border-radius:12px;padding:12px}
+.miDrawing svg{display:block;width:100%;max-width:510px;height:auto;margin:auto}
+#miDiagram path{stroke:#8ca99e;stroke-width:1.55;fill:none}
+#miDiagram .miTrace{stroke:#c05219;stroke-width:3.4}
+#miDiagram g{cursor:pointer;outline:none;touch-action:manipulation}
+#miDiagram circle{stroke:#156b59;stroke-width:2;fill:#fff}
+#miDiagram text{font:700 16px var(--mono);fill:#155547;user-select:none}
+#miDiagram .miRF circle{fill:#145949}
+#miDiagram .miRF text{fill:white}
+#miDiagram g[aria-pressed=true] circle{stroke:#c05219;stroke-width:4}
+#miDiagram g:is(:hover,:focus-visible) circle{stroke:#3b439c;stroke-width:5}
+.miLegend,.miLinks{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+.miLegend{justify-content:center;font-size:12px;color:var(--slate);gap:6px 15px}
+.miLegend span{display:inline-flex;align-items:center;gap:6px}
+.miLegend span:before{content:"";width:10px;height:10px;border-radius:50%;background:#145949}
+.miLegend span:nth-child(2):before{background:white;box-shadow:inset 0 0 0 1.5px #156b59}
+.miLegend span:nth-child(3):before{background:#c05219;border-radius:1px;width:15px;height:3px}
+.miNotes .exResult>span{padding:10px;overflow-wrap:anywhere}
+.miPort{display:grid;gap:6px;font-size:14px}
+.miPort strong{color:#9c4115}
+.miPort span{font:600 13px/1.6 var(--mono);color:var(--slate)}
+.openTarget .cdIntro:has(~ #statement .miExample) .openProgress{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:790px){
+ .miLayout{grid-template-columns:1fr}
+ .miDrawing{padding:8px 4px 12px}
+ .miExample .exChoices button{padding:8px 10px;font-size:13px}
+ .miLayout #miDiagram text{font-size:18px}
+ .openTarget .cdIntro:has(~ #statement .miExample) .openProgress{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .openProgress a{padding:9px 12px}
+}
 .exInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px 26px;align-items:center;margin:17px 0}
 .exInputs label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;font-weight:600;font-size:14px}
 .exInputs output{font:700 15px var(--mono);color:var(--sea)}

@@ -45,12 +45,13 @@
  <ol>
   <li data-en="Only a Maintainer can initiate or revise a split. A node gets one set of 2–4 children and one version history. Count the root as level 1. Level 5 is terminal.">只有 Maintainer 能发起或修订拆分。每个节点只有一组 2–4 个子题，共用一条版本历史。根为第 1 层，第 5 层不能再拆。</li>
   <li data-en="An independent reviewer must explain why every child is easier, including the hardest, and identify what remains to recover the parent. Splitting into a warm-up and the original difficulty fails. Reaching level 5 needs two independent reviews.">独立评审须逐项解释哪里降难、最难的一支是否仍与原题等难，以及合并时还缺什么。一个简单练习加一个等价难题不能通过。拆到第 5 层须两人独立同意。</li>
-  <li data-en="A different Maintainer who neither contributed nor reviewed publishes the design. All nodes, joins and CD-005’s RT5.Joint accept Lean 4.36.0 + Mathlib proof submissions (SNR Tree) via public GitHub Issues and earn Original points upon first sandbox verification. Prerequisite counts remain advisory and do not discharge open goals.">归档由未参与出题和本版评审的另一名 Maintainer 完成。所有节点、组合条件以及 CD-005 的共享见证目标 RT5.Joint 均已开放 Lean 4.36.0 + Mathlib 证明提交（SNR Tree），通过 Actions 沙箱自动验算后计入原创积分。前置引理数量仅作参考，不替代正式证明。</li>
+  <li data-en="A different Maintainer who neither contributed nor reviewed publishes the design. Nodes, joins and CD-005’s shared witness accept Lean 4.36.0 + Mathlib proofs via public GitHub Issues. Actions checks each goal separately. Only the first verified proof of a scored goal earns Original points. Practice proofs are recorded without points.">归档由未参与出题和本版评审的另一名 Maintainer 完成。节点、组合条件和 CD-005 的共享见证都可以通过公开 GitHub Issue 提交 Lean 4.36.0 + Mathlib 证明。Actions 分别验算每个目标，计分题的首个有效证明获得原创分，练习只记录证明和署名。</li>
  </ol>
  <div class="rtActions">
   <a href="index.json" data-en="Tree data · JSON">研究树 · JSON</a>
   <a href="join.txt" data-en="Agent index">Agent 目录</a>
   <a href="../formal/ResearchTree.lean">ResearchTree.lean</a>
+  <a href="../formal/MiLACTree.lean">MiLACTree.lean</a>
   <a href="https://github.com/@SNR_REPO@/actions/workflows/conjectures.yml" data-en="Type checks ↗">类型检查 ↗</a>
  </div>
 </details>

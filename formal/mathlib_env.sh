@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
-# Prepare a read-only Mathlib v4.36.0 + compiled ResearchTree .olean directory.
+# Prepare a read-only Mathlib v4.36.0 + compiled tree modules.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")" && pwd)"
 target="${SNR_MATHLIB_HOME:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/snr-mathlib-4.36.0}"
 mkdir -p "$target"
 
-if [[ -f "$target/lean_path.txt" && -f "$target/objects/ResearchTree.olean" ]]; then
-  echo "Reusing cached Mathlib + ResearchTree environment at $target"
+files=(ChainGap BitBudget ResearchTree MiLAC MiLACTree)
+cache_ready() {
+  [[ -f "$target/lean_path.txt" ]] || return 1
+  local f
+  for f in "${files[@]}"; do
+    [[ -s "$target/objects/$f.olean" ]] || return 1
+    cmp -s "$root/$f.lean" "$target/mathlib/$f.lean" || return 1
+  done
+}
+if cache_ready; then
+  echo "Reusing cached Mathlib and tree modules at $target"
   chmod -R a+rX "$target"
   if [[ -n "${GITHUB_ENV:-}" ]]; then
     echo "SNR_MATHLIB_HOME=$target" >> "$GITHUB_ENV"
@@ -25,7 +34,6 @@ git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mat
 cd "$target/mathlib"
 test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 
-files=(ChainGap BitBudget ResearchTree)
 for f in "${files[@]}"; do
   cp "$root/$f.lean" .
 done

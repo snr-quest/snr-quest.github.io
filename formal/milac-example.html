@@ -1,0 +1,31 @@
+<div class="openExplore miExample" id="wiring">
+  <div class="kicker" data-en="Wiring example · 8 ports">接线示意 · 8 个端口</div>
+  <h3 data-en="What changes if we keep all 18 couplings?">同样是 18 条支路，接法差在哪？</h3>
+  <p data-en="Compare two RF inputs and six antennas. Each graph has eight additional shunts, one per port, omitted below. Select a layout and a port to trace its connections.">两路射频输入、六根天线。每个端口另有一个对地元件，图中省略。切换布线，再点选端口查看它接到了哪里。</p>
+  <div class="exChoices" id="miChoices" role="group" aria-label="Wiring">
+    <button type="button" data-layout="stem" aria-pressed="true" data-en="Stem">三枢纽 · Stem</button>
+    <button type="button" data-layout="path" aria-pressed="false" data-en="Path³">三阶路径幂 · Path³</button>
+    <button type="button" data-layout="banana" aria-pressed="false" data-en="Double banana">双香蕉图</button>
+  </div>
+  <div class="miLayout">
+    <div class="miDrawing">
+      <svg id="miDiagram" viewBox="0 0 456 260" role="group" aria-label="Eight ports"></svg>
+      <div class="miLegend">
+        <span data-en="RF inputs">射频输入</span><span data-en="Antennas">天线</span><span data-en="Selected connections">选中的支路</span>
+      </div>
+    </div>
+    <div class="miNotes" aria-live="polite" aria-atomic="true">
+      <div class="exResult">
+        <span><span data-en="Couplings">支路数</span><b id="miEdges"></b></span>
+        <span><span data-en="Max degree">最大度</span><b id="miMax"></b></span>
+        <span><span data-en="Elements">元件数</span><b id="miParts"></b></span>
+      </div>
+      <p id="miDescription"></p>
+      <div class="miPort"><strong id="miDegree"></strong><span id="miNeighbors"></span></div>
+    </div>
+  </div>
+  <p class="exNote" data-en="The picture counts connections only. It computes neither the generic rigidity rank nor the probability of exact beam synthesis. The drawing is unrelated to physical antenna coordinates.">示意图只统计接线，不计算泛型刚性秩或精确合成的概率。图上的坐标与天线的物理位置无关。</p>
+  <div class="miLinks"><a href="../tree/index.html?node=CD-008-A2" data-en="A2 · Check port balance →">A2 · 核对端口等式 →</a>
+    <a href="../tree/index.html?node=CD-008-C31" data-en="C31 · Check two small matrices →">C31 · 检查两个小矩阵 →</a>
+    <a href="../tree/index.html?node=CD-008-D32" data-en="D32 · Check the reflection projection →">D32 · 检查反射投影 →</a></div>
+</div>

@@ -1,5 +1,7 @@
 """Public Lean targets. All descriptions, cards and agent briefs refer to the same definitions."""
 
+import milac_spec
+
 TARGETS = {
     "L-CD-004-RF-Chain-Gap": dict(
         slug="chains", module="ChainGap", target="LCD004_RFChainGap.Conjecture",
@@ -166,6 +168,7 @@ TARGETS = {
             ("Non-asymptotic upper bounds for the reconstruction error of PCA", "https://arxiv.org/abs/1609.03779"),
         ],
     ),
+    milac_spec.PROJECT: milac_spec.SPEC,
 }
 
 

@@ -40,7 +40,6 @@ for(const path of atlas){
     assert.deepEqual(target.title,project.title);
     const archived={"crb-design-v2":"crb-array-v1","nf-design-v2":"nf-assumptions-v1"}[project.id];
     const issues=verified.filter(n=>receipts[n].task===project.id||archived&&receipts[n].task===archived||
-      project.id==="cd-v1"&&receipts[n].task==="tree-v1"||
       project.id==="es-v1"&&["fl003-transfer-v1","fl003-transfer-v2"].includes(receipts[n].task)).map(Number).sort((a,b)=>b-a);
     assert.equal(project.verified,issues.length);
     assert.deepEqual(project.recent,issues.slice(0,4));
@@ -48,6 +47,11 @@ for(const path of atlas){
   }
   for(const conj of path.conjectures||[]){
     assert.equal(conj.pos.length,2,conj.id);
+    const issues=verified.filter(n=>receipts[n].task==="tree-v1"&&conj.research_tree&&
+      receipts[n].id.split("-").slice(0,2).join("-")===conj.research_tree.root).map(Number).sort((a,b)=>b-a);
+    assert.equal(conj.verified,issues.length,conj.id);
+    assert.deepEqual(conj.recent,issues.slice(0,4));
+    total+=conj.verified;
     allMapNodes.push(conj);
   }
 }
@@ -108,7 +112,7 @@ if(scan.length){
 }else{
   assert.equal(book.example,null);
 }
-assert.deepEqual(book.discoveries.map(d=>d.id),["C-CD-001-Robust-Focusing","C-CD-002-Two-Output-Sector","C-CD-003-Three-Output-Sector","L-CD-004-RF-Chain-Gap","L-CD-005-Sampling-Phase-Transition","L-CD-006-Async-Timing-Correction","L-CD-007-Eigenfilter-Training-Law"]);
+assert.deepEqual(book.discoveries.map(d=>d.id),["C-CD-001-Robust-Focusing","C-CD-002-Two-Output-Sector","C-CD-003-Three-Output-Sector","L-CD-004-RF-Chain-Gap","L-CD-005-Sampling-Phase-Transition","L-CD-006-Async-Timing-Correction","L-CD-007-Eigenfilter-Training-Law","L-CD-008-MiLAC-Rigidity"]);
 for(const d of book.discoveries){
   bilingual(d,["title","summary","status"]);
   assert.ok(read(d.page).trim()&&read(d.manifest).trim()&&read(d.join).trim(),d.id);
@@ -134,7 +138,7 @@ assert.ok(!home.includes('href="#guideHome"'));
 const openTargets=catalog.discoveries.filter(d=>d.kind==="lean_conjecture");
 const formalGroups=catalog.taxonomy.formal.groups;
 assert.deepEqual(formalGroups.find(g=>g.id==="conjectures").items,openTargets.map(d=>d.id));
-assert.equal(openTargets.length,4);
+assert.equal(openTargets.length,5);
 assert.ok(!home.includes('class="openRoutes"'));
 assert.ok(home.includes('id="conjectureCount"'));
 const libTargets=json("library/index.json").discoveries;

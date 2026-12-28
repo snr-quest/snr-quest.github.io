@@ -104,12 +104,13 @@ for(const [idx,id,manifestPath,target] of [
   [3,"L-CD-004-RF-Chain-Gap","formal/chains.json","LCD004_RFChainGap.Conjecture"],
   [4,"L-CD-005-Sampling-Phase-Transition","formal/sampling.json","LCD005_SamplingPhaseTransition.Conjecture"],
   [5,"L-CD-006-Async-Timing-Correction","formal/timing.json","LCD006_AsyncTimingCorrection.Conjecture"],
-  [6,"L-CD-007-Eigenfilter-Training-Law","formal/eigenfilter.json","LCD007_EigenfilterTrainingLaw.Conjecture"]
+  [6,"L-CD-007-Eigenfilter-Training-Law","formal/eigenfilter.json","LCD007_EigenfilterTrainingLaw.Conjecture"],
+  [7,"L-CD-008-MiLAC-Rigidity","formal/milac.json","LCD008_MiLACRigidity.Conjecture"]
 ]){
   const m=json(manifestPath);
   assert.equal(m.id,id);
   assert.equal(m.kind,"lean_conjecture");
-  const root=idx===3?"CD-004":idx===4?"CD-005":null;
+  const root=idx===3?"CD-004":idx===4?"CD-005":idx===7?"CD-008":null;
   const pt=root&&json("tree/index.json").proof_targets[root];
   assert.equal(m.status,pt?.proof?"verified":"open_conjecture");
   assert.equal(m.points,pt?.points??0);
@@ -162,7 +163,21 @@ for(const [idx,id,manifestPath,target] of [
     }
   }
 }
-console.log("L-CD-004-RF-Chain-Gap through L-CD-007-Eigenfilter-Training-Law manifests, Lean statements, briefs and links checked.");
+console.log("CD-004 through CD-008 manifests, Lean statements, briefs and links checked.");
+
+const wire=vm.runInNewContext(fs.readFileSync("formal/milac.js","utf8")+"\nmiWiring");
+for(const [layout,expected] of [["stem",[7,7,7,3,3,3,3,3]],["path",[3,4,5,6,6,5,4,3]],["banana",[6,6,4,4,4,4,4,4]]]){
+  const {edges,adjacent}=wire(layout);
+  assert.equal(edges.length,18);
+  assert.equal(new Set(edges.map(([a,b])=>a+"-"+b)).size,18);
+  assert.deepEqual(Array.from(adjacent,x=>x.length),expected);
+  for(const [a,b] of edges){
+    assert.ok(a<b&&adjacent[b].includes(a)&&adjacent[a].includes(b));
+    if(layout==="banana")assert.ok((a<2&&b>=2)||(a>=2&&(a<5)===(b<5)));
+  }
+}
+assert.ok(read("formal/milac.html").includes("miDiagram"));
+assert.ok(!read("formal/milac.html").includes("edges.html"));
 
 // Independently compare the finite DFT example with the closed-form response,
 // including the integer bin where the sine quotient would be singular.

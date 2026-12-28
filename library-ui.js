@@ -182,12 +182,15 @@ function drawTreeLinks(){
   for(const r of DATA.research_tree.roots){
     const box=node("div","libEntry"),body=node("div","");
     const lang=en?"en":"zh",actions=node("div","libActions");
-    body.append(link("../"+r.page+"&lang="+lang,r.id+" · "+t(...r.title)+" →"),
-      node("small","",r.prerequisites[0]+"–"+r.prerequisites.at(-1)+" · "+t("已验收证明目标 ","Verified tree proofs ")+
-        (r.solved_targets||0)+"/"+(r.total_targets||0)+" · "+t("已验收前置引理 ","Verified prerequisites ")+
-        r.verified+"/"+r.prerequisites.length+" · "+t("实际直接引用 ","Direct proof uses ")+r.direct_uses));
+    const goals=t("已验收证明目标 ","Verified tree proofs ")+r.solved_targets+"/"+r.total_targets;
+    const detail=r.prerequisites.length?r.prerequisites[0]+"–"+r.prerequisites.at(-1)+" · "+goals+" · "+
+        t("已验收前置引理 ","Verified prerequisites ")+r.verified+"/"+r.prerequisites.length+" · "+
+        t("实际直接引用 ","Direct proof uses ")+r.direct_uses:
+        goals+" · "+t("不依赖 ED 前置引理","No ED prerequisites");
+    body.append(link("../"+r.page+"&lang="+lang,r.id+" · "+t(...r.title)+" →"),node("small","",detail));
     if(r.solved_targets)actions.append(link("?project=TREE&lang="+lang+"#records",t("研究树证明 →","Tree proofs →")));
-    actions.append(link("?project=FL-005&lang="+lang+"#records",t("前置引理 →","Prerequisite lemmas →")));
+    if(r.prerequisites.length)actions.append(link("?project=FL-005&lang="+lang+"#records",t("前置引理 →","Prerequisite lemmas →")));
+    else actions.append(link("../"+r.original+"?lang="+lang,t("阅读原题 →","Original question →")),link("../"+r.tree_source,"Lean ↗"));
     box.append(body,actions);cards.append(box);
   }
 }
@@ -217,7 +220,7 @@ function drawRecords(){
       [link(issue(r.source),"#"+r.source+" ↗"),link(issue(r.issue),"#"+r.issue+" ↗"),link(r.id+".lean","Lean ↗")]);
   }
   for(const r of DATA.research_tree.proofs||[]){
-    row("TREE",r.id+" · @"+r.user,t(...r.title)+" · "+r.points+t(" 分"," pts"),
+    row("TREE",r.id+" · @"+r.user,t(...r.title)+" · "+(r.points?r.points+t(" 分"," pts"):t("练习 · 不计分","Practice · no points")),
       [link("../"+r.page+"&lang="+(en?"en":"zh"),r.id+" →"),link(issue(r.issue),"#"+r.issue+" ↗"),link("../"+r.proof,"Lean ↗")]);
   }
   const ordered=selectedLemma?[selectedLemma,...DATA.lemmas.filter(r=>r!==selectedLemma)]:DATA.lemmas;

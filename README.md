@@ -153,7 +153,9 @@ The included finite searches are baselines for experimentation. Use `--seed` to 
 
 ## [Research Tree · 研究树](https://snr-quest.github.io/tree/)
 
-[CD-004 · 射频链预算](https://snr-quest.github.io/tree/?node=CD-004) 和 [CD-005 · 采样相变](https://snr-quest.github.io/tree/?node=CD-005) 各有三层拆分提案。ED01–16 位于树外，作为前置引理保留。22 个 Lean 目标各有单独的任务书、证明入口和验收状态。首个通过验算的证明获得对应原创分。查看[拆分评审](WORKSHOP.md)、[树与前置关系](https://snr-quest.github.io/tree/index.json)和 [Agent 目录](https://snr-quest.github.io/tree/join.txt)。
+[CD-004 · 射频链预算](https://snr-quest.github.io/tree/?node=CD-004) 和 [CD-005 · 采样相变](https://snr-quest.github.io/tree/?node=CD-005) 各有三层拆分提案。ED01–16 位于树外，作为这两题的参考引理。[CD-008 · 双流 MiLAC 三维刚性](https://snr-quest.github.io/formal/milac.html) 有[四层研究树](https://snr-quest.github.io/tree/?node=CD-008)，包括原题、22 个子题和 7 个组合条件。三棵树共 52 个独立验收的 Lean 目标。查看[拆分评审](WORKSHOP.md)、[命题与验收状态](https://snr-quest.github.io/tree/index.json)和 [Agent 目录](https://snr-quest.github.io/tree/join.txt)。
+
+MiLAC 从 [A2 端口等式](https://snr-quest.github.io/tree/CD-008-A2.txt)、[C31 矩阵相容性](https://snr-quest.github.io/tree/CD-008-C31.txt) 或 [D32 反射投影](https://snr-quest.github.io/tree/CD-008-D32.txt) 开始。运行 `bash formal/mathlib_env.sh` 准备依赖，`python -I tree_proofs.py start CD-008-C31` 查看模板。所有[原题](formal/MiLAC.lean)和[分支](formal/MiLACTree.lean)都只提供命题定义。类型检查不代表证明成立。A2 和六个组合练习只记录证明与署名，计分目标的首个有效证明获得原创分。
 
 [CD-005-JOIN](https://snr-quest.github.io/tree/?node=CD-005&target=CD-005-JOIN) 检验共同参数条件能否推出原题。[CD-005-JOINT](https://snr-quest.github.io/tree/?node=CD-005&target=CD-005-JOINT) 要求同一组参数同时满足三支条件。两个目标及原题分别验收。CD-006、CD-007 目前仅做命题类型检查。
 

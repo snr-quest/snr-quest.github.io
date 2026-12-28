@@ -4,7 +4,7 @@ const atlas=DATA.atlas;
 const atlasMeta=DATA.atlasMeta||{canvas:{width:820,height:470},core:{x:389,y:239,radius:66},layout:{node_radius:28}};
 const allProjects=atlas.flatMap(path=>path.projects);
 const allConjectures=atlas.flatMap(path=>path.conjectures||[]);
-const totalVerified=projects=>projects.reduce((n,x)=>n+x.verified,0);
+const totalVerified=projects=>projects.reduce((n,x)=>n+(x.verified||0),0);
 const mapItems=[];
 let currentItem,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function svgElement(parent,tag,attrs){
@@ -25,7 +25,7 @@ function buildMap(){
   note("pathCount",atlas.length);
   note("projectCount",allProjects.length);
   note("conjectureCount",allConjectures.length);
-  note("receiptCount",totalVerified(allProjects));
+  note("receiptCount",totalVerified([...allProjects,...allConjectures]));
   atlas.forEach((path,index)=>{
     const color=path.color;
     const [x,y]=path.anchor;
@@ -94,7 +94,7 @@ function selectItem(item){
   }
   $("atlas").style.setProperty("--active",color);
   const isConjecture=!!project?.conjecture;
-  const count=project?(project.verified||0):totalVerified(path.projects);
+  const count=project?(project.verified||0):totalVerified([...path.projects,...(path.conjectures||[])]);
   note("mapCode",project?(project.full_code||project.code):t(...path.name));
   const tree=project?.research_tree;
   if(tree){

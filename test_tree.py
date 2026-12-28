@@ -56,14 +56,14 @@ def manifests(rows=(),proofs=None,tree_wins=None):
 class Structure(unittest.TestCase):
     def test_proposals_are_open_and_prerequisites_are_external(self):
         data,book,index=manifests()
-        self.assertEqual(len(data["nodes"]),15)
-        self.assertEqual(len(data["proof_targets"]),22)
+        self.assertEqual(len(data["nodes"]),38)
+        self.assertEqual(len(data["proof_targets"]),52)
         self.assertEqual(len(data["prerequisites"]),16)
-        self.assertEqual(len(SPLITS),6)
+        self.assertEqual(len(SPLITS),13)
         self.assertFalse(set(data["prerequisites"]) & set(data["nodes"]))
         self.assertFalse(any(c["verified"] for c in index["roots"]))
-        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,12])
-        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0])
+        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,12,30])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0,0])
         self.assertEqual(data["roots"]["CD-005"]["joint"],"RT5.Joint")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["id"],"CD-005-JOINT")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["points"],400)
@@ -71,14 +71,40 @@ class Structure(unittest.TestCase):
         for n in data["nodes"].values():
             self.assertEqual(n["status"],"open")
             self.assertTrue(n["submissions"])
-            self.assertGreater(n["points"],0)
+            self.assertEqual(n["points"]>0,n["id"]!="CD-008-A2")
             self.assertEqual(n["level"],len(n["path"]))
             self.assertEqual(n["review"]["status"],"proposed" if n["children"] else "unsplit")
             self.assertIn(n["target"],rt.brief(data,n["id"],"https://example.org/"))
             self.assertIn(n["starter"],rt.brief(data,n["id"],"https://example.org/"))
             if n["split"]:
                 self.assertEqual(n["split"]["join_id"],tp.join_id(n["id"]))
-                self.assertGreater(n["split"]["join_points"],0)
+                self.assertEqual(n["split"]["join_points"]>0,n["root"]!="CD-008" or n["id"]=="CD-008-D3")
+
+    def test_milac_partition_and_source_isolation(self):
+        data,_,index=manifests()
+        case=data["roots"]["CD-008"]
+        self.assertEqual(case["proof_sources"],["formal/MiLACTree.lean","formal/MiLAC.lean"])
+        self.assertEqual(case["tree_source"],"formal/MiLACTree.lean")
+        nodes=[n for n in data["nodes"].values() if n["root"]=="CD-008"]
+        self.assertEqual((len(nodes),sum(not n["children"] for n in nodes),max(n["level"] for n in nodes)),(23,16,4))
+        self.assertTrue(all(not n["prerequisites"] for n in nodes))
+        self.assertFalse(any(e["target"].startswith("CD-008") for e in index["links"]))
+        for tid,p in data["proof_targets"].items():
+            text=rt.brief(data,tid,"https://example.org/")
+            self.assertEqual(p["practice"],p["points"]==0)
+            self.assertEqual("MiLACTree.lean" in text,p["root"]=="CD-008")
+            if p["root"]=="CD-008":
+                self.assertFalse(p["existential"])
+                self.assertNotIn("ResearchTree.lean",text)
+                self.assertIn("import MiLACTree\n",tp.starter(tid))
+                self.assertNotIn("import ResearchTree",tp.starter(tid))
+                self.assertIn("Practice · no points" if p["practice"] else "Original",tp.starter(tid))
+        self.assertEqual(data["proof_targets"]["CD-008"]["goal"],"LCD008_MiLACRigidity.Conjecture")
+        self.assertEqual(data["proof_targets"]["CD-008-D32"]["goal"],"RT8.ReflectionKernel")
+        self.assertEqual(data["proof_targets"]["CD-008-C3-JOIN"]["goal"],"RT8.SynthesisJoin")
+        self.assertEqual(data["nodes"]["CD-008-C31"]["path"],["CD-008","CD-008-C","CD-008-C3","CD-008-C31"])
+        self.assertEqual(data["nodes"]["CD-008-C31"]["votes"],2)
+        self.assertTrue(all(n["review"]["approvals"]==0 for n in nodes))
 
     def test_target_briefs_and_root_status_follow_only_their_own_receipt(self):
         import site_builder as builder
@@ -152,7 +178,7 @@ class Structure(unittest.TestCase):
         rows={k:proof(k,["ED02"] if k=="ED03" else []) for k in ["ED01","ED02","ED03","ED04"]}
         rows["ED16"]=dict(proof("ED16",[]),status="invalid")
         data,book,index=manifests(proofs=rows)
-        self.assertEqual([c["verified"] for c in index["roots"]],[4,0])
+        self.assertEqual([c["verified"] for c in index["roots"]],[4,0,0])
         self.assertEqual(data["compiler_uses"],[dict(kind="lean",source="ED02",target="ED03")])
         self.assertTrue(all(e["kind"]=="prerequisite" for e in index["links"]))
         self.assertTrue(all(e["kind"]!="prerequisite" for e in book["edges"]))
@@ -202,6 +228,18 @@ class Reviews(unittest.TestCase):
         self.assertEqual(thread(rows)["status"],"changes")
         self.assertEqual(len(thread(rows)["versions"]),2)
         self.assertEqual(manifests(rows)[0]["nodes"]["CD-004"]["review"]["status"],"changes")
+
+    def test_four_milac_branches_need_independent_assessments(self):
+        root="tree:CD-008"
+        rows=roles()+[proposal(key=root)]
+        self.assertEqual(statuses(rows,14),["awaiting_review"])
+        answer=dict(ANSWERS,children=["Port algebra","Rigidity only","Sufficiency only","Necessity only"])
+        self.assertEqual(statuses(rows+[decision(rows,15,13,answer)],15),["conflict"])
+        self.assertEqual(statuses(rows+[decision(rows,15,12)],15),["invalid"])
+        rows.append(decision(rows,16,12,answer))
+        self.assertEqual(statuses(rows,16),["reviewed"])
+        self.assertEqual(statuses(roles()+[proposal(key=root,children=CHILDREN)],14),["invalid"])
+        self.assertEqual(statuses(roles()+[proposal(uid=11,key=root)],14),["forbidden"])
 
     def test_release_never_solves_or_opens_a_second_thread(self):
         rows=roles()+[request(11,15),approve(12,ADMIN,11,15),proposal()]
@@ -255,6 +293,27 @@ class Reviews(unittest.TestCase):
 
 
 class TreeProofs(unittest.TestCase):
+    def test_practice_receipts_and_map_do_not_credit_others(self):
+        import roadmap
+        import milac_spec
+        keys=["CD-008-A2","CD-008-JOIN","CD-008-C31"]
+        # Synthetic receipts exercise display and accounting without solving a target.
+        wins={k:dict(task=tp.PROJECT,id=k,issue=i,owner_id=44,user="fixture",digest="a"*20,
+                     status="verified") for i,k in enumerate(keys,1)}
+        boards={"pilot64-v1":dict(repo="",baseline={"mu_worst":1},entries=[])}
+        ranking=desk.summarize(boards,tree_proofs=wins)["ranking"]
+        self.assertEqual(ranking[0]["points"],tp.POINTS["CD-008-C31"])
+        data,_,library=manifests(tree_wins=wins)
+        self.assertEqual(len(library["proofs"]),3)
+        self.assertFalse(data["proof_targets"]["CD-008"]["proof"])
+        self.assertFalse(data["proof_targets"]["CD-008-C3"]["proof"])
+        self.assertTrue(data["proof_targets"]["CD-008-A2"]["practice"])
+        record=dict(milac_spec.SPEC,id=milac_spec.PROJECT,page="formal/milac.html",
+                    proven=False,points=500,research_tree=dict(root="CD-008"))
+        paths=roadmap.home_map({},{str(w["issue"]):w for w in wins.values()},[record])
+        mi=next(item for p in paths for item in p["conjectures"] if item["id"]==record["id"])
+        self.assertEqual((mi["verified"],mi["recent"]),(3,[3,2,1]))
+
     def test_sanitizer_and_payload(self):
         good = "\n".join([
             "intro h1 h2",
@@ -289,7 +348,7 @@ class TreeProofs(unittest.TestCase):
                 tp.clean(bad)
 
     def test_source_wrapper_and_targets(self):
-        self.assertEqual(len(tp.TARGETS), 22)
+        self.assertEqual(len(tp.TARGETS), 52)
         self.assertEqual(tp.TARGETS["CD-005-S"]["goal"], "∃ t : RT5.Candidate, RT5.valid t ∧ RT5.Switch t")
         self.assertFalse(tp.TARGETS["CD-005"]["existential"])
         self.assertFalse(tp.TARGETS["CD-005-JOINT"]["existential"])
@@ -350,7 +409,7 @@ class TreeProofs(unittest.TestCase):
         self.assertEqual(data["nodes"]["CD-005-SL"]["proof"]["issue"], 8)
         self.assertEqual(data["nodes"]["CD-005-S"]["split"]["status"], "verified")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["status"], "verified")
-        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3, 0])
         self.assertEqual(len(index["proofs"]), 3)
 
 

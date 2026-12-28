@@ -11,7 +11,7 @@ assert.equal(ed.research_tree,route.manifest);
 assert.equal(book.research_tree.manifest,route.manifest);
 assert.equal(tree.rules.max_depth,5);
 assert.equal(tree.rules.split_limit,1);
-assert.deepEqual(Object.keys(tree.roots),["CD-004","CD-005"]);
+assert.deepEqual(Object.keys(tree.roots),["CD-004","CD-005","CD-008"]);
 const page=route.page+"index.html";
 const live=embedded(page);
 for(const key of Object.keys(tree))assert.deepEqual(live[key],tree[key]);
@@ -25,9 +25,10 @@ for(const file of [page,"workshop/index.html","library/index.html"]){
 }
 assert.ok(!read(page).includes('id="rtDialog"')&&!read(page).includes('rtSubmitForm'));
 assert.ok(read(page).includes('rtDot is-proved'));
-assert.equal(Object.keys(tree.proof_targets).length,22);
-assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,22);
-assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,22);
+assert.equal(Object.keys(tree.proof_targets).length,52);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,52);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,52);
+const practice=new Set(["CD-008-A2",...["","-A","-B","-C","-C3","-D"].map(s=>"CD-008"+s+"-JOIN")]);
 assert.ok(read(page).includes('id="rtJump"')&&read(page).includes('aria-controls="rtGraph"'));
 for(const [tid,pt] of Object.entries(tree.proof_targets)){
   const brief=read(pt.brief);
@@ -54,7 +55,11 @@ for(const [tid,pt] of Object.entries(tree.proof_targets)){
     assert.ok(brief.includes("Local check · python -I tree_proofs.py check "+tid+" proof.txt\n"));
   }
   assert.match(pt.basis,/^[0-9a-f]{64}$/);
-  assert.ok(pt.points>0,tid);
+  assert.equal(pt.practice,practice.has(tid),tid);
+  assert.equal(pt.points>0,!pt.practice,tid);
+  assert.ok(brief.includes(pt.practice?"Practice · no points":"Original "+pt.points+" pts"));
+  const source=tree.roots[pt.root].tree_source;
+  assert.ok(read(pt.starter).includes("import "+source.split("/").at(-1).slice(0,-5)+"\n"));
   assert.ok(read(pt.starter).includes(pt.goal),tid);
 }
 assert.equal(tree.roots["CD-005"].joint_target.id,"CD-005-JOINT");
@@ -76,7 +81,16 @@ for(const [key,c] of Object.entries(tree.roots)){
   assert.deepEqual(target.research_tree.open_targets,byRoot.filter(pt=>!pt.proof).map(pt=>pt.id));
   assert.deepEqual(target.research_tree.proof,tree.proof_targets[key].proof);
   assert.equal(target.research_tree.basis,tree.proof_targets[key].basis);
-  assert.deepEqual(ed.reference_projects.find(p=>p.id===c.project),catalog.discoveries.find(p=>p.id===c.project));
+  assert.deepEqual(ed.reference_projects.find(p=>p.id===c.project),key==="CD-008"?undefined:catalog.discoveries.find(p=>p.id===c.project));
+  if(key==="CD-008"){
+    assert.ok(read(target.page).includes("MiLACTree.lean"));
+    assert.equal(byRoot.length,30);
+    assert.equal(c.tree_source,"formal/MiLACTree.lean");
+    for(const file of c.proof_sources){
+      const statements=read(file).replace(/\/-[\s\S]*?-\//g,"");
+      assert.doesNotMatch(statements,/^\s*(?:axiom|theorem|lemma|example|unsafe|opaque)\b|\b(?:sorry|admit|by)\b/m);
+    }
+  }
   assert.ok(read(target.page).includes('class="btn rtBtn" href="../'+tree.nodes[key].page+'"'));
   assert.ok(read(target.page).includes('id="copyPromptTop"')&&read(target.page).includes('id="copyTarget"'));
   assert.ok(read(target.page).includes("Copy Agent prompt")&&read(target.page).includes("一键复制 Agent 提示词"));
@@ -97,9 +111,10 @@ for(const [key,c] of Object.entries(tree.roots)){
 const plans=workshop.treeNodes;
 assert.equal(plans.length,Object.keys(tree.nodes).length);
 for(const [key,n] of Object.entries(tree.nodes)){
+  const lean=read(tree.roots[n.root].tree_source);
   assert.ok(["open","verified"].includes(n.status),key);
   assert.equal(n.status==="verified",Boolean(n.proof),key);
-  assert.equal(n.submissions,!n.proof);assert.ok(n.points>0,key);
+  assert.equal(n.submissions,!n.proof);assert.equal(n.points>0,!practice.has(key),key);
   assert.match(n.proof_basis,/^[0-9a-f]{64}$/);
   assert.ok(read(n.starter).includes(n.proof_goal),key);
   const plan=plans.find(p=>p.id==="tree:"+key);
@@ -124,7 +139,7 @@ for(const [key,n] of Object.entries(tree.nodes)){
     assert.ok(read(n.brief).includes(n.split.join));
     assert.ok(n.children.length>=2&&n.children.length<=4);
     assert.equal(n.split.join_id,key+"-JOIN");
-    assert.ok(n.split.join_points>0,key);
+    assert.equal(n.split.join_points>0,!practice.has(n.split.join_id),key);
     assert.ok(read(n.split.join_starter).includes(n.split.join),key);
   }
   for(const id of n.prerequisites){
@@ -165,5 +180,5 @@ assert.deepEqual(tree.compiler_uses,book.edges.filter(e=>e.kind==="lean"&&e.targ
 assert.ok(!book.edges.some(e=>e.kind==="prerequisite"));
 const timing=read("formal/timing.html");
 assert.ok(timing.includes("Copy agent link")&&!timing.includes('id="copyPromptTop"'));
-console.log("Research Tree · "+plans.length+" nodes, 22 proof briefs, "+ed.contributions.length+" verified prerequisites, "+
+console.log("Research Tree · "+plans.length+" nodes, "+Object.keys(tree.proof_targets).length+" proof briefs, "+ed.contributions.length+" verified prerequisites, "+
   tree.compiler_uses.length+" direct uses. Workshop, Library and Lean manifests agree.");
