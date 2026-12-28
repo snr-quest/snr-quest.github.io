@@ -1,8 +1,9 @@
 .openTarget .formal-link{color:var(--sea);font-weight:750}
 .openTarget .cdIntro{padding-top:30px}
 .openId>span+span:before{content:"/";margin:0 18px 0 8px}
-.isacExpression{display:flex;align-items:center;flex-wrap:wrap;gap:12px 8px;letter-spacing:normal;font:normal clamp(18px,2vw,26px)/1.5 "Cambria Math",math}
+.isacExpression{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px 8px;letter-spacing:normal;font:normal clamp(18px,2vw,26px)/1.5 "Cambria Math",math}
 .isacExpression math{math-style:normal}
+@media(max-width:360px){.isacExpression{gap:8px 4px}.isacExpression math{math-style:compact}}
 .openProgress{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:8px;max-width:880px;margin-top:18px}
 .openProgress a{display:grid;gap:4px;padding:11px 15px;background:#edf5ef;border:1px solid #d6e6dd;border-radius:10px;color:#124d42;text-decoration:none}
 .openProgress a:hover,.openProgress a:focus-visible{border-color:var(--sea);background:#e0f2e9}
