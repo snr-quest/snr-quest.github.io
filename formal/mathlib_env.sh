@@ -6,7 +6,7 @@ root="$(cd "$(dirname "$0")" && pwd)"
 target="${SNR_MATHLIB_HOME:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/snr-mathlib-4.36.0}"
 mkdir -p "$target"
 
-files=(ChainGap BitBudget ResearchTree MiLAC MiLACTree)
+files=(ChainGap BitBudget ResearchTree BitBudgetL4 MiLAC MiLACTree)
 cache_ready() {
   [[ -f "$target/lean_path.txt" ]] || return 1
   local f
@@ -46,7 +46,21 @@ mapfile -t modules < <(
       Mathlib.Tactic.Positivity \
       Mathlib.Tactic.Ring \
       Mathlib.Tactic.FieldSimp \
-      Mathlib.Tactic.GCongr
+      Mathlib.Tactic.GCongr \
+      Mathlib.RingTheory.Polynomial.Chebyshev \
+      Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic \
+      Mathlib.LinearAlgebra.Lagrange \
+      Mathlib.Analysis.SpecialFunctions.Bernstein \
+      Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse \
+      Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv \
+      Mathlib.Analysis.SpecialFunctions.Trigonometric.Series \
+      Mathlib.Analysis.Calculus.Taylor \
+      Mathlib.Analysis.Complex.CauchyIntegral \
+      Mathlib.Analysis.Complex.TaylorSeries \
+      Mathlib.Analysis.Analytic.RadiusLiminf \
+      Mathlib.Analysis.Analytic.Uniqueness \
+      Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus \
+      Mathlib.Analysis.Fourier.AddCircle
   } | sort -u
 )
 test "${#modules[@]}" -gt 0

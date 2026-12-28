@@ -25,10 +25,10 @@ for(const file of [page,"workshop/index.html","library/index.html"]){
 }
 assert.ok(!read(page).includes('id="rtDialog"')&&!read(page).includes('rtSubmitForm'));
 assert.ok(read(page).includes('rtDot is-proved'));
-assert.equal(Object.keys(tree.proof_targets).length,52);
-assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,52);
-assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,52);
-const practice=new Set(["CD-008-A2",...["","-A","-B","-C","-C3","-D"].map(s=>"CD-008"+s+"-JOIN")]);
+assert.equal(Object.keys(tree.proof_targets).length,68);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,68);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,68);
+const practice=new Set(["CD-008-A2","CD-005-XL-JOIN","CD-005-XH-JOIN",...["","-A","-B","-C","-C3","-D"].map(s=>"CD-008"+s+"-JOIN")]);
 assert.ok(read(page).includes('id="rtJump"')&&read(page).includes('aria-controls="rtGraph"'));
 for(const [tid,pt] of Object.entries(tree.proof_targets)){
   const brief=read(pt.brief);
@@ -58,7 +58,7 @@ for(const [tid,pt] of Object.entries(tree.proof_targets)){
   assert.equal(pt.practice,practice.has(tid),tid);
   assert.equal(pt.points>0,!pt.practice,tid);
   assert.ok(brief.includes(pt.practice?"Practice · no points":"Original "+pt.points+" pts"));
-  const source=tree.roots[pt.root].tree_source;
+  const source=pt.source||tree.roots[pt.root].tree_source;
   assert.ok(read(pt.starter).includes("import "+source.split("/").at(-1).slice(0,-5)+"\n"));
   assert.ok(read(pt.starter).includes(pt.goal),tid);
 }
@@ -111,7 +111,7 @@ for(const [key,c] of Object.entries(tree.roots)){
 const plans=workshop.treeNodes;
 assert.equal(plans.length,Object.keys(tree.nodes).length);
 for(const [key,n] of Object.entries(tree.nodes)){
-  const lean=read(tree.roots[n.root].tree_source);
+  const lean=read(n.tree_source||tree.roots[n.root].tree_source);
   assert.ok(["open","verified"].includes(n.status),key);
   assert.equal(n.status==="verified",Boolean(n.proof),key);
   assert.equal(n.submissions,!n.proof);assert.equal(n.points>0,!practice.has(key),key);
@@ -123,8 +123,10 @@ for(const [key,n] of Object.entries(tree.nodes)){
   assert.deepEqual(plan.children.map(p=>p.id),n.children);
   assert.match(n.basis,/^[0-9a-f]{64}$/);
   assert.ok(read(n.brief).includes(n.target)&&read(n.brief).includes(n.basis));
+  const declFiles=[n.tree_source,tree.roots[n.root].tree_source,...(tree.roots[n.root].extra_tree_sources||[]),tree.roots[n.root].source]
+    .filter((v,i,a)=>v&&a.indexOf(v)===i).map(read);
   for(const text of n.declarations){
-    assert.ok(lean.includes(text)||read(tree.roots[n.root].source).includes(text));
+    assert.ok(declFiles.some(src=>src.includes(text)));
     assert.ok(read(n.brief).includes(text));
   }
   assert.equal(n.path.length,n.level);
@@ -135,7 +137,8 @@ for(const [key,n] of Object.entries(tree.nodes)){
     assert.ok(lean.includes("#check "+n.target+"\n"));
   }
   if(n.split){
-    assert.ok(lean.includes("#check "+n.split.join+"\n"));
+    const joinLean=read(tree.proof_targets[n.split.join_id].source);
+    assert.ok(joinLean.includes("#check "+n.split.join+"\n"));
     assert.ok(read(n.brief).includes(n.split.join));
     assert.ok(n.children.length>=2&&n.children.length<=4);
     assert.equal(n.split.join_id,key+"-JOIN");

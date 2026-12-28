@@ -11,8 +11,9 @@ import conjectures
 import ed_tasks
 from activity import REPO
 import tree_proofs
-from tree_spec import ROOTS, CONTEXT, NODES, SPLITS, SOURCE, TREE_SOURCES, NAMESPACES
+from tree_spec import EXTRA_TREE_SOURCES, ROOTS, CONTEXT, NODES, SPLITS, SOURCE, TREE_SOURCES, NAMESPACES
 from tree_guides import GUIDES
+import cd005_l4_spec
 
 BASE = Path(__file__).resolve().parent
 MAX_DEPTH = 5
@@ -130,10 +131,12 @@ def related_defs(local, targets):
 @lru_cache(maxsize=1)
 def registry():
     tree = validate(NODES, SPLITS)
-    modules = {src:source_text(src) for src in dict.fromkeys(TREE_SOURCES.values())}
+    all_sources = list(dict.fromkeys([*TREE_SOURCES.values(),
+                                      *(s for seq in EXTRA_TREE_SOURCES.values() for s in seq)]))
+    modules = {src:source_text(src) for src in all_sources}
     for src, lean in modules.items():
         expected = {t["decl"] for t in tree_proofs.TARGETS.values()
-                    if t["id"] not in ROOTS and TREE_SOURCES[t["root"]] == src}
+                    if t["id"] not in ROOTS and tree_proofs.target_source(t["id"]) == src}
         for cmd in ("check", "print axioms"):
             tags = re.findall(r"^#" + cmd + r" (\S+)$", lean, re.M)
             require(len(tags) == len(expected) and set(tags) == expected, "Target inventory differs in "+src)
@@ -149,14 +152,23 @@ def registry():
         fragment = lean.split("namespace " + ns + "\n", 1)[1].split("\nend " + ns, 1)[0]
         original = source_text(route["statement"])
         local = definitions(fragment)
+        if ns == "RT5":
+            l4_lean = modules[cd005_l4_spec.SOURCE]
+            l4_frag = l4_lean.split("namespace " + cd005_l4_spec.NAMESPACE + "\n", 1)[1].split("\nend " + cd005_l4_spec.NAMESPACE, 1)[0]
+            local_l4 = definitions(l4_frag)
+            require(not (local.keys() & local_l4.keys()), "Overlapping RT5 and RT5L4 declarations")
+            defs_pool = {**local, **local_l4}
+        else:
+            local_l4 = {}
+            defs_pool = local
         original_goal = definitions(original)["Conjecture"]
         bodies = set()
         for n in tree.values():
             if n["root"] != root or not n["parent"]:
                 continue
-            name = n["target"].removeprefix(ns+".")
-            require(name in local, "Missing child statement")
-            body = "".join(local[name].split(":=",1)[-1].split())
+            name = n["target"].split(".", 1)[1]
+            require(name in defs_pool, "Missing child statement")
+            body = "".join(defs_pool[name].split(":=",1)[-1].split())
             require(body not in bodies and "Conjecture" not in body, "Repeated or circular Lean target")
             bodies.add(body)
         for key, row in tree.items():
@@ -166,24 +178,33 @@ def registry():
                         for e in row["prerequisites"]), "Prerequisite attached to the wrong case")
             # Bind the full route, immediate child statements, join and shared definitions.
             direct = [n for n in NODES if n["id"] in row["path"] + row["children"]]
-            names = [n["target"].removeprefix(ns+".") for n in direct if n["id"] != root]
-            declarations = [original_goal if key == root else local[row["target"].removeprefix(ns+".")]]
+            names = [n["target"].split(".", 1)[1] for n in direct if n["id"] != root]
+            own_name = "Conjecture" if key == root else row["target"].split(".", 1)[1]
+            declarations = [original_goal if key == root else defs_pool[own_name]]
             if ns == "RT8":
                 # Short leaf tasks should expose their own definitions without importing siblings.
-                own = "Conjecture" if key == root else row["target"].split(".")[-1]
+                own = own_name
                 defs = {**definitions(original), **local}
                 used = related_defs(defs, [own])
                 declarations.extend(text for name,text in defs.items() if name != own and name in used)
             if "alongGaps" in declarations[0]:
                 declarations.append(local["alongGaps"])
             if ns == "RT5":
+                if own_name in local_l4:
+                    used_l4 = related_defs(local_l4, [own_name])
+                    declarations.extend(text for name,text in local_l4.items()
+                                        if name != own_name and name in used_l4 and text not in declarations)
                 names.extend(["valid","Joint"])
                 declarations.append(definitions(original)["sideLimit"] if key == root else local["near"])
                 declarations.extend([local["valid"],local["Joint"]])
             if row["split"]:
-                name = row["split"]["join"].removeprefix(ns+".")
+                name = row["split"]["join"].split(".", 1)[1]
                 names.append(name)
-                declarations.append(local[name])
+                declarations.append(defs_pool[name])
+                if ns == "RT5" and name in local_l4:
+                    for text in related_defs(local_l4, [name]).values():
+                        if text not in declarations:
+                            declarations.append(text)
                 if ns == "RT8":
                     children = [tree[c]["target"].split(".")[-1] for c in row["children"]]
                     result = row["target"].removeprefix(ns+".")
@@ -191,7 +212,8 @@ def registry():
                     require(" ".join(local[name].split(":=",1)[1].split()) == expected,
                             "Join premises do not match the proposed split at "+key)
             row["declarations"] = declarations
-            row["basis"] = digest([original, related_defs(local, names), CONTEXT[root],
+            row["tree_source"] = tree_proofs.target_source(key)
+            row["basis"] = digest([original, related_defs(defs_pool, names), CONTEXT[root],
                                    row["path"], direct, row["split"]])
             row["votes"] = 2 if row["level"] == MAX_DEPTH - 1 else 1
             row["page"] = "tree/index.html?node=" + key
@@ -293,6 +315,7 @@ def manifest(book, workshop, tree_wins=None):
             question=GUIDES[tid][0], scope=GUIDES[tid][1],
             decl=row["decl"], goal=row["goal"], points=row["points"], practice=row["points"]==0,
             existential=row["existential"], title=list(row["title"]),
+            source=tree_proofs.target_source(tid),
             basis=tree_proofs.target_basis(tid),
             starter="tree/starters/" + tid + ".lean",
             proof=pr, status="verified" if pr else "open", submissions=not pr,
@@ -302,7 +325,9 @@ def manifest(book, workshop, tree_wins=None):
     for key, project_id in ROOTS.items():
         route = conjectures.links(project_id)
         root_entry = dict(project=project_id, context=CONTEXT[key], original=route["page"],
-                          tree_source=TREE_SOURCES[key], proof_sources=list(tree_proofs.proof_sources(key)),
+                          tree_source=TREE_SOURCES[key],
+                          extra_tree_sources=list(EXTRA_TREE_SOURCES.get(key, ())),
+                          proof_sources=list(tree_proofs.proof_sources(key)),
                           source=route["statement"], joint="RT5.Joint" if key == "CD-005" else None)
         if key == "CD-005":
             root_entry["joint_target"] = proof_targets["CD-005-JOINT"]

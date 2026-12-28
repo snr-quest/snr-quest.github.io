@@ -1,6 +1,7 @@
 """Reviewed as data. These are proposed research obligations, never proofs."""
 
 import milac_spec
+import cd005_l4_spec
 
 ROOTS = {
     "CD-004": "L-CD-004-RF-Chain-Gap",
@@ -11,6 +12,8 @@ ROOTS = {
 # A separate module keeps accepted proofs bound to their original source bytes.
 SOURCE = "formal/ResearchTree.lean"
 TREE_SOURCES = {"CD-004": SOURCE, "CD-005": SOURCE, milac_spec.CASE: milac_spec.SOURCE}
+EXTRA_TREE_SOURCES = {"CD-005": (cd005_l4_spec.SOURCE,)}
+TARGET_SOURCES = {tid: cd005_l4_spec.SOURCE for tid in cd005_l4_spec.TARGET_IDS}
 NAMESPACES = {"CD-004": "RT4", "CD-005": "RT5", milac_spec.CASE: "RT8"}
 
 CONTEXT = {
@@ -200,3 +203,5 @@ SPLITS = [
 
 NODES.extend(milac_spec.NODES)
 SPLITS.extend(milac_spec.SPLITS)
+NODES.extend(cd005_l4_spec.NODES)
+SPLITS.extend(cd005_l4_spec.SPLITS)

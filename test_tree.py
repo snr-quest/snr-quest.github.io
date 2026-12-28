@@ -56,29 +56,31 @@ def manifests(rows=(),proofs=None,tree_wins=None):
 class Structure(unittest.TestCase):
     def test_proposals_are_open_and_prerequisites_are_external(self):
         data,book,index=manifests()
-        self.assertEqual(len(data["nodes"]),38)
-        self.assertEqual(len(data["proof_targets"]),52)
+        self.assertEqual(len(data["nodes"]),50)
+        self.assertEqual(len(data["proof_targets"]),68)
         self.assertEqual(len(data["prerequisites"]),16)
-        self.assertEqual(len(SPLITS),13)
+        self.assertEqual(len(SPLITS),17)
         self.assertFalse(set(data["prerequisites"]) & set(data["nodes"]))
         self.assertFalse(any(c["verified"] for c in index["roots"]))
-        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,12,30])
+        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,28,30])
         self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0,0])
         self.assertEqual(data["roots"]["CD-005"]["joint"],"RT5.Joint")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["id"],"CD-005-JOINT")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["points"],400)
         self.assertFalse(data["compiler_uses"])
+        practice = {"CD-008-A2", "CD-005-XL-JOIN", "CD-005-XH-JOIN",
+                    *(f"CD-008{s}-JOIN" for s in ("", "-A", "-B", "-C", "-C3", "-D"))}
         for n in data["nodes"].values():
             self.assertEqual(n["status"],"open")
             self.assertTrue(n["submissions"])
-            self.assertEqual(n["points"]>0,n["id"]!="CD-008-A2")
+            self.assertEqual(n["points"]>0,n["id"] not in practice)
             self.assertEqual(n["level"],len(n["path"]))
             self.assertEqual(n["review"]["status"],"proposed" if n["children"] else "unsplit")
             self.assertIn(n["target"],rt.brief(data,n["id"],"https://example.org/"))
             self.assertIn(n["starter"],rt.brief(data,n["id"],"https://example.org/"))
             if n["split"]:
                 self.assertEqual(n["split"]["join_id"],tp.join_id(n["id"]))
-                self.assertEqual(n["split"]["join_points"]>0,n["root"]!="CD-008" or n["id"]=="CD-008-D3")
+                self.assertEqual(n["split"]["join_points"]>0,n["split"]["join_id"] not in practice)
 
     def test_milac_partition_and_source_isolation(self):
         data,_,index=manifests()
@@ -113,11 +115,11 @@ class Structure(unittest.TestCase):
         wins={k:receipt(i) for i,k in enumerate(("CD-005-JOIN","CD-005-S-JOIN","CD-005-X-JOIN"),1)}
         data,_,book=manifests(tree_wins=wins)
         summary=builder.tree_summary(data,"CD-005")
-        self.assertEqual((summary["verified_targets"],summary["total_targets"]),(3,12))
+        self.assertEqual((summary["verified_targets"],summary["total_targets"]),(3,28))
         self.assertIsNone(summary["proof"])
         self.assertIn("CD-005",summary["open_targets"])
         self.assertIn("CD-005-JOINT",summary["open_targets"])
-        self.assertIn("3/3 verified",builder.target_progress(data,"CD-005"))
+        self.assertIn("3/7 verified",builder.target_progress(data,"CD-005"))
         for p in book["proofs"]:
             self.assertEqual(p["page"],rt.target_page(p["id"]))
             self.assertIn("&target="+p["id"],p["page"])
@@ -343,22 +345,59 @@ class TreeProofs(unittest.TestCase):
             "intro x\n/- block -/",
             "x" * (tp.MAX_LINE_LEN + 1),
             "\n".join(["skip"] * (tp.MAX_LINES + 1)),
+            "x" * (tp.MAX_BYTES + 1),
         ):
             with self.assertRaises(ValueError):
                 tp.clean(bad)
+        # Expanded limits tolerate ~45 KB / ~1500 lines for analytical CD-005 proofs within GitHub's 65 KB issue cap.
+        lines_45k = ["intro h"] + ["have h_step : True := trivial"] * 1490
+        body_45k = "\n".join(lines_45k)
+        self.assertGreater(len(body_45k.encode("utf-8")), 40000)
+        self.assertLessEqual(len(body_45k.encode("utf-8")), tp.MAX_BYTES)
+        self.assertEqual(tp.clean(body_45k), body_45k)
+        p_45k = tp.payload("CD-005-SL1", body_45k)
+        self.assertLessEqual(len(p_45k["body"].encode("utf-8")), tp.MAX_BODY_BYTES)
+        with patch.object(tp, "MAX_BODY_BYTES", 500):
+            with self.assertRaises(ValueError):
+                tp.payload("CD-005-SL1", "\n".join(["exact trivial"] * 50))
 
     def test_source_wrapper_and_targets(self):
-        self.assertEqual(len(tp.TARGETS), 52)
+        self.assertEqual(len(tp.TARGETS), 68)
         self.assertEqual(tp.TARGETS["CD-005-S"]["goal"], "∃ t : RT5.Candidate, RT5.valid t ∧ RT5.Switch t")
         self.assertFalse(tp.TARGETS["CD-005"]["existential"])
         self.assertFalse(tp.TARGETS["CD-005-JOINT"]["existential"])
+        self.assertFalse(tp.TARGETS["CD-005-SL1"]["existential"])
+        self.assertFalse(tp.TARGETS["CD-005-SL2"]["existential"])
+        self.assertTrue(tp.TARGETS["CD-005-SL3"]["existential"])
         self.assertFalse(tp.TARGETS["CD-004-U"]["existential"])
+        # Preserve historical Level 1-3 basis hashes strictly.
+        expected_bases = {
+            "CD-005-JOIN": "d3d188a2f5917a3b4c817d8eea8a984acb4b7910dd5111388a3cdc2575accd9a",
+            "CD-005-S-JOIN": "9c57c2d6ae5cc893f1e093950b4528196601b7e570a01092705a91c8df8a5a87",
+            "CD-005-X-JOIN": "3b335d786eb649e6f970d6fd01c3a90183487e202891b18ca43734f3e602578e",
+            "CD-005-B": "bacf4db7f7f3cedd9f19adbbad039bad2be0bf0dd3bc4d93937f874b5a906940",
+            "CD-005": "ab1d7cbe4d91dac467447b9b16696b16963f20b193556bdd2d1b2057aa41403d",
+            "CD-005-JOINT": "29e8ed6531cf162a1ac590b19dc000f0d45ebf701e28e1431edb4a1f096de7f4",
+        }
+        for tid, h in expected_bases.items():
+            self.assertEqual(tp.target_basis(tid), h, tid)
         src4 = tp.source("CD-004-JOIN", "intro h\nexact h")
         self.assertIn("open LCD004_RFChainGap RT4", src4)
         self.assertIn("theorem verified_goal : RT4.RootJoin := by", src4)
+        self.assertNotIn("Mathlib.RingTheory.Polynomial.Chebyshev", src4)
         src5 = tp.source("CD-005-SL", "sorry_or_tactic")
-        self.assertIn("open LCD005_SamplingPhaseTransition RT5", src5)
+        self.assertIn("import ResearchTree\n", src5)
+        self.assertIn("import Mathlib.RingTheory.Polynomial.Chebyshev\n", src5)
+        self.assertIn("import Mathlib.Analysis.Complex.TaylorSeries\n", src5)
+        self.assertIn("open LCD005_SamplingPhaseTransition RT5\n", src5)
         self.assertIn("∃ t : RT5.Candidate, RT5.valid t ∧ RT5.LeftWins t", src5)
+        src5_l4 = tp.source("CD-005-SL1", "intro s hs0 hs1 p hp")
+        self.assertIn("import BitBudgetL4\n", src5_l4)
+        self.assertIn("import Mathlib.RingTheory.Polynomial.Chebyshev\n", src5_l4)
+        self.assertIn("open LCD005_SamplingPhaseTransition RT5 RT5L4\n", src5_l4)
+        self.assertIn("theorem verified_goal : RT5L4.MinimaxUpper := by", src5_l4)
+        src8 = tp.source("CD-008-A2", "skip")
+        self.assertNotIn("Mathlib.RingTheory.Polynomial.Chebyshev", src8)
         self.assertIn("-- Note: branch witnesses are independent here", tp.starter("CD-005-XL"))
 
     def test_ledger_scoring_and_manifests(self):

@@ -301,13 +301,16 @@ function rtFocus(r){
     "#"+status.issue+" · v"+status.version+" · "+status.approvals+"/"+r.votes+t(" 同意"," approvals")));
   if(status.release)actions.append(rtLink(repoURL+"/issues/"+status.release,t("已归档 #","Archived #")+status.release));
   const source=node("div","rtSource");
-  source.append(rtLink("../"+(r.parent||pt.kind!=="node"?root.tree_source:root.source),pt.decl+" ↗"),
+  const declSrc=r.parent||pt.kind!=="node"?(pt.source||root.tree_source):root.source;
+  source.append(rtLink("../"+declSrc,pt.decl+" ↗"),
     node("span","","Lean 4.36.0 + Mathlib · "+(pt.practice?t("练习","Practice"):t("原创计分","Scored")))," · ",
     rtLink("#rtRules",t("规则","Rules")));
   const exact=node("details","rtContext rtLean");
   const pre=node("pre","",r.declarations.join("\n\n"));pre.tabIndex=0;
+  const extraLinks=[];
+  for(const esrc of (root.extra_tree_sources||[]))extraLinks.push("　",rtLink("../"+esrc,esrc.split("/").at(-1)+" ↗"));
   exact.append(node("summary","",t("查看 Lean 原文与组合条件","Inspect Lean statements and joins")),pre,
-    rtLink("../"+root.source,root.source.split("/").at(-1)+" ↗"),"　",rtLink("../"+root.tree_source,root.tree_source.split("/").at(-1)+" ↗"));
+    rtLink("../"+root.source,root.source.split("/").at(-1)+" ↗"),"　",rtLink("../"+root.tree_source,root.tree_source.split("/").at(-1)+" ↗"),...extraLinks);
   pane.append(exact,actions,source);
 }
 function rtEvidence(rows){

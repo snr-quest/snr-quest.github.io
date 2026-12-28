@@ -7,7 +7,7 @@ echo "Checking open conjecture statements in $tmp"
 git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
 cd "$tmp/mathlib"
 test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree MiLAC MiLACTree)
+files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree BitBudgetL4 MiLAC MiLACTree)
 for f in "${files[@]}"; do
   cp "$root/$f.lean" .
 done
@@ -34,6 +34,8 @@ targets.update("RT4."+name for name in (
     "Upper","Lower","BaseUpper","BaseLower","OpenGap","CloseGap",
     "UpperJoin","LowerJoin","RootJoin"))
 targets.update("RT5."+name for name in ("SwitchJoin","LocalizeJoin","Joint","RootJoin"))
+targets.update("RT5L4."+name for name in (
+    "MinimaxUpper","MinimaxLower","LeftWinsJoin","RightWinsJoin","TooFewJoin","TooManyJoin"))
 targets.add("LCD008_MiLACRigidity.Conjecture")
 targets.update("RT8."+name for name in (
     "Circuit", "Invertible", "Balance", "RigidityTest",
@@ -46,8 +48,15 @@ targets.update("RT8."+name for name in (
     "DimensionJoin"))
 families = {"RT5."+name for name in (
     "Switch","LeftWins","RightWins","Localize","TooFew","TooMany","Budget")}
+families.update("RT5L4."+name for name in (
+    "LeftBeatsBitStarved","LeftBeatsHighBasin",
+    "RightBeatsUndersampled","RightBeatsLowBasin",
+    "TooFewExtremeLeft","TooFewNearLeft","TooFewRight",
+    "TooManyLeft","TooManyNearRight","TooManyExtremeRight"))
 for name in families:
-    if not re.search(rf"^{re.escape(name)} \(t : RT5.Candidate\) : Prop$", text, re.M):
+    sig = f"{name} (t : RT5.Candidate) : Prop" if name.startswith("RT5.") else f"{name} (t : RT5.Candidate) : Prop"
+    if not (re.search(rf"^{re.escape(name)} \(t : RT5\.Candidate\) : Prop$", text, re.M) or
+            re.search(rf"^{re.escape(name)} \(t : Candidate\) : Prop$", text, re.M)):
         raise SystemExit(f"Missing parameterized obligation {name}")
 for target in targets:
     if f"{target} : Prop" not in text:

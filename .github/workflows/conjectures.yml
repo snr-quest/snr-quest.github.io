@@ -6,6 +6,8 @@ name: Check open Lean conjectures · statements only
       - 'formal/ChainGap.lean'
       - 'formal/BitBudget.lean'
       - 'formal/ResearchTree.lean'
+      - 'formal/BitBudgetL4.lean'
+      - cd005_l4_spec.py
       - 'formal/MiLAC.lean'
       - 'formal/MiLACTree.lean'
       - milac_spec.py
@@ -44,7 +46,7 @@ jobs:
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ runner.temp }}/mathlib-ci
-          key: mathlib-tree-v4.36.0-${{ hashFiles('formal/ChainGap.lean', 'formal/BitBudget.lean', 'formal/ResearchTree.lean', 'formal/MiLAC.lean', 'formal/MiLACTree.lean', 'formal/mathlib_env.sh') }}
+          key: mathlib-tree-v4.36.0-${{ hashFiles('formal/ChainGap.lean', 'formal/BitBudget.lean', 'formal/ResearchTree.lean', 'formal/BitBudgetL4.lean', 'formal/MiLAC.lean', 'formal/MiLACTree.lean', 'formal/mathlib_env.sh') }}
       - name: Prepare Mathlib environment for Research Tree targets
         shell: bash
         run: |

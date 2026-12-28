@@ -104,7 +104,7 @@ jobs:
         if: steps.tree_formal.outputs.needed == 'true'
         with:
           path: ${{ runner.temp }}/mathlib-ci
-          key: mathlib-tree-v4.36.0-${{ hashFiles('formal/ChainGap.lean', 'formal/BitBudget.lean', 'formal/ResearchTree.lean', 'formal/MiLAC.lean', 'formal/MiLACTree.lean', 'formal/mathlib_env.sh') }}
+          key: mathlib-tree-v4.36.0-${{ hashFiles('formal/ChainGap.lean', 'formal/BitBudget.lean', 'formal/ResearchTree.lean', 'formal/BitBudgetL4.lean', 'formal/MiLAC.lean', 'formal/MiLACTree.lean', 'formal/mathlib_env.sh') }}
       - name: Prepare pinned Mathlib runtime for Research Tree proofs
         if: steps.tree_formal.outputs.needed == 'true'
         shell: bash

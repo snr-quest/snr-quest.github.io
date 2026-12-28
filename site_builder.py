@@ -614,7 +614,8 @@ def publish_tree(site, data, tree_wins=None):
     proofs_dir=folder/"proofs"
     starters.mkdir(parents=True,exist_ok=True)
     proofs_dir.mkdir(parents=True,exist_ok=True)
-    for source in {r["tree_source"] for r in data["roots"].values()}:
+    for source in ({r["tree_source"] for r in data["roots"].values()} |
+                   {s for r in data["roots"].values() for s in r.get("extra_tree_sources", [])}):
         write(site/source,read(source))
     for source, expected in data["sha256"].items():
         if sha256((site/source).read_bytes()).hexdigest()!=expected:
