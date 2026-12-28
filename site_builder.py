@@ -109,7 +109,8 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc=data["id"]+" · "+data["title"][1],data["summary"][1]
         code=read("formal/open.js")
         if data.get("treeCase"):
-            example_js={"CD-008":"formal/milac.js","CD-009":"formal/isac.js"}.get(data["treeCase"],"formal/explore.js")
+            example_js=("formal/"+data["slug"]+".js" if data["treeCase"] in ("CD-008","CD-009","CD-010")
+                        else "formal/explore.js")
             code=read("tree-agent.js")+"\n"+read(example_js)+"\n"+code
         theme,nav="disco openTarget",""
     elif disco=="three":
@@ -511,6 +512,8 @@ def target_progress(tree,case):
                       ("-C",("充分性","Sufficiency")),("-D",("必要性","Necessity"))],
             "CD-009":[("-A",("可靠性校准","Calibration")),("-B",("可达预算","Achievability")),
                       ("-C",("必要预算","Converse"))],
+            "CD-010":[("-A",("硬件表示","Hardware")),("-B",("局部展开","Expansion")),
+                      ("-C",("秩与独立性","Rank geometry")),("-D",("最优误差","Approximation"))],
         }.get(case,[("-U",("可行上界","Upper bound")),("-L",("必要下界","Lower bound"))])
         for suffix,name in branches:
             branch=targets[case+suffix]
@@ -528,6 +531,9 @@ def target_progress(tree,case):
     elif case=="CD-009":
         note=("可从 A1 的分布函数连续性、B11 的有限选择或 B22 的取整练习开始。每个目标独立验算。组合条件通过后，前提仍需证明。",
               "Try A1 on CDF continuity, B11 on finite selection or B22 on rounding. Each target is checked separately. A verified implication still needs its premises.")
+    elif case=="CD-010":
+        note=("初次参与可以试 B2 的零幅度等式或 A11 的秩上限。想做计分题可从 C11 的时延相位秩开始。组合条件与原题独立验收。",
+              "Start with B2 on zero amplitude or A11 on the rank cap. For a scored task, try C11 on phase rank. Implications and the root are checked separately.")
     return '<div class="openProgress">'+links+'</div><div class="openNote">'+pair(note)+'</div>'
 
 
@@ -584,6 +590,9 @@ def publish_targets(site,repo,revision,tree):
             elif case=="CD-009":
                 track_link+=('<a href="../tree/index.html?node=CD-009-A1" data-en="A1 · Practice →">A1 · 入门练习 →</a>'
                              '<a href="ISACTree.lean">ISACTree.lean ↗</a>')
+            elif case=="CD-010":
+                track_link+=('<a href="../tree/index.html?node=CD-010-B2" data-en="B2 · Practice →">B2 · 入门练习 →</a>'
+                             '<a href="AirCalibrationTree.lean">AirCalibrationTree.lean ↗</a>')
             else:
                 track_link+='<a href="edges.html" data-en="Prerequisite lemmas →">前置引理 →</a>'
             hero_agent='<button class="btn agentBtn" id="copyPromptTop" type="button" data-en="Copy Agent prompt">一键复制 Agent 提示词</button>'
@@ -597,8 +606,8 @@ def publish_targets(site,repo,revision,tree):
             agent_note='<p data-en="The file defines a proposition. CI checks its type and dependencies only. The conjecture remains open. No scoring or automated submissions.">文件用 Prop 定义猜想。CI 只检查类型和依赖，命题本身仍待证明。本题不计分，未开放自动投稿。</p>'
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
         formula=escape(spec["formula"])
-        if case=="CD-009":
-            formula=fill(read("formal/isac-formula.html"),LABEL=formula)
+        if case in ("CD-009", "CD-010"):
+            formula=fill(read("formal/"+spec["slug"]+"-formula.html"),LABEL=formula)
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
             STATUS=pair(("已验收 · Lean 4","Verified · Lean 4") if record["proven"] else

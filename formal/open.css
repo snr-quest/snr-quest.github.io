@@ -37,6 +37,32 @@
 .openExplore h3{font-size:clamp(18px,2vw,22px);line-height:1.35;letter-spacing:-.4px;margin:8px 0}
 .openTarget .openExplore p,.openExplore a{font-size:15px;line-height:1.65}
 .openExplore a{font-weight:650;text-underline-offset:3px}
+.airFormula{display:flex;align-items:baseline;gap:16px clamp(16px,4vw,54px);flex-wrap:wrap;letter-spacing:normal;font:normal clamp(20px,2.2vw,29px)/1.4 "Cambria Math",math}
+.airFormula math{math-style:normal}
+.airControls,.airControls [role=group],.airLinks{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.airControls{gap:16px clamp(18px,5vw,60px);margin:20px 0 16px}
+.airControls>div>span{display:block;color:var(--slate);font-size:14px;margin-bottom:7px}
+.airControls button{font:600 15px var(--mono);color:var(--sea);background:white;border:1px solid #a7c6bb;border-radius:8px;min-height:42px;min-width:48px;padding:7px 14px;cursor:pointer}
+.airControls button:is(:hover,:focus-visible){border-color:var(--sea);box-shadow:0 0 0 2px #14614c33}
+.airControls button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+.airDisplay{display:grid;grid-template-columns:1fr 2.55fr;align-items:center;gap:clamp(12px,3vw,38px);background:#f3f8f6;border:1px solid #dfebe5;border-radius:14px;padding:clamp(12px,2.5vw,26px)}
+.airGridPanel{text-align:center;min-width:0}
+#airCells{width:min(160px,100%);aspect-ratio:1;margin:auto;display:grid;gap:4px}
+#airCells i{border-radius:4px;background:#dce7e0}
+#airCells .airInstalled{background:#176650}
+#airCells .airNext{background:#c2661c}
+#airGridNote{margin-top:10px;color:var(--slate);font:600 13px var(--mono)}
+.airValues>div{display:grid;align-items:center;gap:8px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;border-bottom:1px solid #cfdfd5;padding:12px 0;color:#17503f;font-size:15px}
+.airValues>div+div{color:#99450e}
+.airValues strong{font:600 26px/1.1 "Cambria Math",math}
+.airValues p{margin-bottom:0}
+.airLinks{gap:8px 22px;margin-top:16px}
+@media(max-width:650px){
+  .airDisplay{grid-template-columns:minmax(0,1fr)}
+  #airCells{width:132px}
+  .airValues>div{font-size:14px}
+  .airControls button{padding-inline:11px}
+}
 .isacLayout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(16px,4vw,52px);align-items:center;margin:22px 0 16px}
 .isacInputs{display:grid;gap:14px}
 .isacInputs label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;font-size:15px}
@@ -78,13 +104,13 @@
 .miPort{display:grid;gap:6px;font-size:14px}
 .miPort strong{color:#9c4115}
 .miPort span{font:600 13px/1.6 var(--mono);color:var(--slate)}
-.openTarget .cdIntro:has(~ #statement .miExample) .openProgress{grid-template-columns:repeat(3,minmax(0,1fr))}
+.openTarget .cdIntro:has(~ #statement :is(.miExample,.airExample)) .openProgress{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:790px){
  .miLayout{grid-template-columns:1fr}
  .miDrawing{padding:8px 4px 12px}
  .miExample .exChoices button{padding:8px 10px;font-size:13px}
  .miLayout #miDiagram text{font-size:18px}
- .openTarget .cdIntro:has(~ #statement .miExample) .openProgress{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .openTarget .cdIntro:has(~ #statement :is(.miExample,.airExample)) .openProgress{grid-template-columns:repeat(2,minmax(0,1fr))}
  .openProgress a{padding:9px 12px}
 }
 .exInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px 26px;align-items:center;margin:17px 0}

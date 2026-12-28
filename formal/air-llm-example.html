@@ -1,0 +1,40 @@
+<div class="openExplore airExample" id="calibration">
+  <div class="kicker" data-en="Explore the conjecture">探索猜想</div>
+  <h3 data-en="Which unit could change the error order?">第几个单元可能改变误差阶？</h3>
+  <div class="airControls">
+    <div>
+      <span id="airALabel" data-en="Antennas per end">每端天线数</span>
+      <div role="group" aria-labelledby="airALabel" id="airAntennas">
+        <button type="button" aria-pressed="false" data-a="3">3</button>
+        <button type="button" aria-pressed="true" data-a="4">4</button>
+        <button type="button" aria-pressed="false" data-a="8">8</button>
+      </div>
+    </div>
+    <div>
+      <span id="airGapLabel" data-en="Normalized delay gap">归一化时延差</span>
+      <div role="group" aria-labelledby="airGapLabel" id="airGaps">
+        <button type="button" aria-pressed="false" data-gap="zero">d = 0</button>
+        <button type="button" aria-pressed="true" data-gap="linear">d = η</button>
+        <button type="button" aria-pressed="false" data-gap="root">d = √η</button>
+      </div>
+    </div>
+  </div>
+  <div class="airDisplay">
+    <div class="airGridPanel" aria-hidden="true">
+      <div id="airCells"></div>
+      <div id="airGridNote"></div>
+    </div>
+    <div class="airValues" aria-live="polite" aria-atomic="true">
+      <div><span data-en="One unit short">少一个单元</span><b id="airBefore"></b><strong>η²</strong></div>
+      <div><span data-en="At the threshold">达到阈值</span><b id="airAfter"></b><strong id="airOrder"></strong></div>
+      <p id="airText"></p>
+    </div>
+  </div>
+  <p class="exNote" data-en="Each tile counts one potential unit out of A². Orange adds the T-th unit. The predictions use the two powers in the conjecture as η tends to zero. Constants are unknown and these are not simulated errors.">每格代表 A² 个备选单元中的一个，橙色标出新增的第 T 个单元。这里只展示 η 趋于零时猜想中的幂次。比例常数未知，图中没有仿真数据。</p>
+  <div class="airLinks">
+    <a href="../tree/index.html?node=CD-010-B2" data-en="B2 · Zero amplitude →">B2 · 零幅度等式 →</a>
+    <a href="../tree/index.html?node=CD-010-A11" data-en="A11 · Rank cap →">A11 · 单元秩上限 →</a>
+    <a href="../tree/index.html?node=CD-010-B11" data-en="B11 · Smoothness →">B11 · 信道光滑性 →</a>
+    <a href="../tree/index.html?node=CD-010-C11" data-en="C11 · Delay rank →">C11 · 时延相位秩 →</a>
+  </div>
+</div>

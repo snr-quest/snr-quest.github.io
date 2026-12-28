@@ -2,6 +2,7 @@
 
 import milac_spec
 import isac_spec
+import air_spec
 import cd005_l4_spec
 
 # Human question, then a boundary to keep in view when evaluating a candidate answer.
@@ -118,5 +119,6 @@ GUIDES = {
          "Use one θ = (s₀, a, b). Three separately verified existential statements cannot by themselves certify one common witness.")),
     **milac_spec.GUIDES,
     **isac_spec.GUIDES,
+    **air_spec.GUIDES,
     **cd005_l4_spec.GUIDES,
 }

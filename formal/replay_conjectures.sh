@@ -7,7 +7,7 @@ echo "Checking open conjecture statements in $tmp"
 git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
 cd "$tmp/mathlib"
 test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree BitBudgetL4 MiLAC MiLACTree ISAC ISACTree)
+files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree BitBudgetL4 MiLAC MiLACTree ISAC ISACTree AirCalibration AirCalibrationTree)
 for f in "${files[@]}"; do
   cp "$root/$f.lean" .
 done
@@ -56,6 +56,18 @@ targets.update("RT9."+name for name in (
     "GaussianRatio", "LowBudget", "Converse", "CalibrationJoin",
     "RulesJoin", "TruePeakJoin", "AchievabilityJoin", "FiniteBoundJoin",
     "LowBudgetJoin", "ConverseJoin", "RootJoin"))
+targets.add("LCD010_AirCalibration.Conjecture")
+targets.update("RT10."+name for name in (
+    "RankCap", "RankRealization", "BudgetEquivalence", "MainNonsingular",
+    "ContinuousEcho", "LocalConditioning", "Stable", "FixedComparison",
+    "Hardware", "SmoothChannel", "SmoothInverse", "SmoothModel",
+    "ZeroSlice", "ScalarTaylor", "FiniteAggregation", "Expansion",
+    "DelayRank", "AtomRank", "BaselineProduct", "DistinctDelays",
+    "BaseRank", "SharedColumns", "FirstGrowth", "TwoDirections",
+    "Geometry", "BothUpper", "BelowLower", "ProbeBound",
+    "AtLower", "Approximation", "BudgetJoin", "StabilityJoin",
+    "HardwareJoin", "SmoothJoin", "ExpansionJoin", "BaseJoin",
+    "GeometryJoin", "ApproximationJoin", "RootJoin"))
 families = {"RT5."+name for name in (
     "Switch","LeftWins","RightWins","Localize","TooFew","TooMany","Budget")}
 families.update("RT5L4."+name for name in (

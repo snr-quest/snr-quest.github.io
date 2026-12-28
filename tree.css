@@ -8,7 +8,7 @@
 .rtActions,.rtLine>a,.rtLegend,.rtSource{font-size:13px;line-height:1.6}
 .rtActions a,.rtLine>a,.rtLegend a,.rtSource a,.rtTrail a{font-weight:600;text-decoration:none}
 .researchTree main a:hover{text-decoration:underline;text-underline-offset:3px}
-#rtCases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #c7d6cc;gap:10px;margin-bottom:20px}
+#rtCases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #c7d6cc;gap:10px;margin-bottom:20px}
 .rtTab{position:relative;font-size:15px;font-weight:600;padding:13px 6px;gap:10px;text-decoration:none;color:var(--slate);justify-content:center;text-align:center}
 .rtTab span,.rtTrail,.rtPoint small,.rtPoint b,.rtSource a,#rtSize,#rtEvidenceSummary{font:600 12px/1.45 var(--mono)}
 .rtTab span{border-radius:5px;background:#e4ebe5;padding:3px 7px;white-space:nowrap}
@@ -143,6 +143,9 @@
  .rtLayout{gap:14px}
 }
 @media(max-width:790px),(max-height:920px){.rtChart{position:static}}
+@media(min-width:791px) and (max-width:1180px){
+ .rtTab{flex-direction:column;gap:5px;align-self:stretch;justify-content:flex-start}
+}
 @media(max-width:790px){
  .rtLayout,#rtEvidenceGrid{grid-template-columns:1fr}
  .rtChart{padding:17px}
@@ -154,6 +157,7 @@
  .rtChart:has(#rtGraph[hidden]){padding:11px 14px}
  .rtJumpRow{margin-top:8px}
  #rtCases{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+ #rtCases .rtTab:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;gap:9px}
  .rtTab{padding-block:8px}
  .rtChart h2{font-size:16px}
  .rtTargetCard{padding:12px}

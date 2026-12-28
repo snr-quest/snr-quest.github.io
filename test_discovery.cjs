@@ -106,12 +106,13 @@ for(const [idx,id,manifestPath,target] of [
   [5,"L-CD-006-Async-Timing-Correction","formal/timing.json","LCD006_AsyncTimingCorrection.Conjecture"],
   [6,"L-CD-007-Eigenfilter-Training-Law","formal/eigenfilter.json","LCD007_EigenfilterTrainingLaw.Conjecture"],
   [7,"L-CD-008-MiLAC-Rigidity","formal/milac.json","LCD008_MiLACRigidity.Conjecture"],
-  [8,"L-CD-009-ISAC-Reference-Bits","formal/isac.json","LCD009_ISACReferenceBits.Conjecture"]
+  [8,"L-CD-009-ISAC-Reference-Bits","formal/isac.json","LCD009_ISACReferenceBits.Conjecture"],
+  [9,"L-CD-010-AIR-LLM-Calibration","formal/air-llm.json","LCD010_AirCalibration.Conjecture"]
 ]){
   const m=json(manifestPath);
   assert.equal(m.id,id);
   assert.equal(m.kind,"lean_conjecture");
-  const root=({3:"CD-004",4:"CD-005",7:"CD-008",8:"CD-009"})[idx]??null;
+  const root=({3:"CD-004",4:"CD-005",7:"CD-008",8:"CD-009",9:"CD-010"})[idx]??null;
   const pt=root&&json("tree/index.json").proof_targets[root];
   assert.equal(m.status,pt?.proof?"verified":"open_conjecture");
   assert.equal(m.points,pt?.points??0);
@@ -164,7 +165,19 @@ for(const [idx,id,manifestPath,target] of [
     }
   }
 }
-console.log("CD-004 through CD-009 manifests, Lean statements, briefs and links checked.");
+console.log("CD-004 through CD-010 manifests, Lean statements, briefs and links checked.");
+
+const airPrediction=vm.runInNewContext(fs.readFileSync("formal/air-llm.js","utf8")+"\nairPrediction");
+const air=json("formal/air-llm.json");
+assert.deepEqual(air.example.rows,[[3,9,5,6],[4,16,9,10],[8,64,35,36]]);
+for(const [a,slots,before,threshold] of air.example.rows){
+  for(const gap of ["zero","linear","root"]){
+    assert.deepEqual({...airPrediction(a,gap)},{slots,before,threshold,order:gap==="root"?3:4});
+  }
+}
+const airPage=read(air.page);
+assert.ok(airPage.includes('class="airFormula"')&&airPage.includes('id="airCells"'));
+assert.ok(!airPage.includes("__LABEL__")&&!airPage.includes('href="edges.html"'));
 
 const estimate=vm.runInNewContext(fs.readFileSync("formal/isac.js","utf8")+"\nisacEstimate");
 const example=json("formal/isac.json").example;

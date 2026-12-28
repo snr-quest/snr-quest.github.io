@@ -6,8 +6,10 @@ const rtStatus={
  published:["已归档方案","Published design"],stale:["旧版 · 待复核","Prior version · Recheck"]
 };
 const rtShort={"CD-004":["射频链预算","RF chain budget"],"CD-005":["采样相变","Sampling transition"],
-  "CD-008":["MiLAC 刚性","MiLAC rigidity"],"CD-009":["ISAC 参考比特","ISAC reference bits"]};
-const rtStarts={"CD-008":["A2","C31","D32"],"CD-009":["A1","B11","B22","C13"]};
+  "CD-008":["MiLAC 刚性","MiLAC rigidity"],"CD-009":["ISAC 参考比特","ISAC reference bits"],
+  "CD-010":["AIR-LLM 校准","AIR-LLM calibration"]};
+const rtStarts={"CD-008":["A2","C31","D32"],"CD-009":["A1","B11","B22","C13"],
+  "CD-010":["B2","A11","B11","C11"]};
 const rtNarrow=matchMedia("(max-width:790px)");
 let rtCurrent,rtSelectedTarget,rtInvalid,rtExpanded;
 function rtFromURL(){

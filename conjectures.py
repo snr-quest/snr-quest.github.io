@@ -2,6 +2,7 @@
 
 import milac_spec
 import isac_spec
+import air_spec
 
 TARGETS = {
     "L-CD-004-RF-Chain-Gap": dict(
@@ -171,6 +172,7 @@ TARGETS = {
     ),
     milac_spec.PROJECT: milac_spec.SPEC,
     isac_spec.PROJECT: isac_spec.SPEC,
+    air_spec.PROJECT: air_spec.SPEC,
 }
 
 

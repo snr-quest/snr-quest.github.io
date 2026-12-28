@@ -17,6 +17,7 @@ from score import read_object
 from tree_spec import EXTRA_TREE_SOURCES, NODES, SPLITS, TARGET_SOURCES, TREE_SOURCES
 import milac_spec
 import isac_spec
+import air_spec
 import cd005_l4_spec
 
 ROOT = Path(__file__).resolve().parent
@@ -70,6 +71,7 @@ TOKEN = re.compile(r"#?[A-Za-z_][A-Za-z0-9_']*")
 NODE_POINTS = {
     **milac_spec.POINTS,
     **isac_spec.POINTS,
+    **air_spec.POINTS,
     **cd005_l4_spec.POINTS,
     "CD-004": 500,
     "CD-004-U": 200,
@@ -91,6 +93,7 @@ NODE_POINTS = {
 JOIN_POINTS = {
     **milac_spec.JOIN_POINTS,
     **isac_spec.JOIN_POINTS,
+    **air_spec.JOIN_POINTS,
     **cd005_l4_spec.JOIN_POINTS,
     "CD-004-JOIN": 100,
     "CD-004-U-JOIN": 80,
@@ -193,6 +196,7 @@ def proof_sources(root):
     originals = {
         milac_spec.CASE: ("formal/MiLAC.lean",),
         isac_spec.CASE: ("formal/ISAC.lean",),
+        air_spec.CASE: ("formal/AirCalibration.lean",),
     }.get(root, ("formal/ChainGap.lean", "formal/BitBudget.lean"))
     return (TREE_SOURCES[root], *EXTRA_TREE_SOURCES.get(root, ()), *originals)
 
@@ -261,6 +265,9 @@ def source(key, proof):
         opens = ("open Filter MeasureTheory ProbabilityTheory\n"
                  "open scoped NNReal ENNReal ComplexConjugate Topology\n"
                  "open LCD009_ISACReferenceBits RT9")
+    elif row["root"] == air_spec.CASE:
+        opens = ("open Filter MeasureTheory\nopen scoped ComplexConjugate Matrix Topology\n"
+                 "open LCD010_AirCalibration RT10")
     elif module == Path(cd005_l4_spec.SOURCE).stem:
         opens = "open Real Filter MeasureTheory\nopen scoped Topology\nopen LCD005_SamplingPhaseTransition RT5 RT5L4"
     else:

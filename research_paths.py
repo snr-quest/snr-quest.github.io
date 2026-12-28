@@ -13,11 +13,11 @@ PATHS = {
          "Would these discrepancies change interference at a receiver or the users a scheduler serves?")),
     "layers": (
         ("微波网络", "RF networks"),
-        ("连接方式和反射会怎样限制微波网络？", "How do wiring and reflections limit a microwave network?"),
-        ("检查多层表面中反射与单元面积对配置选择的影响，再研究哪些连接能让双流网络精确输出目标波束。",
-         "Test how reflections and cell area affect choices for layered surfaces, then ask which connections enable precise dual-stream beam synthesis."),
-        ("能否在布板前判断设计排序是否可靠、所需的波束能否实现？",
-         "Can we predict before layout which designs rank best and which beam pairs are attainable?")),
+        ("接线、反射和校准预算怎样限制射频计算？", "How do wiring, reflections and calibration budgets limit RF computing?"),
+        ("检查反射与单元面积如何影响多层表面的配置，研究双流波束合成所需的接线和无线矩阵乘法所需的校准单元。",
+         "Examine how reflections and cell area affect layered surfaces, which wiring enables two-stream beam synthesis and how many calibration units wireless matrix multiplication needs."),
+        ("能否在布板前判断实现目标波束或计算精度需要多少硬件？",
+         "Can we predict hardware needs for a target beam pair or computing precision before layout?")),
     "location": (
         ("定位与感知", "Localization & sensing"),
         ("定位和感知需要保留多少信息？", "How much information must a sensing receiver retain?"),

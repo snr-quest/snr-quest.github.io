@@ -108,7 +108,7 @@ def source_text(filename):
 def definitions(source, *, aliases=False):
     """Extract the verbatim declarations in these statement-only modules for side-by-side review."""
     rows = {}
-    # Bind ISAC's data spaces to their users without changing older proposal digests.
+    # Include coordinate types for the newer trees without changing historical digests.
     kinds = "def|structure|abbrev" if aliases else "def|structure"
     pattern = rf"^(?:{kinds}) (\w+)\b.*?(?=\n(?:\n|end |(?:{kinds}) |/--|#)|\Z)"
     for match in re.finditer(pattern, source, re.M | re.S):
@@ -154,7 +154,8 @@ def registry():
         lean = modules[TREE_SOURCES[root]]
         fragment = lean.split("namespace " + ns + "\n", 1)[1].split("\nend " + ns, 1)[0]
         original = source_text(route["statement"])
-        local = definitions(fragment, aliases=ns == "RT9")
+        bind_aliases = ns in ("RT9", "RT10")
+        local = definitions(fragment, aliases=bind_aliases)
         if ns == "RT5":
             l4_lean = modules[cd005_l4_spec.SOURCE]
             l4_frag = l4_lean.split("namespace " + cd005_l4_spec.NAMESPACE + "\n", 1)[1].split("\nend " + cd005_l4_spec.NAMESPACE, 1)[0]
@@ -164,7 +165,7 @@ def registry():
         else:
             local_l4 = {}
             defs_pool = local
-        original_defs = definitions(original, aliases=ns == "RT9")
+        original_defs = definitions(original, aliases=bind_aliases)
         original_goal = original_defs["Conjecture"]
         bodies = set()
         for n in tree.values():
@@ -185,7 +186,7 @@ def registry():
             names = [n["target"].split(".", 1)[1] for n in direct if n["id"] != root]
             own_name = "Conjecture" if key == root else row["target"].split(".", 1)[1]
             declarations = [original_goal if key == root else defs_pool[own_name]]
-            if ns in ("RT8", "RT9"):
+            if ns in ("RT8", "RT9", "RT10"):
                 # Short leaf tasks should expose their own definitions without importing siblings.
                 own = own_name
                 defs = {**original_defs, **local}
@@ -209,7 +210,7 @@ def registry():
                     for text in related_defs(local_l4, [name]).values():
                         if text not in declarations:
                             declarations.append(text)
-                if ns in ("RT8", "RT9"):
+                if ns in ("RT8", "RT9", "RT10"):
                     children = [tree[c]["target"].split(".")[-1] for c in row["children"]]
                     result = row["target"].removeprefix(ns+".")
                     expected = " → ".join([*children, result])

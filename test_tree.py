@@ -56,19 +56,21 @@ def manifests(rows=(),proofs=None,tree_wins=None):
 class Structure(unittest.TestCase):
     def test_proposals_are_open_and_prerequisites_are_external(self):
         data,book,index=manifests()
-        self.assertEqual(len(data["nodes"]),74)
-        self.assertEqual(len(data["proof_targets"]),100)
+        self.assertEqual(len(data["nodes"]),105)
+        self.assertEqual(len(data["proof_targets"]),140)
         self.assertEqual(len(data["prerequisites"]),16)
-        self.assertEqual(len(SPLITS),25)
+        self.assertEqual(len(SPLITS),34)
         self.assertFalse(set(data["prerequisites"]) & set(data["nodes"]))
         self.assertFalse(any(c["verified"] for c in index["roots"]))
-        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,28,30,32])
-        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0,0,0])
+        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,28,30,32,40])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0,0,0,0])
         self.assertEqual(data["roots"]["CD-005"]["joint"],"RT5.Joint")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["id"],"CD-005-JOINT")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["points"],400)
         self.assertFalse(data["compiler_uses"])
         practice = {"CD-008-A2", "CD-005-XL-JOIN", "CD-005-XH-JOIN",
+                    *("CD-010-"+s for s in "A1 A11 A12 A21 A22 B1 B11 B12 B2 B4 C14 D3".split()),
+                    *(f"CD-010{s}-JOIN" for s in ("","-A","-A1","-A2","-B","-B1","-C","-C1","-D")),
                     *("CD-009-"+s for s in "A A1 A2 A3 B1 B11 B12 B22 C13".split()),
                     *(f"CD-009{s}-JOIN" for s in ("","-A","-B","-B1","-B2","-C","-C1","-C2")),
                     *(f"CD-008{s}-JOIN" for s in ("", "-A", "-B", "-C", "-C3", "-D"))}
@@ -83,6 +85,42 @@ class Structure(unittest.TestCase):
             if n["split"]:
                 self.assertEqual(n["split"]["join_id"],tp.join_id(n["id"]))
                 self.assertEqual(n["split"]["join_points"]>0,n["split"]["join_id"] not in practice)
+
+    def test_air_scope_and_isolation(self):
+        data,_,index=manifests()
+        case=data["roots"]["CD-010"]
+        self.assertEqual(case["proof_sources"],["formal/AirCalibrationTree.lean","formal/AirCalibration.lean"])
+        nodes=[n for n in data["nodes"].values() if n["root"]=="CD-010"]
+        self.assertEqual((len(nodes),sum(not n["children"] for n in nodes),max(n["level"] for n in nodes)),(31,22,4))
+        self.assertFalse(any(n["prerequisites"] for n in nodes))
+        self.assertFalse(any(e["target"].startswith("CD-010") for e in index["links"]))
+        self.assertEqual(data["nodes"]["CD-010-A11"]["path"],["CD-010","CD-010-A","CD-010-A1","CD-010-A11"])
+        self.assertEqual(data["nodes"]["CD-010-C11"]["votes"],2)
+        for suffix,goal in [("","LCD010_AirCalibration.Conjecture"),("-B2","RT10.ZeroSlice"),
+                            ("-C11","RT10.DelayRank"),("-D4","RT10.AtLower"),("-JOIN","RT10.RootJoin")]:
+            self.assertEqual(data["proof_targets"]["CD-010"+suffix]["goal"],goal)
+        for tid,row in data["proof_targets"].items():
+            air=row["root"]=="CD-010"
+            self.assertEqual("formal/AirCalibration.lean" in tp.target_sources(tid),air)
+            self.assertEqual("AirCalibrationTree.lean" in rt.brief(data,tid,"https://example.org/"),air)
+            if air:
+                self.assertEqual(list(tp.target_sources(tid)),case["proof_sources"])
+                self.assertFalse(row["existential"])
+                self.assertIn("import AirCalibrationTree\n",tp.starter(tid))
+                self.assertIn("open LCD010_AirCalibration RT10",tp.starter(tid))
+        root=rt.source_text("formal/AirCalibration.lean")
+        self.assertNotRegex(root,r"\b(?:RT10|Geometry|Expansion|Approximation|Hardware|Stack)\b")
+        for text in ("3 ≤ a ∧ a ^ 2 ≤ K", "hi - lo < (K : ℝ) / B", "phase (tone B k) (d / B)",
+                     "(Fin c → Square a) × (Fin c → Fin K → ℂ)", "energy (weight w k * G k - 1)",
+                     "sInf (Set.range", "a * (a + 1) / 2", "η ^ 2 * (η ^ 2 + d ^ 2)",
+                     "τ + t / B < hi", "0 < η → η < r → 0 ≤ d → d < t",
+                     "∀ᵐ s ∂(volume : Measure (Scene a)), Admissible lo hi s →",
+                     "(threshold a - 1)) belowScale", "(threshold a)) atScale"):
+            self.assertIn(text,root)
+        preview="\n".join(data["nodes"]["CD-010-A11"]["declarations"])
+        for text in ("abbrev Design ", "abbrev Stack ", "def weight ", "def stack "):
+            self.assertIn(text,preview)
+        self.assertNotIn("def Geometry",preview)
 
     def test_isac_scope_and_isolation(self):
         data,_,index=manifests()
@@ -219,7 +257,7 @@ class Structure(unittest.TestCase):
         rows={k:proof(k,["ED02"] if k=="ED03" else []) for k in ["ED01","ED02","ED03","ED04"]}
         rows["ED16"]=dict(proof("ED16",[]),status="invalid")
         data,book,index=manifests(proofs=rows)
-        self.assertEqual([c["verified"] for c in index["roots"]],[4,0,0,0])
+        self.assertEqual([c["verified"] for c in index["roots"]],[4,0,0,0,0])
         self.assertEqual(data["compiler_uses"],[dict(kind="lean",source="ED02",target="ED03")])
         self.assertTrue(all(e["kind"]=="prerequisite" for e in index["links"]))
         self.assertTrue(all(e["kind"]!="prerequisite" for e in book["edges"]))
@@ -279,6 +317,18 @@ class Reviews(unittest.TestCase):
         self.assertEqual(statuses(rows+[decision(rows,15,12)],15),["invalid"])
         rows.append(decision(rows,16,12,answer))
         self.assertEqual(statuses(rows,16),["reviewed"])
+        self.assertEqual(statuses(roles()+[proposal(key=root,children=CHILDREN)],14),["invalid"])
+        self.assertEqual(statuses(roles()+[proposal(uid=11,key=root)],14),["forbidden"])
+
+    def test_air_four_branches_require_independent_review(self):
+        root="tree:CD-010"
+        rows=roles()+[proposal(key=root)]
+        answer=dict(ANSWERS,children=["Hardware rank","Expansion only","Generic geometry","Approximation bounds"])
+        self.assertEqual(statuses(rows,14),["awaiting_review"])
+        self.assertEqual(statuses(rows+[decision(rows,15,13,answer)],15),["conflict"])
+        self.assertEqual(statuses(rows+[decision(rows,15,12)],15),["invalid"])
+        self.assertEqual(statuses(rows+[decision(rows,15,12,answer)],15),["reviewed"])
+        self.assertEqual(statuses(rows+[proposal(15,key=root)],15),["duplicate"])
         self.assertEqual(statuses(roles()+[proposal(key=root,children=CHILDREN)],14),["invalid"])
         self.assertEqual(statuses(roles()+[proposal(uid=11,key=root)],14),["forbidden"])
 
@@ -412,7 +462,7 @@ class TreeProofs(unittest.TestCase):
                 tp.payload("CD-005-SL1", "\n".join(["exact trivial"] * 50))
 
     def test_source_wrapper_and_targets(self):
-        self.assertEqual(len(tp.TARGETS), 100)
+        self.assertEqual(len(tp.TARGETS), 140)
         self.assertEqual(tp.TARGETS["CD-005-S"]["goal"], "∃ t : RT5.Candidate, RT5.valid t ∧ RT5.Switch t")
         self.assertFalse(tp.TARGETS["CD-005"]["existential"])
         self.assertFalse(tp.TARGETS["CD-005-JOINT"]["existential"])
@@ -498,7 +548,7 @@ class TreeProofs(unittest.TestCase):
         self.assertEqual(data["nodes"]["CD-005-SL"]["proof"]["issue"], 8)
         self.assertEqual(data["nodes"]["CD-005-S"]["split"]["status"], "verified")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["status"], "verified")
-        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3, 0, 0])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3, 0, 0, 0])
         self.assertEqual(len(index["proofs"]), 3)
 
 
