@@ -19,12 +19,12 @@ PATHS = {
         ("能否在布板前判断设计排序是否可靠、所需的波束能否实现？",
          "Can we predict before layout which designs rank best and which beam pairs are attainable?")),
     "location": (
-        ("近场定位", "Localization"),
-        ("简化模型会让阵列损失多少定位信息？", "What does designing with a simpler model cost?"),
-        ("区分定位精度下界中来自阵列几何的优势和依赖特定信道假设的优势。",
-         "Separate the benefits of sensor geometry from those that depend on assumptions in a localization bound."),
-        ("模型预测的信息损失会在真实接收机上造成多大的定位误差？",
-         "How well does predicted information loss explain localization errors on a real receiver?")),
+        ("定位与感知", "Localization & sensing"),
+        ("定位和感知需要保留多少信息？", "How much information must a sensing receiver retain?"),
+        ("研究阵列建模误差对定位精度的影响，以及双基地感知站缺少发射数据时需要补充的参考比特。",
+         "Study how array modeling errors affect localization and how many reference bits a bistatic receiver needs when the data waveform is unknown."),
+        ("已知模型和参考预算后，实际接收机能达到多高的精度或正确率？",
+         "Given the model and reference budget, what precision or success rate can a receiver achieve?")),
     "recovery": (
         ("信号恢复", "Signal recovery"),
         ("有限观测能保证恢复精度吗？", "What accuracy can finite observations guarantee?"),

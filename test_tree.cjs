@@ -11,7 +11,7 @@ assert.equal(ed.research_tree,route.manifest);
 assert.equal(book.research_tree.manifest,route.manifest);
 assert.equal(tree.rules.max_depth,5);
 assert.equal(tree.rules.split_limit,1);
-assert.deepEqual(Object.keys(tree.roots),["CD-004","CD-005","CD-008"]);
+assert.deepEqual(Object.keys(tree.roots),["CD-004","CD-005","CD-008","CD-009"]);
 const page=route.page+"index.html";
 const live=embedded(page);
 for(const key of Object.keys(tree))assert.deepEqual(live[key],tree[key]);
@@ -25,10 +25,12 @@ for(const file of [page,"workshop/index.html","library/index.html"]){
 }
 assert.ok(!read(page).includes('id="rtDialog"')&&!read(page).includes('rtSubmitForm'));
 assert.ok(read(page).includes('rtDot is-proved'));
-assert.equal(Object.keys(tree.proof_targets).length,68);
-assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,68);
-assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,68);
+assert.equal(Object.keys(tree.nodes).length,74);
+assert.equal(Object.keys(tree.proof_targets).length,100);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.brief)).size,100);
+assert.equal(new Set(Object.values(tree.proof_targets).map(r=>r.page)).size,100);
 const practice=new Set(["CD-008-A2","CD-005-XL-JOIN","CD-005-XH-JOIN",...["","-A","-B","-C","-C3","-D"].map(s=>"CD-008"+s+"-JOIN")]);
+for(const suffix of "A A1 A2 A3 B1 B11 B12 B22 C13 JOIN A-JOIN B-JOIN B1-JOIN B2-JOIN C-JOIN C1-JOIN C2-JOIN".split(" "))practice.add("CD-009-"+suffix);
 assert.ok(read(page).includes('id="rtJump"')&&read(page).includes('aria-controls="rtGraph"'));
 for(const [tid,pt] of Object.entries(tree.proof_targets)){
   const brief=read(pt.brief);
@@ -81,11 +83,25 @@ for(const [key,c] of Object.entries(tree.roots)){
   assert.deepEqual(target.research_tree.open_targets,byRoot.filter(pt=>!pt.proof).map(pt=>pt.id));
   assert.deepEqual(target.research_tree.proof,tree.proof_targets[key].proof);
   assert.equal(target.research_tree.basis,tree.proof_targets[key].basis);
-  assert.deepEqual(ed.reference_projects.find(p=>p.id===c.project),key==="CD-008"?undefined:catalog.discoveries.find(p=>p.id===c.project));
-  if(key==="CD-008"){
-    assert.ok(read(target.page).includes("MiLACTree.lean"));
-    assert.equal(byRoot.length,30);
-    assert.equal(c.tree_source,"formal/MiLACTree.lean");
+  const standalone=["CD-008","CD-009"].includes(key);
+  assert.deepEqual(ed.reference_projects.find(p=>p.id===c.project),standalone?undefined:catalog.discoveries.find(p=>p.id===c.project));
+  if(standalone){
+    const mod=key==="CD-008"?"MiLAC":"ISAC";
+    assert.ok(read(target.page).includes(mod+"Tree.lean"));
+    assert.equal(byRoot.length,key==="CD-008"?30:32);
+    assert.equal(c.tree_source,"formal/"+mod+"Tree.lean");
+    assert.deepEqual(c.proof_sources,[c.tree_source,"formal/"+mod+".lean"]);
+    if(key==="CD-009"){
+      assert.equal(byRoot.filter(pt=>pt.practice).length,17);
+      assert.equal(byRoot.filter(pt=>pt.kind==="join").length,8);
+      assert.equal(byRoot.filter(pt=>pt.points>0).length,15);
+      assert.equal(tree.nodes[key].points,500);
+      assert.deepEqual(tree.nodes[key].children,["CD-009-A","CD-009-B","CD-009-C"]);
+      for(const code of ["A1","B11","B22","C13"]){
+        assert.ok(read(target.page).includes("node=CD-009-"+code));
+        assert.ok(tree.proof_targets["CD-009-"+code].practice);
+      }
+    }
     for(const file of c.proof_sources){
       const statements=read(file).replace(/\/-[\s\S]*?-\//g,"");
       assert.doesNotMatch(statements,/^\s*(?:axiom|theorem|lemma|example|unsafe|opaque)\b|\b(?:sorry|admit|by)\b/m);

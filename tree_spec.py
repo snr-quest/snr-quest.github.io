@@ -1,23 +1,27 @@
 """Reviewed as data. These are proposed research obligations, never proofs."""
 
 import milac_spec
+import isac_spec
 import cd005_l4_spec
 
 ROOTS = {
     "CD-004": "L-CD-004-RF-Chain-Gap",
     "CD-005": "L-CD-005-Sampling-Phase-Transition",
     milac_spec.CASE: milac_spec.PROJECT,
+    isac_spec.CASE: isac_spec.PROJECT,
 }
 
 # A separate module keeps accepted proofs bound to their original source bytes.
 SOURCE = "formal/ResearchTree.lean"
-TREE_SOURCES = {"CD-004": SOURCE, "CD-005": SOURCE, milac_spec.CASE: milac_spec.SOURCE}
+TREE_SOURCES = {"CD-004": SOURCE, "CD-005": SOURCE, milac_spec.CASE: milac_spec.SOURCE,
+                isac_spec.CASE: isac_spec.SOURCE}
 EXTRA_TREE_SOURCES = {"CD-005": (cd005_l4_spec.SOURCE,)}
 TARGET_SOURCES = {tid: cd005_l4_spec.SOURCE for tid in cd005_l4_spec.TARGET_IDS}
-NAMESPACES = {"CD-004": "RT4", "CD-005": "RT5", milac_spec.CASE: "RT8"}
+NAMESPACES = {"CD-004": "RT4", "CD-005": "RT5", milac_spec.CASE: "RT8", isac_spec.CASE: "RT9"}
 
 CONTEXT = {
     milac_spec.CASE: milac_spec.CONTEXT,
+    isac_spec.CASE: isac_spec.CONTEXT,
     "CD-004": (
         "固定前端覆盖两个闭扇区内的所有实方向，保持原损失上限 1/(2m)。L = ln(2m)，0 ≤ g(m) ≤ m，ln(1+g)/L → ν。记 c = 1/(2π²)，d = (2ν−ν²)/(2π²)。所有渐近预算均对每个 ε > 0、沿每条允许的序列最终成立。",
         "One fixed front end covers every real direction in the two closed sectors at loss ≤ 1/(2m). L = ln(2m), 0 ≤ g(m) ≤ m, ln(1+g)/L → ν. Write c = 1/(2π²), d = (2ν−ν²)/(2π²). Every asymptotic budget is eventual for each ε > 0 along each allowed sequence."),
@@ -205,3 +209,5 @@ NODES.extend(milac_spec.NODES)
 SPLITS.extend(milac_spec.SPLITS)
 NODES.extend(cd005_l4_spec.NODES)
 SPLITS.extend(cd005_l4_spec.SPLITS)
+NODES.extend(isac_spec.NODES)
+SPLITS.extend(isac_spec.SPLITS)

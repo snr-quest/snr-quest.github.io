@@ -56,19 +56,21 @@ def manifests(rows=(),proofs=None,tree_wins=None):
 class Structure(unittest.TestCase):
     def test_proposals_are_open_and_prerequisites_are_external(self):
         data,book,index=manifests()
-        self.assertEqual(len(data["nodes"]),50)
-        self.assertEqual(len(data["proof_targets"]),68)
+        self.assertEqual(len(data["nodes"]),74)
+        self.assertEqual(len(data["proof_targets"]),100)
         self.assertEqual(len(data["prerequisites"]),16)
-        self.assertEqual(len(SPLITS),17)
+        self.assertEqual(len(SPLITS),25)
         self.assertFalse(set(data["prerequisites"]) & set(data["nodes"]))
         self.assertFalse(any(c["verified"] for c in index["roots"]))
-        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,28,30])
-        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0,0])
+        self.assertEqual([c["total_targets"] for c in index["roots"]],[10,28,30,32])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]],[0,0,0,0])
         self.assertEqual(data["roots"]["CD-005"]["joint"],"RT5.Joint")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["id"],"CD-005-JOINT")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["points"],400)
         self.assertFalse(data["compiler_uses"])
         practice = {"CD-008-A2", "CD-005-XL-JOIN", "CD-005-XH-JOIN",
+                    *("CD-009-"+s for s in "A A1 A2 A3 B1 B11 B12 B22 C13".split()),
+                    *(f"CD-009{s}-JOIN" for s in ("","-A","-B","-B1","-B2","-C","-C1","-C2")),
                     *(f"CD-008{s}-JOIN" for s in ("", "-A", "-B", "-C", "-C3", "-D"))}
         for n in data["nodes"].values():
             self.assertEqual(n["status"],"open")
@@ -81,6 +83,43 @@ class Structure(unittest.TestCase):
             if n["split"]:
                 self.assertEqual(n["split"]["join_id"],tp.join_id(n["id"]))
                 self.assertEqual(n["split"]["join_points"]>0,n["split"]["join_id"] not in practice)
+
+    def test_isac_scope_and_isolation(self):
+        data,_,index=manifests()
+        case=data["roots"]["CD-009"]
+        self.assertEqual(case["proof_sources"],["formal/ISACTree.lean","formal/ISAC.lean"])
+        nodes=[n for n in data["nodes"].values() if n["root"]=="CD-009"]
+        self.assertEqual((len(nodes),sum(not n["children"] for n in nodes),max(n["level"] for n in nodes)),(24,16,4))
+        self.assertFalse(any(n["prerequisites"] for n in nodes))
+        self.assertFalse(any(e["target"].startswith("CD-009") for e in index["links"]))
+        self.assertEqual(data["nodes"]["CD-009-B22"]["path"],["CD-009","CD-009-B","CD-009-B2","CD-009-B22"])
+        self.assertEqual(data["nodes"]["CD-009-C13"]["votes"],2)
+        self.assertEqual(data["proof_targets"]["CD-009"]["goal"],"LCD009_ISACReferenceBits.Conjecture")
+        self.assertEqual(data["proof_targets"]["CD-009-C2-JOIN"]["goal"],"RT9.LowBudgetJoin")
+        self.assertEqual(data["proof_targets"]["CD-009-C23"]["goal"],"RT9.GaussianRatio")
+        for tid,row in data["proof_targets"].items():
+            isac=row["root"]=="CD-009"
+            self.assertEqual("formal/ISAC.lean" in tp.target_sources(tid),isac)
+            self.assertEqual("ISACTree.lean" in rt.brief(data,tid,"https://example.org/"),isac)
+            if isac:
+                self.assertEqual(list(tp.target_sources(tid)),case["proof_sources"])
+                self.assertFalse(row["existential"])
+                self.assertIn("import ISACTree\n",tp.starter(tid))
+                self.assertIn("open LCD009_ISACReferenceBits RT9",tp.starter(tid))
+                self.assertNotIn("MiLACTree",tp.starter(tid))
+        root=rt.source_text("formal/ISAC.lean")
+        self.assertNotRegex(root,r"\b(?:Bank|Selects|Searches|envelope|profile|RT9)\b")
+        for text in ("gaussianReal 0 (1 / 2 : ℝ≥0)", "Set.Ico (0 : ℝ) 1",
+                     "x (t - d.1)", "Fin (2 ^ b)", "encode : Wave n → Message b",
+                     "decode : Message b × Wave n → Grid n", "enc_meas : Measurable encode",
+                     "dec_meas : Measurable decode", "1 - ε ≤ success γ s",
+                     "k < b → ¬ Feasible n γ ε k", "∀ᶠ n : ℕ in atTop, 2 ≤ n",
+                     "∃ b : ℕ, Minimum n γ ε b", "|(b : ℝ) - center γ q n| ≤ δ * Real.sqrt (gridBits n)"):
+            self.assertIn(text,root)
+        preview="\n".join(data["nodes"]["CD-009-B12"]["declarations"])
+        for text in ("abbrev Bank ","abbrev Wave ","abbrev Message ","def shift ","def score "):
+            self.assertIn(text,preview)
+        self.assertNotIn("def TruePeak",preview)
 
     def test_milac_partition_and_source_isolation(self):
         data,_,index=manifests()
@@ -180,7 +219,7 @@ class Structure(unittest.TestCase):
         rows={k:proof(k,["ED02"] if k=="ED03" else []) for k in ["ED01","ED02","ED03","ED04"]}
         rows["ED16"]=dict(proof("ED16",[]),status="invalid")
         data,book,index=manifests(proofs=rows)
-        self.assertEqual([c["verified"] for c in index["roots"]],[4,0,0])
+        self.assertEqual([c["verified"] for c in index["roots"]],[4,0,0,0])
         self.assertEqual(data["compiler_uses"],[dict(kind="lean",source="ED02",target="ED03")])
         self.assertTrue(all(e["kind"]=="prerequisite" for e in index["links"]))
         self.assertTrue(all(e["kind"]!="prerequisite" for e in book["edges"]))
@@ -240,6 +279,17 @@ class Reviews(unittest.TestCase):
         self.assertEqual(statuses(rows+[decision(rows,15,12)],15),["invalid"])
         rows.append(decision(rows,16,12,answer))
         self.assertEqual(statuses(rows,16),["reviewed"])
+        self.assertEqual(statuses(roles()+[proposal(key=root,children=CHILDREN)],14),["invalid"])
+        self.assertEqual(statuses(roles()+[proposal(uid=11,key=root)],14),["forbidden"])
+
+    def test_isac_three_branches_require_independent_review(self):
+        root="tree:CD-009"
+        rows=roles()+[proposal(key=root)]
+        answer=dict(ANSWERS,children=["Calibrate q only","One code suffices","All schemes at low budgets"])
+        self.assertEqual(statuses(rows,14),["awaiting_review"])
+        self.assertEqual(statuses(rows+[decision(rows,15,13,answer)],15),["conflict"])
+        self.assertEqual(statuses(rows+[decision(rows,15,12)],15),["invalid"])
+        self.assertEqual(statuses(rows+[decision(rows,15,12,answer)],15),["reviewed"])
         self.assertEqual(statuses(roles()+[proposal(key=root,children=CHILDREN)],14),["invalid"])
         self.assertEqual(statuses(roles()+[proposal(uid=11,key=root)],14),["forbidden"])
 
@@ -362,7 +412,7 @@ class TreeProofs(unittest.TestCase):
                 tp.payload("CD-005-SL1", "\n".join(["exact trivial"] * 50))
 
     def test_source_wrapper_and_targets(self):
-        self.assertEqual(len(tp.TARGETS), 68)
+        self.assertEqual(len(tp.TARGETS), 100)
         self.assertEqual(tp.TARGETS["CD-005-S"]["goal"], "∃ t : RT5.Candidate, RT5.valid t ∧ RT5.Switch t")
         self.assertFalse(tp.TARGETS["CD-005"]["existential"])
         self.assertFalse(tp.TARGETS["CD-005-JOINT"]["existential"])
@@ -448,7 +498,7 @@ class TreeProofs(unittest.TestCase):
         self.assertEqual(data["nodes"]["CD-005-SL"]["proof"]["issue"], 8)
         self.assertEqual(data["nodes"]["CD-005-S"]["split"]["status"], "verified")
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["status"], "verified")
-        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3, 0])
+        self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3, 0, 0])
         self.assertEqual(len(index["proofs"]), 3)
 
 

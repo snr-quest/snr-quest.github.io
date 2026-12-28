@@ -6,7 +6,8 @@ const rtStatus={
  published:["已归档方案","Published design"],stale:["旧版 · 待复核","Prior version · Recheck"]
 };
 const rtShort={"CD-004":["射频链预算","RF chain budget"],"CD-005":["采样相变","Sampling transition"],
-  "CD-008":["MiLAC 刚性","MiLAC rigidity"]};
+  "CD-008":["MiLAC 刚性","MiLAC rigidity"],"CD-009":["ISAC 参考比特","ISAC reference bits"]};
+const rtStarts={"CD-008":["A2","C31","D32"],"CD-009":["A1","B11","B22","C13"]};
 const rtNarrow=matchMedia("(max-width:790px)");
 let rtCurrent,rtSelectedTarget,rtInvalid,rtExpanded;
 function rtFromURL(){
@@ -246,10 +247,10 @@ function rtFocus(r){
   const title=pt.kind==="node"?t(...r.title):pt.kind==="joint"?t("三支共用一组参数","One witness for all branches"):
      t("组合条件","Implication")+" · "+t(...r.title);
   pane.replaceChildren(trail,node("h2","",title),rtTargetsBox(r));
-  if(r.id==="CD-008"&&pt.kind==="node"){
+  if(rtStarts[r.id]&&pt.kind==="node"){
     const start=node("div","rtActions rtStart");
     start.append(node("strong","",t("从小题开始","Start small")));
-    for(const code of ["A2","C31","D32"]){
+    for(const code of rtStarts[r.id]){
       const task=rtRows[r.id+"-"+code];
       start.append(rtNodeLink(task.id,code+" · "+t(...task.title)+" →"));
     }

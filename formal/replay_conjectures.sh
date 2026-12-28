@@ -7,7 +7,7 @@ echo "Checking open conjecture statements in $tmp"
 git clone --depth 1 --branch v4.36.0 https://github.com/leanprover-community/mathlib4.git "$tmp/mathlib"
 cd "$tmp/mathlib"
 test "$(git rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
-files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree BitBudgetL4 MiLAC MiLACTree)
+files=(ChainGap BitBudget TimingRadius EigenfilterTraining ResearchTree BitBudgetL4 MiLAC MiLACTree ISAC ISACTree)
 for f in "${files[@]}"; do
   cp "$root/$f.lean" .
 done
@@ -46,6 +46,16 @@ targets.update("RT8."+name for name in (
     "ReflectionKernel", "InjectiveResponse", "RootJoin", "CircuitJoin",
     "RigidityJoin", "SufficiencyJoin", "SynthesisJoin", "NecessityJoin",
     "DimensionJoin"))
+targets.add("LCD009_ISACReferenceBits.Conjecture")
+targets.update("RT9."+name for name in (
+    "CdfContinuity", "CdfOrder", "CdfLimits", "Calibration",
+    "FiniteSelector", "MeasurableScores", "Rules", "BankCoverage",
+    "ThresholdMargin", "NoiseProjection", "TruePeak", "WrongPeaks",
+    "FixedBank", "Achievability", "CellComparison", "AverageProfile",
+    "CellAccounting", "FiniteBound", "MoreBits", "RareQuantiles",
+    "GaussianRatio", "LowBudget", "Converse", "CalibrationJoin",
+    "RulesJoin", "TruePeakJoin", "AchievabilityJoin", "FiniteBoundJoin",
+    "LowBudgetJoin", "ConverseJoin", "RootJoin"))
 families = {"RT5."+name for name in (
     "Switch","LeftWins","RightWins","Localize","TooFew","TooMany","Budget")}
 families.update("RT5L4."+name for name in (

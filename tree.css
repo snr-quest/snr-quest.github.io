@@ -8,10 +8,10 @@
 .rtActions,.rtLine>a,.rtLegend,.rtSource{font-size:13px;line-height:1.6}
 .rtActions a,.rtLine>a,.rtLegend a,.rtSource a,.rtTrail a{font-weight:600;text-decoration:none}
 .researchTree main a:hover{text-decoration:underline;text-underline-offset:3px}
-#rtCases{border-bottom:1px solid #c7d6cc;gap:18px;margin-bottom:20px}
+#rtCases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #c7d6cc;gap:10px;margin-bottom:20px}
 .rtTab{position:relative;font-size:15px;font-weight:600;padding:13px 6px;gap:10px;text-decoration:none;color:var(--slate);justify-content:center;text-align:center}
 .rtTab span,.rtTrail,.rtPoint small,.rtPoint b,.rtSource a,#rtSize,#rtEvidenceSummary{font:600 12px/1.45 var(--mono)}
-.rtTab span{border-radius:5px;background:#e4ebe5;padding:3px 7px}
+.rtTab span{border-radius:5px;background:#e4ebe5;padding:3px 7px;white-space:nowrap}
 .rtTab[aria-current]{color:var(--sea)}
 .rtTab[aria-current] span{background:#c9ebd7}
 .rtTab[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--sea)}
@@ -153,7 +153,7 @@
  .rtChart:has(#rtGraph[hidden]) .rtLegend{display:none}
  .rtChart:has(#rtGraph[hidden]){padding:11px 14px}
  .rtJumpRow{margin-top:8px}
- #rtCases{margin-bottom:10px}
+ #rtCases{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
  .rtTab{padding-block:8px}
  .rtChart h2{font-size:16px}
  .rtTargetCard{padding:12px}
@@ -170,7 +170,7 @@
  .rtTargetCard .rtTargetTab span{min-width:0}
  .rtTargetCard .rtTargetTab .rtDot{width:8px;height:8px}
  .rtTargetCard h3.rtQuestion{font-size:16px}
- .rtTab{flex-direction:column}
+ .rtTab{flex-direction:column;gap:3px}
  .rtIntro .rtActions{gap:9px}
  .rtPointMain{font-size:13px}
  .rtPointMain small{font-size:11px}

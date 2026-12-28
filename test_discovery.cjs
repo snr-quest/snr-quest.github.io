@@ -105,12 +105,13 @@ for(const [idx,id,manifestPath,target] of [
   [4,"L-CD-005-Sampling-Phase-Transition","formal/sampling.json","LCD005_SamplingPhaseTransition.Conjecture"],
   [5,"L-CD-006-Async-Timing-Correction","formal/timing.json","LCD006_AsyncTimingCorrection.Conjecture"],
   [6,"L-CD-007-Eigenfilter-Training-Law","formal/eigenfilter.json","LCD007_EigenfilterTrainingLaw.Conjecture"],
-  [7,"L-CD-008-MiLAC-Rigidity","formal/milac.json","LCD008_MiLACRigidity.Conjecture"]
+  [7,"L-CD-008-MiLAC-Rigidity","formal/milac.json","LCD008_MiLACRigidity.Conjecture"],
+  [8,"L-CD-009-ISAC-Reference-Bits","formal/isac.json","LCD009_ISACReferenceBits.Conjecture"]
 ]){
   const m=json(manifestPath);
   assert.equal(m.id,id);
   assert.equal(m.kind,"lean_conjecture");
-  const root=idx===3?"CD-004":idx===4?"CD-005":idx===7?"CD-008":null;
+  const root=({3:"CD-004",4:"CD-005",7:"CD-008",8:"CD-009"})[idx]??null;
   const pt=root&&json("tree/index.json").proof_targets[root];
   assert.equal(m.status,pt?.proof?"verified":"open_conjecture");
   assert.equal(m.points,pt?.points??0);
@@ -163,7 +164,26 @@ for(const [idx,id,manifestPath,target] of [
     }
   }
 }
-console.log("CD-004 through CD-008 manifests, Lean statements, briefs and links checked.");
+console.log("CD-004 through CD-009 manifests, Lean statements, briefs and links checked.");
+
+const estimate=vm.runInNewContext(fs.readFileSync("formal/isac.js","utf8")+"\nisacEstimate");
+const example=json("formal/isac.json").example;
+for(const [i,success] of [90,99].entries()){
+  const e=estimate(1024,0,success);
+  assert.equal(e.grid,1048576);
+  assert.equal(e.L,20);
+  assert.equal(e.leading,40);
+  assert.deepEqual([success+"%",String(e.leading),"+"+e.extra.toFixed(2),e.total.toFixed(2)],example.rows[i]);
+}
+assert.equal(estimate(1024,0,95).total.toFixed(2),"57.67");
+for(const n of [128,1024,65536])for(const db of [-10,0,10,20]){
+  const p=[90,95,99].map(r=>estimate(n,db,r));
+  assert.ok(p.every(e=>Number.isFinite(e.total)&&e.leading===p[0].leading&&e.extra>0));
+  assert.ok(p[0].total<p[1].total&&p[1].total<p[2].total);
+  assert.ok(Math.abs(p[0].leading-2*Math.log2(n)*(1+10**(-db/10)))<1e-8);
+}
+assert.ok(read("formal/isac.html").includes('id="isacShare"'));
+assert.ok(!read("formal/isac.html").includes("edges.html"));
 
 const wire=vm.runInNewContext(fs.readFileSync("formal/milac.js","utf8")+"\nmiWiring");
 for(const [layout,expected] of [["stem",[7,7,7,3,3,3,3,3]],["path",[3,4,5,6,6,5,4,3]],["banana",[6,6,4,4,4,4,4,4]]]){

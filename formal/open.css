@@ -1,5 +1,8 @@
 .openTarget .formal-link{color:var(--sea);font-weight:750}
 .openTarget .cdIntro{padding-top:30px}
+.openId>span+span:before{content:"/";margin:0 18px 0 8px}
+.isacExpression{display:flex;align-items:center;flex-wrap:wrap;gap:12px 8px;letter-spacing:normal;font:normal clamp(18px,2vw,26px)/1.5 "Cambria Math",math}
+.isacExpression math{math-style:normal}
 .openProgress{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:8px;max-width:880px;margin-top:18px}
 .openProgress a{display:grid;gap:4px;padding:11px 15px;background:#edf5ef;border:1px solid #d6e6dd;border-radius:10px;color:#124d42;text-decoration:none}
 .openProgress a:hover,.openProgress a:focus-visible{border-color:var(--sea);background:#e0f2e9}
@@ -33,6 +36,24 @@
 .openExplore h3{font-size:clamp(18px,2vw,22px);line-height:1.35;letter-spacing:-.4px;margin:8px 0}
 .openTarget .openExplore p,.openExplore a{font-size:15px;line-height:1.65}
 .openExplore a{font-weight:650;text-underline-offset:3px}
+.isacLayout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(16px,4vw,52px);align-items:center;margin:22px 0 16px}
+.isacInputs{display:grid;gap:14px}
+.isacInputs label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;font-size:15px}
+.isacInputs select{min-width:100px;min-height:40px;border:1px solid #bbcec7;background:white;border-radius:8px;font:600 15px var(--mono);color:var(--ink);padding:6px 10px}
+.isacRange input{grid-column:1/-1;accent-color:var(--sea);cursor:pointer;width:100%;margin:0;min-height:26px}
+#isacDb,.isacParts b{font:650 15px var(--mono);color:var(--ink)}
+.isacResult{padding:clamp(15px,3vw,26px);border-radius:14px;color:#24483f;background:#f1f6f3}
+#isacGrid,.isacParts,.isacTotal{font-size:14px;line-height:1.55}
+.isacTotal{margin:6px 0 12px}
+.isacTotal strong{font:650 clamp(24px,3.4vw,38px)/1.4 var(--mono);letter-spacing:-.05em;color:var(--sea)}
+.isacMeter{height:16px;background:#c36a25;overflow:hidden;border-radius:6px}
+.isacMeter i{display:block;height:100%;background:#17634e;border-right:2px solid white}
+.isacParts,.isacLinks{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center}
+.isacParts{margin-top:12px;justify-content:space-between}
+.isacParts>span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:#17634e}
+.isacParts>span+span:before{background:#c36a25}
+.isacLinks{margin-top:16px}
+@media(max-width:780px){.isacLayout{grid-template-columns:1fr}}
 .miExample .exChoices{margin:14px 0 12px}
 .miLayout{display:grid;grid-template-columns:minmax(0,1.33fr) minmax(0,1fr);gap:clamp(15px,3vw,32px);align-items:center}
 .miDrawing{background:radial-gradient(#cfded5 .65px,transparent .65px) 0 0/14px 14px,#f4f8f4;border-radius:12px;padding:12px}
@@ -94,6 +115,9 @@
 .openSources{padding-left:20px;font-size:15px;line-height:1.75}
 .openSources a{color:var(--sea);text-underline-offset:3px}
 @media(max-width:620px){
+  .openTarget .openId{display:grid;grid-template-columns:24px 1fr;gap:4px 10px}
+  .openId>span+span{grid-column:2}
+  .openId>span+span:before{content:none}
   .exResult{gap:5px}
   .exResult>span{padding:8px 6px;font-size:12px}
   .exResult b{font-size:clamp(12px,3.5vw,15px)}

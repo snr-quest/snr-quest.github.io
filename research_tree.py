@@ -105,10 +105,13 @@ def source_text(filename):
     return (BASE / filename).read_text(encoding="utf-8").rstrip() + "\n"
 
 
-def definitions(source):
+def definitions(source, *, aliases=False):
     """Extract the verbatim declarations in these statement-only modules for side-by-side review."""
     rows = {}
-    for match in re.finditer(r"^(?:def|structure) (\w+)\b.*?(?=\n(?:\n|end |def |/--|#)|\Z)", source, re.M | re.S):
+    # Bind ISAC's data spaces to their users without changing older proposal digests.
+    kinds = "def|structure|abbrev" if aliases else "def|structure"
+    pattern = rf"^(?:{kinds}) (\w+)\b.*?(?=\n(?:\n|end |(?:{kinds}) |/--|#)|\Z)"
+    for match in re.finditer(pattern, source, re.M | re.S):
         require(match[1] not in rows, "Ambiguous Lean declaration")
         rows[match[1]] = match[0].rstrip()
     return rows
@@ -151,7 +154,7 @@ def registry():
         lean = modules[TREE_SOURCES[root]]
         fragment = lean.split("namespace " + ns + "\n", 1)[1].split("\nend " + ns, 1)[0]
         original = source_text(route["statement"])
-        local = definitions(fragment)
+        local = definitions(fragment, aliases=ns == "RT9")
         if ns == "RT5":
             l4_lean = modules[cd005_l4_spec.SOURCE]
             l4_frag = l4_lean.split("namespace " + cd005_l4_spec.NAMESPACE + "\n", 1)[1].split("\nend " + cd005_l4_spec.NAMESPACE, 1)[0]
@@ -161,7 +164,8 @@ def registry():
         else:
             local_l4 = {}
             defs_pool = local
-        original_goal = definitions(original)["Conjecture"]
+        original_defs = definitions(original, aliases=ns == "RT9")
+        original_goal = original_defs["Conjecture"]
         bodies = set()
         for n in tree.values():
             if n["root"] != root or not n["parent"]:
@@ -181,10 +185,10 @@ def registry():
             names = [n["target"].split(".", 1)[1] for n in direct if n["id"] != root]
             own_name = "Conjecture" if key == root else row["target"].split(".", 1)[1]
             declarations = [original_goal if key == root else defs_pool[own_name]]
-            if ns == "RT8":
+            if ns in ("RT8", "RT9"):
                 # Short leaf tasks should expose their own definitions without importing siblings.
                 own = own_name
-                defs = {**definitions(original), **local}
+                defs = {**original_defs, **local}
                 used = related_defs(defs, [own])
                 declarations.extend(text for name,text in defs.items() if name != own and name in used)
             if "alongGaps" in declarations[0]:
@@ -205,7 +209,7 @@ def registry():
                     for text in related_defs(local_l4, [name]).values():
                         if text not in declarations:
                             declarations.append(text)
-                if ns == "RT8":
+                if ns in ("RT8", "RT9"):
                     children = [tree[c]["target"].split(".")[-1] for c in row["children"]]
                     result = row["target"].removeprefix(ns+".")
                     expected = " → ".join([*children, result])

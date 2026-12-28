@@ -112,7 +112,7 @@ if(scan.length){
 }else{
   assert.equal(book.example,null);
 }
-assert.deepEqual(book.discoveries.map(d=>d.id),["C-CD-001-Robust-Focusing","C-CD-002-Two-Output-Sector","C-CD-003-Three-Output-Sector","L-CD-004-RF-Chain-Gap","L-CD-005-Sampling-Phase-Transition","L-CD-006-Async-Timing-Correction","L-CD-007-Eigenfilter-Training-Law","L-CD-008-MiLAC-Rigidity"]);
+assert.deepEqual(book.discoveries.map(d=>d.id),["C-CD-001-Robust-Focusing","C-CD-002-Two-Output-Sector","C-CD-003-Three-Output-Sector","L-CD-004-RF-Chain-Gap","L-CD-005-Sampling-Phase-Transition","L-CD-006-Async-Timing-Correction","L-CD-007-Eigenfilter-Training-Law","L-CD-008-MiLAC-Rigidity","L-CD-009-ISAC-Reference-Bits"]);
 for(const d of book.discoveries){
   bilingual(d,["title","summary","status"]);
   assert.ok(read(d.page).trim()&&read(d.manifest).trim()&&read(d.join).trim(),d.id);
@@ -138,7 +138,7 @@ assert.ok(!home.includes('href="#guideHome"'));
 const openTargets=catalog.discoveries.filter(d=>d.kind==="lean_conjecture");
 const formalGroups=catalog.taxonomy.formal.groups;
 assert.deepEqual(formalGroups.find(g=>g.id==="conjectures").items,openTargets.map(d=>d.id));
-assert.equal(openTargets.length,5);
+assert.equal(openTargets.length,6);
 assert.ok(!home.includes('class="openRoutes"'));
 assert.ok(home.includes('id="conjectureCount"'));
 const libTargets=json("library/index.json").discoveries;

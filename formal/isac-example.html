@@ -1,0 +1,41 @@
+<div class="openExplore isacExample" id="budget">
+  <div class="kicker" data-en="Interactive estimate · Two terms only">交互估算 · 只取前两项</div>
+  <h3 data-en="How much does reliability cost?">提高正确率要多传多少比特？</h3>
+  <div class="isacLayout">
+    <div class="isacInputs">
+      <label><span data-en="Block length N">帧长 N</span>
+        <select id="isacN">
+          <option>128</option><option>256</option><option>512</option><option selected>1024</option>
+          <option>2048</option><option>4096</option><option>8192</option><option>16384</option>
+          <option>32768</option><option>65536</option>
+        </select>
+      </label>
+      <label><span data-en="Joint success">联合正确率</span>
+        <select id="isacReliability">
+          <option value="90" selected>90%</option><option value="95">95%</option><option value="99">99%</option>
+        </select>
+      </label>
+      <label class="isacRange" for="isacSNR">
+        <span data-en="Per-sample echo SNR">每样本回波信噪比</span>
+        <span id="isacDb" aria-hidden="true"></span>
+        <input id="isacSNR" type="range" min="-10" max="20" step="1" value="0">
+      </label>
+    </div>
+    <div class="isacResult" aria-live="polite" aria-atomic="true">
+      <div id="isacGrid"></div>
+      <div class="isacTotal"><strong id="isacTotal"></strong> <span data-en="bits per block">比特 / 帧</span></div>
+      <div class="isacMeter" aria-hidden="true"><i id="isacShare"></i></div>
+      <div class="isacParts">
+        <span><span data-en="Search">搜索主项</span> <b id="isacLeading"></b></span>
+        <span><span data-en="Reliability">可靠性修正</span> <b id="isacExtra"></b></span>
+      </div>
+    </div>
+  </div>
+  <p class="exNote" data-en="The bar shows the two shares of the estimated budget. Changing the success target changes only the second term. No algorithm is simulated and no finite-block error is certified.">横条表示两项在估算预算中的占比。改变正确率要求只影响第二项。这里没有运行算法仿真，也没有验证有限帧长的误判率。</p>
+  <div class="isacLinks">
+    <a href="../tree/index.html?node=CD-009-A1" data-en="A1 · Normal CDF continuity →">A1 · 正态分布函数连续性 →</a>
+    <a href="../tree/index.html?node=CD-009-B11" data-en="B11 · Finite selection →">B11 · 有限候选选择 →</a>
+    <a href="../tree/index.html?node=CD-009-B22" data-en="B22 · Rounding margin →">B22 · 取整后的门限余量 →</a>
+    <a href="../tree/index.html?node=CD-009-C13" data-en="C13 · Decision cells →">C13 · 判决区域记账 →</a>
+  </div>
+</div>

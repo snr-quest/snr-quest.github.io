@@ -1,6 +1,7 @@
 """Public Lean targets. All descriptions, cards and agent briefs refer to the same definitions."""
 
 import milac_spec
+import isac_spec
 
 TARGETS = {
     "L-CD-004-RF-Chain-Gap": dict(
@@ -169,6 +170,7 @@ TARGETS = {
         ],
     ),
     milac_spec.PROJECT: milac_spec.SPEC,
+    isac_spec.PROJECT: isac_spec.SPEC,
 }
 
 

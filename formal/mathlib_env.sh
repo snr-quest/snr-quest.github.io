@@ -6,7 +6,7 @@ root="$(cd "$(dirname "$0")" && pwd)"
 target="${SNR_MATHLIB_HOME:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/snr-mathlib-4.36.0}"
 mkdir -p "$target"
 
-files=(ChainGap BitBudget ResearchTree BitBudgetL4 MiLAC MiLACTree)
+files=(ChainGap BitBudget ResearchTree BitBudgetL4 MiLAC MiLACTree ISAC ISACTree)
 cache_ready() {
   [[ -f "$target/lean_path.txt" ]] || return 1
   local f

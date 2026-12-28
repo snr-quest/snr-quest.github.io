@@ -109,7 +109,7 @@ def render(site, body, data, task=None, desk=False, pool=False, audit=False, acc
         title,desc=data["id"]+" · "+data["title"][1],data["summary"][1]
         code=read("formal/open.js")
         if data.get("treeCase"):
-            example_js="formal/milac.js" if data["treeCase"]=="CD-008" else "formal/explore.js"
+            example_js={"CD-008":"formal/milac.js","CD-009":"formal/isac.js"}.get(data["treeCase"],"formal/explore.js")
             code=read("tree-agent.js")+"\n"+read(example_js)+"\n"+code
         theme,nav="disco openTarget",""
     elif disco=="three":
@@ -506,9 +506,12 @@ def target_progress(tree,case):
         joint=targets[case+"-JOINT"]
         steps.append((joint,("同一组参数","Shared witness"),("已证","Verified") if joint["proof"] else ("待证","Open")))
     else:
-        branches=([("-A",("电路方程","Circuit")),("-B",("三维刚性","Rigidity")),
-                   ("-C",("充分性","Sufficiency")),("-D",("必要性","Necessity"))] if case=="CD-008" else
-                  [("-U",("可行上界","Upper bound")),("-L",("必要下界","Lower bound"))])
+        branches={
+            "CD-008":[("-A",("电路方程","Circuit")),("-B",("三维刚性","Rigidity")),
+                      ("-C",("充分性","Sufficiency")),("-D",("必要性","Necessity"))],
+            "CD-009":[("-A",("可靠性校准","Calibration")),("-B",("可达预算","Achievability")),
+                      ("-C",("必要预算","Converse"))],
+        }.get(case,[("-U",("可行上界","Upper bound")),("-L",("必要下界","Lower bound"))])
         for suffix,name in branches:
             branch=targets[case+suffix]
             steps.append((branch,name,("已证","Verified") if branch["proof"] else ("待证","Open")))
@@ -522,6 +525,9 @@ def target_progress(tree,case):
     if case=="CD-008":
         note=("可从 A2 的端口等式或 C31 的矩阵相容性开始。四条路线均为待检验的拆分提案，组合条件与原题分别验收。",
               "Start with A2 on port balance or C31 on compatibility. All four branches are proposals. Implications and the root are verified separately.")
+    elif case=="CD-009":
+        note=("可从 A1 的分布函数连续性、B11 的有限选择或 B22 的取整练习开始。每个目标独立验算。组合条件通过后，前提仍需证明。",
+              "Try A1 on CDF continuity, B11 on finite selection or B22 on rounding. Each target is checked separately. A verified implication still needs its premises.")
     return '<div class="openProgress">'+links+'</div><div class="openNote">'+pair(note)+'</div>'
 
 
@@ -575,6 +581,9 @@ def publish_targets(site,repo,revision,tree):
             if case=="CD-008":
                 track_link+=('<a href="../tree/index.html?node=CD-008-A2" data-en="A2 · Practice →">A2 · 入门练习 →</a>'
                              '<a href="MiLACTree.lean">MiLACTree.lean ↗</a>')
+            elif case=="CD-009":
+                track_link+=('<a href="../tree/index.html?node=CD-009-A1" data-en="A1 · Practice →">A1 · 入门练习 →</a>'
+                             '<a href="ISACTree.lean">ISACTree.lean ↗</a>')
             else:
                 track_link+='<a href="edges.html" data-en="Prerequisite lemmas →">前置引理 →</a>'
             hero_agent='<button class="btn agentBtn" id="copyPromptTop" type="button" data-en="Copy Agent prompt">一键复制 Agent 提示词</button>'
@@ -587,6 +596,9 @@ def publish_targets(site,repo,revision,tree):
             copy_zh,copy_en="复制 Agent 链接","Copy agent link"
             agent_note='<p data-en="The file defines a proposition. CI checks its type and dependencies only. The conjecture remains open. No scoring or automated submissions.">文件用 Prop 定义猜想。CI 只检查类型和依赖，命题本身仍待证明。本题不计分，未开放自动投稿。</p>'
         sources="".join(f'<li><a href="{escape(url)}">{escape(title)} ↗</a></li>' for title,url in spec["sources"])
+        formula=escape(spec["formula"])
+        if case=="CD-009":
+            formula=fill(read("formal/isac-formula.html"),LABEL=formula)
         body=fill(read("formal/open.html"),
             ID=key,TITLE=pair(spec["title"]),QUESTION=pair(spec["question"]),CONTEXT=pair(spec["context"]),
             STATUS=pair(("已验收 · Lean 4","Verified · Lean 4") if record["proven"] else
@@ -594,7 +606,7 @@ def publish_targets(site,repo,revision,tree):
             BADGE=pair(("已证明","Proved") if record["proven"] else ("尚未证明","Unproved")),
             PROGRESS=target_progress(tree,case) if case else "",
             EXAMPLE=read("formal/"+spec["slug"]+"-example.html") if case else "",
-            FORMULA=escape(spec["formula"]),CLAIM=pair(spec["claim"]),BOUNDARY=pair(spec["boundary"]),
+            FORMULA=formula,CLAIM=pair(spec["claim"]),BOUNDARY=pair(spec["boundary"]),
             DIAGRAM=target_figure(key),MODEL=model,FIELD=pair(spec["bridge"][:2]),BRIDGE=pair(spec["bridge"][2:]),
             RELATED=related,TRACK_LINK=track_link,HERO_AGENT=hero_agent,AGENT_NOTE=agent_note,
             COPY_ZH=copy_zh,COPY_EN=copy_en,SOURCES=sources,STEM=spec["slug"],FILE=Path(route["statement"]).name,

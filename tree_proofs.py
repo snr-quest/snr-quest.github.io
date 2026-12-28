@@ -16,6 +16,7 @@ import activity
 from score import read_object
 from tree_spec import EXTRA_TREE_SOURCES, NODES, SPLITS, TARGET_SOURCES, TREE_SOURCES
 import milac_spec
+import isac_spec
 import cd005_l4_spec
 
 ROOT = Path(__file__).resolve().parent
@@ -68,6 +69,7 @@ TOKEN = re.compile(r"#?[A-Za-z_][A-Za-z0-9_']*")
 
 NODE_POINTS = {
     **milac_spec.POINTS,
+    **isac_spec.POINTS,
     **cd005_l4_spec.POINTS,
     "CD-004": 500,
     "CD-004-U": 200,
@@ -88,6 +90,7 @@ NODE_POINTS = {
 
 JOIN_POINTS = {
     **milac_spec.JOIN_POINTS,
+    **isac_spec.JOIN_POINTS,
     **cd005_l4_spec.JOIN_POINTS,
     "CD-004-JOIN": 100,
     "CD-004-U-JOIN": 80,
@@ -187,8 +190,10 @@ def target_basis(key):
 
 def proof_sources(root):
     """Ordered import closure. Do not rehash historical goals when adding another tree."""
-    originals = (("formal/MiLAC.lean",) if root == milac_spec.CASE else
-                 ("formal/ChainGap.lean", "formal/BitBudget.lean"))
+    originals = {
+        milac_spec.CASE: ("formal/MiLAC.lean",),
+        isac_spec.CASE: ("formal/ISAC.lean",),
+    }.get(root, ("formal/ChainGap.lean", "formal/BitBudget.lean"))
     return (TREE_SOURCES[root], *EXTRA_TREE_SOURCES.get(root, ()), *originals)
 
 
@@ -252,6 +257,10 @@ def source(key, proof):
         opens = "open Real Filter\nopen scoped Topology\nopen LCD004_RFChainGap RT4"
     elif row["root"] == milac_spec.CASE:
         opens = "open MeasureTheory\nopen scoped Matrix Classical\nopen LCD008_MiLACRigidity RT8"
+    elif row["root"] == isac_spec.CASE:
+        opens = ("open Filter MeasureTheory ProbabilityTheory\n"
+                 "open scoped NNReal ENNReal ComplexConjugate Topology\n"
+                 "open LCD009_ISACReferenceBits RT9")
     elif module == Path(cd005_l4_spec.SOURCE).stem:
         opens = "open Real Filter MeasureTheory\nopen scoped Topology\nopen LCD005_SamplingPhaseTransition RT5 RT5L4"
     else:
