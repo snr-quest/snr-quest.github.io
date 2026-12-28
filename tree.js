@@ -118,7 +118,7 @@ function rtGraph(key,path){
   if(r.children.length){
     const sub=node("ul");
     for(const c of r.children)sub.append(rtGraph(c,path));
-    if(r.root==="CD-008"&&r.parent){
+    if(r.parent){
       sub.id="branches-"+key;
       const toggle=node("button","rtBranchToggle");
       toggle.type="button";
@@ -130,7 +130,9 @@ function rtGraph(key,path){
       };
       toggle.onclick=()=>expand(sub.hidden);
       expand(path.includes(key));
-      card.querySelector(".rtPointSubs").append(toggle);
+      let subs=card.querySelector(".rtPointSubs");
+      if(!subs){subs=node("div","rtPointSubs");card.append(subs);}
+      subs.append(toggle);
     }
     li.append(sub);
   }
