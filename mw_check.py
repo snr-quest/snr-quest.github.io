@@ -16,6 +16,7 @@ from score import read_object
 
 PREFIX = "SNR Lean | "
 MAX_BYTES = 4096
+MAX_USER_FAILURES = 3
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 # Filter for ordinary proof scripts. The CI process also runs in an isolated container.
 TACTICS = set("""intro intros rfl simp simpa rw rwa unfold constructor grind apply exact
@@ -219,7 +220,7 @@ def reference():
 
 
 def ledger(issues,enabled=False):
-    winners,receipts={},{}
+    winners,receipts,user_failures={},{},{}
     attempts=0
     start=time.monotonic()
     for item in sorted(issues,key=lambda i:i["number"]):
@@ -240,6 +241,9 @@ def ledger(issues,enabled=False):
         if not enabled:
             rec.update(status="pending")
             continue
+        if user_failures.get(uid,0)>=MAX_USER_FAILURES:
+            rec.update(status="rate_limited",reason="user_failure_quota")
+            continue
         if attempts>=64 or time.monotonic()-start>220:
             rec.update(status="deferred")
             continue
@@ -248,4 +252,6 @@ def ledger(issues,enabled=False):
         rec.update(result)
         if result["status"]=="verified":
             winners[key]=dict(rec,issue=number,user=user,proof=proof)
+        else:
+            user_failures[uid]=user_failures.get(uid,0)+1
     return winners,receipts

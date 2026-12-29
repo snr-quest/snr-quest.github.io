@@ -83,10 +83,11 @@ def submit(key,proof,agent,wait,claim):
     missing=set(mw_check.dependencies(key,proof))-done
     if missing:
         raise ValueError("Prerequisites not published: "+", ".join(sorted(missing)))
-    uid,_=actor(quest.github("user"))
+    uid,login=actor(quest.github("user"))
     if claim and claim.key() in (claims:=activity.active(quest.github)):
         if claims[claim.key()]["id"]!=claim.ident:
             raise ValueError("A different claim now owns this task")
+    quest.enforce_rate_limit(uid,login)
     data=quest.tagged(mw_check.payload(key,proof),agent,uid)
     if claim:
         claim.done=1

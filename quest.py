@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import board
 from activity import REPO, SITE, ISSUES, Reservation, active
-from identity import actor, Registry, with_agent
+from identity import USER_SUBMIT_COOLDOWN, _iso_timestamp, actor, Registry, with_agent
 from research import evaluate, TASKS
 from score import load_submission, score
 from search import SEARCH, solve
@@ -58,6 +58,33 @@ def tagged(data,agent,uid=None):
     return with_agent(data,agent,uid or actor(github("user"))[0],registry())
 
 
+def enforce_rate_limit(uid, login, cooldown=USER_SUBMIT_COOLDOWN, items=None):
+    """Fail closed locally if the signed-in user submitted within the cooldown window."""
+    if items is None:
+        items = github(f"{ISSUES}?state=open&creator={login}&per_page=10&sort=created&direction=desc")
+    now = time.time()
+    latest = None
+    for item in items:
+        if type(item) is not dict or "pull_request" in item:
+            continue
+        title = item.get("title") or ""
+        if not title.startswith("SNR ") or title.startswith(("SNR Account | ", "SNR Workshop | ")):
+            continue
+        try:
+            owner_id, _ = actor(item.get("user"))
+        except ValueError:
+            continue
+        if owner_id != uid:
+            continue
+        ts = _iso_timestamp(item.get("created_at"))
+        if ts is not None and (latest is None or ts > latest):
+            latest = ts
+    if latest is not None:
+        wait = cooldown - (now - latest)
+        if wait > 0:
+            raise ValueError(f"Rate limit: wait {int(wait) + 1}s before submitting again (max 1 submission per {cooldown}s per user).")
+
+
 def wait_for(number, digest, seconds, session=None):
     deadline = time.monotonic()+seconds
     while time.monotonic()<deadline:
@@ -65,10 +92,10 @@ def wait_for(number, digest, seconds, session=None):
             session.heartbeat("checking")
         try:
             state = public(f"receipts.json?issue={number}&t={time.time_ns()}").get(str(number),{})
+            if state.get("status") in ("invalid", "rate_limited"):
+                return state["status"]
             if state.get("digest")==digest:
                 return state["status"]
-            if state.get("status")=="invalid":
-                return "invalid"
         except (ValueError,URLError,OSError):
             pass
         time.sleep(max(0,min(10,deadline-time.monotonic())))
@@ -79,12 +106,14 @@ def submit(obj, seconds, session=None, agent=None):
     # Re-validate the exact object and check the live inbox immediately before sending.
     uid,login = actor(github("user"))
     entry = board.check_entry(login+"_agent.json",obj,login)
-    rows,_ = board.with_issues(board.accepted(),inbox())
+    open_items = inbox()
+    rows,_ = board.with_issues(board.accepted(),open_items)
     if any(board.identity(r)==board.identity(entry) for r in rows):
         return dict(status="duplicate")
     if any(r["task"]==obj["task"] and r.get("owner_id")==uid and not r["example"] and
            board.rank_key(r)[:-1]<=board.rank_key(entry)[:-1] for r in rows):
         return dict(status="no_personal_improvement")
+    enforce_rate_limit(uid, login, items=open_items)
     data = tagged(board.issue_payload(obj),agent,uid)
     item = github(ISSUES, data=data)
     number = int(item["number"])

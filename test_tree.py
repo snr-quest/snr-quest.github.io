@@ -1,4 +1,6 @@
 """Research Tree constraints and synthetic GitHub review replay. No external writes."""
+import json
+import os
 from copy import deepcopy
 from pathlib import Path
 import sys
@@ -550,6 +552,51 @@ class TreeProofs(unittest.TestCase):
         self.assertEqual(data["roots"]["CD-005"]["joint_target"]["status"], "verified")
         self.assertEqual([c["solved_targets"] for c in index["roots"]], [0, 3, 0, 0, 0])
         self.assertEqual(len(index["proofs"]), 3)
+
+    def test_archive_and_failure_quota(self):
+        import tempfile
+        arch = tp.load_archive()
+        self.assertEqual(len(arch), 19)
+        self.assertIn("CD-005-JOIN", arch)
+        self.assertEqual(arch["CD-005-JOIN"]["issue"], 99)
+
+        def mk_issue(n, uid, tid, proof="intro h\nexact h", basis=None):
+            post = tp.payload(tid, proof, basis=basis)
+            return dict(number=n, state="open", user=dict(id=uid, login=f"u{uid}", type="User"), **post)
+
+        archived_open = [
+            mk_issue(99, 85719815, "CD-005-JOIN", proof=arch["CD-005-JOIN"]["proof"], basis=arch["CD-005-JOIN"]["basis"]),
+            mk_issue(200, 12, "CD-005-JOIN"),
+        ]
+        with patch.object(tp, "run_lean") as run:
+            wins, rec = tp.ledger(archived_open, enabled=True, archived=arch)
+            run.assert_not_called()
+        self.assertEqual(len(wins), 19)
+        self.assertEqual(rec["99"]["status"], "verified")
+        self.assertEqual(rec["200"]["status"], "duplicate")
+        self.assertEqual(rec["200"]["first"], 99)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            inbox = Path(tmp) / "inbox.json"
+            with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "issues"}):
+                inbox.write_text(json.dumps([archived_open]))
+                self.assertFalse(tp.need_lean(inbox, archived=arch))
+                inbox.write_text(json.dumps([[*archived_open, mk_issue(201, 12, "CD-004-JOIN")]]))
+                self.assertTrue(tp.need_lean(inbox, archived=arch))
+
+        spam = [
+            mk_issue(210, 50, "CD-004-U"),
+            mk_issue(211, 50, "CD-004-L"),
+            mk_issue(212, 50, "CD-004-JOIN"),
+            mk_issue(213, 51, "CD-004-JOIN"),
+        ]
+        outcomes = [dict(status="rejected"), dict(status="timeout"), dict(status="verified", axioms=["propext"])]
+        with patch.object(tp, "run_lean", side_effect=outcomes) as run:
+            wins2, rec2 = tp.ledger(spam, enabled=True)
+            self.assertEqual(run.call_count, 3)
+        self.assertEqual([rec2[str(n)]["status"] for n in (210, 211, 212, 213)],
+                         ["rejected", "timeout", "rate_limited", "verified"])
+        self.assertEqual(wins2["CD-004-JOIN"]["issue"], 213)
 
 
 if __name__=="__main__":

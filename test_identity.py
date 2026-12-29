@@ -191,6 +191,28 @@ class Accounts(unittest.TestCase):
                 account.run(SimpleNamespace(action="verify",issue=1,publish=True))
             self.assertTrue(all(call.args==("user",) and not call.kwargs for call in api.call_args_list))
 
+    def test_submission_rate_limit(self):
+        p=board.issue_payload(EXAMPLE)
+        alt=board.issue_payload(dict(EXAMPLE,pilots=[-17,-14,-5,-2,2,16,23,26]))
+        # Issues <= 117 are grandfathered, while > 117 enforce 60s cooldown per user.
+        burst_old=[dict(issue(103,10,p),created_at="2026-12-28T08:04:06Z"),
+                   dict(issue(104,10,alt),created_at="2026-12-28T08:04:13Z")]
+        reg_old=auth.Registry(burst_old)
+        self.assertEqual([i["number"] for i in reg_old.submissions],[103,104])
+        records=[
+            dict(issue(120,10,p),created_at="2026-12-29T10:00:00Z"),
+            dict(issue(121,10,alt),created_at="2026-12-29T10:00:25Z"),
+            dict(issue(122,11,alt),created_at="2026-12-29T10:00:30Z"),
+            dict(issue(123,10,alt),created_at="2026-12-29T10:00:55Z"),
+            dict(issue(124,10,alt),created_at="2026-12-29T10:01:05Z"),
+            dict(action(125,10,"device",key="a"*64),created_at="2026-12-29T10:01:10Z"),
+        ]
+        reg=auth.Registry(records)
+        self.assertEqual([i["number"] for i in reg.submissions],[120,122,124])
+        self.assertEqual(reg.receipts["121"]["status"],"rate_limited")
+        self.assertEqual(reg.receipts["123"]["status"],"rate_limited")
+        self.assertEqual(reg.receipts["125"]["status"],"bound")
+
 
 if __name__=="__main__":
     unittest.main()

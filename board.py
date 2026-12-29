@@ -250,7 +250,8 @@ def build(inbox=None, comments=None, lean=False, archive=None):
     transfers,transfer_receipts=library.ledger(issues,library.sources(signals,energies),enabled=lean)
     receipts.update(transfer_receipts)
     import tree_proofs
-    tree_wins,tree_receipts=tree_proofs.ledger(issues,enabled=lean)
+    archived_tree = tree_proofs.load_archive() if inbox is not None else None
+    tree_wins,tree_receipts=tree_proofs.ledger(issues,enabled=lean,archived=archived_tree)
     receipts.update(tree_receipts)
     build_site(boards, ROOT / "_site", json.loads(comments.read_bytes()) if comments else [],region,results,accounts,proofs,reversals,studies,scans,mirrors,shadows,signals,energies,receipts=receipts,designs=designs,transfers=transfers,tree_proofs=tree_wins)
     (ROOT / "_site" / "receipts.json").write_text(

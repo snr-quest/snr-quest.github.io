@@ -15,7 +15,12 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' && (
+        github.event_name != 'issues' ||
+        startsWith(github.event.issue.title, 'SNR ') ||
+        startsWith(github.event.changes.title.from || '', 'SNR ')
+      )
     permissions:
       contents: read
       issues: read

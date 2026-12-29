@@ -150,6 +150,28 @@ class ProofTests(unittest.TestCase):
                 self.assertFalse(formal.check(args))
             api.assert_not_called()
 
+    def test_failure_quota_and_client_rate_limit(self):
+        spam=[row(10+i,id=f"MW0{i+1}") for i in range(4)]
+        user2=dict(row(20,id="MW04",user=dict(id=99,type="User",login="Bob")))
+        with patch.object(check,"verify",side_effect=[
+                dict(status="rejected"),dict(status="rejected"),dict(status="timeout"),
+                dict(status="verified",axioms=["propext"])]) as call:
+            winners,receipts=replay(spam+[user2])
+            self.assertEqual(call.call_count,4)
+        self.assertEqual([receipts[str(n)]["status"] for n in (10,11,12,13,20)],
+                         ["rejected","rejected","timeout","rate_limited","verified"])
+        self.assertEqual(winners["MW04"]["owner_id"],99)
+
+        recent=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        old="2020-01-01T00:00:00Z"
+        recent_item=dict(row(30),created_at=recent)
+        old_item=dict(row(31),created_at=old)
+        with patch.object(quest,"github",return_value=[recent_item]):
+            with self.assertRaisesRegex(ValueError,"Rate limit"):
+                quest.enforce_rate_limit(USER["id"],USER["login"])
+        with patch.object(quest,"github",return_value=[old_item]):
+            quest.enforce_rate_limit(USER["id"],USER["login"])
+
 
 if __name__=="__main__":
     unittest.main()

@@ -1,4 +1,5 @@
 """Rebuild public identities and permissions from GitHub-authenticated Issue authors."""
+from datetime import datetime
 import json
 import re
 import workshop
@@ -14,6 +15,8 @@ AGENT_PREFIX = re.compile(r"^SNR Agent #([1-9][0-9]{0,14}) \| (SNR (?:Quest|Bran
 # At migration there were two pending invitations, no accepted editorial roles.
 # Only a matching pair from the old protocol can offer the combined permission.
 LAST_LEGACY_INVITE = 38
+USER_SUBMIT_COOLDOWN = 60
+RATE_LIMIT_SINCE_ISSUE = 117
 BASE = ("register_agent","submit","verify","request_role","suggest")
 PERMISSIONS = {"visitor":(), "researcher":BASE,
                "planner":BASE+("propose","review"),
@@ -33,6 +36,18 @@ ACTIONS = {
 
 def valid_id(value):
     return type(value) is int and 0<value<2**53
+
+
+def _iso_timestamp(value):
+    if type(value) is not str or not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            return None
+        return dt.timestamp()
+    except ValueError:
+        return None
 
 
 def actor(user):
@@ -83,6 +98,7 @@ class Registry:
         self.pending=[]
         self.by_number={}
         self.agent_names=set()
+        last_submit_ts={}
         rows=[item for item in issues if type(item) is dict and valid_id(item.get("number"))
               and "pull_request" not in item and item.get("state")=="open"
               and type(item.get("title")) is str]
@@ -119,6 +135,19 @@ class Registry:
                         if self.agents.get(agent,{}).get("owner_id")!=uid:
                             raise ValueError("Unowned or inactive agent")
                         title=match[2]
+                    ts=_iso_timestamp(item.get("created_at"))
+                    if n>RATE_LIMIT_SINCE_ISSUE and ts is not None:
+                        prev=last_submit_ts.get(uid)
+                        if prev is not None and ts-prev<USER_SUBMIT_COOLDOWN:
+                            tail=title.split()[-1]
+                            rec=dict(status="rate_limited",owner_id=uid,retry_after=USER_SUBMIT_COOLDOWN)
+                            if re.fullmatch(r"[0-9a-f]{20}",tail):
+                                rec["digest"]=tail
+                            self.receipts[str(n)]=rec
+                            continue
+                        last_submit_ts[uid]=ts
+                    elif ts is not None:
+                        last_submit_ts[uid]=ts
                     self.submissions.append(dict(item,title=title,agent=agent))
             except (RecursionError,ValueError,OverflowError):
                 self.receipts[str(n)]={"status":"invalid"}

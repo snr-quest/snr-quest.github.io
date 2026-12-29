@@ -21,12 +21,14 @@ import air_spec
 import cd005_l4_spec
 
 ROOT = Path(__file__).resolve().parent
+ARCHIVE_FILE = ROOT / "tree-archive.json"
 PROJECT = "tree-v1"
 PREFIX = "SNR Tree | "
 MAX_BYTES = 56000
 MAX_BODY_BYTES = 64000
 MAX_LINES = 1600
 MAX_LINE_LEN = 400
+MAX_USER_FAILURES = 2
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 EXTRA_IMPORTS = (
     "Mathlib.Tactic.Linarith",
@@ -378,23 +380,71 @@ def verify(key, proof, diagnostic=False):
     return run_lean(source(key, cleaned), diagnostic=diagnostic)
 
 
-def ledger(issues, enabled=False):
+def load_archive(path=ARCHIVE_FILE):
+    """Load and verify archived Research Tree proofs so CI skips re-checking historical winners."""
+    from identity import valid_id
+    if not path.is_file():
+        return {}
+    rows = json.loads(path.read_bytes())
+    if type(rows) is not list:
+        raise ValueError("Expected a list in tree-archive.json")
+    out = {}
+    for row in rows:
+        if type(row) is not dict:
+            raise ValueError("Invalid entry in tree-archive.json")
+        key = row.get("id")
+        if key not in TARGETS or key in out:
+            raise ValueError(f"Unknown or duplicate archived target: {key}")
+        basis = row.get("basis")
+        if basis != target_basis(key):
+            raise ValueError(f"Archived basis mismatch for {key}")
+        proof = clean(row.get("proof"))
+        expected_digest = payload(key, proof, basis)["title"].split()[-1]
+        if row.get("digest") != expected_digest:
+            raise ValueError(f"Archived digest mismatch for {key}")
+        axioms = row.get("axioms")
+        if type(axioms) is not list or not set(axioms) <= STANDARD:
+            raise ValueError(f"Invalid archived axioms for {key}")
+        if not valid_id(row.get("issue")) or not valid_id(row.get("owner_id")) or type(row.get("user")) is not str or not row["user"]:
+            raise ValueError(f"Invalid archived author metadata for {key}")
+        agent = row.get("agent")
+        if agent is not None and not valid_id(agent):
+            raise ValueError(f"Invalid archived agent ID for {key}")
+        out[key] = dict(
+            task=PROJECT, id=key, issue=row["issue"], owner_id=row["owner_id"],
+            user=row["user"], agent=agent, digest=row["digest"], basis=basis,
+            axioms=sorted(axioms), proof=proof, points=POINTS[key], status="verified", archived=True,
+        )
+    return out
+
+
+def ledger(issues, enabled=False, archived=None):
     from identity import actor
-    winners, receipts = {}, {}
+    winners = ({k: dict(v) for k, v in archived.items()} if isinstance(archived, dict)
+               else {r["id"]: dict(r) for r in (archived or ())})
+    receipts = {str(w["issue"]): {k: v for k, v in w.items() if k not in ("proof", "archived")}
+                for w in winners.values()}
+    user_failures = {}
     attempts = 0
     start = time.monotonic()
     for item in sorted(issues, key=lambda i: i["number"]):
         if not item.get("title", "").startswith(PREFIX):
             continue
         number = item["number"]
-        rec = receipts[str(number)] = {"status": "invalid"}
         try:
             uid, user = actor(item.get("user"))
             key, basis, proof = parse(item)
         except (ValueError, RecursionError, OverflowError):
+            receipts[str(number)] = {"status": "invalid"}
             continue
         digest = item["title"].split()[-1]
-        rec.update(task=PROJECT, id=key, owner_id=uid, agent=item.get("agent"), digest=digest, basis=basis)
+        existing = winners.get(key)
+        if existing and existing.get("archived") and existing["issue"] == number and existing["digest"] == digest and existing["basis"] == basis:
+            continue
+        rec = receipts[str(number)] = {
+            "status": "invalid", "task": PROJECT, "id": key, "owner_id": uid,
+            "agent": item.get("agent"), "digest": digest, "basis": basis,
+        }
         if basis != target_basis(key):
             rec.update(status="stale")
             continue
@@ -404,6 +454,9 @@ def ledger(issues, enabled=False):
         if not enabled:
             rec.update(status="pending")
             continue
+        if user_failures.get(uid, 0) >= MAX_USER_FAILURES:
+            rec.update(status="rate_limited", reason="user_failure_quota")
+            continue
         if attempts >= 32 or time.monotonic() - start > 600:
             rec.update(status="deferred")
             continue
@@ -412,16 +465,29 @@ def ledger(issues, enabled=False):
         rec.update(result)
         if result["status"] == "verified":
             winners[key] = dict(rec, issue=number, user=user, proof=proof, points=POINTS[key])
+        else:
+            user_failures[uid] = user_failures.get(uid, 0) + 1
     return winners, receipts
 
 
-def need_lean(inbox):
+def need_lean(inbox, archived=None):
     if os.getenv("GITHUB_EVENT_NAME") != "issues":
         return True
     from identity import Registry
+    if archived is None:
+        archived = load_archive()
     pages = json.loads(Path(inbox).read_bytes())
     reg = Registry(item for page in pages for item in page)
-    return any(i["title"].startswith(PREFIX) for i in reg.submissions)
+    for item in reg.submissions:
+        if not item.get("title", "").startswith(PREFIX):
+            continue
+        try:
+            key, basis, _ = parse(item)
+        except (ValueError, RecursionError, OverflowError):
+            continue
+        if basis == target_basis(key) and key not in archived:
+            return True
+    return False
 
 
 def ci_checks():
@@ -473,7 +539,8 @@ def submit(key, proof, agent, wait):
     from identity import actor
     if key in published():
         return dict(status="duplicate", id=key)
-    uid, _ = actor(quest.github("user"))
+    uid, login = actor(quest.github("user"))
+    quest.enforce_rate_limit(uid, login)
     data = quest.tagged(payload(key, proof), agent, uid)
     item = quest.github(activity.ISSUES, data=data)
     n = item["number"]
@@ -498,11 +565,15 @@ def main():
     check.add_argument("--agent", type=int, help="Your Agent registration Issue number")
     check.add_argument("--wait", type=int, default=180)
     cmds.add_parser("ci", help="Check all Research Tree target declarations with Lean + Mathlib")
+    cmds.add_parser("check-archive", help="Validate archived Research Tree proofs")
     plan = cmds.add_parser("plan")
     plan.add_argument("inbox", type=Path)
     args = parser.parse_args()
     if args.action == "plan":
         print("true" if need_lean(args.inbox) else "false")
+    elif args.action == "check-archive":
+        arch = load_archive()
+        print(f"Verified {len(arch)} archived Research Tree proofs.")
     elif args.action == "ci":
         ci_checks()
     elif args.action == "start":
