@@ -350,8 +350,9 @@ def manifest(book, workshop, tree_wins=None):
     tree_proof_list = [dict(t["proof"], node=t["node"], kind=t["kind"], title=t["title"], page=t["page"])
                        for t in proof_targets.values() if t["proof"]]
     library = dict(manifest="tree/index.json", roots=cards, links=links, proofs=tree_proof_list)
-    proof_limits = dict(max_bytes=tree_proofs.MAX_BYTES, max_lines=tree_proofs.MAX_LINES,
-                        max_line_len=tree_proofs.MAX_LINE_LEN, project=tree_proofs.PROJECT,
+    proof_limits = dict(max_bytes=tree_proofs.MAX_BYTES, max_body_bytes=tree_proofs.MAX_BODY_BYTES,
+                        max_lines=tree_proofs.MAX_LINES, max_line_len=tree_proofs.MAX_LINE_LEN,
+                        compression="zlib+base64", project=tree_proofs.PROJECT,
                         prefix=tree_proofs.PREFIX, forbidden=sorted(tree_proofs.FORBIDDEN))
     tree = dict(version=2, revision=book["revision"], repo=book["repo"], rules=RULES,
                 roots=roots, nodes=nodes, proof_targets=proof_targets, proof_limits=proof_limits,

@@ -451,17 +451,43 @@ class TreeProofs(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 tp.clean(bad)
-        # Expanded limits tolerate ~45 KB / ~1500 lines for analytical CD-005 proofs within GitHub's 65 KB issue cap.
+        # Plain JSON stays uncompressed up to MAX_BODY_BYTES, while 70-160 KB proofs transparently use proof_zlib.
         lines_45k = ["intro h"] + ["have h_step : True := trivial"] * 1490
         body_45k = "\n".join(lines_45k)
         self.assertGreater(len(body_45k.encode("utf-8")), 40000)
         self.assertLessEqual(len(body_45k.encode("utf-8")), tp.MAX_BYTES)
         self.assertEqual(tp.clean(body_45k), body_45k)
         p_45k = tp.payload("CD-005-SL1", body_45k)
+        self.assertIn('"proof":', p_45k["body"])
         self.assertLessEqual(len(p_45k["body"].encode("utf-8")), tp.MAX_BODY_BYTES)
-        with patch.object(tp, "MAX_BODY_BYTES", 500):
+
+        lines_85k = ["intro h"] + [f"have h_{i % 250} : True := trivial" for i in range(3000)]
+        body_85k = "\n".join(lines_85k)
+        self.assertGreater(len(body_85k.encode("utf-8")), 80000)
+        self.assertLessEqual(len(body_85k.encode("utf-8")), tp.MAX_BYTES)
+        p_85k = tp.payload("CD-005-XL1", body_85k)
+        self.assertIn('"proof_zlib":', p_85k["body"])
+        self.assertNotIn('"proof":', p_85k["body"])
+        self.assertLessEqual(len(p_85k["body"].encode("utf-8")), tp.MAX_BODY_BYTES)
+        item_85k = dict(number=222, state="open", user=dict(id=21, login="alice", type="User"), **p_85k)
+        self.assertEqual(tp.parse(item_85k), ("CD-005-XL1", tp.target_basis("CD-005-XL1"), body_85k))
+
+        import base64, hashlib, zlib
+        bomb = base64.b64encode(zlib.compress(("exact trivial\n" * 13000).encode("utf-8"), 9)).decode("ascii")
+        bomb_obj = {"basis": tp.target_basis("CD-005-XL1"), "id": "CD-005-XL1", "project": tp.PROJECT, "proof_zlib": bomb}
+        bomb_body = json.dumps(bomb_obj, sort_keys=True, separators=(",", ":"))
+        bomb_digest = hashlib.sha256(bomb_body.encode("utf-8")).hexdigest()[:20]
+        for bad_item in (
+            dict(item_85k, title=item_85k["title"] + "x"),
+            dict(number=223, state="open", user=item_85k["user"], title=f"{tp.PREFIX}{tp.PROJECT} | CD-005-XL1 | {bomb_digest}", body=bomb_body),
+            dict(number=224, state="open", user=item_85k["user"], title=item_85k["title"], body=bomb_body.replace(bomb, "not_base64!")),
+        ):
             with self.assertRaises(ValueError):
-                tp.payload("CD-005-SL1", "\n".join(["exact trivial"] * 50))
+                tp.parse(bad_item)
+
+        with patch.object(tp, "MAX_BODY_BYTES", 150):
+            with self.assertRaises(ValueError):
+                tp.payload("CD-005-SL1", "\n".join(["exact trivial"] * 20))
 
     def test_source_wrapper_and_targets(self):
         self.assertEqual(len(tp.TARGETS), 140)

@@ -1,5 +1,7 @@
 """Sandboxed Lean 4.36.0 + Mathlib proof verification for Research Tree targets."""
 import argparse
+import base64
+import binascii
 from functools import lru_cache
 import hashlib
 import json
@@ -10,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import activity
@@ -24,10 +27,10 @@ ROOT = Path(__file__).resolve().parent
 ARCHIVE_FILE = ROOT / "tree-archive.json"
 PROJECT = "tree-v1"
 PREFIX = "SNR Tree | "
-MAX_BYTES = 56000
+MAX_BYTES = 160000
 MAX_BODY_BYTES = 64000
-MAX_LINES = 1600
-MAX_LINE_LEN = 400
+MAX_LINES = 4000
+MAX_LINE_LEN = 600
 MAX_USER_FAILURES = 2
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 EXTRA_IMPORTS = (
@@ -224,14 +227,7 @@ def clean(proof):
     return proof
 
 
-def payload(key, proof, basis=None):
-    if type(key) is not str or key not in TARGETS:
-        raise ValueError("Unknown Research Tree target")
-    if basis is None:
-        basis = target_basis(key)
-    if type(basis) is not str or not re.fullmatch(r"[0-9a-f]{64}", basis):
-        raise ValueError("Expected 64-char hex basis digest")
-    obj = {"basis": basis, "id": key, "project": PROJECT, "proof": clean(proof)}
+def _record(key, obj):
     body = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     if len(body.encode("utf-8")) > MAX_BODY_BYTES:
         raise ValueError(f"Encoded proof record exceeds {MAX_BODY_BYTES} UTF-8 bytes")
@@ -239,19 +235,64 @@ def payload(key, proof, basis=None):
     return dict(title=f"{PREFIX}{PROJECT} | {key} | {digest}", body=body)
 
 
+def _decode_zlib(b64):
+    if type(b64) is not str or not 0 < len(b64) <= MAX_BODY_BYTES:
+        raise ValueError("Invalid compressed proof payload")
+    try:
+        compressed = base64.b64decode(b64.encode("ascii"), validate=True)
+        dobj = zlib.decompressobj()
+        raw = dobj.decompress(compressed, MAX_BYTES + 1)
+    except (UnicodeEncodeError, binascii.Error, zlib.error) as exc:
+        raise ValueError("Malformed compressed proof payload") from exc
+    if len(raw) > MAX_BYTES or dobj.unconsumed_tail or not dobj.eof:
+        raise ValueError(f"Expected a proof body of 1 to {MAX_BYTES} UTF-8 bytes")
+    try:
+        tail = dobj.flush()
+        if len(raw) + len(tail) > MAX_BYTES:
+            raise ValueError(f"Expected a proof body of 1 to {MAX_BYTES} UTF-8 bytes")
+        return (raw + tail).decode("utf-8")
+    except (zlib.error, UnicodeDecodeError) as exc:
+        raise ValueError("Compressed proof is not valid UTF-8") from exc
+
+
+def payload(key, proof, basis=None):
+    if type(key) is not str or key not in TARGETS:
+        raise ValueError("Unknown Research Tree target")
+    if basis is None:
+        basis = target_basis(key)
+    if type(basis) is not str or not re.fullmatch(r"[0-9a-f]{64}", basis):
+        raise ValueError("Expected 64-char hex basis digest")
+    cleaned = clean(proof)
+    obj = {"basis": basis, "id": key, "project": PROJECT, "proof": cleaned}
+    body = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    if len(body.encode("utf-8")) > MAX_BODY_BYTES:
+        b64 = base64.b64encode(zlib.compress(cleaned.encode("utf-8"), 9)).decode("ascii")
+        obj = {"basis": basis, "id": key, "project": PROJECT, "proof_zlib": b64}
+    return _record(key, obj)
+
+
 def parse(item):
     raw = item.get("body")
     if type(raw) is not str or len(raw.encode("utf-8")) > MAX_BODY_BYTES:
         raise ValueError("Invalid record size")
     data = json.loads(raw, object_pairs_hook=read_object)
-    if type(data) is not dict or set(data) != {"basis", "id", "project", "proof"}:
-        raise ValueError("Invalid Research Tree proof record")
-    if data["project"] != PROJECT or data["id"] not in TARGETS:
+    if type(data) is not dict or data.get("project") != PROJECT or data.get("id") not in TARGETS:
         raise ValueError("Unknown project or target")
-    expected = payload(data["id"], data["proof"], data["basis"])
-    if item.get("title") != expected["title"]:
+    key, basis = data["id"], data.get("basis")
+    if type(basis) is not str or not re.fullmatch(r"[0-9a-f]{64}", basis):
+        raise ValueError("Expected 64-char hex basis digest")
+    if set(data) == {"basis", "id", "project", "proof"}:
+        proof = clean(data["proof"])
+        rec_obj = {"basis": basis, "id": key, "project": PROJECT, "proof": proof}
+    elif set(data) == {"basis", "id", "project", "proof_zlib"}:
+        b64 = data["proof_zlib"]
+        proof = clean(_decode_zlib(b64))
+        rec_obj = {"basis": basis, "id": key, "project": PROJECT, "proof_zlib": b64}
+    else:
+        raise ValueError("Invalid Research Tree proof record")
+    if item.get("title") != _record(key, rec_obj)["title"]:
         raise ValueError("Fingerprint mismatch")
-    return data["id"], data["basis"], clean(data["proof"])
+    return key, basis, proof
 
 
 def source(key, proof):
