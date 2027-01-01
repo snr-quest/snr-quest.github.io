@@ -787,7 +787,7 @@ end SmokePkg
             user="wjc1207",
             targets={"CD-005-X-JOIN": "SmokePkg.x_join_entry"},
         )
-        res = verify_package(pkg, jobs=2, memory=2048, module_timeout=180)
+        res = verify_package(pkg, jobs=2, memory=5120, module_timeout=180)
         if res["status"] != "verified" or not set(res["targets"]["CD-005-X-JOIN"]) <= tree_proofs.STANDARD:
             raise RuntimeError(f"Smoke positive control failed: {res}")
 
@@ -824,7 +824,7 @@ end SmokePkg
         manifest["tree_sha256"] = compute_tree_sha256(pkg / "src")
         (pkg / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8", newline="\n")
         try:
-            verify_package(pkg, jobs=2, memory=2048, module_timeout=180)
+            verify_package(pkg, jobs=2, memory=5120, module_timeout=180)
             raise RuntimeError("Negative control 3 failed: wrong Lean goal type was accepted")
         except RuntimeError:
             pass
