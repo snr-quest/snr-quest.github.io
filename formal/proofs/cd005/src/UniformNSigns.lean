@@ -40,21 +40,21 @@ lemma qval_abs_le_of_bounds_int {a lo hi : Int}
 
 /-- Soundness-to-sign: a negative upper endpoint of the affine box rules out the
 upper side of `Nderiv`. -/
-lemma Nderiv_neg_of_box {cb : QBox} {s c : ℝ} (hs : s ∈ Icc sLo sHi)
+lemma Nderiv_neg_of_box {N : Nat} (hN : 2 ≤ N) {cb : QBox} {s c : ℝ} (hs : s ∈ Icc sLo sHi)
     (hAc : Abar s < c) (hc1 : c < -1) (hcb : Sound cb c)
     (hQ : ∀ θ : ℝ, 1 ≤ Qreal c (Abar s) θ)
-    (hsign : (NdAffineBox 64 cb AWindowBox RWindowBox).2 < 0) :
+    (hsign : (NdAffineBox N cb AWindowBox RWindowBox).2 < 0) :
     Nderiv c s < 0 := by
-  have hsnd := NdAffineBox_sound (N := 64) (by norm_num) hcb
+  have hsnd := NdAffineBox_sound (N := N) hN hcb
     (AWindowBox_sound hs) (RWindowBox_sound hs) hAc hc1 ((Rbar_window_lower hs).le) (fun j hj θ hθ => hQ θ)
   exact hsnd.2.trans_lt (qval_lt_of_int hsign)
 
-lemma Nderiv_pos_of_box {cb : QBox} {s c : ℝ} (hs : s ∈ Icc sLo sHi)
+lemma Nderiv_pos_of_box {N : Nat} (hN : 2 ≤ N) {cb : QBox} {s c : ℝ} (hs : s ∈ Icc sLo sHi)
     (hAc : Abar s < c) (hc1 : c < -1) (hcb : Sound cb c)
     (hQ : ∀ θ : ℝ, 1 ≤ Qreal c (Abar s) θ)
-    (hsign : 0 < (NdAffineBox 64 cb AWindowBox RWindowBox).1) :
+    (hsign : 0 < (NdAffineBox N cb AWindowBox RWindowBox).1) :
     0 < Nderiv c s := by
-  have hsnd := NdAffineBox_sound (N := 64) (by norm_num) hcb
+  have hsnd := NdAffineBox_sound (N := N) hN hcb
     (AWindowBox_sound hs) (RWindowBox_sound hs) hAc hc1 ((Rbar_window_lower hs).le) (fun j hj θ hθ => hQ θ)
   exact (qval_gt_of_int hsign).trans_le hsnd.1
 

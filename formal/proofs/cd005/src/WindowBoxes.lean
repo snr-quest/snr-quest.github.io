@@ -85,7 +85,7 @@ lemma cosWindowBox_sound {s : ℝ} (hs : s ∈ Set.Icc sLo sHi) :
 lemma AWindowBox_sound {s : ℝ} (hs : s ∈ Set.Icc sLo sHi) : Sound AWindowBox (Abar s) := by
   have hden : Sound sinDenWindowBox (Real.sin (π / 8) * Real.sin (π * s)) :=
     boxMul_sound sin8TightBox_sound (sinWindowBox_sound hs)
-  have hdenpos : 0 < sinDenWindowBox.1 := by decide
+  have hdenpos : 0 < sinDenWindowBox.1 := by decide +kernel
   have hinv := boxInvPos_sound hden hdenpos
   have hcos := boxMul_sound cos8TightBox_sound (cosWindowBox_sound hs)
   have hnum : Sound ANumWindowBox (1 + Real.cos (π / 8) * Real.cos (π * s)) := by
@@ -98,7 +98,7 @@ lemma AWindowBox_sound {s : ℝ} (hs : s ∈ Set.Icc sLo sHi) : Sound AWindowBox
 lemma RWindowBox_sound {s : ℝ} (hs : s ∈ Set.Icc sLo sHi) : Sound RWindowBox (Rbar s) := by
   have hden : Sound sinDenWindowBox (Real.sin (π / 8) * Real.sin (π * s)) :=
     boxMul_sound sin8TightBox_sound (sinWindowBox_sound hs)
-  have hdenpos : 0 < sinDenWindowBox.1 := by decide
+  have hdenpos : 0 < sinDenWindowBox.1 := by decide +kernel
   have hinv := boxInvPos_sound hden hdenpos
   have hcos := boxMul_sound cos8TightBox_sound (cosWindowBox_sound hs)
   have hnum : Sound RNumWindowBox (1 - Real.cos (π / 8) * Real.cos (π * s)) := by

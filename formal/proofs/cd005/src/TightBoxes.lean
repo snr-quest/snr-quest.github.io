@@ -53,7 +53,7 @@ lemma cosLoTightBox_sound : Sound cosLoTightBox (Real.cos (π * sLo)) := by
 lemma ATightBox_sound : Sound ATightBox (Abar sLo) := by
   have hden : Sound sinDenTightBox (Real.sin (π / 8) * Real.sin (π * sLo)) :=
     boxMul_sound sin8TightBox_sound sinLoTightBox_sound
-  have hdenpos : 0 < sinDenTightBox.1 := by decide
+  have hdenpos : 0 < sinDenTightBox.1 := by decide +kernel
   have hinv := boxInvPos_sound hden hdenpos
   have hcos := boxMul_sound cos8TightBox_sound cosLoTightBox_sound
   have hnum : Sound ANumTightBox (1 + Real.cos (π / 8) * Real.cos (π * sLo)) := by
@@ -66,7 +66,7 @@ lemma ATightBox_sound : Sound ATightBox (Abar sLo) := by
 lemma RTightBox_sound : Sound RTightBox (Rbar sLo) := by
   have hden : Sound sinDenTightBox (Real.sin (π / 8) * Real.sin (π * sLo)) :=
     boxMul_sound sin8TightBox_sound sinLoTightBox_sound
-  have hdenpos : 0 < sinDenTightBox.1 := by decide
+  have hdenpos : 0 < sinDenTightBox.1 := by decide +kernel
   have hinv := boxInvPos_sound hden hdenpos
   have hcos := boxMul_sound cos8TightBox_sound cosLoTightBox_sound
   have hnum : Sound RNumTightBox (1 - Real.cos (π / 8) * Real.cos (π * sLo)) := by

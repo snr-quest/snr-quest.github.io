@@ -54,10 +54,10 @@ lemma c0Left_pos {s : ℝ} (hs : s ∈ Set.Icc sLo sHi) : 0 < Pval (ratio (-55) 
     obtain ⟨_, hA⟩ := Abar_window_coarse hs
     norm_num [ratio]
     linarith
-  have hca : SCALE ≤ cbC0L.1 - AWindowBox.2 := by decide
+  have hca : SCALE ≤ cbC0L.1 - AWindowBox.2 := by decide +kernel
   have hcert : Sound (PvalBox 64 cbC0L AWindowBox RWindowBox) (Pval (ratio (-55) 10) s) :=
     certPvalWindow cbC0L_sound hs hAlt (by norm_num [ratio]) hca
-  have hsignInt : 0 < (PvalBox 64 cbC0L AWindowBox RWindowBox).1 := by decide
+  have hsignInt : 0 < (PvalBox 64 cbC0L AWindowBox RWindowBox).1 := by decide +kernel
   have hsign : 0 < qval (PvalBox 64 cbC0L AWindowBox RWindowBox).1 := by
     unfold qval
     exact div_pos (by exact_mod_cast hsignInt) RSCALE_pos
@@ -69,10 +69,10 @@ lemma c0Right_neg {s : ℝ} (hs : s ∈ Set.Icc sLo sHi) : Pval (ratio (-5) 1) s
     obtain ⟨_, hA⟩ := Abar_window_coarse hs
     norm_num [ratio]
     linarith
-  have hca : SCALE ≤ cbC0R.1 - AWindowBox.2 := by decide
+  have hca : SCALE ≤ cbC0R.1 - AWindowBox.2 := by decide +kernel
   have hcert : Sound (PvalBox 64 cbC0R AWindowBox RWindowBox) (Pval (ratio (-5) 1) s) :=
     certPvalWindow cbC0R_sound hs hAlt (by norm_num [ratio]) hca
-  have hsignInt : (PvalBox 64 cbC0R AWindowBox RWindowBox).2 < 0 := by decide
+  have hsignInt : (PvalBox 64 cbC0R AWindowBox RWindowBox).2 < 0 := by decide +kernel
   have hsign : qval (PvalBox 64 cbC0R AWindowBox RWindowBox).2 < 0 := by
     unfold qval
     exact div_neg_of_neg_of_pos (by exact_mod_cast hsignInt) RSCALE_pos

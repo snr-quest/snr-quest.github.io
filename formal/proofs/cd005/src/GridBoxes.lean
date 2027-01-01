@@ -314,11 +314,11 @@ def RCell0Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell0Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42400 : ℝ) / 1600000) ((42401 : ℝ) / 1600000)) :
     Sound ACell0Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell0Box_sound hs) (cosCell0Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell0Box_sound hs) (cosCell0Box_sound hs) (by decide +kernel)
 
 lemma RCell0Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42400 : ℝ) / 1600000) ((42401 : ℝ) / 1600000)) :
     Sound RCell0Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell0Box_sound hs) (cosCell0Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell0Box_sound hs) (cosCell0Box_sound hs) (by decide +kernel)
 
 def sinCell1Box : QBox := (sinGrid1Box.1, sinGrid2Box.2)
 def cosCell1Box : QBox := (cosGrid2Box.1, cosGrid1Box.2)
@@ -342,11 +342,11 @@ def RCell1Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell1Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42401 : ℝ) / 1600000) ((42402 : ℝ) / 1600000)) :
     Sound ACell1Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell1Box_sound hs) (cosCell1Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell1Box_sound hs) (cosCell1Box_sound hs) (by decide +kernel)
 
 lemma RCell1Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42401 : ℝ) / 1600000) ((42402 : ℝ) / 1600000)) :
     Sound RCell1Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell1Box_sound hs) (cosCell1Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell1Box_sound hs) (cosCell1Box_sound hs) (by decide +kernel)
 
 def sinCell2Box : QBox := (sinGrid2Box.1, sinGrid3Box.2)
 def cosCell2Box : QBox := (cosGrid3Box.1, cosGrid2Box.2)
@@ -370,11 +370,11 @@ def RCell2Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell2Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42402 : ℝ) / 1600000) ((42403 : ℝ) / 1600000)) :
     Sound ACell2Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell2Box_sound hs) (cosCell2Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell2Box_sound hs) (cosCell2Box_sound hs) (by decide +kernel)
 
 lemma RCell2Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42402 : ℝ) / 1600000) ((42403 : ℝ) / 1600000)) :
     Sound RCell2Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell2Box_sound hs) (cosCell2Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell2Box_sound hs) (cosCell2Box_sound hs) (by decide +kernel)
 
 def sinCell3Box : QBox := (sinGrid3Box.1, sinGrid4Box.2)
 def cosCell3Box : QBox := (cosGrid4Box.1, cosGrid3Box.2)
@@ -398,11 +398,11 @@ def RCell3Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell3Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42403 : ℝ) / 1600000) ((42404 : ℝ) / 1600000)) :
     Sound ACell3Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell3Box_sound hs) (cosCell3Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell3Box_sound hs) (cosCell3Box_sound hs) (by decide +kernel)
 
 lemma RCell3Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42403 : ℝ) / 1600000) ((42404 : ℝ) / 1600000)) :
     Sound RCell3Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell3Box_sound hs) (cosCell3Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell3Box_sound hs) (cosCell3Box_sound hs) (by decide +kernel)
 
 def sinCell4Box : QBox := (sinGrid4Box.1, sinGrid5Box.2)
 def cosCell4Box : QBox := (cosGrid5Box.1, cosGrid4Box.2)
@@ -426,11 +426,11 @@ def RCell4Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell4Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42404 : ℝ) / 1600000) ((42405 : ℝ) / 1600000)) :
     Sound ACell4Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell4Box_sound hs) (cosCell4Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell4Box_sound hs) (cosCell4Box_sound hs) (by decide +kernel)
 
 lemma RCell4Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42404 : ℝ) / 1600000) ((42405 : ℝ) / 1600000)) :
     Sound RCell4Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell4Box_sound hs) (cosCell4Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell4Box_sound hs) (cosCell4Box_sound hs) (by decide +kernel)
 
 def sinCell5Box : QBox := (sinGrid5Box.1, sinGrid6Box.2)
 def cosCell5Box : QBox := (cosGrid6Box.1, cosGrid5Box.2)
@@ -454,11 +454,11 @@ def RCell5Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell5Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42405 : ℝ) / 1600000) ((42406 : ℝ) / 1600000)) :
     Sound ACell5Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell5Box_sound hs) (cosCell5Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell5Box_sound hs) (cosCell5Box_sound hs) (by decide +kernel)
 
 lemma RCell5Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42405 : ℝ) / 1600000) ((42406 : ℝ) / 1600000)) :
     Sound RCell5Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell5Box_sound hs) (cosCell5Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell5Box_sound hs) (cosCell5Box_sound hs) (by decide +kernel)
 
 def sinCell6Box : QBox := (sinGrid6Box.1, sinGrid7Box.2)
 def cosCell6Box : QBox := (cosGrid7Box.1, cosGrid6Box.2)
@@ -482,11 +482,11 @@ def RCell6Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell6Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42406 : ℝ) / 1600000) ((42407 : ℝ) / 1600000)) :
     Sound ACell6Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell6Box_sound hs) (cosCell6Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell6Box_sound hs) (cosCell6Box_sound hs) (by decide +kernel)
 
 lemma RCell6Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42406 : ℝ) / 1600000) ((42407 : ℝ) / 1600000)) :
     Sound RCell6Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell6Box_sound hs) (cosCell6Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell6Box_sound hs) (cosCell6Box_sound hs) (by decide +kernel)
 
 def sinCell7Box : QBox := (sinGrid7Box.1, sinGrid8Box.2)
 def cosCell7Box : QBox := (cosGrid8Box.1, cosGrid7Box.2)
@@ -510,11 +510,11 @@ def RCell7Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell7Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42407 : ℝ) / 1600000) ((42408 : ℝ) / 1600000)) :
     Sound ACell7Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell7Box_sound hs) (cosCell7Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell7Box_sound hs) (cosCell7Box_sound hs) (by decide +kernel)
 
 lemma RCell7Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42407 : ℝ) / 1600000) ((42408 : ℝ) / 1600000)) :
     Sound RCell7Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell7Box_sound hs) (cosCell7Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell7Box_sound hs) (cosCell7Box_sound hs) (by decide +kernel)
 
 def sinCell8Box : QBox := (sinGrid8Box.1, sinGrid9Box.2)
 def cosCell8Box : QBox := (cosGrid9Box.1, cosGrid8Box.2)
@@ -538,11 +538,11 @@ def RCell8Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell8Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42408 : ℝ) / 1600000) ((42409 : ℝ) / 1600000)) :
     Sound ACell8Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell8Box_sound hs) (cosCell8Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell8Box_sound hs) (cosCell8Box_sound hs) (by decide +kernel)
 
 lemma RCell8Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42408 : ℝ) / 1600000) ((42409 : ℝ) / 1600000)) :
     Sound RCell8Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell8Box_sound hs) (cosCell8Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell8Box_sound hs) (cosCell8Box_sound hs) (by decide +kernel)
 
 def sinCell9Box : QBox := (sinGrid9Box.1, sinGrid10Box.2)
 def cosCell9Box : QBox := (cosGrid10Box.1, cosGrid9Box.2)
@@ -566,11 +566,11 @@ def RCell9Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCell
 
 lemma ACell9Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42409 : ℝ) / 1600000) ((42410 : ℝ) / 1600000)) :
     Sound ACell9Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell9Box_sound hs) (cosCell9Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell9Box_sound hs) (cosCell9Box_sound hs) (by decide +kernel)
 
 lemma RCell9Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42409 : ℝ) / 1600000) ((42410 : ℝ) / 1600000)) :
     Sound RCell9Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell9Box_sound hs) (cosCell9Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell9Box_sound hs) (cosCell9Box_sound hs) (by decide +kernel)
 
 def sinCell10Box : QBox := (sinGrid10Box.1, sinGrid11Box.2)
 def cosCell10Box : QBox := (cosGrid11Box.1, cosGrid10Box.2)
@@ -594,11 +594,11 @@ def RCell10Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCel
 
 lemma ACell10Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42410 : ℝ) / 1600000) ((42411 : ℝ) / 1600000)) :
     Sound ACell10Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell10Box_sound hs) (cosCell10Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell10Box_sound hs) (cosCell10Box_sound hs) (by decide +kernel)
 
 lemma RCell10Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42410 : ℝ) / 1600000) ((42411 : ℝ) / 1600000)) :
     Sound RCell10Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell10Box_sound hs) (cosCell10Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell10Box_sound hs) (cosCell10Box_sound hs) (by decide +kernel)
 
 def sinCell11Box : QBox := (sinGrid11Box.1, sinGrid12Box.2)
 def cosCell11Box : QBox := (cosGrid12Box.1, cosGrid11Box.2)
@@ -622,11 +622,11 @@ def RCell11Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCel
 
 lemma ACell11Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42411 : ℝ) / 1600000) ((42412 : ℝ) / 1600000)) :
     Sound ACell11Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell11Box_sound hs) (cosCell11Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell11Box_sound hs) (cosCell11Box_sound hs) (by decide +kernel)
 
 lemma RCell11Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42411 : ℝ) / 1600000) ((42412 : ℝ) / 1600000)) :
     Sound RCell11Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell11Box_sound hs) (cosCell11Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell11Box_sound hs) (cosCell11Box_sound hs) (by decide +kernel)
 
 def sinCell12Box : QBox := (sinGrid12Box.1, sinGrid13Box.2)
 def cosCell12Box : QBox := (cosGrid13Box.1, cosGrid12Box.2)
@@ -650,11 +650,11 @@ def RCell12Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCel
 
 lemma ACell12Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42412 : ℝ) / 1600000) ((42413 : ℝ) / 1600000)) :
     Sound ACell12Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell12Box_sound hs) (cosCell12Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell12Box_sound hs) (cosCell12Box_sound hs) (by decide +kernel)
 
 lemma RCell12Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42412 : ℝ) / 1600000) ((42413 : ℝ) / 1600000)) :
     Sound RCell12Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell12Box_sound hs) (cosCell12Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell12Box_sound hs) (cosCell12Box_sound hs) (by decide +kernel)
 
 def sinCell13Box : QBox := (sinGrid13Box.1, sinGrid14Box.2)
 def cosCell13Box : QBox := (cosGrid14Box.1, cosGrid13Box.2)
@@ -678,11 +678,11 @@ def RCell13Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCel
 
 lemma ACell13Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42413 : ℝ) / 1600000) ((42414 : ℝ) / 1600000)) :
     Sound ACell13Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell13Box_sound hs) (cosCell13Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell13Box_sound hs) (cosCell13Box_sound hs) (by decide +kernel)
 
 lemma RCell13Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42413 : ℝ) / 1600000) ((42414 : ℝ) / 1600000)) :
     Sound RCell13Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell13Box_sound hs) (cosCell13Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell13Box_sound hs) (cosCell13Box_sound hs) (by decide +kernel)
 
 def sinCell14Box : QBox := (sinGrid14Box.1, sinGrid15Box.2)
 def cosCell14Box : QBox := (cosGrid15Box.1, cosGrid14Box.2)
@@ -706,11 +706,11 @@ def RCell14Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCel
 
 lemma ACell14Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42414 : ℝ) / 1600000) ((42415 : ℝ) / 1600000)) :
     Sound ACell14Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell14Box_sound hs) (cosCell14Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell14Box_sound hs) (cosCell14Box_sound hs) (by decide +kernel)
 
 lemma RCell14Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42414 : ℝ) / 1600000) ((42415 : ℝ) / 1600000)) :
     Sound RCell14Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell14Box_sound hs) (cosCell14Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell14Box_sound hs) (cosCell14Box_sound hs) (by decide +kernel)
 
 def sinCell15Box : QBox := (sinGrid15Box.1, sinGrid16Box.2)
 def cosCell15Box : QBox := (cosGrid16Box.1, cosGrid15Box.2)
@@ -734,10 +734,10 @@ def RCell15Box : QBox := boxMul (boxSub (boxConst 1) (boxMul cos8TightBox cosCel
 
 lemma ACell15Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42415 : ℝ) / 1600000) ((42416 : ℝ) / 1600000)) :
     Sound ACell15Box (Abar s) := by
-  apply ABox_sound_of_trig (sinCell15Box_sound hs) (cosCell15Box_sound hs) (by decide)
+  apply ABox_sound_of_trig (sinCell15Box_sound hs) (cosCell15Box_sound hs) (by decide +kernel)
 
 lemma RCell15Box_sound {s : ℝ} (hs : s ∈ Set.Icc ((42415 : ℝ) / 1600000) ((42416 : ℝ) / 1600000)) :
     Sound RCell15Box (Rbar s) := by
-  apply RBox_sound_of_trig (sinCell15Box_sound hs) (cosCell15Box_sound hs) (by decide)
+  apply RBox_sound_of_trig (sinCell15Box_sound hs) (cosCell15Box_sound hs) (by decide +kernel)
 
 end CD005Interval

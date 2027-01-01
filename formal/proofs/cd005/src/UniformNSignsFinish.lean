@@ -45,18 +45,32 @@ lemma one_le_Qreal_of_gap1 (c A θ : ℝ) (hc : c < -1) (hgap : 1 ≤ c - A) :
   nlinarith [h1, h2]
 
 lemma Nderiv_neg_cell {l u q : Int} {s x : ℝ} (hs : s ∈ Icc sLo sHi) (hq : 0 < q)
+    (hsign : (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).2 < 0)
+    (hx : ((l : ℝ) / q) ≤ x ∧ x ≤ ((u : ℝ) / q))
+    (hA : Abar s < x) (hx1 : x < -1) (hQ : ∀ θ : ℝ, 1 ≤ Qreal x (Abar s) θ) :
+    Nderiv x s < 0 :=
+  Nderiv_neg_of_box (N := 32) (by norm_num) hs hA hx1 (cellBox_sound hq hx) hQ hsign
+
+lemma Nderiv_neg_cell64 {l u q : Int} {s x : ℝ} (hs : s ∈ Icc sLo sHi) (hq : 0 < q)
     (hsign : (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).2 < 0)
     (hx : ((l : ℝ) / q) ≤ x ∧ x ≤ ((u : ℝ) / q))
     (hA : Abar s < x) (hx1 : x < -1) (hQ : ∀ θ : ℝ, 1 ≤ Qreal x (Abar s) θ) :
     Nderiv x s < 0 :=
-  Nderiv_neg_of_box hs hA hx1 (cellBox_sound hq hx) hQ hsign
+  Nderiv_neg_of_box (N := 64) (by norm_num) hs hA hx1 (cellBox_sound hq hx) hQ hsign
 
 lemma Nderiv_pos_cell {l u q : Int} {s x : ℝ} (hs : s ∈ Icc sLo sHi) (hq : 0 < q)
+    (hsign : 0 < (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).1)
+    (hx : ((l : ℝ) / q) ≤ x ∧ x ≤ ((u : ℝ) / q))
+    (hA : Abar s < x) (hx1 : x < -1) (hQ : ∀ θ : ℝ, 1 ≤ Qreal x (Abar s) θ) :
+    0 < Nderiv x s :=
+  Nderiv_pos_of_box (N := 32) (by norm_num) hs hA hx1 (cellBox_sound hq hx) hQ hsign
+
+lemma Nderiv_pos_cell64 {l u q : Int} {s x : ℝ} (hs : s ∈ Icc sLo sHi) (hq : 0 < q)
     (hsign : 0 < (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).1)
     (hx : ((l : ℝ) / q) ≤ x ∧ x ≤ ((u : ℝ) / q))
     (hA : Abar s < x) (hx1 : x < -1) (hQ : ∀ θ : ℝ, 1 ≤ Qreal x (Abar s) θ) :
     0 < Nderiv x s :=
-  Nderiv_pos_of_box hs hA hx1 (cellBox_sound hq hx) hQ hsign
+  Nderiv_pos_of_box (N := 64) (by norm_num) hs hA hx1 (cellBox_sound hq hx) hQ hsign
 
 lemma strictAntiOn_Nperiod_of_nd {s a b : ℝ} (hs : s ∈ Icc sLo sHi) (hab : a < b)
     (hA : Abar s < a) (hb : b < -1) (hR : 1 < Rbar s)
@@ -101,9 +115,9 @@ lemma strictMonoOn_Nperiod_of_pos {s a b : ℝ} (hs : s ∈ Icc sLo sHi) (hab : 
 lemma Nderiv_bounds_of_cell {l u q : Int} {s x : ℝ} (hs : s ∈ Icc sLo sHi) (hq : 0 < q)
     (hx : ((l : ℝ) / q) ≤ x ∧ x ≤ ((u : ℝ) / q))
     (hA : Abar s < x) (hx1 : x < -1) (hQ : ∀ θ : ℝ, 1 ≤ Qreal x (Abar s) θ) :
-    qval (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).1 ≤ Nderiv x s ∧
-      Nderiv x s ≤ qval (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).2 :=
-  NdAffineBox_sound (N := 64) (by norm_num) (cellBox_sound hq hx)
+    qval (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).1 ≤ Nderiv x s ∧
+      Nderiv x s ≤ qval (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).2 :=
+  NdAffineBox_sound (N := 32) (by norm_num) (cellBox_sound hq hx)
     (AWindowBox_sound hs) (RWindowBox_sound hs) hA hx1 ((Rbar_window_lower hs).le)
     (fun j hj θ hθ => hQ θ)
 
@@ -112,17 +126,17 @@ lemma ndAbsLe_abs {l u q : Int} (h : ndAbsLe l u q = true) {s x : ℝ}
     (hx : ((l : ℝ) / q) ≤ x ∧ x ≤ ((u : ℝ) / q))
     (hA : Abar s < x) (hx1 : x < -1) (hQ : ∀ θ : ℝ, 1 ≤ Qreal x (Abar s) θ) :
     |Nderiv x s| ≤ (1 : ℝ) / 256 := by
-  have hp : -(4398046511104 : Int) ≤ (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).1 ∧
-      (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).2 ≤ (4398046511104 : Int) := by
+  have hp : -(4398046511104 : Int) ≤ (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).1 ∧
+      (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).2 ≤ (4398046511104 : Int) := by
     have hh := h
     simp only [ndAbsLe] at hh
     exact of_decide_eq_true hh
   have hb := Nderiv_bounds_of_cell hs hq hx hA hx1 hQ
-  have hlo : -((1 : ℝ) / 256) ≤ qval (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).1 := by
+  have hlo : -((1 : ℝ) / 256) ≤ qval (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).1 := by
     have h1 := qval_mono_int hp.1
     rw [qval_neg, qval_one256] at h1
     linarith
-  have hhi : qval (NdAffineBox 64 (cellBox l u q) AWindowBox RWindowBox).2 ≤ (1 : ℝ) / 256 := by
+  have hhi : qval (NdAffineBox 32 (cellBox l u q) AWindowBox RWindowBox).2 ≤ (1 : ℝ) / 256 := by
     have h1 := qval_mono_int hp.2
     rw [qval_one256] at h1
     exact h1
@@ -258,20 +272,20 @@ lemma nd_neg_Lregion {s : ℝ} (hs : s ∈ Icc sLo sHi) {x : ℝ} (hx : x ∈ Io
                           constructor
                           · norm_num; linarith [not_le.mp hle9]
                           · norm_num; linarith [hle10]
-                        exact Nderiv_neg_cell hs (by norm_num) (nd_neg_L_10) hxcell hA hx1 hQ
+                        exact Nderiv_neg_cell64 hs (by norm_num) (nd_neg_L_10) hxcell hA hx1 hQ
                       ·
                         by_cases hle11 : x ≤ (((-505 : Int) : ℝ) / 10)
                         · have hxcell : (((-510 : Int) : ℝ) / 10) ≤ x ∧ x ≤ (((-505 : Int) : ℝ) / 10) := by
                             constructor
                             · norm_num; linarith [not_le.mp hle10]
                             · norm_num; linarith [hle11]
-                          exact Nderiv_neg_cell hs (by norm_num) (nd_neg_L_11) hxcell hA hx1 hQ
+                          exact Nderiv_neg_cell64 hs (by norm_num) (nd_neg_L_11) hxcell hA hx1 hQ
                         ·
                           have hxcell : (((-505 : Int) : ℝ) / 10) ≤ x ∧ x ≤ (((-500 : Int) : ℝ) / 10) := by
                             constructor
                             · norm_num; linarith [not_le.mp hle11]
                             · norm_num; linarith [hx.2]
-                          exact Nderiv_neg_cell hs (by norm_num) (nd_neg_L_12) hxcell hA hx1 hQ
+                          exact Nderiv_neg_cell64 hs (by norm_num) (nd_neg_L_12) hxcell hA hx1 hQ
 
 lemma nd_pos_Rregion {s : ℝ} (hs : s ∈ Icc sLo sHi) {x : ℝ} (hx : x ∈ Ioo ((-(15 : ℝ))) ((((-133 : Int) : ℝ) / 10))) :
     0 < Nderiv x s := by
@@ -313,7 +327,7 @@ lemma nd_pos_I3region {s : ℝ} (hs : s ∈ Icc sLo sHi) {x : ℝ} (hx : x ∈ I
   by_cases hle0 : x ≤ (((-120 : Int) : ℝ) / 10)
   · have hxcell : (((-126 : Int) : ℝ) / 10) ≤ x ∧ x ≤ (((-120 : Int) : ℝ) / 10) := by
       constructor <;> norm_num <;> linarith [hx.1, hle0]
-    exact Nderiv_pos_cell hs (by norm_num) (nd_pos_I3_0) hxcell hA hx1 hQ
+    exact Nderiv_pos_cell64 hs (by norm_num) (nd_pos_I3_0) hxcell hA hx1 hQ
   ·
     by_cases hle1 : x ≤ (((-115 : Int) : ℝ) / 10)
     · have hxcell : (((-120 : Int) : ℝ) / 10) ≤ x ∧ x ≤ (((-115 : Int) : ℝ) / 10) := by
@@ -414,7 +428,7 @@ lemma nd_pos_I3region {s : ℝ} (hs : s ∈ Icc sLo sHi) {x : ℝ} (hx : x ∈ I
 
 lemma central_facts (k : Int) (h1 : -50 ≤ k) (h2 : k ≤ -16) :
     ndAbsLe (10 * k) (10 * k + 10) 10 = true ∧
-      (NAffineBox 64 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 < -(2199023255552 : Int) := by
+      (NAffineBox 32 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 < -(2199023255552 : Int) := by
   have hk : k = -50 ∨ k = -49 ∨ k = -48 ∨ k = -47 ∨ k = -46 ∨ k = -45 ∨ k = -44 ∨ k = -43 ∨
       k = -42 ∨ k = -41 ∨ k = -40 ∨ k = -39 ∨ k = -38 ∨ k = -37 ∨ k = -36 ∨ k = -35 ∨
       k = -34 ∨ k = -33 ∨ k = -32 ∨ k = -31 ∨ k = -30 ∨ k = -29 ∨ k = -28 ∨ k = -27 ∨
@@ -491,7 +505,7 @@ lemma central_cell_neg {s : ℝ} (hs : s ∈ Icc sLo sHi) {c : ℝ}
       exact le_of_lt (Int.lt_floor_add_one c)
   have hfacts := central_facts k hk_bounds.1 hk_bounds.2
   have hndAbs : ndAbsLe (10 * k) (10 * k + 10) 10 = true := hfacts.1
-  have hmid_int : (NAffineBox 64 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 <
+  have hmid_int : (NAffineBox 32 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 <
       -(2199023255552 : Int) := hfacts.2
   let l : ℝ := (k : ℝ)
   let u : ℝ := (k : ℝ) + 1
@@ -531,7 +545,7 @@ lemma central_cell_neg {s : ℝ} (hs : s ∈ Icc sLo sHi) {c : ℝ}
     have h := ratBox_sound (p := 10 * k + 5) (q := 10) (by norm_num)
     convert h using 1
     dsimp [m]; push_cast; ring
-  have hNA := NAffineBox_sound (N := 64) (by norm_num) (cb := ratBox (10 * k + 5) 10)
+  have hNA := NAffineBox_sound (N := 32) (by norm_num) (cb := ratBox (10 * k + 5) 10)
     (Ab := AWindowBox) (Rb := RWindowBox) (c := m) (s := s) hcb
     (AWindowBox_sound hs) (RWindowBox_sound hs)
     (by have hml : (-50 : ℝ) ≤ m := by dsimp [m]; linarith [hl50]
@@ -544,9 +558,9 @@ lemma central_cell_neg {s : ℝ} (hs : s ∈ Icc sLo sHi) {c : ℝ}
           linarith)
       (by have hml : (-50 : ℝ) ≤ m := by dsimp [m]; linarith [hl50]
           linarith))
-  have hmidup : Nperiod m s ≤ qval (NAffineBox 64 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 := hNA.2
-  have hqmid : qval (NAffineBox 64 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 < -((1 : ℝ) / 512) := by
-    have h1 : qval (NAffineBox 64 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 <
+  have hmidup : Nperiod m s ≤ qval (NAffineBox 32 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 := hNA.2
+  have hqmid : qval (NAffineBox 32 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 < -((1 : ℝ) / 512) := by
+    have h1 : qval (NAffineBox 32 (ratBox (10 * k + 5) 10) AWindowBox RWindowBox).2 <
         qval (-(2199023255552 : Int)) := qval_lt_of_lt_int hmid_int
     rwa [qval_neg_one512] at h1
   have hmmax : max (m - l) (u - m) = 1 / 2 := by

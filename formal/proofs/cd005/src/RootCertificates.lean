@@ -95,34 +95,34 @@ lemma certNdAffine {cb : QBox} {l u c : ℝ} (hbox : Sound cb c)
 
 lemma starLeft_pos : 0 < Nperiod (-57.4) sLo := by
   apply Nperiod_pos_of_affine (certNAffine (cb := cbStarL) (l := -57.4) (u := -57.4)
-    cbStarL_sound (by norm_num) (by norm_num) (by norm_num) (by decide))
-  decide
+    cbStarL_sound (by norm_num) (by norm_num) (by norm_num) (by decide +kernel))
+  decide +kernel
 
 lemma starRight_neg : Nperiod (-56.6) sLo < 0 := by
   apply Nperiod_neg_of_affine (certNAffine (cb := cbStarR) (l := -56.6) (u := -56.6)
-    cbStarR_sound (by norm_num) (by norm_num) (by norm_num) (by decide))
-  decide
+    cbStarR_sound (by norm_num) (by norm_num) (by norm_num) (by decide +kernel))
+  decide +kernel
 
 lemma starBracket_deriv_neg : ∀ c ∈ Set.Icc (-57.4) (-56.6), Nderiv c sLo < 0 := by
   intro c hc
   apply Nderiv_neg_of_affine (certNdAffine (cb := cbStar) (l := -57.4) (u := -56.6)
-    (cbStar_sound hc) hc (by norm_num) (by norm_num) (by decide))
-  decide
+    (cbStar_sound hc) hc (by norm_num) (by norm_num) (by decide +kernel))
+  decide +kernel
 
 lemma minLeft_neg : Nperiod (-13.2) sLo < 0 := by
   apply Nperiod_neg_of_affine (certNAffine (cb := cbMinL) (l := -13.2) (u := -13.2)
-    cbMinL_sound (by norm_num) (by norm_num) (by norm_num) (by decide))
-  decide
+    cbMinL_sound (by norm_num) (by norm_num) (by norm_num) (by decide +kernel))
+  decide +kernel
 
 lemma minRight_pos : 0 < Nperiod (-12.7) sLo := by
   apply Nperiod_pos_of_affine (certNAffine (cb := cbMinR) (l := -12.7) (u := -12.7)
-    cbMinR_sound (by norm_num) (by norm_num) (by norm_num) (by decide))
-  decide
+    cbMinR_sound (by norm_num) (by norm_num) (by norm_num) (by decide +kernel))
+  decide +kernel
 
 lemma minBracket_deriv_pos : ∀ c ∈ Set.Icc (-13.2) (-12.7), 0 < Nderiv c sLo := by
   intro c hc
   apply Nderiv_pos_of_affine (certNdAffine (cb := cbMin) (l := -13.2) (u := -12.7)
-    (cbMin_sound hc) hc (by norm_num) (by norm_num) (by decide))
-  decide
+    (cbMin_sound hc) hc (by norm_num) (by norm_num) (by decide +kernel))
+  decide +kernel
 
 end CD005Scalar

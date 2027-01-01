@@ -904,7 +904,7 @@ lemma eventually_const_le_exp_mul {C η : ℝ} (hη : 0 < η) :
   by_cases hC : C ≤ 0
   · filter_upwards with n
     exact hC.trans (Real.exp_pos _).le
-  · push_neg at hC
+  · push Not at hC
     obtain ⟨N, hN⟩ := exists_nat_gt (C / η)
     filter_upwards [eventually_ge_atTop N] with n hn
     have hn' : (N : ℝ) ≤ n := by exact_mod_cast hn
@@ -926,7 +926,7 @@ lemma eventually_linear_le_exp_mul {C η : ℝ} (hη : 0 < η) :
     have hD : 0 ≤ ((n + 1 : ℕ) : ℝ) := by positivity
     have : C * ((n + 1 : ℕ) : ℝ) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hC hD
     exact this.trans (Real.exp_pos _).le
-  · push_neg at hC
+  · push Not at hC
     obtain ⟨N, hN⟩ := exists_nat_gt (2 * C / η ^ 2)
     filter_upwards [eventually_ge_atTop N] with n hn
     have hn' : (N : ℝ) ≤ n := by exact_mod_cast hn
