@@ -1,0 +1,69 @@
+name: Verify multi-module Lean 4 proof packages
+"on":
+  push:
+    branches: [main]
+    paths:
+      - 'formal/proofs/**'
+      - tree-packages.json
+      - tree_packages.py
+      - tree_proofs.py
+      - 'formal/ChainGap.lean'
+      - 'formal/BitBudget.lean'
+      - 'formal/ResearchTree.lean'
+      - 'formal/BitBudgetL4.lean'
+      - 'formal/MiLAC*.lean'
+      - 'formal/ISAC*.lean'
+      - 'formal/AirCalibration*.lean'
+      - formal/toolchain.sh
+      - formal/mathlib_env.sh
+      - .github/workflows/tree-packages.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - 'formal/proofs/**'
+      - tree-packages.json
+      - tree_packages.py
+      - tree_proofs.py
+      - 'formal/ChainGap.lean'
+      - 'formal/BitBudget.lean'
+      - 'formal/ResearchTree.lean'
+      - 'formal/BitBudgetL4.lean'
+      - 'formal/MiLAC*.lean'
+      - 'formal/ISAC*.lean'
+      - 'formal/AirCalibration*.lean'
+      - formal/toolchain.sh
+      - formal/mathlib_env.sh
+      - .github/workflows/tree-packages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/lean-4.36.0-linux.tar.zst
+          key: lean-linux-4.36.0-2b7ab1ed8b92
+      - name: Install pinned Lean
+        run: SNR_REFERENCE_ONLY=1 bash formal/toolchain.sh
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/mathlib-ci
+          key: mathlib-tree-v4.36.0-${{ hashFiles('formal/ChainGap.lean', 'formal/BitBudget.lean', 'formal/ResearchTree.lean', 'formal/BitBudgetL4.lean', 'formal/MiLAC.lean', 'formal/MiLACTree.lean', 'formal/ISAC.lean', 'formal/ISACTree.lean', 'formal/AirCalibration.lean', 'formal/AirCalibrationTree.lean', 'formal/mathlib_env.sh') }}
+      - name: Prepare Mathlib environment
+        shell: bash
+        run: |
+          export PATH="$SNR_LEAN_HOME/bin:$PATH"
+          SNR_MATHLIB_HOME="$RUNNER_TEMP/mathlib-ci" bash formal/mathlib_env.sh
+      - name: Verify registered multi-module proof packages
+        shell: bash
+        run: |
+          export PATH="$SNR_LEAN_HOME/bin:$PATH"
+          SNR_MATHLIB_HOME="$RUNNER_TEMP/mathlib-ci" python3 -I tree_packages.py ci

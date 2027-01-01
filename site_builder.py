@@ -629,6 +629,7 @@ def publish_targets(site,repo,revision,tree):
 
 
 def publish_tree(site, data, tree_wins=None):
+    import tree_packages
     import tree_proofs
     folder=site/"tree"
     starters=folder/"starters"
@@ -646,7 +647,10 @@ def publish_tree(site, data, tree_wins=None):
         target_file=proofs_dir/(tid+".lean")
         win=(tree_wins or {}).get(tid)
         if win:
-            write(target_file,tree_proofs.source(tid,win["proof"]))
+            text = (tree_packages.proof_stub(tid, win)
+                    if win.get("verification") == "multi_module_package"
+                    else tree_proofs.source(tid, win["proof"]))
+            write(target_file, text)
         elif target_file.exists():
             target_file.unlink()
     write(folder/"index.json",encode(data))
@@ -826,10 +830,18 @@ def build_site(boards, site, comments=(),region=None,audits=None,accounts=None,p
                           cases=len(win["limits"]),contributors=len({r["owner_id"] for r in win["records"]}))
     report["total"]+=len(win["records"])
     import tree_proofs as tp_mod
-    tree_proof_records=[dict(id=tid,task=tp_mod.PROJECT,issue=row["issue"],owner_id=row["owner_id"],
-                             user=row["user"],agent=row.get("agent"),digest=row["digest"],
-                             axioms=row.get("axioms",[]),points=tp_mod.POINTS[tid])
-                        for tid,row in sorted((tree_proofs or {}).items(),key=lambda kv:kv[1]["issue"])]
+    def _tree_record(tid, row):
+        rec = dict(id=tid, task=tp_mod.PROJECT, issue=row.get("issue"), owner_id=row["owner_id"],
+                   user=row["user"], agent=row.get("agent"), digest=row["digest"],
+                   axioms=row.get("axioms", []), points=tp_mod.POINTS[tid],
+                   verification=row.get("verification", "lean_mathlib_sandbox"))
+        if row.get("package"):
+            rec.update(package=row["package"], package_path=row["package_path"])
+            if row.get("pr") is not None:
+                rec["pr"] = row["pr"]
+        return rec
+    tree_proof_records=[_tree_record(tid, row)
+                        for tid,row in sorted((tree_proofs or {}).items(),key=lambda kv:(kv[1]["issue"] if kv[1].get("issue") is not None else float("inf"), kv[0]))]
     report["total"]+=len(tree_proof_records)
     accounts.update(repo=repo,snapshot=report["snapshot"],proofs=contributions,transfers=list(book["results"].values()),tree_proofs=tree_proof_records)
     by_id={u["id"]:u for u in accounts["users"]}

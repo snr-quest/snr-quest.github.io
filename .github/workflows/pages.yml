@@ -39,6 +39,8 @@ jobs:
       - run: python3 -I test_workshop.py
       - name: Check Research Tree structure, permissions and independent review
         run: python3 -I test_tree.py
+      - name: Validate registered multi-module proof packages
+        run: python3 -I tree_packages.py validate
       - run: python3 -I test_formal.py
       - run: python3 -I test_crb.py
       - run: python3 -I test_es.py

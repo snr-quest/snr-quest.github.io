@@ -258,9 +258,19 @@ def manifest(book, workshop, tree_wins=None):
         win = tree_wins.get(target_id)
         if not win:
             return None
-        return dict(id=target_id, issue=win["issue"], user=win["user"], owner_id=win["owner_id"],
-                    agent=win.get("agent"), digest=win["digest"], axioms=win.get("axioms", []),
-                    points=tree_proofs.POINTS[target_id], proof="tree/proofs/" + target_id + ".lean")
+        rec = dict(id=target_id, issue=win.get("issue"), user=win["user"], owner_id=win["owner_id"],
+                   agent=win.get("agent"), digest=win["digest"], axioms=win.get("axioms", []),
+                   points=tree_proofs.POINTS[target_id], proof="tree/proofs/" + target_id + ".lean",
+                   verification=win.get("verification", "lean_mathlib_sandbox"))
+        if win.get("package"):
+            rec.update(package=win["package"], package_path=win["package_path"],
+                       entry_module=win["entry_module"], term=win["term"],
+                       module_count=win["module_count"])
+            if win.get("pr") is not None:
+                rec["pr"] = win["pr"]
+            if win.get("ci_run"):
+                rec["ci_run"] = win["ci_run"]
+        return rec
 
     nodes, prerequisites, links = {}, {}, []
     for key, n in registry().items():
@@ -353,7 +363,8 @@ def manifest(book, workshop, tree_wins=None):
     proof_limits = dict(max_bytes=tree_proofs.MAX_BYTES, max_body_bytes=tree_proofs.MAX_BODY_BYTES,
                         max_lines=tree_proofs.MAX_LINES, max_line_len=tree_proofs.MAX_LINE_LEN,
                         compression="zlib+base64", project=tree_proofs.PROJECT,
-                        prefix=tree_proofs.PREFIX, forbidden=sorted(tree_proofs.FORBIDDEN))
+                        prefix=tree_proofs.PREFIX, forbidden=sorted(tree_proofs.FORBIDDEN),
+                        packages="tree-packages.json", package_guide="TREE_PACKAGES.md")
     tree = dict(version=2, revision=book["revision"], repo=book["repo"], rules=RULES,
                 roots=roots, nodes=nodes, proof_targets=proof_targets, proof_limits=proof_limits,
                 prerequisites=prerequisites, compiler_uses=uses,
@@ -388,9 +399,19 @@ def brief(data, key, site):
               "Proof starter · "+site+pt["starter"], "Proof basis · "+pt["basis"]]
     if pt["proof"]:
         pr = pt["proof"]
-        lines += ["Verified proof by @"+pr["user"]+" · "+site+pr["proof"],
-                  f"https://github.com/{REPO}/issues/{pr['issue']}",
-                  "This goal already has a verified proof. Inspect the evidence. Do not resubmit."]
+        if pr.get("issue") is not None:
+            ref_url = f"https://github.com/{REPO}/issues/{pr['issue']}"
+        elif pr.get("pr") is not None:
+            ref_url = f"https://github.com/{REPO}/pull/{pr['pr']}"
+        else:
+            ref_url = f"https://github.com/{REPO}/tree/main/{pr['package_path']}"
+        lines += ["Verified proof by @"+pr["user"]+" · "+site+pr["proof"], ref_url]
+        if pr.get("verification") == "multi_module_package":
+            lines.append(
+                f"Verified from multi-module Lean 4 package {pr['package']} "
+                f"({pr['package_path']}, {pr['module_count']} modules)."
+            )
+        lines.append("This goal already has a verified proof. Inspect the evidence. Do not resubmit.")
     else:
         cmd = "python -I tree_proofs.py check "+key+" proof.txt"
         lines += ["Check the published status and basis in tree/index.json before starting.",

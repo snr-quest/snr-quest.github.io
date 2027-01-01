@@ -26,12 +26,19 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None
         uid=row.get("owner_id")
         person=people.setdefault(owner(row),dict(owner_id=uid,user=row["user"],
             points=0,results=0,breakdown=dict.fromkeys(AWARDS,0),awards=[]))
-        if "issue" in row:
+        if row.get("issue") is not None:
             person["user"]=row["user"]
         person["points"]+=amount
         person["breakdown"][tier]+=amount
         person["results"]+=int(tier!="reuse")
-        source="issues/"+str(row["issue"]) if "issue" in row else "blob/main/submissions/"+row["file"]
+        if row.get("issue") is not None:
+            source="issues/"+str(row["issue"])
+        elif row.get("pr") is not None:
+            source="pull/"+str(row["pr"])
+        elif row.get("package_path"):
+            source="tree/main/"+row["package_path"]
+        else:
+            source="blob/main/submissions/"+row["file"]
         person["awards"].append(dict(tier=tier,points=amount,source=source,**fields))
 
     for task, board in boards.items():
@@ -110,7 +117,7 @@ def summarize(boards, comments=(),region=None,audits=None,proofs=None,certs=None
                   upstream_issues=[c["issue"]],downstream=row["issue"])
     if tree_proofs:
         import tree_proofs as tp
-        for key, row in sorted(tree_proofs.items(), key=lambda t: t[1]["issue"]):
+        for key, row in sorted(tree_proofs.items(), key=lambda t: (t[1]["issue"] if t[1].get("issue") is not None else float("inf"), t[0])):
             if key not in tp.TARGETS or row.get("status") != "verified" or row.get("task") != tp.PROJECT:
                 raise ValueError("Unverified Research Tree proof")
             pts = tp.POINTS[key]

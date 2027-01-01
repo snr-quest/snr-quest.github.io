@@ -60,7 +60,8 @@ function rtPicker(targets){
     group.label=(done?t("已验收","Verified"):t("待证","Open"))+" ("+rows.length+")";
     for(const pt of rows){
       const title=pt.kind==="node"?t(...pt.title):pt.kind==="joint"?t("同一组参数","Shared witness"):t("组合条件","Implication");
-      group.append(new Option(pt.id+" · "+title+" · "+(done?"#"+pt.proof.issue:pt.practice?t("练习","Practice"):pt.points+t(" 分"," pts")),pt.id));
+      const tag=done?(pt.proof.issue?"#"+pt.proof.issue:t("多模块包","Package")):pt.practice?t("练习","Practice"):pt.points+t(" 分"," pts");
+      group.append(new Option(pt.id+" · "+title+" · "+tag,pt.id));
     }
     select.append(group);
   }
@@ -205,8 +206,15 @@ function rtTargetsBox(r){
   const brief=rtLink("../"+pt.brief,t("目标任务书 ↗","Goal brief ↗"));
   const starter=rtLink("../"+pt.starter,t("Lean 起手文件 ↗","Lean starter ↗"));
   if(proved){
-    actions.append(rtLink("../"+pt.proof.proof,t("查看已验收证明 ↗","Verified proof ↗"),"btn primary"),
-      rtLink(repoURL+"/issues/"+pt.proof.issue,"Issue #"+pt.proof.issue+" ↗"),brief,starter);
+    const proofBtn=rtLink("../"+pt.proof.proof,t("查看已验收证明 ↗","Verified proof ↗"),"btn primary");
+    if(pt.proof.issue){
+      actions.append(proofBtn,rtLink(repoURL+"/issues/"+pt.proof.issue,"Issue #"+pt.proof.issue+" ↗"),brief,starter);
+    }else{
+      const pkgLabel=pt.proof.module_count?t("源码包 ("+pt.proof.module_count+" 模块) ↗","Proof package ("+pt.proof.module_count+" modules) ↗"):t("源码包 ↗","Proof package ↗");
+      actions.append(proofBtn,rtLink(repoURL+"/tree/main/"+pt.proof.package_path,pkgLabel));
+      if(pt.proof.pr)actions.append(rtLink(repoURL+"/pull/"+pt.proof.pr,"PR #"+pt.proof.pr+" ↗"));
+      actions.append(brief,starter);
+    }
     card.append(actions,node("p","rtHint",t("公理依赖 · ","Axioms · ")+(pt.proof.axioms.length?pt.proof.axioms.join(", "):t("无","none"))));
   }else if(!rtInvalid){
     const copyAgent=node("button","btn primary",t("复制 Agent 提示词","Copy Agent prompt"));copyAgent.type="button";
@@ -282,8 +290,9 @@ function rtFocus(r){
     joinTag.append(node("code","","→ "+j.decl),rtDot(Boolean(j.proof)));
     parts.append(joinTag);
     if(j.proof){
-      parts.append(rtLink("../"+j.proof.proof,t("查看证明 ↗","Verified proof ↗")),
-        rtLink(repoURL+"/issues/"+j.proof.issue,"@"+j.proof.user+" · #"+j.proof.issue+" ↗"));
+      const jRef=j.proof.issue?rtLink(repoURL+"/issues/"+j.proof.issue,"@"+j.proof.user+" · #"+j.proof.issue+" ↗"):
+        rtLink(repoURL+"/tree/main/"+j.proof.package_path,"@"+j.proof.user+" · "+j.proof.package+" ↗");
+      parts.append(rtLink("../"+j.proof.proof,t("查看证明 ↗","Verified proof ↗")),jRef);
     }
     joins.append(parts);
     pane.append(joins,rtBlock(t("最难的一支降难了吗？","Does the hardest branch get easier?"),t(...r.split.hardest)));

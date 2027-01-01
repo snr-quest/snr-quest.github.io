@@ -61,6 +61,7 @@ function metricText(task,value,caseId){
 // The three verified collections have different internal orders. Issue numbers
 // share a single timeline across the repository, including archived tracks.
 function recentCompletions(book){
+  const orderOf=r=>Number.isInteger(r.issue)?r.issue:Number.isInteger(r.pr)?r.pr:0;
   const byOwner=new Map();
   for(const kind of ["results","proofs","transfers","tree_proofs"]){
     for(const record of book[kind]||[]){
@@ -73,13 +74,13 @@ function recentCompletions(book){
       const key=JSON.stringify([kind,task,part]);
       if(!byOwner.has(owner_id))byOwner.set(owner_id,new Map());
       const tasks=byOwner.get(owner_id);
-      if(!tasks.has(key)||tasks.get(key).record.issue<record.issue)
+      if(!tasks.has(key)||orderOf(tasks.get(key).record)<orderOf(record))
         tasks.set(key,{kind,record,part});
     }
   }
   const recent=new Map();
   for(const [owner,tasks] of byOwner){
-    const ordered=[...tasks.values()].sort((a,b)=>b.record.issue-a.record.issue);
+    const ordered=[...tasks.values()].sort((a,b)=>(orderOf(b.record)-orderOf(a.record))||String(a.record.id??"").localeCompare(String(b.record.id??"")));
     recent.set(owner,ordered.slice(0,10));
   }
   return recent;

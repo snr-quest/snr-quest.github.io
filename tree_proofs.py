@@ -459,12 +459,23 @@ def load_archive(path=ARCHIVE_FILE):
     return out
 
 
+def load_archived_winners(archive_path=ARCHIVE_FILE):
+    """Merge archived Issue proofs and registered multi-module proof packages."""
+    import tree_packages
+    out = load_archive(archive_path)
+    for tid, pkg_win in tree_packages.load_packages().items():
+        if tid in out:
+            raise ValueError(f"Duplicate archived proof target across Issue archive and packages: {tid}")
+        out[tid] = pkg_win
+    return out
+
+
 def ledger(issues, enabled=False, archived=None):
     from identity import actor
     winners = ({k: dict(v) for k, v in archived.items()} if isinstance(archived, dict)
                else {r["id"]: dict(r) for r in (archived or ())})
     receipts = {str(w["issue"]): {k: v for k, v in w.items() if k not in ("proof", "archived")}
-                for w in winners.values()}
+                for w in winners.values() if w.get("issue") is not None}
     user_failures = {}
     attempts = 0
     start = time.monotonic()
@@ -480,7 +491,7 @@ def ledger(issues, enabled=False, archived=None):
             continue
         digest = item["title"].split()[-1]
         existing = winners.get(key)
-        if existing and existing.get("archived") and existing["issue"] == number and existing["digest"] == digest and existing["basis"] == basis:
+        if existing and existing.get("archived") and existing.get("issue") == number and existing["digest"] == digest and existing["basis"] == basis:
             continue
         rec = receipts[str(number)] = {
             "status": "invalid", "task": PROJECT, "id": key, "owner_id": uid,
@@ -490,7 +501,12 @@ def ledger(issues, enabled=False, archived=None):
             rec.update(status="stale")
             continue
         if key in winners:
-            rec.update(status="duplicate", first=winners[key]["issue"])
+            dup = {"status": "duplicate"}
+            if winners[key].get("issue") is not None:
+                dup["first"] = winners[key]["issue"]
+            if winners[key].get("package"):
+                dup["package"] = winners[key]["package"]
+            rec.update(dup)
             continue
         if not enabled:
             rec.update(status="pending")
@@ -516,7 +532,7 @@ def need_lean(inbox, archived=None):
         return True
     from identity import Registry
     if archived is None:
-        archived = load_archive()
+        archived = load_archived_winners()
     pages = json.loads(Path(inbox).read_bytes())
     reg = Registry(item for page in pages for item in page)
     for item in reg.submissions:

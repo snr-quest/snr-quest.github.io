@@ -174,7 +174,19 @@ function completionItem({kind,record:x,part},agents){
     name.textContent=[task,part,metricText(x.task,x.value,x.candidate?.case)].filter(Boolean).join(" · ");
   }
   if(agent)name.append(" · "+agent.name);
-  item.append(name,issueLink(x.issue));
+  let refLink;
+  if(Number.isInteger(x.issue)){
+    refLink=issueLink(x.issue);
+  }else if(Number.isInteger(x.pr)){
+    refLink=node("a","mono","PR #"+x.pr+" ↗");
+    refLink.href=repoURL+"/pull/"+x.pr;refLink.rel="noreferrer";refLink.target="_blank";
+  }else if(x.package_path){
+    refLink=node("a","mono",t("证明包 ↗","Package ↗"));
+    refLink.href=repoURL+"/tree/main/"+x.package_path;refLink.rel="noreferrer";refLink.target="_blank";
+  }else{
+    refLink=node("span","mono","");
+  }
+  item.append(name,refLink);
   return item;
 }
 function renderProfiles(){

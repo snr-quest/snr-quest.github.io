@@ -582,9 +582,11 @@ class TreeProofs(unittest.TestCase):
     def test_archive_and_failure_quota(self):
         import tempfile
         arch = tp.load_archive()
-        self.assertEqual(len(arch), 19)
+        self.assertEqual(len(arch), 24)
         self.assertIn("CD-005-JOIN", arch)
         self.assertEqual(arch["CD-005-JOIN"]["issue"], 99)
+        for tid in ("CD-005-XL1", "CD-005-SR1", "CD-005-SR2", "CD-005-XL", "CD-005-SR"):
+            self.assertIn(tid, arch)
 
         def mk_issue(n, uid, tid, proof="intro h\nexact h", basis=None):
             post = tp.payload(tid, proof, basis=basis)
@@ -597,7 +599,7 @@ class TreeProofs(unittest.TestCase):
         with patch.object(tp, "run_lean") as run:
             wins, rec = tp.ledger(archived_open, enabled=True, archived=arch)
             run.assert_not_called()
-        self.assertEqual(len(wins), 19)
+        self.assertEqual(len(wins), 24)
         self.assertEqual(rec["99"]["status"], "verified")
         self.assertEqual(rec["200"]["status"], "duplicate")
         self.assertEqual(rec["200"]["first"], 99)
@@ -623,6 +625,159 @@ class TreeProofs(unittest.TestCase):
         self.assertEqual([rec2[str(n)]["status"] for n in (210, 211, 212, 213)],
                          ["rejected", "timeout", "rate_limited", "verified"])
         self.assertEqual(wins2["CD-004-JOIN"]["issue"], 213)
+
+
+class TreePackages(unittest.TestCase):
+    def _make_pkg(self, root_dir, slug="cd005", targets=None):
+        import tree_packages as tpkg
+        pkg = root_dir / slug
+        src = pkg / "src" / "DemoPkg"
+        src.mkdir(parents=True)
+        (src / "Helper.lean").write_text(
+            '-- comment mentioning sorry and axiom "and string"\n'
+            '/- nested /- comment sorry -/ still comment -/\n'
+            'import ResearchTree\ndef helperVal : Nat := 1\n'
+            'def noteStr : String := "sorry axiom unsafe"\n',
+            encoding="utf-8",
+            newline="\n",
+        )
+        (src / "Entry.lean").write_text(
+            "import DemoPkg.Helper\nnamespace DemoPkg\n"
+            "def s_closed := trivial\ndef joint_closed := trivial\nend DemoPkg\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        manifest = tpkg.init_manifest(
+            pkg,
+            package=slug,
+            root="CD-005",
+            entry_module="DemoPkg.Entry",
+            owner_id=85719815,
+            user="wjc1207",
+            pr=130,
+            ci_run="12345678",
+            targets=targets or {
+                "CD-005-S": "DemoPkg.s_closed",
+                "CD-005-JOINT": "DemoPkg.joint_closed",
+            },
+        )
+        return pkg, src, manifest
+
+    def test_validate_load_and_negative_controls(self):
+        import tempfile
+        import tree_packages as tpkg
+        with tempfile.TemporaryDirectory() as tmp:
+            root_dir = Path(tmp)
+            proofs_dir = root_dir / "proofs"
+            pkg, src, manifest = self._make_pkg(proofs_dir)
+            reg = root_dir / "tree-packages.json"
+            reg.write_text('["cd005"]\n', encoding="utf-8")
+
+            wins = tpkg.load_packages(registry_path=reg, proofs_dir=proofs_dir)
+            self.assertEqual(set(wins), {"CD-005-S", "CD-005-JOINT"})
+            self.assertEqual(wins["CD-005-S"]["verification"], "multi_module_package")
+            self.assertEqual(wins["CD-005-S"]["module_count"], 2)
+            self.assertIsNone(wins["CD-005-S"]["issue"])
+            self.assertEqual(wins["CD-005-S"]["pr"], 130)
+
+            # Tampered source breaks tree_sha256.
+            (src / "Helper.lean").write_text("def helperVal : Nat := 2\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "tree_sha256"):
+                tpkg.validate_package(pkg)
+
+            # Forbidden token outside comments/strings fails even if hash updated.
+            (src / "Helper.lean").write_text("import ResearchTree\naxiom bad : False\n", encoding="utf-8")
+            manifest["tree_sha256"] = tpkg.compute_tree_sha256(pkg / "src")
+            (pkg / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Forbidden token"):
+                tpkg.validate_package(pkg)
+
+            # Circular internal imports rejected.
+            (src / "Helper.lean").write_text("import DemoPkg.Entry\n", encoding="utf-8")
+            (src / "Entry.lean").write_text("import DemoPkg.Helper\n", encoding="utf-8")
+            manifest["tree_sha256"] = tpkg.compute_tree_sha256(pkg / "src")
+            (pkg / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Circular imports"):
+                tpkg.validate_package(pkg)
+
+            # Official module shadowing rejected.
+            (pkg / "src" / "ResearchTree.lean").write_text("def x := 1\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "shadows official"):
+                tpkg.discover_modules(pkg / "src")
+            (pkg / "src" / "ResearchTree.lean").unlink()
+
+            # Basis mismatch rejected.
+            pkg2, _, manifest2 = self._make_pkg(proofs_dir, slug="cd005_b")
+            manifest2["targets"]["CD-005-S"]["basis"] = "0" * 64
+            (pkg2 / "manifest.json").write_text(json.dumps(manifest2), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "basis mismatch"):
+                tpkg.validate_package(pkg2)
+
+    def test_ledger_scoring_manifest_map_and_stub(self):
+        import tempfile
+        import roadmap
+        import milac_spec
+        import site_builder as builder
+        import tree_packages as tpkg
+        with tempfile.TemporaryDirectory() as tmp:
+            root_dir = Path(tmp)
+            proofs_dir = root_dir / "proofs"
+            self._make_pkg(proofs_dir, targets={
+                "CD-005-S": "DemoPkg.s_closed",
+                "CD-005-JOINT": "DemoPkg.joint_closed",
+                "CD-005": "DemoPkg.s_closed",
+            })
+            reg = root_dir / "tree-packages.json"
+            reg.write_text('["cd005"]\n', encoding="utf-8")
+            pkg_wins = tpkg.load_packages(registry_path=reg, proofs_dir=proofs_dir)
+
+            dup_issue = dict(
+                number=250, state="open",
+                user=dict(id=12, login="alice", type="User"),
+                **tp.payload("CD-005-S", "intro h\nexact h"),
+            )
+            with patch.object(tp, "run_lean") as run:
+                wins, rec = tp.ledger([dup_issue], enabled=True, archived=pkg_wins)
+                run.assert_not_called()
+            self.assertEqual(rec["250"]["status"], "duplicate")
+            self.assertEqual(rec["250"]["package"], "cd005")
+            self.assertNotIn("first", rec["250"])
+
+            boards = {"pilot64-v1": dict(repo="test/repo", baseline={"mu_worst": 1}, entries=[])}
+            report = desk.summarize(boards, tree_proofs=wins)
+            self.assertEqual(report["ranking"][0]["points"], 200 + 400 + 500)
+            self.assertEqual(report["ranking"][0]["awards"][0]["source"], "pull/130")
+
+            data, _, index = manifests(tree_wins=wins)
+            self.assertEqual(data["nodes"]["CD-005"]["status"], "verified")
+            self.assertEqual(data["nodes"]["CD-005"]["proof"]["verification"], "multi_module_package")
+            self.assertEqual(data["roots"]["CD-005"]["joint_target"]["status"], "verified")
+            brief_txt = rt.brief(data, "CD-005", "https://example.org/")
+            self.assertIn("pull/130", brief_txt)
+            self.assertIn("multi-module Lean 4 package cd005", brief_txt)
+
+            site = root_dir / "site"
+            site.mkdir()
+            for src_rel in data["sha256"]:
+                (site / src_rel).parent.mkdir(parents=True, exist_ok=True)
+                (site / src_rel).write_bytes((tp.ROOT / src_rel).read_text(encoding="utf-8").encode("utf-8"))
+            (site / "tree.html").write_text("", encoding="utf-8")
+            with patch.object(builder, "render"):
+                builder.publish_tree(site, data, wins)
+            stub = (site / "tree/proofs/CD-005.lean").read_text(encoding="utf-8")
+            self.assertIn("LCD005_SamplingPhaseTransition.Conjecture", stub)
+            self.assertIn("import DemoPkg.Entry", stub)
+            self.assertIn("_root_.DemoPkg.s_closed", stub)
+
+            summary = builder.tree_summary(data, "CD-005")
+            cd5_rec = dict(
+                milac_spec.SPEC, id="L-CD-005-Sampling-Phase-Transition",
+                path="recovery", page="formal/sampling.html",
+                proven=True, points=500, research_tree=summary,
+            )
+            paths = roadmap.home_map({}, {}, [cd5_rec])
+            node = next(item for p in paths for item in p["conjectures"] if item["id"] == cd5_rec["id"])
+            self.assertEqual(node["verified"], 3)
 
 
 if __name__=="__main__":

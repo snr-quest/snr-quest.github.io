@@ -15,6 +15,7 @@ const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
   const book={
     proofs:[5,19,11,13,17,3,1].map(issue=>({issue,owner_id:7,task:"es-v1",id:"ES"+issue})),
     transfers:[{owner_id:7,task:"library",issue:18,id:"LR01"}],
+    tree_proofs:[{owner_id:7,task:"tree-v1",issue:null,pr:21,id:"CD-005",package:"cd005",package_path:"formal/proofs/cd005"}],
     results:[
       {owner_id:7,task:"nf-design-v2",issue:16,candidate:{case:"A32"}},
       {owner_id:7,task:"nf-design-v2",issue:15,candidate:{case:"A32"}},
@@ -29,7 +30,7 @@ const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
   };
   const before=JSON.stringify(book);
   const recent=context.recentCompletions(book);
-  assert.deepEqual(Array.from(recent.get(7),x=>x.record.issue),[20,19,18,17,16,14,13,12,11,10]);
+  assert.deepEqual(Array.from(recent.get(7),x=>x.record.issue??x.record.pr),[21,20,19,18,17,16,14,13,12,11]);
   assert.deepEqual(Array.from(recent.get(8),x=>x.record.issue),[22]);
   assert.equal(context.recentCompletions({results:[]}).size,0);
   assert.equal(JSON.stringify(book),before);
@@ -41,9 +42,10 @@ const load=path=>JSON.parse(fs.readFileSync("_site/"+path,"utf8"));
     assert.deepEqual(info.title,load("formal/tasks/"+id+".json").title);
     assert.ok(fs.existsSync("_site/formal/"+info.page));
   }
+  const orderOf=r=>Number.isInteger(r.issue)?r.issue:Number.isInteger(r.pr)?r.pr:0;
   for(const rows of context.recentCompletions(live).values()){
     assert.ok(rows.length<=10);
-    assert.ok(rows.every((x,i)=>!i||x.record.issue<rows[i-1].record.issue));
+    assert.ok(rows.every((x,i)=>!i||orderOf(x.record)<=orderOf(rows[i-1].record)));
   }
 }
 

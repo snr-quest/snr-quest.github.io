@@ -309,7 +309,8 @@ def home_map(index,receipts,open_targets=(),config=None):
                                  practice=key in {"sim-v1","pilot64-v1"}))
         conjectures=[dict(id=item["id"],code=short_code(item["id"]),full_code=item["id"],page=item["page"],title=item["title"],
                           why=item["summary"],formula=item["formula"],conjecture=True,
-                          verified=len(issues[item["id"]]),recent=sorted(issues[item["id"]],reverse=True)[:4],
+                          verified=max(len(issues[item["id"]]), (item.get("research_tree") or {}).get("verified_targets", 0)),
+                          recent=sorted(issues[item["id"]],reverse=True)[:4],
                           points=item["points"],proven=item["proven"],research_tree=item.get("research_tree"))
                      for item in open_targets if item["path"]==slug]
         for extra in cfg.get("extra_nodes",()):
