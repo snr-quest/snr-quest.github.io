@@ -1,0 +1,1 @@
+import CD005AnalyticInterfaceMinimal
