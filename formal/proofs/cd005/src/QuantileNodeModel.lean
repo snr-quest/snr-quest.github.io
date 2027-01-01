@@ -1,5 +1,6 @@
 import NodalBounds
 import ModelPoleLowerBound
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

@@ -4,6 +4,7 @@ import EndpointSignsLo
 import EndpointSignsHi
 import Concrete
 import WindowContinuity2
+set_option linter.all false
 
 set_option allowUnsafeReducibility true
 attribute [reducible] Nat.sqrt Nat.sqrt.iter

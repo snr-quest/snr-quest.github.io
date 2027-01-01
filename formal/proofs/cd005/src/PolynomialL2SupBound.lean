@@ -18,6 +18,7 @@ import Mathlib.Analysis.Analytic.RadiusLiminf
 import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Fourier.AddCircle
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

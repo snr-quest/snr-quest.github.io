@@ -1,6 +1,7 @@
 import WindowConcreteFinal
 import WindowDataLeaf
 import BudgetInlineSource
+set_option linter.all false
 
 /-!
 Round-5 m3 (d7): complete module-level reduction of CD-005-S to the single

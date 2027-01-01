@@ -1,5 +1,6 @@
 import NearUniformity
 import Mathlib.Tactic.GCongr
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

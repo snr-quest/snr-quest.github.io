@@ -1,5 +1,6 @@
 import Concrete
 import Branch
+set_option linter.all false
 
 /-!
 Interface audit for the transition from the scalar window certificate

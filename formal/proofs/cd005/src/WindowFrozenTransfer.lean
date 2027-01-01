@@ -1,5 +1,6 @@
 import PointwiseBranchRight
 import WindowContinuity2
+set_option linter.all false
 
 set_option maxHeartbeats 1200000
 

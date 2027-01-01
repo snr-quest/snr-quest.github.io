@@ -1,4 +1,5 @@
 import UpperInterp
+set_option linter.all false
 
 noncomputable section
 

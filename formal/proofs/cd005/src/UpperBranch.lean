@@ -1,5 +1,6 @@
 import UpperPlan
 import Probe16
+set_option linter.all false
 
 noncomputable section
 

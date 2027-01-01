@@ -3,6 +3,7 @@ import HoleSpecial
 import ContourFixed
 import OuterLimit
 import HolePlateLimits
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Complex

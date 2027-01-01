@@ -1,6 +1,7 @@
 import WindowWeakPiece
 import UpperPlan
 import UpperLogBound
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Set

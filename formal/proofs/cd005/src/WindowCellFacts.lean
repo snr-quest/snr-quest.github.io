@@ -1,4 +1,5 @@
 import UniformNSigns
+set_option linter.all false
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 4000000

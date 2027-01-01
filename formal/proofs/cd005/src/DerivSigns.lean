@@ -1,4 +1,5 @@
 import WindowBounds
+set_option linter.all false
 
 set_option maxHeartbeats 800000
 

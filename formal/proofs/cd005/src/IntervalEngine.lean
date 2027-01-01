@@ -8,6 +8,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
+set_option linter.all false
 
 set_option allowUnsafeReducibility true
 attribute [reducible] Nat.sqrt Nat.sqrt.iter

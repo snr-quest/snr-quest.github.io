@@ -2,6 +2,7 @@ import ResearchTree
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

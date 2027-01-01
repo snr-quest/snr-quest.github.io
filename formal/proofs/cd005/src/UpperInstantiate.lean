@@ -2,6 +2,7 @@ import UpperBranch
 import WindowContinuity2
 import WindowBounds
 import UpperLogBound
+set_option linter.all false
 
 noncomputable section
 

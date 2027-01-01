@@ -2,6 +2,7 @@ import CondenserContinuity
 import ComplexQuantilePotential
 import SqrtBoundary
 import NodalBounds
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Complex

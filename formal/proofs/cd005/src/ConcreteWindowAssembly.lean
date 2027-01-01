@@ -1,5 +1,6 @@
 import UniformNSignsFinish
 import WindowInterfaceAudit
+set_option linter.all false
 
 /-!
 Round-5 m3 (d7): concrete window assembly from the two remaining scalar

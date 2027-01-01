@@ -2,6 +2,7 @@ import Probe10
 import PoleZ
 import ActualTransport
 import PolynomialL2SupBound
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Complex

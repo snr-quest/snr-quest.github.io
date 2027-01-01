@@ -1,6 +1,7 @@
 import CoeffRep
 import LagrangeLower
 import PoleZ
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

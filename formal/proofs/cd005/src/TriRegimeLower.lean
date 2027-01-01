@@ -3,6 +3,7 @@ import WindowMiddle
 import BudgetBounds
 import QuantNear
 import LowerBootstrap
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Set

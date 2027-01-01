@@ -1,5 +1,6 @@
 import UniformNSignsFinish
 import WindowInterfaceAudit
+set_option linter.all false
 
 /-!
 Round-5 m3 (d7): unconditional scalar branch facts and ratio-free crossing

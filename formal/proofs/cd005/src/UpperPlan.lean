@@ -1,6 +1,7 @@
 import UpperCompetitor
 import PlanRounding
 import CD005AnalyticInterfaceMinimal
+set_option linter.all false
 
 noncomputable section
 

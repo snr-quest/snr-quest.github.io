@@ -1,6 +1,7 @@
 import ScalarLocalization_m8
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

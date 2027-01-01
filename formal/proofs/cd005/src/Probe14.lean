@@ -1,6 +1,7 @@
 import Probe13
 import CompactMinimax
 import ModelPoleUnconditional
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

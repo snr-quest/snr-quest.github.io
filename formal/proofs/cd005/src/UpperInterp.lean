@@ -1,6 +1,7 @@
 import UpperGap
 import Probe10
 import CoeffRep
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

@@ -1,6 +1,7 @@
 import ConcreteMiddle
 import WindowReduction
 import TriRegimeLower
+set_option linter.all false
 
 set_option maxHeartbeats 4000000
 

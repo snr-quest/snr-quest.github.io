@@ -1,5 +1,6 @@
 import SOfCrossing
 import HOfStrictAnti
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory

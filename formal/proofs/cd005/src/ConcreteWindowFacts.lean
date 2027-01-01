@@ -6,6 +6,7 @@ import SmallAllocationUnconditional
 import QuantNear
 import NearUniformity
 import BudgetBounds
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Set

@@ -1,6 +1,7 @@
 import ConcreteWindowAssembly
 import WindowFacts
 import RatioBoxes
+set_option linter.all false
 
 /-!
 Round-5 m3 (d7) final scalar window wiring.

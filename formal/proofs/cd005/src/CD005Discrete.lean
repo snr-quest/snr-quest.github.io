@@ -18,6 +18,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory Set Polynomial Finset

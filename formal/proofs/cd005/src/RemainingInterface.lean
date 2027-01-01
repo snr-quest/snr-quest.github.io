@@ -1,5 +1,6 @@
 import Probe15
 import GlobalLogInterface
+set_option linter.all false
 
 noncomputable section
 open Real Filter MeasureTheory
