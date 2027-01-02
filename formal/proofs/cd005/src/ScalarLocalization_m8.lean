@@ -1,0 +1,2 @@
+import CD005AnalyticInterfaceMinimal
+set_option linter.all false

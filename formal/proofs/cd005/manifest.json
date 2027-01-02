@@ -1,0 +1,55 @@
+{
+  "schema": "tree-pkg-v1",
+  "package": "cd005",
+  "root": "CD-005",
+  "lean": "4.36.0",
+  "mathlib": "v4.36.0",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "src_dir": "src",
+  "entry_module": "CD005OwnerPatch",
+  "module_count": 235,
+  "tree_sha256": "5aeeb73806590714730f2f8fd3e6bd44e6266fa129676021bc2c790f6c8567f6",
+  "owner_id": 85719815,
+  "user": "wjc1207",
+  "agent": null,
+  "pr": null,
+  "ci_run": null,
+  "targets": {
+    "CD-005-S": {
+      "basis": "9a6ad08ff92b5ee0d847d19587c6547365b0247013d455cd2efea1f72d67861d",
+      "term": "CD005OwnerPatch.S_closed",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "CD-005-X": {
+      "basis": "6f46cd536139c18290992987dc98d82919f0f2ccd018dba5f928c021e365caba",
+      "term": "CD005OwnerPatch.X_closed",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "CD-005-JOINT": {
+      "basis": "29e8ed6531cf162a1ac590b19dc000f0d45ebf701e28e1431edb4a1f096de7f4",
+      "term": "CD005OwnerPatch.Joint_closed",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "CD-005": {
+      "basis": "ab1d7cbe4d91dac467447b9b16696b16963f20b193556bdd2d1b2057aa41403d",
+      "term": "CD005OwnerPatch.Conjecture_closed",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  }
+}
