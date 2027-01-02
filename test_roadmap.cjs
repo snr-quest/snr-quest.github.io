@@ -21,10 +21,11 @@ assert.deepEqual({canvas:atlasFile.canvas,core:atlasFile.core,layout:atlasFile.l
 assert.ok(!fs.readFileSync("home.js","utf8").includes("const layout="));
 const allMapNodes=[];
 const receipts=json("receipts.json");
+const tree=json("tree/index.json");
 const verified=Object.keys(receipts).filter(id=>receipts[id].status==="verified");
 assert.deepEqual(atlas.map(p=>p.id),book.paths.map(p=>p.id));
 assert.deepEqual(atlas.flatMap(p=>p.projects.map(r=>r.id)),ids);
-let total=0;
+let total=0,pkgTotal=0;
 for(const path of atlas){
   assert.match(path.color,/^#[0-9a-f]{6}$/i,path.id);
   assert.equal(path.anchor.length,2,path.id);
@@ -49,9 +50,11 @@ for(const path of atlas){
     assert.equal(conj.pos.length,2,conj.id);
     const issues=verified.filter(n=>receipts[n].task==="tree-v1"&&conj.research_tree&&
       receipts[n].id.split("-").slice(0,2).join("-")===conj.research_tree.root).map(Number).sort((a,b)=>b-a);
-    assert.equal(conj.verified,issues.length,conj.id);
+    const pkgCount=conj.research_tree?Object.values(tree.proof_targets).filter(pt=>pt.root===conj.research_tree.root&&pt.proof&&pt.proof.issue==null).length:0;
+    assert.equal(conj.verified,issues.length+pkgCount,conj.id);
     assert.deepEqual(conj.recent,issues.slice(0,4));
     total+=conj.verified;
+    pkgTotal+=pkgCount;
     allMapNodes.push(conj);
   }
 }
@@ -67,7 +70,7 @@ for(let i=0;i<allMapNodes.length;i++){
     assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>=70,`${allMapNodes[i].id} vs ${allMapNodes[j].id}`);
   }
 }
-assert.equal(total,verified.length);
+assert.equal(total,verified.length+pkgTotal);
 function bilingual(row,keys){
   for(const key of keys){
     assert.equal(row[key].length,2,key);
